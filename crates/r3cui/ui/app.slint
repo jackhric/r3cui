@@ -21,6 +21,7 @@ import { NavBar } from "overlays/navbar.slint";
 import { PowerOverlay } from "overlays/power.slint";
 import { VoiceOverlay } from "overlays/voice.slint";
 import { VolumeOverlay } from "overlays/volume.slint";
+import { DisplayPage } from "pages/display.slint";
 import { HardwarePage } from "pages/hardware.slint";
 import { InputsPage } from "pages/inputs.slint";
 import { IntegrationsPage } from "pages/integrations.slint";
@@ -36,6 +37,7 @@ import { UninstallPage } from "pages/system/uninstall.slint";
 import { RemoteControlPage } from "pages/system/remote-control.slint";
 import { WebConfigPage } from "pages/system/web-config.slint";
 import { R3WebPage } from "pages/system/r3-web.slint";
+import { SoundPage } from "pages/sound.slint";
 import { TracksPage } from "pages/tracks.slint";
 import { JoinFailedPage } from "pages/wifi/join-failed.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
@@ -190,7 +192,7 @@ export component AppWindow inherits Window {
                 }
                 if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
                     if (Nav.sideways(event.text == Key.LeftArrow ? -1 : 1)) {
-                    } else if (Nav.page == PageId.hardware && Nav.focus == Prefs.brightness-row) {
+                    } else if (Nav.page == PageId.display && Nav.focus == Prefs.brightness-row) {
                         if (!Prefs.auto-brightness) {
                             Prefs.brightness = max(5, min(100, Prefs.brightness + (event.text == Key.LeftArrow ? -5 : 5)));
                             Prefs.changed();
@@ -255,6 +257,8 @@ export component AppWindow inherits Window {
                 InputsPage { }
                 MenuPage { }
                 HardwarePage { }
+                DisplayPage { }
+                SoundPage { }
                 WifiPage { }
                 KeyboardPage { }
                 IntegrationsPage { }

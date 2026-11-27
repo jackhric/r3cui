@@ -361,15 +361,17 @@ pub(super) fn script(name: Option<&str>) -> Vec<(u64, Act)> {
         // Stop (browsing), then play again.
         (2600, button(Button::Stop)),
         (2000, button(Button::Play)),
-        // Menu → Hardware → brightness → back → up to the power button → its overlay → back out.
+        // Menu → Hardware → Display & Lighting → brightness → back twice → up to the power button → its overlay → back out.
         (2000, ui(|a| a.go_to(PageId::Menu, 0))),
         (700, ui(|a| a.global::<Nav>().invoke_move(1))),
         (320, ui(|a| a.global::<Nav>().invoke_move(1))),
         (600, ui(|a| a.global::<Nav>().invoke_activate(a.global::<Nav>().get_focus()))),
+        (700, ui(|a| a.global::<Nav>().invoke_activate(0))),
         (900, ui(|a| a.global::<Prefs>().set_brightness(70))),
         (600, ui(|a| a.global::<Prefs>().set_brightness(45))),
         (700, ui(|a| a.global::<Prefs>().set_brightness(90))),
         (900, ui(|a| a.global::<Nav>().invoke_back())),
+        (600, ui(|a| a.global::<Nav>().invoke_back())),
         (600, ui(|a| a.global::<Nav>().invoke_move(-1))),
         (320, ui(|a| a.global::<Nav>().invoke_move(-1))),
         (320, ui(|a| a.global::<Nav>().invoke_move(-1))),

@@ -2,6 +2,7 @@ import { Capture, Dest, Haptic, JoinState, KbPurpose, MenuItem, PageId, UpdateSt
 import { Cfg } from "cfg.slint";
 import { Control } from "control.slint";
 import { Fx } from "fx.slint";
+import { Hardware } from "hardware.slint";
 import { Kb } from "kb.slint";
 import { Lab } from "lab.slint";
 import { Menu } from "menu.slint";
@@ -21,7 +22,7 @@ export global Nav {
     // transition alone, without a sideways slide.
     pure public function depth-of(p: PageId) -> int {
         p == PageId.home || p == PageId.inputs || p == PageId.menu || p == PageId.tracks ? 1
-            : p == PageId.keyboard ? 3
+            : p == PageId.keyboard || p == PageId.display || p == PageId.sound ? 3
             : p == PageId.join-failed || p == PageId.r3-installing || p == PageId.fw-installing ? 4
             : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.remote-control || p == PageId.r3-web ? 3
             : 2
@@ -64,6 +65,12 @@ export global Nav {
     pure function back-to(p: PageId) -> Dest {
         if (p == PageId.hardware) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.hardware) };
+        }
+        if (p == PageId.display) {
+            return { page: PageId.hardware, focus: Hardware.display-row };
+        }
+        if (p == PageId.sound) {
+            return { page: PageId.hardware, focus: Hardware.sound-row };
         }
         if (p == PageId.wifi) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.wifi) };
@@ -117,7 +124,9 @@ export global Nav {
         Nav.page == PageId.inputs ? max(Control.inputs.length, 1)
             : Nav.page == PageId.integrations ? Cfg.rows.length
             : Nav.page == PageId.menu ? Menu.rows.length
-            : Nav.page == PageId.hardware ? Prefs.rows
+            : Nav.page == PageId.hardware ? Hardware.rows.length
+            : Nav.page == PageId.display ? Prefs.display-rows
+            : Nav.page == PageId.sound ? Prefs.sound-rows
             : Nav.page == PageId.wifi ? Wifi.count
             : Nav.page == PageId.join-failed ? Wifi.stay-row + 1
             : Nav.page == PageId.tracks ? Tracks.rows.length
@@ -231,6 +240,12 @@ export global Nav {
             Power.open();
         } else if (Nav.page == PageId.menu) {
             Nav.activate-menu(i);
+        } else if (Nav.page == PageId.hardware) {
+            if (i == Hardware.display-row) {
+                Nav.go(PageId.display, 0);
+            } else if (i == Hardware.sound-row) {
+                Nav.go(PageId.sound, 0);
+            }
         } else if (Nav.page == PageId.tracks) {
             if (i < Tracks.rows.length) {
                 Tracks.pick(Tracks.picker, i);
@@ -248,7 +263,7 @@ export global Nav {
         } else {
             // Opening a page gets the page's own haptic; a pick that stays on one gets this.
             Fx.haptic(Haptic.select);
-            if (Nav.page == PageId.hardware) {
+            if (Nav.page == PageId.display) {
                 if (i == Prefs.auto-row) {
                     Prefs.auto-brightness = !Prefs.auto-brightness;
                     Prefs.changed();
