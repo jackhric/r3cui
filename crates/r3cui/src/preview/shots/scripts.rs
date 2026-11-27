@@ -8,7 +8,7 @@ use crate::input::{keys, Button};
 use crate::view::screen::Screen;
 use crate::{AppWindow, Control, Kb, Lib, LibMode, Nav, PageId, Picker, Prefs, UiAction, WallStyle};
 use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, XBOX};
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Model as _};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -42,6 +42,12 @@ pub(super) fn hold_script() -> Vec<(u64, Act)> {
     ]
 }
 
+/// The action key (Join), the last of the keyboard's keys.
+fn tap_action(a: &AppWindow) {
+    let last = a.global::<Kb>().get_keys().row_count().saturating_sub(1);
+    a.global::<Kb>().invoke_tap(last as i32);
+}
+
 /// Menu → Wi-Fi → Connect → pick a network → type its password with the d-pad → a failed join, a retry
 /// that works, then Home Assistant going down and the warning on the home screen.
 pub(super) fn wifi_script() -> Vec<(u64, Act)> {
@@ -58,9 +64,9 @@ pub(super) fn wifi_script() -> Vec<(u64, Act)> {
         steps.push((260, Box::new(move |a: &AppWindow, _: &Tx| a.global::<Kb>().invoke_nav(*k))));
     }
     steps.extend([
-        (700, ui(|a| a.global::<Kb>().invoke_tap(30))),
+        (700, ui(tap_action)),
         (3400, ui(|a| a.global::<Nav>().invoke_activate(0))),
-        (1100, ui(|a| a.global::<Kb>().invoke_tap(30))),
+        (1100, ui(tap_action)),
         (3600, ui(|a| a.global::<Nav>().invoke_back())),
         (700, ui(|a| a.global::<Nav>().invoke_back())),
         (600, ui(|a| a.global::<Nav>().invoke_back())),

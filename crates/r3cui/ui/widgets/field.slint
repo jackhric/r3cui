@@ -1,0 +1,62 @@
+import { Glyph, Icons } from "../marks/icons.slint";
+import { Theme, Layout, Type } from "../theme.slint";
+
+// What is being typed: a box of fixed height holding the characters and the caret, nothing else. Long text slides
+// left to keep the caret in view. A password's eye sits at the right edge, since it acts on the characters.
+export component Field inherits Rectangle {
+    in property <string> text;
+    in property <bool> caret-on: true;
+    in property <bool> eye;
+    // The eye shows the characters it would otherwise hide.
+    in property <bool> revealed;
+    in property <bool> eye-focused;
+    callback eye-tapped();
+
+    height: Layout.field-h;
+    border-radius: Layout.card-radius;
+    background: Theme.raised;
+
+    view := Rectangle {
+        x: Layout.field-pad;
+        width: root.width - Layout.field-pad - (root.eye ? Layout.field-eye + Layout.gap-s : Layout.field-pad);
+        clip: true;
+        typed := Text {
+            x: min(0px, view.width - self.width - Layout.caret-gap - Layout.caret-w);
+            height: parent.height;
+            text: root.text;
+            vertical-alignment: center;
+            font-size: Type.field;
+            font-weight: Type.value-weight;
+            color: Theme.text;
+        }
+        Rectangle {
+            x: typed.x + typed.width + Layout.caret-gap;
+            y: (parent.height - self.height) / 2;
+            width: Layout.caret-w;
+            height: Layout.caret-h;
+            border-radius: Layout.caret-w / 2;
+            background: Theme.accent;
+            opacity: root.caret-on ? 1 : 0;
+        }
+    }
+    if root.eye: Rectangle {
+        x: root.width - Layout.gap-s - self.width;
+        y: (root.height - self.height) / 2;
+        width: Layout.field-eye;
+        height: Layout.field-eye;
+        border-radius: self.width / 2;
+        border-width: root.eye-focused ? Layout.focus-ring : 0px;
+        border-color: Theme.accent;
+        Glyph {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            size: Layout.key-glyph;
+            commands: Icons.eye;
+            tint: root.revealed ? Theme.text : Theme.t2;
+        }
+        TouchArea {
+            mouse-cursor: Theme.cursor;
+            clicked => { root.eye-tapped(); }
+        }
+    }
+}

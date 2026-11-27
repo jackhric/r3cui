@@ -21,6 +21,13 @@ export global Theme {
     out property <color> hair: #FFFFFF14;
     // A block that stands on the black: a tile, a pill.
     out property <color> raised: #131314;
+    // A key that acts (space, shift, a quick insert) stands a step above a letter key; shift armed, one more.
+    out property <color> raised-hi: #1C1C1E;
+    out property <color> raised-on: #2A2A2C;
+    // Text on an accent fill.
+    out property <color> on-accent: #000000;
+    // Transparent black: the end of a fade into the background.
+    out property <color> bg-clear: #00000000;
     out property <duration> page-time: 280ms;
     out property <easing> page-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
     // How far a page sits to the side before it slides in.
@@ -99,6 +106,31 @@ export global Layout {
     out property <length> badge-mark: 18px;
     out property <length> badge-line: 1.5px;
     out property <length> badge-pad: 12px;
+    // The keyboard: ten letter keys of key-pitch across, key-gap apart, centred on the screen.
+    out property <int> key-cols: 10;
+    out property <int> key-rows: 5;
+    out property <length> key-h: 64px;
+    out property <length> key-pitch: 47px;
+    out property <length> key-gap: 4px;
+    out property <length> key-gap-v: 6px;
+    out property <length> key-radius: 12px;
+    out property <length> key-edge: (Layout.screen-w - Layout.key-cols * Layout.key-pitch + Layout.key-gap) / 2;
+    out property <length> key-pad: 14px;
+    out property <length> key-line: 2px;
+    out property <length> key-glyph: 26px;
+    // A text field: the box holds the characters and the caret, and its height never changes.
+    out property <length> field-h: 72px;
+    out property <length> field-pad: 20px;
+    out property <length> field-eye: 48px;
+    out property <length> caret-w: 3px;
+    out property <length> caret-h: 34px;
+    out property <length> caret-gap: 3px;
+    // A strip that scrolls fades out at the edge where there is more.
+    out property <length> quick-h: 48px;
+    out property <length> fade-w: 32px;
+    // The sliding bar of work in progress with no end in sight, and its track.
+    out property <length> busy-w: 240px;
+    out property <length> busy-h: 14px;
 }
 
 // Font sizes and weights shared across pages.
@@ -128,6 +160,12 @@ export global Type {
     // Code, such as a commit's hash: every character the same width. A size below `detail`, as the face runs large.
     out property <string> mono-family: "JetBrains Mono";
     out property <length> mono: 15px;
+    // What is typed in a field, and the keys that type it.
+    out property <length> field: 28px;
+    out property <length> key: 26px;
+    out property <length> key-digit: 22px;
+    out property <length> key-action: 20px;
+    out property <length> key-quick: 22px;
 }
 
 // Timings and scale for focus, lift and toggles.
@@ -142,6 +180,12 @@ export global Motion {
     out property <duration> voice-fade: 1000ms;
     // One turn of a spinner.
     out property <duration> spin: 1100ms;
+    // The caret in a field blinks at this pace.
+    out property <duration> caret: 550ms;
+    // A focused key's fill and a strip's fades change over this.
+    out property <duration> key: 80ms;
+    // A key left without enough input behind it, when it has the focus.
+    out property <float> key-dim: 0.45;
     // How long the screen takes to step back behind a list or an overlay, and to return.
     out property <duration> recede: 460ms;
     // The screen stepping back behind a list or an overlay: how much it shrinks and dims.

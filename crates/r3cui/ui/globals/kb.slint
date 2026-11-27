@@ -1,10 +1,19 @@
-import { KbPurpose, KeyCell, NavKey } from "../types.slint";
+import { InputKind, KbPurpose, KeyCell, NavKey, QuickCell } from "../types.slint";
 
 export global Kb {
     in property <[KeyCell]> keys;
+    in property <[QuickCell]> quick;
+    // What is typed; a password shows as dots until it is revealed.
     in property <string> text;
+    in property <bool> has-eye;
+    in property <bool> revealed;
+    in property <bool> eye-focused;
+    // Counts the times the keyboard has been readied, so the quick keys start from their first again.
+    in property <int> session;
     // The keyboard is for a Wi-Fi password, for other text (an integration's setting, an input's name) or for a pairing code.
     in-out property <KbPurpose> purpose;
+    // What is being typed, from whoever opens the keyboard; set before `start`.
+    in-out property <InputKind> kind;
     in property <string> title;
     in property <string> caption;
     // The least characters the action key accepts, for a code.
@@ -15,4 +24,6 @@ export global Kb {
     // "up", "down", "left", "right", "ok" or "back"
     callback nav(NavKey);
     callback tap(int);
+    callback tap-quick(int);
+    callback tap-eye();
 }

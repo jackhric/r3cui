@@ -24,7 +24,7 @@ use crate::remote::wifi::Wifi;
 use crate::view::library::Wall;
 use crate::view::screen::Screen;
 use crate::{Menu, MenuItem, PageId, PowerAction};
-use crate::{KbPurpose, Picker};
+use crate::{InputKind, KbPurpose, Picker};
 use crate::view::software::show as show_software;
 use crate::view::{finish_join, flash_volume, render, set_poster_accent, set_status, show_settings, show_tracks, ui};
 use crate::coreapi::{CoreEvent, SystemCommand};
@@ -293,10 +293,11 @@ impl Session<'_> {
                     });
                 }
             }
-            Effect::Text { title, caption, text } => {
+            Effect::Text { title, caption, text, kind } => {
                 let focus = front.settings.page(&front.host).focus as i32;
                 ui(weak, move |app| {
                     app.global::<Kb>().set_purpose(KbPurpose::Text);
+                    app.global::<Kb>().set_kind(kind);
                     app.global::<Kb>().set_title(title.into());
                     app.global::<Kb>().set_caption(caption.into());
                     app.global::<Cfg>().set_focus(focus);
@@ -308,6 +309,7 @@ impl Session<'_> {
                 let focus = front.settings.page(&front.host).focus as i32;
                 ui(weak, move |app| {
                     app.global::<Kb>().set_purpose(KbPurpose::Code);
+                    app.global::<Kb>().set_kind(InputKind::Text);
                     app.global::<Kb>().set_title(title.into());
                     app.global::<Kb>().set_caption(caption.into());
                     app.global::<Kb>().set_min_len(len as i32);

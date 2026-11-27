@@ -161,6 +161,8 @@ export enum KeyStyle {
     // The join or done key while there is not enough text for it.
     join-dim,
     join-ready,
+    // A quick-insert key above the keyboard.
+    quick,
 }
 
 export enum KeyGlyph {
@@ -219,6 +221,14 @@ export enum KbPurpose {
     code,
 }
 
+// What the keyboard is typing: picks its quick keys, its extra key, masking and its action key.
+export enum InputKind {
+    password,
+    url,
+    text,
+    email,
+}
+
 export enum Picker {
     audio,
     subtitles,
@@ -240,15 +250,20 @@ export struct WifiRow {
     connected: bool,
 }
 
+// A key of the grid, placed by row and by columns (a column is one letter key's pitch).
 export struct KeyCell {
     label: string,
     glyph: KeyGlyph,
-    x: length,
-    y: length,
-    w: length,
-    h: length,
+    row: int,
+    x: float,
+    w: float,
     focused: bool,
     style: KeyStyle,
+}
+
+export struct QuickCell {
+    label: string,
+    focused: bool,
 }
 
 // One row of a choice list. Every field but `label` is optional.
