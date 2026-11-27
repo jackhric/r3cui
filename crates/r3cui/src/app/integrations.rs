@@ -2,13 +2,14 @@
 //! list drawn from the host and the driver specs, so a new driver needs no new screen. This is the logic alone: it
 //! says what to show and what to do, and the session does it.
 
-use crate::Dot;
+use crate::{Dot, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
 use crate::host::{Binding, Host, Input, KnownTargets, Modules, Role, Slot};
 
 #[derive(Debug, Clone, PartialEq)]
 enum Screen {
     Root,
+    Manage,
     Global,
     PickRole(Role),
     Driver(String),
@@ -25,6 +26,7 @@ enum Screen {
 pub(crate) struct Row {
     /// A driver's mark, as SVG path data.
     pub icon: &'static str,
+    pub glyph: RowGlyph,
     pub label: String,
     pub detail: String,
     pub value: String,
@@ -99,10 +101,13 @@ pub(crate) struct Integrations {
 /// The rows of Global control, in order.
 pub(crate) const GLOBAL_ROLES: [Role; 4] = [Role::Volume, Role::Source, Role::Power, Role::Voice];
 
-/// The first screen's rows: Global control, Inputs, then one per driver.
+/// The first screen's rows: Global control, Inputs, Manage integrations.
 const ROOT_GLOBAL: usize = 0;
 const ROOT_INPUTS: usize = 1;
-const ROOT_DRIVERS: usize = 2;
+const ROOT_MANAGE: usize = 2;
+const MANAGE_ROW: &str = "Manage integrations";
+/// Manage integrations lists one row per driver, then Add and the web row.
+const ADD_ROW: &str = "Add integration";
 const WEB_ROW: &str = "Set up from a computer";
 
 fn row(label: impl Into<String>) -> Row {
@@ -187,8 +192,8 @@ impl Integrations {
         self.stack = match &m.global.source {
             None => vec![(Screen::Root, ROOT_GLOBAL), (Screen::Global, GLOBAL_ROLES.iter().position(|r| *r == Role::Source).unwrap_or(0))],
             Some(b) if host.inputs().is_empty() => {
-                let at = ROOT_DRIVERS + m.drivers.keys().position(|id| *id == b.driver).unwrap_or(0);
-                vec![(Screen::Root, at), (Screen::Driver(b.driver.clone()), 0)]
+                let at = m.drivers.keys().position(|id| *id == b.driver).unwrap_or(0);
+                vec![(Screen::Root, ROOT_MANAGE), (Screen::Manage, at), (Screen::Driver(b.driver.clone()), 0)]
             }
             Some(_) => vec![(Screen::Root, ROOT_INPUTS), (Screen::Inputs, 0)],
         };
@@ -234,26 +239,36 @@ impl Integrations {
         let focus = self.stack.last().map_or(0, |(_, f)| *f);
         let (title, rows) = match self.top() {
             Screen::Root => {
-                let mut rows = vec![
-                    Row { value: m.global.source.as_ref().or(m.global.volume.as_ref()).or(m.power_binding()).map_or("None".into(), |b| bound_name(host, &self.known, b)), chevron: true, ..row("Global control") },
+                let rows = vec![
+                    Row { chevron: true, ..row("Global control") },
                     Row { value: format!("{} shown", host.inputs().iter().filter(|i| !i.hidden).count()), chevron: true, ..row("Inputs") },
+                    Row { glyph: RowGlyph::More, value: m.drivers.len().to_string(), chevron: true, ..row(MANAGE_ROW) },
                 ];
-                let statuses = host.statuses();
-                for id in m.drivers.keys() {
-                    let status = statuses.iter().find(|(s, ..)| s == id).map(|(_, _, s)| s);
-                    let dot = match status.map(|s| s.health) {
-                        Some(Health::Up) => Dot::Up,
-                        Some(Health::Down) => Dot::Down,
-                        _ => Dot::Unknown,
-                    };
-                    let value = status.map_or("Unknown type".to_string(), |s| s.word().to_string());
-                    rows.push(Row { icon: icon_of(host, id), value, chevron: true, dot, ..row(name_of(host, id)) });
-                }
-                if self.addable(host).next().is_some() {
-                    rows.push(Row { chevron: true, ..row("Add integration") });
-                }
-                rows.push(Row { chevron: true, detail: "From a browser on the same Wi-Fi".into(), ..row(WEB_ROW) });
                 ("Integrations".to_string(), rows)
+            }
+            Screen::Manage => {
+                let statuses = host.statuses();
+                let mut rows: Vec<Row> = m
+                    .drivers
+                    .iter()
+                    .map(|(id, entry)| {
+                        let status = statuses.iter().find(|(s, ..)| s == id).map(|(_, _, s)| s);
+                        let dot = match status.map(|s| s.health) {
+                            Some(Health::Up) => Dot::Up,
+                            Some(Health::Down) => Dot::Down,
+                            _ => Dot::Unknown,
+                        };
+                        let word = status.map_or("Unknown type", |s| s.word());
+                        let address = spec_of(host, id).and_then(|s| s.address).and_then(|key| entry.text(key));
+                        let detail = address.map_or_else(|| word.to_string(), |a| format!("{word} · {a}"));
+                        Row { icon: icon_of(host, id), detail, chevron: true, dot, ..row(name_of(host, id)) }
+                    })
+                    .collect();
+                if self.addable(host).next().is_some() {
+                    rows.push(Row { glyph: RowGlyph::Add, chevron: true, ..row(ADD_ROW) });
+                }
+                rows.push(Row { glyph: RowGlyph::Computer, chevron: true, detail: "From a browser on the same Wi-Fi".into(), ..row(WEB_ROW) });
+                (MANAGE_ROW.to_string(), rows)
             }
             Screen::Global => {
                 let target = |b: &Option<Binding>| b.as_ref().map_or("None".to_string(), |b| bound_name(host, &self.known, b));
@@ -340,7 +355,7 @@ impl Integrations {
                         Row { icon: s.icon, detail: capitalise(&jobs.join(", ")), chevron: true, ..row(s.name) }
                     })
                     .collect();
-                ("Add integration".to_string(), rows)
+                (ADD_ROW.to_string(), rows)
             }
             Screen::Inputs => {
                 let rows = host
@@ -435,12 +450,18 @@ impl Integrations {
         let mut m = host.modules().clone();
         match self.top().clone() {
             Screen::Root => {
-                let drivers: Vec<String> = host.modules().drivers.keys().cloned().collect();
                 match at {
                     ROOT_GLOBAL => self.push(Screen::Global),
                     ROOT_INPUTS => self.push(Screen::Inputs),
-                    n if n - ROOT_DRIVERS < drivers.len() => self.push(Screen::Driver(drivers[n - ROOT_DRIVERS].clone())),
-                    n if n - ROOT_DRIVERS == drivers.len() && self.addable(host).next().is_some() => self.push(Screen::Add),
+                    _ => self.push(Screen::Manage),
+                }
+                Effect::Stay
+            }
+            Screen::Manage => {
+                let drivers: Vec<String> = host.modules().drivers.keys().cloned().collect();
+                match at {
+                    n if n < drivers.len() => self.push(Screen::Driver(drivers[n].clone())),
+                    n if n == drivers.len() && self.addable(host).next().is_some() => self.push(Screen::Add),
                     _ => return Effect::OpenWeb,
                 }
                 Effect::Stay
@@ -727,9 +748,12 @@ mod tests {
     #[tokio::test]
     async fn adding_a_driver_and_putting_it_in_an_inputs_slots() {
         let (mut host, _fakes, mut ui) = setup();
-        assert_eq!(labels(&ui.page(&host)), ["Global control", "Inputs", "Fake", "Add integration", WEB_ROW]);
+        assert_eq!(labels(&ui.page(&host)), ["Global control", "Inputs", MANAGE_ROW]);
+        assert_eq!(ui.page(&host).rows[ROOT_MANAGE].value, "1");
+        tap(&mut ui, &mut host, MANAGE_ROW);
+        assert_eq!(labels(&ui.page(&host)), ["Fake", ADD_ROW, WEB_ROW]);
         assert_eq!(tap(&mut ui, &mut host, WEB_ROW), Effect::OpenWeb);
-        tap(&mut ui, &mut host, "Add integration");
+        tap(&mut ui, &mut host, ADD_ROW);
         assert!(matches!(tap(&mut ui, &mut host, "Fake"), Effect::Apply(_)));
         assert_eq!(labels(&ui.page(&host)), ["Host", "Remove Fake"], "straight into its setup");
         assert_eq!(ui.page(&host).rows[0].value, "Not set");
@@ -738,6 +762,11 @@ mod tests {
         type_text(&mut ui, &mut host, "theater.local");
         assert_eq!(ui.page(&host).rows[0].value, "theater.local");
 
+        ui.back();
+        let manage = ui.page(&host);
+        assert_eq!(manage.rows[1].label, "Fake", "the new one is listed");
+        assert_eq!(manage.rows[1].detail, "Connecting · theater.local", "its status, then its address");
+        assert!(manage.rows[1].chevron && manage.rows[1].value.is_empty());
         ui.back();
         tap(&mut ui, &mut host, "Inputs");
         tap(&mut ui, &mut host, "KODI");
@@ -824,7 +853,9 @@ mod tests {
         ui.open_for_inputs(&host);
         assert_eq!(ui.page(&host).title, "Fake", "the source has listed nothing: its own screen");
         assert_eq!(ui.back(), Effect::Stay);
-        assert_eq!(ui.page(&host).focus, ROOT_DRIVERS, "back lands on its row");
+        assert_eq!(ui.page(&host).focus, 0, "back lands on its row in Manage");
+        ui.back();
+        assert_eq!(ui.page(&host).focus, ROOT_MANAGE, "and Manage on its row");
 
         fakes.get("fake-global").set_sources(Sources { current: "TV".into(), list: vec!["TV".into()] });
         m.set_hidden("TV", true);
@@ -851,6 +882,7 @@ mod tests {
     #[tokio::test]
     async fn removing_asks_first_and_back_leaves_from_the_top() {
         let (mut host, _fakes, mut ui) = setup();
+        tap(&mut ui, &mut host, MANAGE_ROW);
         tap(&mut ui, &mut host, "Fake");
         tap(&mut ui, &mut host, "Remove Fake");
         tap(&mut ui, &mut host, "Cancel");
@@ -858,6 +890,8 @@ mod tests {
         tap(&mut ui, &mut host, "Remove Fake");
         tap(&mut ui, &mut host, "Remove Fake");
         assert!(host.modules().drivers.is_empty() && host.modules().global.source.is_none());
+        assert_eq!(ui.page(&host).title, MANAGE_ROW, "back on the list it was removed from");
+        assert_eq!(ui.back(), Effect::Stay);
         assert_eq!(ui.page(&host).title, "Integrations");
         assert_eq!(ui.back(), Effect::Leave);
     }
@@ -874,6 +908,7 @@ mod tests {
     #[tokio::test]
     async fn credentials_are_not_rows_and_pairing_has_its_own() {
         let (mut host, mut ui) = pairable();
+        tap(&mut ui, &mut host, MANAGE_ROW);
         tap(&mut ui, &mut host, "Pairable");
         assert_eq!(labels(&ui.page(&host)), ["Host", "Pair", "Remove Pairable"]);
     }
@@ -881,6 +916,7 @@ mod tests {
     #[tokio::test]
     async fn setting_the_host_starts_pairing_and_the_code_finishes_it() {
         let (mut host, mut ui) = pairable();
+        tap(&mut ui, &mut host, MANAGE_ROW);
         tap(&mut ui, &mut host, "Pairable");
         assert!(matches!(tap(&mut ui, &mut host, "Host"), Effect::Text { .. }));
         let Effect::Pair { driver, apply: Some(m) } = ui.text_entered("10.0.0.5", &host) else { panic!("goes on to pairing") };
@@ -907,6 +943,7 @@ mod tests {
     #[tokio::test]
     async fn a_failed_pairing_can_be_tried_again_and_a_paired_driver_is_not_paired_on_host_edit() {
         let (mut host, mut ui) = pairable();
+        tap(&mut ui, &mut host, MANAGE_ROW);
         tap(&mut ui, &mut host, "Pairable");
         let Effect::Pair { .. } = tap(&mut ui, &mut host, "Pair") else { panic!("starts pairing") };
         assert_eq!(ui.pair_started(Err(PairError::Failed("No answer".into())), &host), Effect::Stay);

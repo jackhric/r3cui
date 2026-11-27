@@ -1,6 +1,7 @@
 import { Theme, Layout, Type, Motion } from "../theme.slint";
 import { Choice } from "../types.slint";
 import { PageHeader } from "page-header.slint";
+import { Icons } from "../marks/icons.slint";
 import { Row } from "row.slint";
 
 // The one primitive for every option layer (inputs, menu, settings, tracks): a header with a
@@ -67,6 +68,7 @@ export component ChoiceList inherits Rectangle {
             y: i * root.row-h;
             height: root.row-h;
             choice: row;
+            glyph: Icons.row(row.glyph);
             focused: i == root.focused-row;
             top-line: i > 0;
             tapped => { root.pick(i); }
