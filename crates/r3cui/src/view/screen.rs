@@ -1,8 +1,7 @@
 //! The window's page, by name.
 
 use slint::ComponentHandle;
-use crate::Nav;
-use crate::{AppWindow, PageId};
+use crate::{AppWindow, Nav, Onboard, PageId};
 
 pub(crate) trait Screen {
     fn on_page(&self, page: PageId) -> bool;
@@ -14,6 +13,10 @@ impl Screen for AppWindow {
         self.global::<Nav>().get_page() == page
     }
     fn go_to(&self, page: PageId, focus: i32) {
+        // The tour is more than its page: begun, it takes the keys and lights the keypad.
+        if page == PageId::Onboarding {
+            return self.global::<Onboard>().invoke_begin();
+        }
         self.global::<Nav>().invoke_go(page, focus);
     }
 }
