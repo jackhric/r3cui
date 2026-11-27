@@ -242,7 +242,7 @@ impl Integrations {
                 let rows = vec![
                     Row { chevron: true, ..row("Global control") },
                     Row { value: format!("{} shown", host.inputs().iter().filter(|i| !i.hidden).count()), chevron: true, ..row("Inputs") },
-                    Row { glyph: RowGlyph::More, value: m.drivers.len().to_string(), chevron: true, ..row(MANAGE_ROW) },
+                    Row { glyph: RowGlyph::More, chevron: true, ..row(MANAGE_ROW) },
                 ];
                 ("Integrations".to_string(), rows)
             }
@@ -749,7 +749,7 @@ mod tests {
     async fn adding_a_driver_and_putting_it_in_an_inputs_slots() {
         let (mut host, _fakes, mut ui) = setup();
         assert_eq!(labels(&ui.page(&host)), ["Global control", "Inputs", MANAGE_ROW]);
-        assert_eq!(ui.page(&host).rows[ROOT_MANAGE].value, "1");
+        assert!(ui.page(&host).rows[ROOT_MANAGE].value.is_empty());
         tap(&mut ui, &mut host, MANAGE_ROW);
         assert_eq!(labels(&ui.page(&host)), ["Fake", ADD_ROW, WEB_ROW]);
         assert_eq!(tap(&mut ui, &mut host, WEB_ROW), Effect::OpenWeb);
