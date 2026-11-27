@@ -1,6 +1,7 @@
 //! The remote's Wi-Fi: the network it's on, what a scan finds, the preferred band, and joining a network. The core
 //! does the work; this keeps what it last said and turns its events into what the screen shows.
 
+use crate::coreapi::messages;
 use crate::coreapi::{WifiChange, WifiEvent};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -73,7 +74,7 @@ impl Wifi {
             network["password"] = json!(password);
         }
         self.begin_join();
-        match core.request("add_wifi_network", network).await {
+        match core.request(messages::ADD_WIFI_NETWORK, network).await {
             Ok(r) if r.is_ok() => {
                 self.joining = Some((r.data.get("id").and_then(Value::as_i64), Instant::now()));
                 true
@@ -96,7 +97,7 @@ impl Wifi {
             "b" => "a",
             _ => return,
         };
-        match core.request("set_network_cfg", json!({ "wifi": { "band": next } })).await {
+        match core.request(messages::SET_NETWORK_CFG, json!({ "wifi": { "band": next } })).await {
             Ok(r) if r.is_ok() => {
                 tracing::info!("wifi band now {next}");
                 self.band = r.data.pointer("/wifi/band").and_then(Value::as_str).unwrap_or(next).to_string();
@@ -109,7 +110,7 @@ impl Wifi {
         self.scanning = true;
         let core = core.clone();
         tokio::spawn(async move {
-            let _ = core.request("wifi_scan_start", json!({})).await;
+            let _ = core.request(messages::WIFI_SCAN_START, json!({})).await;
         });
     }
 }
@@ -144,7 +145,7 @@ pub(crate) async fn scan(core: &crate::coreapi::Core) -> (String, Vec<Network>) 
     if let Ok(ssid) = std::env::var("UC_PREVIEW_WIFI") {
         return (ssid.clone(), demo_networks(&ssid));
     }
-    let (status, scan) = tokio::join!(core.fetch("get_wifi_status"), core.fetch("get_wifi_scan_status"));
+    let (status, scan) = tokio::join!(core.fetch(messages::GET_WIFI_STATUS), core.fetch(messages::GET_WIFI_SCAN_STATUS));
     let field = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).unwrap_or_default().to_string();
     let connected = status.as_ref().filter(|s| field(s, "wpa_state") == "COMPLETED");
     let ssid = connected.map(|s| field(s, "ssid")).unwrap_or_default();
@@ -185,7 +186,7 @@ pub fn demo_networks(connected: &str) -> Vec<Network> {
 
 /// The preferred Wi-Fi band ("a" or "b"), or empty when the core does not say.
 async fn band(core: &crate::coreapi::Core) -> String {
-    core.request("get_network_cfg", json!({}))
+    core.request(messages::GET_NETWORK_CFG, json!({}))
         .await
         .ok()
         .and_then(|r| r.data.pointer("/wifi/band").and_then(Value::as_str).map(String::from))
