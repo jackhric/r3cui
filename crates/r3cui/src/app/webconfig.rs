@@ -209,6 +209,7 @@ fn kind_name(kind: FieldKind) -> &'static str {
     match kind {
         FieldKind::Text => "text",
         FieldKind::Url => "url",
+        FieldKind::Email => "email",
         FieldKind::Port => "port",
         FieldKind::Secret => "secret",
         FieldKind::Credential => "credential",
