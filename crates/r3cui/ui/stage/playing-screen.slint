@@ -1,0 +1,204 @@
+import { Icons, Marks } from "../marks/icons.slint";
+import { Theme, Layout, Type } from "../theme.slint";
+import { FormatMark } from "../types.slint";
+import { Bar } from "../widgets/bar.slint";
+import { FormatBadge } from "format-badge.slint";
+import { PosterStandIn } from "poster-stand-in.slint";
+import { SkipButton } from "skip-button.slint";
+import { TrackButton } from "track-button.slint";
+import { VolumeChip } from "volume-chip.slint";
+import { WarningRow } from "warning-row.slint";
+
+// The now-playing screen, from properties alone: the stage binds them to the playback, the tour's small screen to a
+// sample, so both draw through this.
+export component PlayingScreen inherits Rectangle {
+    in property <string> title;
+    in property <string> sub;
+    in property <image> poster;
+    in property <image> backdrop;
+    in property <image> grain;
+    in property <float> progress;
+    in property <string> elapsed;
+    in property <string> time-left;
+    in property <string> ends-at;
+    in property <bool> paused;
+    in property <FormatMark> format;
+    in property <string> format-label;
+    in property <color> accent: Theme.accent;
+    in property <bool> has-volume: true;
+    in property <int> volume;
+    in property <bool> muted;
+    // Why the input is unusable, if it is; it stands in for the format row.
+    in property <string> warning;
+    callback seek(int);
+    callback play-pause();
+    callback warning-tapped();
+    callback subtitles();
+    callback audio();
+
+    // The backdrop arrives already blurred and darkened; the scrim fades it into black
+    // where the controls sit.
+    Image {
+        width: Layout.screen-w;
+        height: Layout.screen-h;
+        source: root.backdrop;
+        image-fit: cover;
+        opacity: 0.55;
+    }
+    Image {
+        width: Layout.screen-w;
+        height: Layout.screen-h;
+        source: root.grain;
+        image-fit: fill;
+        image-rendering: pixelated;
+        opacity: root.backdrop.width > 0 ? 1 : 0;
+    }
+    Rectangle {
+        background: @linear-gradient(180deg, #00000066 0%, #00000022 26%, #000000B0 52%, #000000 74%);
+    }
+
+    Rectangle {
+        x: 144px;
+        y: 84px;
+        width: 192px;
+        height: 288px;
+        border-radius: 0;
+        drop-shadow-blur: 28px;
+        drop-shadow-color: #000000CC;
+        drop-shadow-offset-y: 10px;
+        background: #111;
+        Rectangle {
+            border-radius: 0;
+            clip: true;
+            if root.poster.width == 0: PosterStandIn {
+                title: root.title;
+            }
+            if root.poster.width > 0: Image {
+                source: root.poster;
+                width: 100%;
+                height: 100%;
+                image-fit: cover;
+            }
+        }
+    }
+    Text {
+        y: 392px;
+        x: 24px;
+        width: 432px;
+        height: 36px;
+        horizontal-alignment: center;
+        overflow: elide;
+        text: root.title;
+        font-size: 28px;
+        font-weight: 500;
+        color: Theme.text;
+    }
+    Text {
+        y: 430px;
+        width: Layout.screen-w;
+        horizontal-alignment: center;
+        text: root.sub;
+        font-size: Type.body;
+        color: Theme.t2;
+    }
+    Bar {
+        x: Layout.margin;
+        y: 470px;
+        value: root.progress;
+        tint: root.accent;
+    }
+    Text {
+        x: Layout.margin;
+        y: 494px;
+        text: root.elapsed;
+        font-size: Type.body;
+        font-weight: 400;
+        color: Theme.t2;
+    }
+    Text {
+        x: Layout.margin;
+        y: 494px;
+        width: Layout.content-w;
+        horizontal-alignment: right;
+        text: root.paused ? root.time-left + "  ·  paused" : root.time-left + "  ·  " + root.ends-at;
+        font-size: Type.body;
+        color: Theme.t2;
+    }
+
+    SkipButton {
+        x: 84px;
+        y: 548px;
+        back: true;
+        tapped => { root.seek(-10); }
+    }
+    Rectangle {
+        x: 198px;
+        y: 542px;
+        width: 84px;
+        height: 84px;
+        border-radius: 42px;
+        background: #FFFFFF;
+        opacity: play-touch.pressed ? 0.7 : 1;
+        // The play mark's geometry already sits it right of centre by its
+        // visual weight, so both marks fill the same centred box.
+        Path {
+            width: 42px;
+            height: 42px;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: root.paused ? Marks.play : Marks.pause;
+            fill: #000000;
+        }
+        play-touch := TouchArea {
+            mouse-cursor: Theme.cursor;
+            clicked => { root.play-pause(); }
+        }
+    }
+    SkipButton {
+        x: 332px;
+        y: 548px;
+        back: false;
+        tapped => { root.seek(10); }
+    }
+
+    if root.warning == "": HorizontalLayout {
+        y: 656px;
+        height: 40px;
+        alignment: center;
+        spacing: 18px;
+        FormatBadge {
+            mark: root.format;
+            label: root.format-label;
+        }
+        if root.format-label != "" || root.format.path != "": Text {
+            text: "·";
+            font-size: 22px;
+            color: Theme.t3;
+            vertical-alignment: center;
+        }
+        if root.has-volume: VolumeChip {
+            volume: root.volume;
+            muted: root.muted;
+            size: 22px;
+        }
+    }
+    if root.warning != "": WarningRow {
+        y: 648px;
+        message: root.warning;
+        tapped => { root.warning-tapped(); }
+    }
+    TrackButton {
+        x: 32px;
+        y: 716px;
+        icon: Icons.subtitles;
+        label: "Subtitles";
+        tapped => { root.subtitles(); }
+    }
+    TrackButton {
+        x: 248px;
+        y: 716px;
+        icon: Icons.audio;
+        label: "Audio";
+        tapped => { root.audio(); }
+    }
+}

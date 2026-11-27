@@ -1,0 +1,47 @@
+import { Theme, Layout, Type } from "../theme.slint";
+import { VoiceStage } from "../types.slint";
+import { Spinner } from "../widgets/spinner.slint";
+
+// What the voice overlay shows, from properties alone: the aurora, a spinner while the answer is worked out, the words.
+// The overlay binds them to the session, the tour's small screen to a made-up one.
+export component VoiceScreen inherits Rectangle {
+    in property <VoiceStage> stage;
+    in property <string> heard;
+    in property <string> answer;
+    in property <image> aurora;
+    out property <bool> done: root.stage == VoiceStage.answered || root.failed;
+    property <bool> thinking: root.stage == VoiceStage.thinking;
+    property <bool> failed: root.stage == VoiceStage.failed;
+
+    Image {
+        width: Layout.screen-w;
+        height: Layout.screen-h;
+        source: root.aurora;
+        image-fit: fill;
+        image-rendering: smooth;
+    }
+    VerticalLayout {
+        padding-left: Layout.margin;
+        padding-right: Layout.margin;
+        alignment: center;
+        spacing: Layout.gap-l;
+        if root.thinking: HorizontalLayout {
+            alignment: center;
+            Spinner { }
+        }
+        if root.heard != "": Text {
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            text: "“" + root.heard + "”";
+            font-size: Type.headline;
+            color: Theme.text;
+        }
+        if root.answer != "": Text {
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            text: root.answer;
+            font-size: Type.body;
+            color: root.failed ? Theme.off : Theme.t2;
+        }
+    }
+}
