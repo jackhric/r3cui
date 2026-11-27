@@ -116,6 +116,14 @@ export enum RowSize {
 }
 
 // A status dot: a link working, broken or unknown, or a setting changed by the user.
+// A stroked glyph a list row can lead with (`Icons.row`).
+export enum RowGlyph {
+    none,
+    more,
+    add,
+    computer,
+}
+
 export enum Dot {
     none,
     up,
@@ -252,6 +260,8 @@ export struct Choice {
     value: string,
     // A brand mark before the label.
     icon: string,
+    // A stroked glyph before the label, when there is no brand mark.
+    glyph: RowGlyph,
     // The current choice: a tick.
     checked: bool,
     // Leads somewhere else: a chevron.

@@ -99,6 +99,7 @@ pub(crate) fn show_settings(weak: &slint::Weak<AppWindow>, page: crate::app::int
             .iter()
             .map(|r| Choice {
                 icon: r.icon.into(),
+                glyph: r.glyph,
                 label: (&r.label).into(),
                 detail: (&r.detail).into(),
                 value: (&r.value).into(),
