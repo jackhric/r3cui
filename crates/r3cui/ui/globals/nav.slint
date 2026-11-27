@@ -22,8 +22,9 @@ export global Nav {
     // transition alone, without a sideways slide.
     pure public function depth-of(p: PageId) -> int {
         p == PageId.home || p == PageId.inputs || p == PageId.menu || p == PageId.tracks ? 1
-            : p == PageId.keyboard || p == PageId.display || p == PageId.sound ? 3
-            : p == PageId.join-failed || p == PageId.r3-installing || p == PageId.fw-installing ? 4
+            : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound ? 3
+            : p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing ? 4
+            : p == PageId.join-failed ? 5
             : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.remote-control || p == PageId.r3-web ? 3
             : 2
     }
@@ -39,10 +40,14 @@ export global Nav {
     // its content on them as a page change slides the pages.
     out property <int> inner-moves;
     out property <bool> inner-deeper;
-    // The focus on a page header's round button (the menu's power), above the first row.
+    // The focus on a page header's round button (the menu's power, the scan's refresh), above the first row.
     out property <int> header-action: -1;
     pure function has-header-action() -> bool {
-        Nav.page == PageId.menu
+        Nav.page == PageId.menu || Nav.page == PageId.wifi-connect
+    }
+    // The first row a page's focus can rest on.
+    pure function first-row() -> int {
+        Nav.page == PageId.wifi ? Wifi.first-row : 0
     }
 
     public function inner(deeper: bool) {
@@ -74,6 +79,12 @@ export global Nav {
         }
         if (p == PageId.wifi) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.wifi) };
+        }
+        if (p == PageId.wifi-details) {
+            return { page: PageId.wifi, focus: Wifi.connection-row };
+        }
+        if (p == PageId.wifi-connect) {
+            return { page: PageId.wifi, focus: Wifi.connect-row };
         }
         if (p == PageId.system) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.system) };
@@ -113,7 +124,7 @@ export global Nav {
             Nav.go(PageId.integrations, Cfg.focus);
         } else if (Nav.page == PageId.keyboard || Nav.page == PageId.join-failed) {
             Wifi.join-state = JoinState.idle;
-            Nav.go(PageId.wifi, 0);
+            Nav.go(PageId.wifi-connect, 0);
         } else if (!Software.blocking) {
             let to = Nav.back-to(Nav.page);
             Nav.go(to.page, to.focus);
@@ -128,6 +139,7 @@ export global Nav {
             : Nav.page == PageId.display ? Prefs.display-rows
             : Nav.page == PageId.sound ? Prefs.sound-rows
             : Nav.page == PageId.wifi ? Wifi.count
+            : Nav.page == PageId.wifi-connect ? max(Wifi.rows.length, 1)
             : Nav.page == PageId.join-failed ? Wifi.stay-row + 1
             : Nav.page == PageId.tracks ? Tracks.rows.length
             : Nav.page == PageId.feedback-lab ? Lab.rows.length
@@ -155,7 +167,7 @@ export global Nav {
         } else if (Nav.focus == Nav.tiles() && d < 0 && Nav.tiles() > 0) {
             Nav.focus = Nav.tiles() - Nav.columns();
         } else {
-            Nav.focus = max(0, min(Nav.rows() - 1, Nav.focus + d));
+            Nav.focus = max(Nav.first-row(), min(Nav.rows() - 1, Nav.focus + d));
         }
     }
 
@@ -174,8 +186,7 @@ export global Nav {
 
     function activate-menu(i: int) {
         if (i == Menu.row(MenuItem.wifi)) {
-            Wifi.scan();
-            Nav.go(PageId.wifi, 0);
+            Nav.go(PageId.wifi, Wifi.first-row);
         } else if (i == Menu.row(MenuItem.integrations)) {
             Cfg.open();
             Nav.go(PageId.integrations, 0);
@@ -211,11 +222,21 @@ export global Nav {
     }
 
     function activate-wifi(i: int) {
-        if (i == Wifi.band-row) {
-            Wifi.band();
-        } else if (i >= Wifi.scan-row) {
+        if (i == Wifi.connection-row) {
+            if (Wifi.name != "") {
+                Wifi.refresh();
+                Nav.go(PageId.wifi-details, 0);
+            }
+        } else if (i == Wifi.connect-row) {
             Wifi.scan();
-        } else if (!Wifi.rows[i].connected) {
+            Nav.go(PageId.wifi-connect, 0);
+        } else if (i == Wifi.band-row) {
+            Wifi.band();
+        }
+    }
+
+    function activate-network(i: int) {
+        if (i >= 0 && i < Wifi.rows.length && !Wifi.rows[i].connected) {
             Wifi.target = Wifi.rows[i];
             if (Wifi.rows[i].secured) {
                 Kb.purpose = KbPurpose.wifi-password;
@@ -236,8 +257,12 @@ export global Nav {
         } else if (Nav.page == PageId.inputs) {
             Control.select-input(Control.inputs[i].id);
             Nav.go(PageId.home, 0);
-        } else if (Nav.page == PageId.menu && i == Nav.header-action) {
-            Power.open();
+        } else if (Nav.has-header-action() && i == Nav.header-action) {
+            if (Nav.page == PageId.menu) {
+                Power.open();
+            } else if (!Wifi.scanning) {
+                Wifi.scan();
+            }
         } else if (Nav.page == PageId.menu) {
             Nav.activate-menu(i);
         } else if (Nav.page == PageId.hardware) {
@@ -306,9 +331,11 @@ export global Nav {
                 }
             } else if (Nav.page == PageId.wifi) {
                 Nav.activate-wifi(i);
+            } else if (Nav.page == PageId.wifi-connect) {
+                Nav.activate-network(i);
             } else if (Nav.page == PageId.join-failed) {
                 Wifi.join-state = JoinState.idle;
-                Nav.go(i == Wifi.retry-row ? PageId.keyboard : PageId.wifi, 0);
+                Nav.go(i == Wifi.retry-row ? PageId.keyboard : PageId.wifi-connect, 0);
             }
         }
     }

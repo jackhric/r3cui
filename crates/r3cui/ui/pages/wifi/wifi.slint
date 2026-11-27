@@ -1,16 +1,49 @@
 import { Nav } from "../../globals/nav.slint";
 import { Wifi } from "../../globals/wifi.slint";
+import { Layout } from "../../theme.slint";
 import { PageId } from "../../types.slint";
-import { ChoiceList } from "../../widgets/choice-list.slint";
+import { Caption } from "../../widgets/caption.slint";
 import { Layer } from "../../widgets/layer.slint";
+import { PageBody, Gap, Spring, Inset } from "../../widgets/page-body.slint";
+import { PageHeader } from "../../widgets/page-header.slint";
+import { Row } from "../../widgets/row.slint";
 
 export component WifiPage inherits Layer {
     page: PageId.wifi;
-    ChoiceList {
+    property <bool> connected: Wifi.name != "";
+
+    PageHeader {
         title: "Wi-Fi";
-        rows: Wifi.choices;
-        focused-row: Nav.focus;
-        pick(i) => { Nav.activate(i); }
         back => { Nav.back(); }
+    }
+    PageBody {
+        Row {
+            height: Layout.row-max;
+            bottom-line: true;
+            dimmed: !root.connected;
+            choice: { label: root.connected ? Wifi.name : "Not connected", bars: Wifi.signal-bars, chevron: root.connected };
+            focused: root.connected && Nav.focus == Wifi.connection-row;
+            tapped => { Nav.activate(Wifi.connection-row); }
+        }
+        Row {
+            height: Layout.row-max;
+            bottom-line: true;
+            choice: { label: "Connect", chevron: true };
+            focused: Nav.focus == Wifi.connect-row;
+            tapped => { Nav.activate(Wifi.connect-row); }
+        }
+        if Wifi.band-label != "": Gap { size: Layout.gap-xl; }
+        if Wifi.band-label != "": Inset { Caption { text: "SETTINGS"; } }
+        if Wifi.band-label != "": Gap { size: Layout.gap-m; }
+        // Tapping it switches to the other band, so it shows no chevron.
+        if Wifi.band-label != "": Row {
+            height: Layout.row-max;
+            top-line: true;
+            bottom-line: true;
+            choice: { label: "Band", value: Wifi.band-label };
+            focused: Nav.focus == Wifi.band-row;
+            tapped => { Nav.activate(Wifi.band-row); }
+        }
+        Spring { }
     }
 }

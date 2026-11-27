@@ -42,12 +42,14 @@ pub(super) fn hold_script() -> Vec<(u64, Act)> {
     ]
 }
 
-/// Menu → Wi-Fi → pick a network → type its password with the d-pad → a failed join, a retry
+/// Menu → Wi-Fi → Connect → pick a network → type its password with the d-pad → a failed join, a retry
 /// that works, then Home Assistant going down and the warning on the home screen.
 pub(super) fn wifi_script() -> Vec<(u64, Act)> {
     let mut steps: Vec<(u64, Act)> = vec![
         (1200, ui(|a| a.go_to(PageId::Menu, 0))),
         (800, ui(|a| a.global::<Nav>().invoke_activate(0))),
+        (900, ui(|a| a.global::<Nav>().invoke_move(1))),
+        (700, ui(|a| a.global::<Nav>().invoke_activate(1))),
         (2400, ui(|a| a.global::<Nav>().invoke_move(1))),
         (700, ui(|a| a.global::<Nav>().invoke_activate(1))),
         (900, ui(|_| {})),

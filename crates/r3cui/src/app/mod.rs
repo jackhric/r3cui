@@ -33,6 +33,7 @@ pub(crate) enum UiAction {
     Power(PowerAction),
     PowerHeld,
     WifiScan,
+    WifiRefresh,
     WifiBand,
     WifiJoin { ssid: String, hex: String, password: String },
     Backlight(backlight::Keys),

@@ -712,6 +712,7 @@ pub(crate) async fn serve(
                         // SCAN_COMPLETED normally brings the results sooner; this covers a missed event.
                         refresh_wifi(link.settle(WIFI_REFRESH_AFTER_SCAN));
                     }
+                    UiAction::WifiRefresh => refresh_wifi(Duration::ZERO),
                     UiAction::WifiJoin { ssid, hex, password } => {
                         if !link.join(&mut session.wifi, &ssid, &hex, &password, &later_tx).await {
                             let _ = later_tx.send(Later::JoinDone(false));

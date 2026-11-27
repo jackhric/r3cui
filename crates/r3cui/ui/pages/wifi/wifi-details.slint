@@ -1,0 +1,15 @@
+import { Nav } from "../../globals/nav.slint";
+import { Wifi } from "../../globals/wifi.slint";
+import { PageId } from "../../types.slint";
+import { ChoiceList } from "../../widgets/choice-list.slint";
+import { Layer } from "../../widgets/layer.slint";
+
+// Read-only: nothing here is focused or opens.
+export component WifiDetailsPage inherits Layer {
+    page: PageId.wifi-details;
+    ChoiceList {
+        title: Wifi.name == "" ? "Connection" : Wifi.name;
+        rows: Wifi.details;
+        back => { Nav.back(); }
+    }
+}
