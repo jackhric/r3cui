@@ -31,9 +31,6 @@ export global Nav {
     pure public function shows-menu(p: PageId) -> bool {
         p == PageId.home || p == PageId.inputs
     }
-    pure public function hides-navbar(p: PageId) -> bool {
-        (p == PageId.keyboard && Wifi.join-state != JoinState.joining) || p == PageId.join-failed
-    }
 
     // Haptics mark arriving somewhere new and pressing OK; moving the focus stays silent.
     // Moves between screens inside the current page (Integrations' nested screens, the lab's): every Layer slides
