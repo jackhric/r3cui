@@ -103,9 +103,11 @@ are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same o
 
 ## Driving the live app
 
-`--steps <file> --out <dir>` presses keys through the window and takes pictures along the way
-(`crates/r3cui/src/preview/steps.rs` lists the steps; `page <name>` opens a page by name, the same names `--page <name>`
-takes). `awake` puts away the charger card the simulator always shows.
+`--steps <file> --out <dir>` plays a file of r3cui's command language through the window and takes pictures along the way
+(`crates/r3cui/src/preview/steps.rs` plays it; the commands are `crates/r3cui/src/command/`, and `r3ctl help` lists them): the same lines
+that `r3ctl` sends over the network (docs/configurator.md), with `snap <name>`, `type-file <path>` and `quit` for files
+only. `key ok` taps a hard key, `kbtap Done` an on-screen keyboard key, `page <name>` opens a page by name (the names `--page <name>`
+takes), `awake` puts away the charger card the simulator always shows. A line finishes before the next begins.
 `scripts/tour.steps` visits every page and overlay (72 pictures): run it before and after a change to the Slint files
 and compare the pictures to see that nothing moved:
 
