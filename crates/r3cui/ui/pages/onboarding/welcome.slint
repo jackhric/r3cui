@@ -6,6 +6,7 @@ import { Device, Layout, Motion, Theme } from "../../theme.slint";
 import { ChoiceList } from "../../widgets/choice-list.slint";
 import { MiniStage } from "../../widgets/mini-screen.slint";
 import { RemoteArt } from "../../widgets/remote-art.slint";
+import { RemoteFade } from "../../widgets/remote-fade.slint";
 
 // Welcome: the wordmark, and three Remotes rising out of the dark under it, the two at the sides turned in toward the
 // middle one, each with its own key light and its own screen of the app.
@@ -73,17 +74,8 @@ export component Welcome inherits Rectangle {
     }
 
     // The Remotes run off the bottom of the screen; they come out of black.
-    Rectangle {
+    RemoteFade {
         y: Layout.screen-h * 0.6;
         height: Layout.screen-h * 0.4;
-        background: @linear-gradient(180deg,
-            Theme.bg.with-alpha(0) 0%,
-            Theme.bg.with-alpha(0.04) 10%,
-            Theme.bg.with-alpha(0.12) 20%,
-            Theme.bg.with-alpha(0.28) 32%,
-            Theme.bg.with-alpha(0.5) 45%,
-            Theme.bg.with-alpha(0.74) 58%,
-            Theme.bg.with-alpha(0.92) 70%,
-            Theme.bg 80%);
     }
 }

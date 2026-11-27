@@ -1,0 +1,14 @@
+import { Theme } from "../theme.slint";
+
+// The bottom of a Remote running off the screen: it comes out of black rather than being cut by the edge.
+export component RemoteFade inherits Rectangle {
+    background: @linear-gradient(180deg,
+        Theme.bg.with-alpha(0) 0%,
+        Theme.bg.with-alpha(0.04) 10%,
+        Theme.bg.with-alpha(0.12) 20%,
+        Theme.bg.with-alpha(0.28) 32%,
+        Theme.bg.with-alpha(0.5) 45%,
+        Theme.bg.with-alpha(0.74) 58%,
+        Theme.bg.with-alpha(0.92) 70%,
+        Theme.bg 80%);
+}

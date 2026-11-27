@@ -7,6 +7,7 @@ import { OnboardKey } from "../../types.slint";
 import { ChoiceList } from "../../widgets/choice-list.slint";
 import { MiniStage } from "../../widgets/mini-screen.slint";
 import { RemoteArt } from "../../widgets/remote-art.slint";
+import { RemoteFade } from "../../widgets/remote-fade.slint";
 
 // A device the keys reach, with the role that reaches it; it lights as a pulse arrives.
 component Target inherits Rectangle {
@@ -94,6 +95,12 @@ export component GlobalControl inherits Rectangle {
             focused-row: Control.input-index;
             empty: "No inputs yet";
         }
+    }
+    RemoteFade {
+        x: root.remote-x;
+        y: Layout.screen-h * 0.6;
+        width: root.remote-w;
+        height: Layout.screen-h * 0.4;
     }
 
     // Power, Inputs, Voice and Volume: the key's place on the Remote, and the place of what it reaches.
