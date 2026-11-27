@@ -14,6 +14,7 @@
 //!                   # web-config), as a tap on its button would
 //! keyboard url      # open the keyboard for a kind of text (password url email text), with made-up setup around it
 //! snap inputs       # <out>/inputs.png (not when filming)
+//! onboarding        # open the first-run tour at its welcome (keys then walk it)
 //! awake             # put away the charger card the simulator always shows
 //! quit
 //! ```
@@ -43,6 +44,8 @@ pub(crate) enum Do {
     TypeFile(PathBuf),
     Page(PageId),
     Keyboard(InputKind),
+    /// The first-run tour, from its welcome.
+    Onboarding,
     Snap(String),
     Awake,
     Quit,
@@ -104,6 +107,7 @@ pub(crate) fn parse(text: &str) -> Result<Vec<(Duration, Do)>, String> {
             "keyboard" => push(&mut wait, Do::Keyboard(input_kind(rest).ok_or(err("password, url, email or text"))?)),
             "snap" if !rest.is_empty() => push(&mut wait, Do::Snap(rest.to_string())),
             "snap" => return Err(err("a name")),
+            "onboarding" => push(&mut wait, Do::Onboarding),
             "awake" => push(&mut wait, Do::Awake),
             "quit" => push(&mut wait, Do::Quit),
             other => return Err(format!("line {}: no step {other:?}", n + 1)),
@@ -194,6 +198,7 @@ pub(crate) fn perform(app: &AppWindow, action: &Do, out: Option<&Path>) -> bool 
         }
         Do::Page(page) => app.go_to(*page, 0),
         Do::Keyboard(kind) => open_keyboard(app, *kind),
+        Do::Onboarding => app.global::<crate::Onboard>().invoke_begin(),
         Do::Snap(name) => {
             if let Some(dir) = out {
                 snap(app, &dir.join(format!("{name}.png")));

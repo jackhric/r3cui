@@ -1,0 +1,104 @@
+# The first-run tour in the demo: every page, then each key held on the Remote's small screen.
+#   cargo run -p r3cui -- --demo --onboarding --steps scripts/onboarding.steps --out <dir>
+#   cargo run -p r3cui -- --onboarding --record <out.mp4> --frame docs/design/device/remote3-full.png --script steps:scripts/onboarding.steps
+awake
+wait 1800
+snap 01-welcome-entering
+wait 1800
+snap 02-welcome
+key ok
+wait 1200
+snap 03-integrations
+wait 2500
+snap 04-integrations-later
+key ok
+wait 1200
+snap 05-global-control
+wait 3000
+snap 06-global-control-pulse
+key ok
+wait 1200
+snap 07-keys-menu
+press menu
+wait 450
+awake
+wait 150
+snap 08-menu-ring
+wait 450
+awake
+wait 150
+snap 09-menu-open
+release menu
+wait 600
+key back
+wait 500
+snap 09b-menu-closed
+key ok
+wait 700
+press home
+wait 450
+awake
+wait 150
+snap 10-home-ring
+wait 450
+awake
+wait 150
+snap 11-home-inputs
+release home
+wait 300
+key down
+wait 400
+snap 12-home-inputs-focus
+key ok
+wait 700
+snap 13-home-picked
+key ok
+wait 700
+key +
+key +
+key +
+wait 500
+awake
+wait 150
+snap 14-volume
+wait 1800
+key ok
+wait 700
+press power
+wait 600
+awake
+wait 150
+snap 15-power-ring
+wait 800
+awake
+wait 150
+snap 16-power-off
+release power
+wait 500
+key ok
+wait 700
+press input
+wait 900
+awake
+wait 150
+snap 17-voice-listening
+wait 800
+release input
+wait 500
+awake
+wait 150
+snap 18-voice-thinking
+wait 1600
+awake
+wait 150
+snap 19-voice-answer
+wait 600
+key ok
+wait 1200
+snap 20-setup
+wait 1500
+snap 21-setup-later
+key ok
+wait 1000
+snap 22-after-setup
+quit

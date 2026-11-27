@@ -5,7 +5,7 @@ use super::scene::Scene;
 use crate::preview::steps::open_keyboard;
 use crate::view::screen::Screen;
 use crate::NavKey as N;
-use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinFail, JoinState, Kb, PageId, Picker, Power, Sys, Wifi};
+use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinFail, JoinState, Kb, Onboard, OnboardStep, PageId, Picker, Power, Sys, Wifi};
 use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, START_INPUT, WIFI_HOME, XBOX};
 use slint::{ComponentHandle, Model as _};
 use std::time::Duration;
@@ -195,6 +195,18 @@ pub(super) const STEPS: &[Step] = &[
     codec!("30-codec-12", "MP3 stereo"),
     codec!("30-codec-13", "AAC-LC stereo"),
     codec!("30-codec-14", "Pcm_S24Le 2 channels"),
+    ("40-onboarding-welcome", |app, _| {
+        app.global::<Sys>().set_charge_card(false);
+        app.global::<Onboard>().invoke_begin();
+    }),
+    ("41-onboarding-integrations", |app, _| app.global::<Onboard>().invoke_go_step(OnboardStep::Integrations, true)),
+    ("42-onboarding-global-control", |app, _| app.global::<Onboard>().invoke_go_step(OnboardStep::GlobalControl, true)),
+    ("43-onboarding-keys", |app, _| app.global::<Onboard>().invoke_go_step(OnboardStep::Keys, true)),
+    ("44-onboarding-setup", |app, _| app.global::<Onboard>().invoke_go_step(OnboardStep::Setup, true)),
+    ("45-onboarding-left", |app, _| {
+        app.global::<Onboard>().invoke_leave(false);
+        app.go_to(PageId::Home, 0);
+    }),
 ];
 
 /// Run `f` once the stage swap under way has finished.
