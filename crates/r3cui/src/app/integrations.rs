@@ -57,9 +57,9 @@ enum Phase {
 }
 
 const CODE_TITLE: &str = "Pairing code";
-const NAME_CAPTION: &str = "NAME";
-const CODE_CAPTION: &str = "SHOWN ON THE DEVICE";
-const CODE_WRONG: &str = "WRONG CODE, TRY AGAIN";
+const NAME_CAPTION: &str = "Name";
+const CODE_CAPTION: &str = "Shown on the device";
+const CODE_WRONG: &str = "Wrong code, try again";
 
 /// What the keyboard types for a setup field. A target field is picked from a list, never typed.
 fn input_kind(kind: FieldKind) -> InputKind {
@@ -521,7 +521,7 @@ impl Integrations {
                         kind => {
                             let current = m.drivers.get(&id).and_then(|d| d.text(f.key)).filter(|_| kind != FieldKind::Secret).unwrap_or_default();
                             self.editing = Some(Editing::Field { driver: id.clone(), key: f.key });
-                            Effect::Text { title: name_of(host, &id), caption: f.label.to_uppercase(), text: current, kind: input_kind(kind) }
+                            Effect::Text { title: name_of(host, &id), caption: f.label.to_string(), text: current, kind: input_kind(kind) }
                         }
                     },
                     None => {
@@ -942,7 +942,7 @@ mod tests {
         assert_eq!(labels(&ui.page(&host)), ["Checking the code…"]);
 
         let Effect::Code { caption, .. } = ui.pair_checked(Err(PairError::WrongCode), &host) else { panic!("asks again") };
-        assert_eq!(caption, "WRONG CODE, TRY AGAIN");
+        assert_eq!(caption, "Wrong code, try again");
         assert_eq!(ui.text_entered("1A2B3D", &host), Effect::Finish { code: "1A2B3D".into() });
 
         let Effect::Apply(m) = ui.pair_checked(Ok(vec![(FAKE_PAIRABLE_CREDENTIAL, "secret".into())]), &host) else { panic!("stores the credentials") };

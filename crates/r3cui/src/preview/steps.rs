@@ -134,9 +134,9 @@ pub(crate) fn open_keyboard(app: &AppWindow, kind: InputKind) {
             app.go_to(PageId::Keyboard, 0);
             return;
         }
-        InputKind::Url => ("Home Assistant", "ADDRESS", ""),
-        InputKind::Email => ("Sign in", "EMAIL", ""),
-        InputKind::Text => ("Rename input", "NAME", "Living room TV"),
+        InputKind::Url => ("Home Assistant", "Address", ""),
+        InputKind::Email => ("Sign in", "Email", ""),
+        InputKind::Text => ("Rename input", "Name", "Living room TV"),
     };
     kb.set_purpose(KbPurpose::Text);
     kb.set_title(title.into());
