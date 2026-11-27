@@ -72,8 +72,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .err.pad { padding: 10px 20px; border-top: 1px solid var(--hair); }
 .add { display: flex; gap: 10px; flex-wrap: wrap; }
 .bind .row { grid-template-columns: minmax(110px, 160px) 1fr; }
-.pin { display: flex; gap: 10px; justify-content: center; margin: 8px 0 4px; }
-.pin input { width: 58px; height: 70px; text-align: center; font: 400 34px var(--sans); color: var(--text); background: var(--raised); border: 1px solid var(--track); border-radius: 12px; padding: 0; }
+.key { width: 100%; max-width: 320px; height: 64px; text-align: center; text-transform: uppercase; letter-spacing: .14em; font: 500 26px var(--mono); color: var(--text); background: var(--raised); border: 1px solid var(--track); border-radius: 12px; padding: 0 12px; margin: 8px 0 4px; }
 .signin { max-width: 420px; margin: 56px auto 0; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; }
 .signin svg { width: 120px; fill: var(--text); }
 .signin h1 { font-size: 26px; font-weight: 500; margin: 0; }
@@ -82,7 +81,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: color-mix(in srgb, var(--off) 16%, var(--raised)); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px; }
 .banner span { flex: 1; min-width: 200px; }
 .empty { color: var(--t2); padding: 16px 20px; border-top: 1px solid var(--hair); }
-@media (max-width: 560px) { .row, .bind .row { grid-template-columns: 1fr; gap: 8px; } .chip { margin-left: 0; } .card-head .state { margin-left: 0; } .pin input { width: 52px; height: 64px; } }
+@media (max-width: 560px) { .row, .bind .row { grid-template-columns: 1fr; gap: 8px; } .chip { margin-left: 0; } .card-head .state { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -94,14 +93,9 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
     <div class="signin">
       <svg viewBox="72.428951 124.36614 32.495018 11.46385" aria-label="r3cui" role="img"><path d="m 78.728138,127.41414 -0.287866,2.30293 h -2.201329 q -0.778931,0 -0.880531,0.76199 l -0.372533,3.06493 -0.270933,2.286 h -2.285995 l 0.270933,-2.286 q 0.101599,-0.77893 0.186266,-1.54093 0.1016,-0.762 0.186266,-1.524 0.08467,-0.62653 0.389466,-1.18533 0.321733,-0.5588 0.778932,-0.98213 0.474132,-0.42333 1.049865,-0.6604 0.592665,-0.23706 1.23613,-0.23706 z m 7.145854,0.38946 q -0.08467,0.64347 -0.389466,1.23613 -0.287866,0.57574 -0.778931,1.04987 0.372532,0.49106 0.524932,1.08373 0.1524,0.57573 0.06773,1.2192 -0.08467,0.7112 -0.440266,1.33773 -0.338666,0.62653 -0.863598,1.10066 -0.507999,0.4572 -1.168398,0.72813 -0.660398,0.27094 -1.371597,0.27094 h -3.047994 l 0.270933,-2.286 h 3.047994 q 0.474132,0 0.846665,-0.33866 0.372532,-0.33867 0.423332,-0.8128 0.06773,-0.49107 -0.220133,-0.8128 -0.287866,-0.33867 -0.761998,-0.33867 h -0.118533 -1.236131 l 0.270933,-2.28599 h 1.236131 0.118533 q 0.474132,0 0.846665,-0.33867 0.372532,-0.33867 0.440266,-0.8128 0.0508,-0.47413 -0.237067,-0.8128 -0.287866,-0.33866 -0.761998,-0.33866 h -3.047994 l 0.287866,-2.286 h 3.047994 q 0.711199,0 1.303864,0.27094 0.592666,0.27093 0.999065,0.74506 0.406399,0.4572 0.592665,1.08373 0.2032,0.62653 0.118533,1.33773 z m 6.163735,5.74039 -0.270932,2.286 h -2.150529 -0.372533 -0.389466 q -0.643465,0 -1.168398,-0.23707 -0.524932,-0.23707 -0.897465,-0.6604 -0.372532,-0.42333 -0.541865,-0.9652 -0.169333,-0.5588 -0.08467,-1.20226 l 0.270933,-2.286 q 0.08467,-0.62653 0.389466,-1.18533 0.321733,-0.5588 0.778932,-0.98213 0.474132,-0.42333 1.049864,-0.6604 0.592666,-0.23706 1.236131,-0.23706 h 0.761999 2.150529 l -0.287866,2.30293 h -2.150529 -0.761999 q -0.321732,0 -0.575732,0.22013 -0.253999,0.22013 -0.287866,0.54186 l -0.270933,2.286 q -0.03387,0.32173 0.1524,0.5588 0.186266,0.22013 0.507999,0.22013 h 0.761998 z m 8.652923,-3.06493 -0.27094,2.30293 q -0.0847,0.64347 -0.38946,1.20227 -0.304801,0.54186 -0.778934,0.96519 -0.457199,0.4064 -1.049864,0.64347 -0.575733,0.23707 -1.202265,0.23707 H 95.72919 q -0.626532,0 -1.151465,-0.23707 -0.524932,-0.23707 -0.897465,-0.64347 -0.372532,-0.42333 -0.541865,-0.96519 -0.169333,-0.5588 -0.08467,-1.20227 l 0.270933,-2.30293 0.372533,-3.04799 h 2.285995 l -0.372532,3.04799 -0.270933,2.30293 q -0.03387,0.32174 0.1524,0.54187 0.186266,0.22013 0.507999,0.22013 h 1.269997 q 0.321733,0 0.575732,-0.22013 0.254,-0.22013 0.287866,-0.54187 l 0.270933,-2.30293 0.1016,-0.76199 0.270933,-2.286 h 2.285999 z m 3.86078,-3.06492 -1.03293,8.41585 h -2.28599 l 1.03293,-8.41585 z m 0.37254,-3.048 -0.28787,2.286 h -2.28599 l 0.28786,-2.286 z"/></svg>
       <h1>Web configurator</h1>
-      <p>Type the PIN shown on the remote, under Settings → Integrations → Set up from a computer.</p>
-      <div class="pin" id="pin">
-        <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="PIN digit 1">
-        <input inputmode="numeric" maxlength="1" aria-label="PIN digit 2">
-        <input inputmode="numeric" maxlength="1" aria-label="PIN digit 3">
-        <input inputmode="numeric" maxlength="1" aria-label="PIN digit 4">
-      </div>
-      <div class="err" id="pin-err" role="alert"></div>
+      <p>Type the key shown on the remote, under Settings → System → Configurator, or scan its QR code.</p>
+      <input class="key" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" aria-label="Key">
+      <div class="err" id="key-err" role="alert"></div>
       <button class="btn primary" id="go">Sign in</button>
     </div>
   </section>
@@ -194,7 +188,7 @@ function toast(text) {
 function signOut() {
   token = null; cfg = null; store.set(null);
   $("v-app").hidden = true; $("v-signin").hidden = false;
-  const first = $("pin").querySelector("input"); first && first.focus();
+  $("key").focus();
 }
 
 function setConfig(c) { cfg = c; render(); }
@@ -206,40 +200,26 @@ async function load() {
 function showApp() { $("v-signin").hidden = true; $("v-app").hidden = false; }
 
 /* sign-in */
-const pinBoxes = [...$("pin").querySelectorAll("input")];
-pinBoxes.forEach((b, i) => {
-  b.addEventListener("input", () => {
-    b.value = b.value.replace(/\D/g, "").slice(-1);
-    if (b.value && i < 3) pinBoxes[i + 1].focus();
-  });
-  b.addEventListener("keydown", (e) => {
-    if (e.key === "Backspace" && !b.value && i > 0) { pinBoxes[i - 1].value = ""; pinBoxes[i - 1].focus(); }
-    else if (e.key === "Enter") submitPin();
-  });
-  b.addEventListener("paste", (e) => {
-    const d = (e.clipboardData.getData("text") || "").replace(/\D/g, "");
-    if (d.length >= 4) { e.preventDefault(); pinBoxes.forEach((x, j) => { x.value = d[j]; }); pinBoxes[3].focus(); }
-  });
-});
-async function submitPin() {
-  const pin = pinBoxes.map((b) => b.value).join("");
-  const err = $("pin-err");
-  if (pin.length !== 4) { err.textContent = "Type all four digits."; return; }
+$("key").addEventListener("keydown", (e) => { if (e.key === "Enter") submitKey(); });
+async function submitKey(typed) {
+  const key = (typed === undefined ? $("key").value : typed).trim();
+  const err = $("key-err");
+  if (!key) { err.textContent = "Type the key."; return; }
   err.textContent = "";
   try {
-    const r = await api("POST", "/api/login", { pin });
+    const r = await api("POST", "/api/login", { key });
     token = r.token; store.set(token);
-    pinBoxes.forEach((b) => { b.value = ""; });
+    $("key").value = "";
     await load();
   } catch (e) {
     if (e instanceof ApiError) {
-      err.textContent = e.status === 401 ? "That PIN isn't right." : e.message;
-      pinBoxes.forEach((b) => { b.value = ""; }); pinBoxes[0].focus();
+      err.textContent = e.status === 401 ? "That key isn't right." : e.message;
+      $("key").value = ""; $("key").focus();
     }
   }
 }
-$("go").addEventListener("click", submitPin);
-$("retry").addEventListener("click", () => { token ? load() : submitPin(); });
+$("go").addEventListener("click", () => submitKey());
+$("retry").addEventListener("click", () => { token ? load() : submitKey(); });
 
 /* tabs */
 document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
@@ -530,8 +510,13 @@ function render() {
   selectTab(tab); scrollTo(0, y);
 }
 
+// The remote's QR code carries the key in the fragment, which never goes to the server; it is dropped from the address at once.
+const fromQr = new URLSearchParams(location.hash.slice(1)).get("key");
+if (fromQr) history.replaceState(null, "", location.pathname + location.search);
 token = store.get();
-if (token) load(); else signOut();
+if (fromQr) { signOut(); submitKey(fromQr); }
+else if (token) load();
+else signOut();
 </script>
 </body>
 </html>

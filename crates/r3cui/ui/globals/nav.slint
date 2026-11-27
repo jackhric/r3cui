@@ -8,8 +8,7 @@ import { Lab } from "lab.slint";
 import { Menu } from "menu.slint";
 import { Power } from "power.slint";
 import { Prefs } from "prefs.slint";
-import { RemoteControl } from "remote-control.slint";
-import { R3Web } from "r3-web.slint";
+import { Configurator } from "configurator.slint";
 import { Software } from "software.slint";
 import { Tracks } from "tracks.slint";
 import { Wifi } from "wifi.slint";
@@ -25,7 +24,7 @@ export global Nav {
             : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound ? 3
             : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing ? 4
             : p == PageId.join-failed || p == PageId.wifi-forget ? 5
-            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.remote-control || p == PageId.r3-web ? 3
+            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.configurator ? 3
             : 2
     }
     pure public function shows-menu(p: PageId) -> bool {
@@ -99,7 +98,7 @@ export global Nav {
         if (p == PageId.fw-update || p == PageId.fw-installing) {
             return { page: PageId.system, focus: Software.firmware-row };
         }
-        if (p == PageId.remote-control) {
+        if (p == PageId.configurator) {
             return { page: PageId.system, focus: Software.control-row };
         }
         if (p == PageId.web-config) {
@@ -132,7 +131,10 @@ export global Nav {
             }
         } else if (Nav.page == PageId.integrations) {
             Cfg.back();
-        } else if ((Nav.page == PageId.keyboard && Kb.purpose != KbPurpose.wifi-password) || Nav.page == PageId.r3-web) {
+        } else if (Nav.page == PageId.keyboard && Kb.purpose != KbPurpose.wifi-password) {
+            Nav.go(PageId.integrations, Cfg.focus);
+        } else if (Nav.page == PageId.configurator && Configurator.from-integrations) {
+            Configurator.from-integrations = false;
             Nav.go(PageId.integrations, Cfg.focus);
         } else if (Nav.page == PageId.keyboard || Nav.page == PageId.join-failed) {
             Wifi.join-state = JoinState.idle;
@@ -159,8 +161,8 @@ export global Nav {
             : Nav.page == PageId.feedback-lab ? Lab.rows.length
             : Nav.page == PageId.system ? Software.system-rows
             : Nav.page == PageId.fw-update && Software.fw-state == UpdateState.available ? 2
-            : Nav.page == PageId.r3-update || Nav.page == PageId.web-config || Nav.page == PageId.r3-web ? 2
-            : Nav.page == PageId.remote-control ? (RemoteControl.on ? 2 : 1)
+            : Nav.page == PageId.r3-update || Nav.page == PageId.web-config ? 2
+            : Nav.page == PageId.configurator ? (Configurator.on ? 2 : 1)
             : 1
     }
 
@@ -224,7 +226,8 @@ export global Nav {
         } else if (i == Software.firmware-row) {
             Nav.go(PageId.fw-update, 0);
         } else if (i == Software.control-row) {
-            Nav.go(PageId.remote-control, 0);
+            Configurator.from-integrations = false;
+            Nav.go(PageId.configurator, 0);
         } else if (i == Software.web-row) {
             Software.open-web();
             Nav.go(PageId.web-config, 0);
@@ -385,24 +388,17 @@ export global Nav {
                 } else {
                     Nav.back();
                 }
-            } else if (Nav.page == PageId.remote-control) {
+            } else if (Nav.page == PageId.configurator) {
                 if (i == 0) {
-                    RemoteControl.toggle();
+                    Configurator.toggle();
                 } else {
-                    RemoteControl.new-key();
+                    Configurator.new-key();
                 }
             } else if (Nav.page == PageId.web-config) {
                 if (i == 0) {
                     Software.new-pin();
                 } else {
                     Software.web-off();
-                    Nav.back();
-                }
-            } else if (Nav.page == PageId.r3-web) {
-                if (i == 0) {
-                    R3Web.new-pin();
-                } else {
-                    R3Web.turn-off();
                     Nav.back();
                 }
             } else if (Nav.page == PageId.wifi) {

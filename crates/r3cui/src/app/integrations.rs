@@ -85,8 +85,8 @@ pub(crate) enum Effect {
     /// Give the code to the pairing under way.
     Finish { code: String },
     Leave,
-    /// Switch the web configurator on and show its PIN.
-    OpenWeb,
+    /// Open the configurator's page.
+    OpenConfigurator,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -473,7 +473,7 @@ impl Integrations {
                 match at {
                     n if n < drivers.len() => self.push(Screen::Driver(drivers[n].clone())),
                     n if n == drivers.len() && self.addable(host).next().is_some() => self.push(Screen::Add),
-                    _ => return Effect::OpenWeb,
+                    _ => return Effect::OpenConfigurator,
                 }
                 Effect::Stay
             }
@@ -763,7 +763,7 @@ mod tests {
         assert!(ui.page(&host).rows[ROOT_MANAGE].value.is_empty());
         tap(&mut ui, &mut host, MANAGE_ROW);
         assert_eq!(labels(&ui.page(&host)), ["Fake", ADD_ROW, WEB_ROW]);
-        assert_eq!(tap(&mut ui, &mut host, WEB_ROW), Effect::OpenWeb);
+        assert_eq!(tap(&mut ui, &mut host, WEB_ROW), Effect::OpenConfigurator);
         tap(&mut ui, &mut host, ADD_ROW);
         assert!(matches!(tap(&mut ui, &mut host, "Fake"), Effect::Apply(_)));
         assert_eq!(labels(&ui.page(&host)), ["Host", "Remove Fake"], "straight into its setup");

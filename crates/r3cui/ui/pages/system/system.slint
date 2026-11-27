@@ -1,5 +1,5 @@
 import { Nav } from "../../globals/nav.slint";
-import { RemoteControl } from "../../globals/remote-control.slint";
+import { Configurator } from "../../globals/configurator.slint";
 import { Software } from "../../globals/software.slint";
 import { R3Wordmark } from "../../marks/brand.slint";
 import { Icons } from "../../marks/icons.slint";
@@ -67,8 +67,8 @@ export component SystemPage inherits Layer {
                 Tile {
                     row: 0;
                     col: 1;
-                    title: "Remote control";
-                    value: RemoteControl.on ? "On" : "Off";
+                    title: "Configurator";
+                    value: Configurator.on ? "On" : "Off";
                     r3-mark: true;
                     focused: Nav.focus == Software.control-row;
                     tapped => { Nav.activate(Software.control-row); }
