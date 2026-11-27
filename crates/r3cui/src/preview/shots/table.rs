@@ -2,16 +2,22 @@
 
 use super::acts::open_picker;
 use super::scene::Scene;
+use crate::preview::steps::open_keyboard;
 use crate::view::screen::Screen;
 use crate::NavKey as N;
-use crate::{AppWindow, Capture, Control, Fx, JoinState, Kb, PageId, Picker, Power, Sys, Wifi};
+use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinState, Kb, PageId, Picker, Power, Sys, Wifi};
 use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, START_INPUT, XBOX};
 use slint::{ComponentHandle, Model as _};
 use std::time::Duration;
 
 pub(super) type Step = (&'static str, fn(&AppWindow, &mut Scene));
 
-/// D-pad presses that type a plausible password, wandering over all four rows.
+/// Where the keyboard's key with this label is, in the order `Kb.tap` counts them.
+fn index_of(app: &AppWindow, label: &str) -> i32 {
+    app.global::<Kb>().get_keys().iter().position(|k| k.label == label).map_or(-1, |i| i as i32)
+}
+
+/// D-pad presses that type a plausible password, wandering over the rows.
 pub(super) const TYPING: &[N] = &[N::Ok, N::Right, N::Ok, N::Up, N::Ok, N::Left, N::Left, N::Ok, N::Down, N::Down, N::Ok, N::Right, N::Right, N::Ok, N::Up, N::Ok, N::Up, N::Right, N::Ok, N::Ok];
 
 /// The home screen on Kodi with a stream in this audio format, to see its badge.
@@ -109,7 +115,14 @@ pub(super) const STEPS: &[Step] = &[
             app.global::<Kb>().invoke_nav(*k);
         }
     }),
-    ("16-joining", |app, _| app.global::<Wifi>().set_join_state(JoinState::Joining)),
+    ("15a-keyboard-symbols", |app, _| app.global::<Kb>().invoke_tap(index_of(app, "123"))),
+    ("15b-keyboard-url", |app, _| open_keyboard(app, InputKind::Url)),
+    ("15c-keyboard-email", |app, _| open_keyboard(app, InputKind::Email)),
+    ("15d-keyboard-text", |app, _| open_keyboard(app, InputKind::Text)),
+    ("16-joining", |app, _| {
+        open_keyboard(app, InputKind::Password);
+        app.global::<Wifi>().set_join_state(JoinState::Joining);
+    }),
     ("17-join-failed", |app, _| {
         app.global::<Wifi>().set_join_state(JoinState::Failed);
         app.go_to(PageId::JoinFailed, 0);
