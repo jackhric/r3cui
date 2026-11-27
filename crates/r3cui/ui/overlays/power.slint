@@ -1,39 +1,35 @@
 import { Power } from "../globals/power.slint";
+import { Icons } from "../marks/icons.slint";
 import { Theme, Layout } from "../theme.slint";
-import { Caption } from "../widgets/caption.slint";
-import { Gap } from "../widgets/page-body.slint";
 import { Overlay } from "../widgets/overlay.slint";
-import { Row } from "../widgets/row.slint";
+import { Pill } from "../widgets/pill.slint";
 
-// What the menu's power button opens. A tap anywhere else, or Back, closes it.
+// What the menu's power button opens: Restart at the top, Shut down filling the rest. Back or the navbar closes it.
 export component PowerOverlay inherits Overlay {
     shown: Power.shown;
     TouchArea {
         mouse-cursor: Theme.cursor;
         clicked => { Power.close(); }
     }
-    VerticalLayout {
-        alignment: center;
-        Caption {
-            horizontal-alignment: center;
-            text: "POWER";
-        }
-        Gap { size: Layout.gap-m; }
-        Row {
-            height: Layout.row-max;
-            top-line: true;
-            choice: { label: "Restart" };
-            focused: Power.focus == Power.restart-row;
-            tapped => { Power.pick(Power.restart-row); }
-        }
-        Row {
-            height: Layout.row-max;
-            top-line: true;
-            bottom-line: true;
-            danger: true;
-            choice: { label: "Shut down" };
-            focused: Power.focus == Power.shut-down-row;
-            tapped => { Power.pick(Power.shut-down-row); }
-        }
+    restart := Pill {
+        y: Layout.navbar-h + Layout.gap-xl;
+        height: Layout.restart-h;
+        stacked: true;
+        glyph: Icons.restart;
+        glyph-size: 44px;
+        label: "Restart";
+        focused: Power.focus == Power.restart-row;
+        tapped => { Power.pick(Power.restart-row); }
+    }
+    Pill {
+        y: restart.y + restart.height + Layout.gap-l;
+        height: Layout.screen-h - Layout.bottom-inset - self.y;
+        stacked: true;
+        danger: true;
+        glyph: Icons.power;
+        glyph-size: 88px;
+        label: "Shut down";
+        focused: Power.focus == Power.shut-down-row;
+        tapped => { Power.pick(Power.shut-down-row); }
     }
 }
