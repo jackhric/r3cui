@@ -27,6 +27,10 @@ pub struct FakeState {
     pub entity_commands: Vec<EntityCommand>,
     /// Each `system_cmd`'s command, in order.
     pub system_commands: Vec<String>,
+    /// The saved Wi-Fi networks, as (id, ssid).
+    pub wifi_saved: Vec<(i64, String)>,
+    /// What `get_wifi_status` answers.
+    pub wifi_status: Value,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -59,6 +63,8 @@ impl FakeState {
             voice_assistants: vec![voice_assistant()],
             entity_commands: Vec::new(),
             system_commands: Vec::new(),
+            wifi_saved: Vec::new(),
+            wifi_status: json!({"wpa_state": "DISCONNECTED"}),
         }
     }
 
@@ -186,6 +192,26 @@ impl Peer<Value> for FakeCore {
                 });
                 Reply::say(answer(200, json!({})))
             }
+            Some(messages::GET_ALL_WIFI_NETWORKS) => {
+                let saved: Vec<Value> = state.wifi_saved.iter().map(|(id, ssid)| json!({"id": id, "ssid": ssid})).collect();
+                Reply::say(answer(200, json!(saved)))
+            }
+            // Adding a network that is saved already gives back its id, as the core does.
+            Some(messages::ADD_WIFI_NETWORK) => {
+                let ssid = data["ssid"].as_str().unwrap_or_default().to_string();
+                let known = state.wifi_saved.iter().find(|(_, s)| *s == ssid).map(|(id, _)| *id);
+                let id = known.unwrap_or_else(|| state.wifi_saved.iter().map(|(id, _)| id + 1).max().unwrap_or(0));
+                if known.is_none() {
+                    state.wifi_saved.push((id, ssid));
+                }
+                Reply::say(answer(200, json!({"id": id})))
+            }
+            Some(messages::DEL_WIFI_NETWORK) => {
+                let id = data["id"].as_i64();
+                state.wifi_saved.retain(|(saved, _)| Some(*saved) != id);
+                Reply::say(answer(200, json!({})))
+            }
+            Some(messages::GET_WIFI_STATUS) => Reply::say(answer(200, state.wifi_status.clone())),
             Some(messages::SYSTEM_CMD) => {
                 state.system_commands.push(data["command"].as_str().unwrap_or_default().to_string());
                 Reply::say(answer(200, json!({}))).then_close()

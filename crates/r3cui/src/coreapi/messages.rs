@@ -21,6 +21,8 @@ pub const GET_WIFI_STATUS: &str = "get_wifi_status";
 pub const GET_WIFI_SCAN_STATUS: &str = "get_wifi_scan_status";
 pub const WIFI_SCAN_START: &str = "wifi_scan_start";
 pub const ADD_WIFI_NETWORK: &str = "add_wifi_network";
+pub const DEL_WIFI_NETWORK: &str = "del_wifi_network";
+pub const GET_ALL_WIFI_NETWORKS: &str = "get_all_wifi_networks";
 pub const GET_NETWORK_CFG: &str = "get_network_cfg";
 pub const SET_NETWORK_CFG: &str = "set_network_cfg";
 
