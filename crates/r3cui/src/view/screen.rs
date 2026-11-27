@@ -46,10 +46,11 @@ pub(crate) fn page_name(page: PageId) -> &'static str {
         PageId::WebConfig => "web-config",
         PageId::RemoteControl => "remote-control",
         PageId::R3Web => "r3-web",
+        PageId::Onboarding => "onboarding",
     }
 }
 
-const PAGES: [PageId; 25] = [
+const PAGES: [PageId; 26] = [
     PageId::Home,
     PageId::Inputs,
     PageId::Menu,
@@ -75,6 +76,7 @@ const PAGES: [PageId; 25] = [
     PageId::WebConfig,
     PageId::RemoteControl,
     PageId::R3Web,
+    PageId::Onboarding,
 ];
 
 pub(crate) fn page_by_name(name: &str) -> Option<PageId> {

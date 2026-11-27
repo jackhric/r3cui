@@ -2,17 +2,10 @@ import { Control } from "../globals/control.slint";
 import { Fx } from "../globals/fx.slint";
 import { KeyChars } from "../globals/keys.slint";
 import { Nav } from "../globals/nav.slint";
-import { Glyph, Icons, Logo } from "../marks/icons.slint";
-import { Theme, Layout } from "../theme.slint";
-import { Haptic, PageId } from "../types.slint";
-import { Ring } from "../widgets/ring.slint";
+import { Theme, Motion } from "../theme.slint";
+import { Haptic, HoldKind, PageId } from "../types.slint";
+import { HoldRing } from "../widgets/hold-ring.slint";
 import { Overlay } from "../widgets/overlay.slint";
-
-enum HoldKind {
-    home,
-    menu,
-    power,
-}
 
 // Holding power, Home or the menu key: one overlay. A ring fills around a mark placed exactly where the home
 // screen's mark sits. Progress runs from the clock, so every hold starts from an empty ring.
@@ -38,8 +31,8 @@ export component HoldOverlay inherits Overlay {
     property <HoldKind> hold-look: HoldKind.home;
     property <bool> hold-shown: root.power-overlay || root.key-holding;
     property <float> hold-linear: root.power-latched ? 1
-        : root.power-holding ? clamp((animation-tick() - root.power-hold-start) / 1200ms, 0, 1)
-        : root.key-holding ? clamp((animation-tick() - root.key-hold-start) / 490ms, 0, 1)
+        : root.power-holding ? clamp((animation-tick() - root.power-hold-start) / Motion.hold-power, 0, 1)
+        : root.key-holding ? clamp((animation-tick() - root.key-hold-start) / (Motion.hold-key - Motion.hold-key-lag), 0, 1)
         : 0;
     property <float> hold-progress: root.hold-linear * root.hold-linear * (3 - 2 * root.hold-linear);
     property <color> ring-tint: root.hold-look == HoldKind.power ? root.power-tint : Theme.accent;
@@ -101,7 +94,7 @@ export component HoldOverlay inherits Overlay {
     shown: root.hold-shown;
 
     Timer {
-        interval: 1200ms;
+        interval: Motion.hold-power;
         running: root.power-holding;
         triggered => {
             root.power-holding = false;
@@ -113,7 +106,7 @@ export component HoldOverlay inherits Overlay {
     }
     // Taps are common, so the rumble waits a moment before starting.
     Timer {
-        interval: 160ms;
+        interval: Motion.hold-key-lag;
         running: root.key-down && !root.key-used && !root.key-rumbling;
         triggered => {
             root.hold-look = root.key-held;
@@ -123,7 +116,7 @@ export component HoldOverlay inherits Overlay {
         }
     }
     Timer {
-        interval: 650ms;
+        interval: Motion.hold-key;
         running: root.key-down && !root.key-used;
         triggered => {
             root.key-used = true;
@@ -136,47 +129,20 @@ export component HoldOverlay inherits Overlay {
         }
     }
     Timer {
-        interval: 900ms;
+        interval: Motion.hold-latch;
         running: root.power-latched;
         triggered => { root.power-latched = false; }
     }
 
-    Ring {
-        x: 120px;
-        y: 280px;
-        width: 240px;
-        height: 240px;
-        inset: 15px;
+    HoldRing {
+        look: root.hold-look;
         progress: root.hold-progress;
         tint: root.ring-tint;
-    }
-    if root.hold-look == HoldKind.home: Logo {
-        y: 330px;
-        size: 140px;
-        commands: Control.input-icon;
-        tint: Theme.text;
-    }
-    if root.hold-look == HoldKind.menu: Glyph {
-        y: 345px;
-        size: 110px;
-        commands: Icons.menu;
-        tint: Theme.text;
-    }
-    if root.hold-look == HoldKind.power: Glyph {
-        y: 345px;
-        size: 110px;
-        commands: Icons.power;
-        tint: root.power-completed ? root.power-tint : Theme.text;
-    }
-    Text {
-        y: 548px;
-        width: Layout.screen-w;
-        horizontal-alignment: center;
-        text: root.hold-look == HoldKind.home ? "Inputs" : root.hold-look == HoldKind.menu ? "Menu"
+        icon: Control.input-icon;
+        glyph-tint: root.hold-look == HoldKind.power && root.power-completed ? root.power-tint : Theme.text;
+        label: root.hold-look == HoldKind.home ? "Inputs" : root.hold-look == HoldKind.menu ? "Menu"
             : root.power-completed ? (root.power-turning-off ? "Off" : "On")
             : (root.power-turning-off ? "Hold to turn off" : "Hold to turn on");
-        font-size: 26px;
-        font-weight: 300;
-        color: root.hold-look == HoldKind.power && root.power-completed ? Theme.text : Theme.t2;
+        label-tint: root.hold-look == HoldKind.power && root.power-completed ? Theme.text : Theme.t2;
     }
 }

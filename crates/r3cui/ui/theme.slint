@@ -187,9 +187,50 @@ export global Motion {
     out property <duration> key: 80ms;
     // A key left without enough input behind it, when it has the focus.
     out property <float> key-dim: 0.45;
+    // Holding Home or the menu key: the ring starts after `hold-key-lag` (a tap is common), and the hold is done at
+    // `hold-key`. Holding power fills its ring at once and is done at `hold-power`, then lingers for `hold-latch`.
+    // The hold overlay and the first-run tour's small screen both run on these.
+    out property <duration> hold-key: 650ms;
+    out property <duration> hold-key-lag: 160ms;
+    out property <duration> hold-power: 1200ms;
+    out property <duration> hold-latch: 900ms;
+    // How long the tour's small screen keeps the volume up after the last step, and waits before it plays a scene itself.
+    out property <duration> tour-volume: 1500ms;
+    out property <duration> tour-idle: 5s;
+    out property <duration> tour-think: 1100ms;
+    out property <duration> tour-tick: 50ms;
+    // The first-run tour: a remote swinging in, a mark floating up the whole screen, a pulse making its trip.
+    out property <duration> swing: 1300ms;
+    out property <duration> float-trip: 20s;
+    out property <duration> pulse-trip: 2400ms;
     // How long the screen takes to step back behind a list or an overlay, and to return.
     out property <duration> recede: 460ms;
     // The screen stepping back behind a list or an overlay: how much it shrinks and dims.
     out property <float> recede-scale: 0.05;
     out property <float> recede-dim: 0.55;
+}
+
+// The Remote 3 as drawn in the first-run tour. Lengths are in photo units: the manufacturer's picture is 544 wide, and
+// every length here scales with the width a remote is drawn at.
+export global Device {
+    out property <float> photo-w: 544;
+    out property <float> photo-h: 2352;
+    out property <float> screen-x: 32;
+    out property <float> screen-y: 25;
+    out property <float> strip-y: 850;
+    out property <float> strip-h: 65;
+    // The row of back, Home and power, and the grid of keys under the d-pad.
+    out property <float> nav-y: 950;
+    out property <float> nav-h: 90;
+    out property <float> pad-y: 1062;
+    out property <float> pad-h: 521;
+    out property <float> grid-y: 1597;
+    out property <float> grid-h: 90;
+    out property <float> grid-gap: 10;
+    out property <float> edge-x: 15;
+    out property <float> body-w: 514;
+    out property <float> stand-y: 1800;
+    out property <float> key-gap: 8;
+    out property <float> corner: 36;
+    out property <float> key-corner: 18;
 }
