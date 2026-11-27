@@ -1,0 +1,56 @@
+import { Glyph } from "../marks/icons.slint";
+import { Theme, Layout, Type, Motion } from "../theme.slint";
+import { KeyStyle } from "../types.slint";
+
+// A key of the on-screen keyboard: a label or a glyph, in the look its role gives it. The focused key fills with the
+// accent and stays inside its own box, so it never covers a neighbour.
+export component Key inherits Rectangle {
+    in property <string> label;
+    // An `Icons` path, drawn instead of the label.
+    in property <string> glyph;
+    in property <KeyStyle> style: KeyStyle.char;
+    in property <bool> focused;
+    in property <length> size: Type.key;
+    // Space either side of the label, for a key that is as wide as what it says.
+    in property <length> pad: 0px;
+    callback tapped();
+
+    property <bool> ready: root.style == KeyStyle.join-ready;
+    property <bool> dim: root.style == KeyStyle.join-dim;
+    property <color> ink: root.focused ? Theme.on-accent : root.dim ? Theme.t3 : root.ready || root.style == KeyStyle.quick ? Theme.accent : Theme.text;
+
+    border-radius: Layout.key-radius;
+    border-width: root.ready && !root.focused ? Layout.key-line : 0px;
+    border-color: Theme.accent;
+    background: root.focused ? Theme.accent
+        : root.style == KeyStyle.action-on ? Theme.raised-on
+        : root.style == KeyStyle.char || root.dim || root.ready ? Theme.raised
+        : Theme.raised-hi;
+    opacity: root.focused && root.dim ? Motion.key-dim : 1;
+    animate background { duration: Motion.key; }
+
+    HorizontalLayout {
+        padding-left: root.pad;
+        padding-right: root.pad;
+        alignment: center;
+        if root.glyph == "": Text {
+            text: root.label;
+            vertical-alignment: center;
+            font-size: root.size;
+            font-weight: root.focused || root.ready ? 600 : root.style == KeyStyle.char ? 400 : 500;
+            color: root.ink;
+        }
+        if root.glyph != "": VerticalLayout {
+            alignment: center;
+            Glyph {
+                size: Layout.key-glyph;
+                commands: root.glyph;
+                tint: root.ink;
+            }
+        }
+    }
+    TouchArea {
+        mouse-cursor: Theme.cursor;
+        clicked => { root.tapped(); }
+    }
+}

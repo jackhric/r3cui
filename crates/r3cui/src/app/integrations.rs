@@ -2,7 +2,7 @@
 //! list drawn from the host and the driver specs, so a new driver needs no new screen. This is the logic alone: it
 //! says what to show and what to do, and the session does it.
 
-use crate::{Dot, RowGlyph};
+use crate::{Dot, InputKind, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
 use crate::host::{Binding, Host, Input, KnownTargets, Modules, Role, Slot};
 
@@ -57,8 +57,19 @@ enum Phase {
 }
 
 const CODE_TITLE: &str = "Pairing code";
+const NAME_CAPTION: &str = "NAME";
 const CODE_CAPTION: &str = "SHOWN ON THE DEVICE";
 const CODE_WRONG: &str = "WRONG CODE, TRY AGAIN";
+
+/// What the keyboard types for a setup field. A target field is picked from a list, never typed.
+fn input_kind(kind: FieldKind) -> InputKind {
+    match kind {
+        FieldKind::Url => InputKind::Url,
+        FieldKind::Email => InputKind::Email,
+        FieldKind::Secret | FieldKind::Credential => InputKind::Password,
+        FieldKind::Text | FieldKind::Port | FieldKind::Target(_) | FieldKind::Toggle => InputKind::Text,
+    }
+}
 
 #[derive(Debug, PartialEq)]
 pub(crate) enum Effect {
@@ -66,7 +77,7 @@ pub(crate) enum Effect {
     Apply(Modules),
     /// Fetch what a target field can point at from `driver`; `targets_loaded` brings them.
     Load { driver: String, kind: TargetKind },
-    Text { title: String, caption: String, text: String },
+    Text { title: String, caption: String, text: String, kind: InputKind },
     /// The keyboard for a pairing code of `len` characters.
     Code { title: String, caption: String, len: usize },
     /// Start pairing `driver`, once `apply` (if any) has restarted it with what it needs.
@@ -510,7 +521,7 @@ impl Integrations {
                         kind => {
                             let current = m.drivers.get(&id).and_then(|d| d.text(f.key)).filter(|_| kind != FieldKind::Secret).unwrap_or_default();
                             self.editing = Some(Editing::Field { driver: id.clone(), key: f.key });
-                            Effect::Text { title: f.label.into(), caption: name_of(host, &id).to_uppercase(), text: current }
+                            Effect::Text { title: name_of(host, &id), caption: f.label.to_uppercase(), text: current, kind: input_kind(kind) }
                         }
                     },
                     None => {
@@ -554,7 +565,7 @@ impl Integrations {
                 match at {
                     0 => {
                         self.editing = Some(Editing::Name(id.clone()));
-                        return Effect::Text { title: "Name".into(), caption: input.id.clone(), text: input.name };
+                        return Effect::Text { title: input.id.clone(), caption: NAME_CAPTION.into(), text: input.name, kind: InputKind::Text };
                     }
                     1 => m.set_hidden(&id, !input.hidden),
                     2 | 3 => {
@@ -758,7 +769,7 @@ mod tests {
         assert_eq!(labels(&ui.page(&host)), ["Host", "Remove Fake"], "straight into its setup");
         assert_eq!(ui.page(&host).rows[0].value, "Not set");
         let Effect::Text { title, text, .. } = tap(&mut ui, &mut host, "Host") else { panic!("asks for text") };
-        assert_eq!((title.as_str(), text.as_str()), ("Host", ""));
+        assert_eq!((title.as_str(), text.as_str()), ("Fake", ""));
         type_text(&mut ui, &mut host, "theater.local");
         assert_eq!(ui.page(&host).rows[0].value, "theater.local");
 

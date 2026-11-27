@@ -1,0 +1,63 @@
+import { Theme, Layout, Type, Motion } from "../theme.slint";
+import { KeyStyle, QuickCell } from "../types.slint";
+import { Key } from "key.slint";
+
+component QuickKey inherits Key {
+    callback reveal(length, length);
+    changed focused => {
+        if self.focused {
+            self.reveal(self.x, self.width);
+        }
+    }
+}
+
+// A row of quick-insert keys as wide as they need to be. It scrolls sideways, by swipe or as the focus moves along it,
+// and fades out at an edge while there is more that way.
+export component QuickStrip inherits Rectangle {
+    in property <[QuickCell]> items;
+    // Changes when the keys are new, so the strip starts from its first key again.
+    in property <int> session;
+    callback tapped(int);
+
+    height: Layout.quick-h;
+
+    changed session => { flick.content-x = 0px; }
+
+    flick := Flickable {
+        content-width: max(root.width, row.min-width);
+        row := HorizontalLayout {
+            padding-left: Layout.key-edge;
+            padding-right: Layout.key-edge;
+            spacing: Layout.key-gap;
+            for item[i] in root.items: QuickKey {
+                label: item.label;
+                focused: item.focused;
+                style: KeyStyle.quick;
+                size: Type.key-quick;
+                pad: Layout.key-pad;
+                tapped => { root.tapped(i); }
+                reveal(x, w) => {
+                    if x + flick.content-x < Layout.fade-w {
+                        flick.content-x = min(0px, Layout.fade-w - x);
+                    } else if x + w + flick.content-x > root.width - Layout.fade-w {
+                        flick.content-x = max(root.width - flick.content-width, root.width - Layout.fade-w - x - w);
+                    }
+                }
+            }
+        }
+    }
+    Rectangle {
+        x: 0;
+        width: Layout.fade-w;
+        background: @linear-gradient(90deg, Theme.bg 0%, Theme.bg-clear 100%);
+        opacity: flick.content-x < 0 ? 1 : 0;
+        animate opacity { duration: Motion.key; }
+    }
+    Rectangle {
+        x: root.width - self.width;
+        width: Layout.fade-w;
+        background: @linear-gradient(90deg, Theme.bg-clear 0%, Theme.bg 100%);
+        opacity: flick.content-x > root.width - flick.content-width ? 1 : 0;
+        animate opacity { duration: Motion.key; }
+    }
+}

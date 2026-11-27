@@ -12,6 +12,7 @@
 //! page menu        # open a page by name (home inputs menu display power wifi wifi-details wifi-connect keyboard status join-failed tracks
 //!                   # feedback-lab integrations system r3-update r3-installing uninstall fw-update fw-installing
 //!                   # web-config), as a tap on its button would
+//! keyboard url      # open the keyboard for a kind of text (password url email text), with made-up setup around it
 //! snap inputs       # <out>/inputs.png (not when filming)
 //! awake             # put away the charger card the simulator always shows
 //! quit
@@ -20,10 +21,10 @@
 use crate::Sys;
 use crate::Kb;
 use crate::view::screen::{Screen, page_by_name};
-use crate::{AppWindow, PageId};
+use crate::{AppWindow, InputKind, KbPurpose, PageId, Wifi};
 use crate::input::keys;
-use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, LogicalPosition, Model as _, SharedString};
+use slint::platform::{Key, WindowEvent};
+use slint::{ComponentHandle, Model as _, SharedString};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -41,6 +42,7 @@ pub(crate) enum Do {
     /// Every character of a file, as `type` would, read when the step comes.
     TypeFile(PathBuf),
     Page(PageId),
+    Keyboard(InputKind),
     Snap(String),
     Awake,
     Quit,
@@ -99,6 +101,7 @@ pub(crate) fn parse(text: &str) -> Result<Vec<(Duration, Do)>, String> {
             "type-file" if !rest.is_empty() => push(&mut wait, Do::TypeFile(rest.into())),
             "type-file" => return Err(err("a path")),
             "page" => push(&mut wait, Do::Page(page_by_name(rest).ok_or(err("a page name"))?)),
+            "keyboard" => push(&mut wait, Do::Keyboard(input_kind(rest).ok_or(err("password, url, email or text"))?)),
             "snap" if !rest.is_empty() => push(&mut wait, Do::Snap(rest.to_string())),
             "snap" => return Err(err("a name")),
             "awake" => push(&mut wait, Do::Awake),
@@ -109,22 +112,62 @@ pub(crate) fn parse(text: &str) -> Result<Vec<(Duration, Do)>, String> {
     Ok(out)
 }
 
+fn input_kind(name: &str) -> Option<InputKind> {
+    Some(match name {
+        "password" => InputKind::Password,
+        "url" => InputKind::Url,
+        "email" => InputKind::Email,
+        "text" => InputKind::Text,
+        _ => return None,
+    })
+}
+
+/// The keyboard as a setup screen would open it for this kind, with made-up text around it.
+pub(crate) fn open_keyboard(app: &AppWindow, kind: InputKind) {
+    let kb = app.global::<Kb>();
+    kb.set_kind(kind);
+    let (title, caption, text) = match kind {
+        InputKind::Password => {
+            kb.set_purpose(KbPurpose::WifiPassword);
+            app.global::<Wifi>().set_target(crate::WifiRow { ssid: "HomeNetwork".into(), secured: true, ..Default::default() });
+            kb.invoke_reset();
+            app.go_to(PageId::Keyboard, 0);
+            return;
+        }
+        InputKind::Url => ("Home Assistant", "ADDRESS", ""),
+        InputKind::Email => ("Sign in", "EMAIL", ""),
+        InputKind::Text => ("Rename input", "NAME", "Living room TV"),
+    };
+    kb.set_purpose(KbPurpose::Text);
+    kb.set_title(title.into());
+    kb.set_caption(caption.into());
+    kb.invoke_start(text.into());
+    app.go_to(PageId::Keyboard, 0);
+}
+
 pub(crate) fn load(script: &Path) -> anyhow::Result<Vec<(Duration, Do)>> {
     parse(&std::fs::read_to_string(script)?).map_err(anyhow::Error::msg)
 }
 
-/// Where a keyboard key with this label is on screen, if it is.
-fn key_at(app: &AppWindow, label: &str) -> Option<LogicalPosition> {
-    let keys = app.global::<Kb>().get_keys();
-    let found = keys.iter().find(|k| k.label == label || (label.len() == 1 && k.label.eq_ignore_ascii_case(label)))?;
-    Some(LogicalPosition::new(found.x + found.w / 2.0, found.y + found.h / 2.0))
+/// A key on the keyboard: in the grid, or in the quick strip above it.
+enum OnKeyboard {
+    Key(i32),
+    Quick(i32),
 }
 
-fn touch(app: &AppWindow, at: LogicalPosition) {
-    let w = app.window();
-    w.dispatch_event(WindowEvent::PointerMoved { position: at });
-    w.dispatch_event(WindowEvent::PointerPressed { position: at, button: PointerEventButton::Left });
-    w.dispatch_event(WindowEvent::PointerReleased { position: at, button: PointerEventButton::Left });
+/// Where a keyboard key with this label is, if it is on screen.
+fn key_with(app: &AppWindow, label: &str) -> Option<OnKeyboard> {
+    let matches = |l: &SharedString| l == label || (label.len() == 1 && l.eq_ignore_ascii_case(label));
+    let kb = app.global::<Kb>();
+    let grid = kb.get_keys().iter().position(|k| matches(&k.label)).map(|i| OnKeyboard::Key(i as i32));
+    grid.or_else(|| kb.get_quick().iter().position(|k| matches(&k.label)).map(|i| OnKeyboard::Quick(i as i32)))
+}
+
+fn press_key(app: &AppWindow, key: OnKeyboard) {
+    match key {
+        OnKeyboard::Key(i) => app.global::<Kb>().invoke_tap(i),
+        OnKeyboard::Quick(i) => app.global::<Kb>().invoke_tap_quick(i),
+    }
 }
 
 /// Does one action; `false` when it was the last.
@@ -140,16 +183,17 @@ pub(crate) fn perform(app: &AppWindow, action: &Do, out: Option<&Path>) -> bool 
         },
         Do::Tap(label) => {
             // Digits and symbols live on the other layout; capitals need shift, which a script doesn't ask for.
-            let at = key_at(app, label).or_else(|| {
-                touch(app, key_at(app, "123").or_else(|| key_at(app, "abc"))?);
-                key_at(app, label)
+            let found = key_with(app, label).or_else(|| {
+                press_key(app, key_with(app, "123").or_else(|| key_with(app, "abc"))?);
+                key_with(app, label)
             });
-            match at {
-                Some(at) => touch(app, at),
+            match found {
+                Some(key) => press_key(app, key),
                 None => tracing::warn!("steps: no key {label:?} on the keyboard"),
             }
         }
         Do::Page(page) => app.go_to(*page, 0),
+        Do::Keyboard(kind) => open_keyboard(app, *kind),
         Do::Snap(name) => {
             if let Some(dir) = out {
                 snap(app, &dir.join(format!("{name}.png")));
