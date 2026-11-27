@@ -47,6 +47,8 @@ export enum PageId {
     web-config,
     remote-control,
     r3-web,
+    // The first-run tour.
+    onboarding,
 }
 
 // What a check for a software update has found so far.
@@ -323,4 +325,52 @@ export struct LibItem {
     plot: string,
     detail: string,
     progress: float,
+}
+
+// What a hold on a key is of: the ring that fills while it lasts is the same for the hold overlay and the tour.
+export enum HoldKind {
+    home,
+    menu,
+    power,
+}
+
+// The pages of the first-run tour, in order.
+export enum OnboardStep {
+    welcome,
+    integrations,
+    global-control,
+    keys,
+    setup,
+}
+
+// A hard key, or a touch of the strip, as the tour sees it.
+export enum OnboardKey {
+    none,
+    menu,
+    home,
+    power,
+    voice,
+    volume-up,
+    volume-down,
+    mute,
+    up,
+    down,
+    left,
+    right,
+    ok,
+    back,
+}
+
+// What the tour's small screen is showing.
+export enum MiniView {
+    stage,
+    menu,
+    inputs,
+    off,
+}
+
+// An integration the build carries, as the tour shows it.
+export struct OnboardMark {
+    name: string,
+    icon: string,
 }

@@ -1,0 +1,57 @@
+import { Glyph, Icons, Logo } from "../marks/icons.slint";
+import { Theme, Layout } from "../theme.slint";
+import { HoldKind } from "../types.slint";
+import { Ring } from "ring.slint";
+
+// What a hold on Home, the menu key or power shows: a ring filling round the mark of what the hold opens, and what it
+// says. Laid out on the 480 x 800 screen, so the hold overlay and the tour's small screen draw the very same thing.
+export component HoldRing inherits Rectangle {
+    in property <HoldKind> look;
+    in property <float> progress;
+    in property <color> tint: Theme.accent;
+    // Home's ring holds the input's own mark.
+    in property <string> icon;
+    in property <color> glyph-tint: Theme.text;
+    in property <string> label;
+    in property <color> label-tint: Theme.t2;
+
+    width: Layout.screen-w;
+    height: Layout.screen-h;
+
+    Ring {
+        x: 120px;
+        y: 280px;
+        width: 240px;
+        height: 240px;
+        inset: 15px;
+        progress: root.progress;
+        tint: root.tint;
+    }
+    if root.look == HoldKind.home: Logo {
+        y: 330px;
+        size: 140px;
+        commands: root.icon;
+        tint: root.glyph-tint;
+    }
+    if root.look == HoldKind.menu: Glyph {
+        y: 345px;
+        size: 110px;
+        commands: Icons.menu;
+        tint: root.glyph-tint;
+    }
+    if root.look == HoldKind.power: Glyph {
+        y: 345px;
+        size: 110px;
+        commands: Icons.power;
+        tint: root.glyph-tint;
+    }
+    Text {
+        y: 548px;
+        width: Layout.screen-w;
+        horizontal-alignment: center;
+        text: root.label;
+        font-size: 26px;
+        font-weight: 300;
+        color: root.label-tint;
+    }
+}
