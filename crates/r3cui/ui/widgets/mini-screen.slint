@@ -11,6 +11,8 @@ import { ChoiceList } from "choice-list.slint";
 import { HoldRing } from "hold-ring.slint";
 import { VoiceScreen } from "../overlays/voice-screen.slint";
 import { VolumeReadout } from "../overlays/volume-readout.slint";
+import { NavBarView } from "../overlays/navbar.slint";
+import { Sys } from "../globals/sys.slint";
 
 // The home screen as a still: the input's mark and the volume under it, as the stage draws them.
 export component MiniStage inherits Rectangle {
@@ -32,6 +34,15 @@ export component MiniStage inherits Rectangle {
         volume: root.volume;
         muted: root.muted;
     }
+}
+
+// The app's navbar on a small screen: the real clock and battery, and nothing it does reaches the app.
+export component MiniNavBar inherits NavBarView {
+    clock: Sys.clock;
+    battery: Sys.battery;
+    charging: Sys.charging;
+    mark-enabled: false;
+    menu-enabled: false;
 }
 
 // The tour's small screen, 480 x 800 like the real one and put in a remote by scaling. It is made of the app's own
@@ -101,5 +112,10 @@ export component MiniScreen inherits Rectangle {
             answer: Onboard.voice == VoiceStage.answered ? "Done. The lights are off." : "";
             aurora: Sample.aurora;
         }
+    }
+    MiniNavBar {
+        in-menu: Onboard.mini == MiniView.menu;
+        mark: root.mark;
+        mark-shown: Onboard.mini == MiniView.menu || Onboard.mini == MiniView.inputs;
     }
 }

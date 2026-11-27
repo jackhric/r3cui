@@ -7,11 +7,11 @@ import { Library } from "../../stage/library.slint";
 import { PlayingScreen } from "../../stage/playing-screen.slint";
 import { Device, Layout, Motion, Theme } from "../../theme.slint";
 import { LibMode, VoiceStage } from "../../types.slint";
-import { MiniStage } from "../../widgets/mini-screen.slint";
+import { MiniNavBar, MiniStage } from "../../widgets/mini-screen.slint";
 import { RemoteArt } from "../../widgets/remote-art.slint";
 import { RemoteFade } from "../../widgets/remote-fade.slint";
 
-// Welcome: the wordmark, and three Remotes rising out of the dark under it, the two at the sides turned in toward the
+// Welcome: the wordmark, and three Remotes rising out of the dark under it, the two at the sides behind the
 // middle one, each with its own key light and its own screen of the app: a film playing, the library, the voice
 // overlay listening.
 export component Welcome inherits Rectangle {
@@ -34,15 +34,13 @@ export component Welcome inherits Rectangle {
         opacity: root.enter;
     }
 
-    // The side Remotes are narrowed toward their inner edge, as if turned; the middle one stands a little forward.
+    // The middle Remote stands a little forward of the two at the sides.
     RemoteArt {
-        x: Layout.gap-s - (1 - root.enter) * Layout.margin;
+        x: Layout.gap-l - (1 - root.enter) * Layout.margin;
         y: Layout.screen-h * 0.34;
         wide: Layout.screen-w * 0.37;
         accent: Sample.accent;
         opacity: 0.7 * root.enter;
-        transform-origin: { x: self.width, y: 0 };
-        transform-scale-x: 0.82;
         PlayingScreen {
             width: Layout.screen-w;
             height: Layout.screen-h;
@@ -60,15 +58,14 @@ export component Welcome inherits Rectangle {
             accent: Sample.accent;
             volume: Sample.volume;
         }
+        MiniNavBar { }
     }
     RemoteArt {
-        x: Layout.screen-w - Layout.gap-s - self.width + (1 - root.enter) * Layout.margin;
+        x: Layout.screen-w - Layout.gap-l - self.width + (1 - root.enter) * Layout.margin;
         y: Layout.screen-h * 0.34;
         wide: Layout.screen-w * 0.37;
         accent: Theme.accent;
         opacity: 0.7 * root.enter;
-        transform-origin: { x: 0, y: 0 };
-        transform-scale-x: 0.82;
         MiniStage {
             icon: Control.input-icon;
             volume: Control.volume;
@@ -82,6 +79,7 @@ export component Welcome inherits Rectangle {
                 aurora: Sample.aurora;
             }
         }
+        MiniNavBar { }
     }
     RemoteArt {
         x: (Layout.screen-w - self.width) / 2;
@@ -97,6 +95,7 @@ export component Welcome inherits Rectangle {
             at: Sample.focus;
             accent: Theme.off;
         }
+        MiniNavBar { }
     }
 
     // The Remotes run off the bottom of the screen; they come out of black.

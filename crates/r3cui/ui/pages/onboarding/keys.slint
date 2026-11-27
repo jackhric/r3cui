@@ -10,12 +10,12 @@ import { RemoteFade } from "../../widgets/remote-fade.slint";
 // Your keys: the Remote, with the app's screen in it. Hold the real keys (or the pictured ones) and it happens on
 // that screen: a scene for each of Menu, Home, volume, power and voice.
 export component Keys inherits Rectangle {
-    property <length> remote-w: Layout.screen-w * 0.4;
+    property <length> remote-w: Layout.screen-w * 0.34;
     property <OnboardKey> target: Onboard.scene == 0 ? OnboardKey.menu : Onboard.scene == 1 ? OnboardKey.home
         : Onboard.scene == 2 ? OnboardKey.volume-up : Onboard.scene == 3 ? OnboardKey.power : OnboardKey.voice;
     property <bool> done: Onboard.scene-done(Onboard.scene);
 
-    RemoteArt {
+    art := RemoteArt {
         x: Layout.margin;
         y: Layout.navbar-h;
         wide: root.remote-w;
@@ -36,9 +36,9 @@ export component Keys inherits Rectangle {
     }
     RemoteFade {
         x: Layout.margin;
-        y: Layout.screen-h * 0.6;
+        y: art.y + art.keys-bottom;
         width: root.remote-w;
-        height: Layout.screen-h * 0.4;
+        height: Layout.screen-h - self.y;
     }
 
     VerticalLayout {
@@ -48,11 +48,6 @@ export component Keys inherits Rectangle {
         width: Layout.screen-w - self.x - Layout.margin;
         height: Layout.screen-h - self.y - Layout.row-compact - Layout.bottom-inset - Layout.gap-m;
         spacing: Layout.gap-s;
-        Text {
-            text: "Your keys";
-            font-size: Type.caption;
-            color: Theme.t2;
-        }
         Text {
             wrap: word-wrap;
             text: Onboard.scene == 0 ? "Hold Menu" : Onboard.scene == 1 ? "Hold Home" : Onboard.scene == 2 ? "Press + or -" : Onboard.scene == 3 ? "Hold Power" : "Hold Voice and talk";
@@ -76,7 +71,7 @@ export component Keys inherits Rectangle {
             x: 0;
             width: parent.width;
             label: name;
-            glyph: Onboard.scene-done(i) ? Icons.check : "";
+            glyph: Onboard.scene-done(i) ? Icons.check : [Icons.menu, Icons.home, Icons.speaker, Icons.power, Icons.mic][i];
             focused: i == Onboard.scene;
             tapped => { Onboard.set-scene(i); }
         }
