@@ -344,7 +344,7 @@ function fieldRow(card, f) {
         return sel;
       }
       default: {
-        const inp = h("input", { id, type: "text", class: f.kind === "port" ? "mono-in" : null, inputmode: f.kind === "port" ? "numeric" : f.kind === "url" ? "url" : null,
+        const inp = h("input", { id, type: "text", class: f.kind === "port" ? "mono-in" : null, inputmode: f.kind === "port" ? "numeric" : f.kind === "url" ? "url" : f.kind === "email" ? "email" : null,
           autocomplete: "off", spellcheck: "false", value: draftOr(dk, f.value || ""), oninput: () => drafts.set(dk, inp.value) });
         return inp;
       }

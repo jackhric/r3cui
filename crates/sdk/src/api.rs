@@ -306,6 +306,7 @@ pub struct Target {
 pub enum FieldKind {
     Text,
     Url,
+    Email,
     Port,
     /// Never shown back once set.
     Secret,
