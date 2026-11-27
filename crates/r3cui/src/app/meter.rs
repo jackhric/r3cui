@@ -34,6 +34,21 @@ pub(crate) fn latest() -> Heard {
     }
 }
 
+/// Syllables per second of the made-up voice.
+const MADE_UP_RATE: f32 = 4.2;
+
+/// A made-up voice `t` seconds in, a few syllables a second with breaths between words, for the demo and the tour,
+/// which have no microphone.
+pub(crate) fn made_up(t: f32) -> Heard {
+    let syllable = (t * MADE_UP_RATE * std::f32::consts::TAU).sin().max(0.0).powf(0.6);
+    // A word is about four syllables, then a short breath.
+    let word = if (t * MADE_UP_RATE / 4.0).fract() < 0.82 { 1.0 } else { 0.15 };
+    let level = (0.25 + 0.65 * syllable) * word * (0.85 + 0.15 * (t * 1.3).sin());
+    let tilt = 0.5 + 0.5 * (t * 2.1).sin();
+    let bands = [0.9 - 0.4 * tilt, 0.7, 0.35 + 0.4 * tilt, 0.25 * syllable].map(|b| (b * level).clamp(0.0, 1.0));
+    Heard { level, bands }
+}
+
 fn loudness(power: f32) -> f32 {
     let db = 10.0 * power.max(1e-12).log10();
     ((db - FLOOR_DB) / (LOUD_DB - FLOOR_DB)).clamp(0.0, 1.0)

@@ -104,6 +104,9 @@ mod tests {
     const MINI: &str = include_str!("../../ui/widgets/mini-screen.slint");
     const ONBOARD: &str = include_str!("../../ui/globals/onboard.slint");
     const PAGE: &str = include_str!("../../ui/pages/onboarding.slint");
+    const WELCOME: &str = include_str!("../../ui/pages/onboarding/welcome.slint");
+    const PLAYING: &str = include_str!("../../ui/stage/playing.slint");
+    const VOICE: &str = include_str!("../../ui/overlays/voice.slint");
 
     fn at(source: &str, needle: &str) -> usize {
         source.find(needle).unwrap_or_else(|| panic!("{needle:?} is not in the source"))
@@ -147,5 +150,16 @@ mod tests {
         for copy in ["Wi-Fi", "Feedback lab"] {
             assert!(!MINI.contains(copy) && !ONBOARD.contains(copy), "{copy} is a menu row: it is read from Menu.rows");
         }
+    }
+
+    // The screens on the first page are the stage's and the overlay's own components, bound to a sample; the app binds
+    // the very same ones to its globals.
+    #[test]
+    fn the_welcome_screens_are_the_real_components() {
+        for needle in ["PlayingScreen", "Library", "VoiceScreen"] {
+            assert!(WELCOME.contains(needle), "the welcome page draws {needle}");
+        }
+        assert!(PLAYING.contains("inherits PlayingScreen") && VOICE.contains("VoiceScreen"));
+        assert!(MINI.contains("VoiceScreen") && !MINI.contains("linear-gradient"), "the voice scene draws the real aurora");
     }
 }
