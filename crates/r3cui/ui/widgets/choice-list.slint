@@ -16,6 +16,7 @@ export component ChoiceList inherits Rectangle {
     // The header's round button (`PageHeader.action`).
     in property <string> action;
     in property <bool> action-focused;
+    in property <bool> action-busy;
     callback pick(int);
     callback back();
     callback act();
@@ -43,6 +44,7 @@ export component ChoiceList inherits Rectangle {
         title: root.title;
         action: root.action;
         action-focused: root.action-focused;
+        action-busy: root.action-busy;
         back => { root.back(); }
         act => { root.act(); }
     }

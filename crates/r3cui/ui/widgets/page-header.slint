@@ -1,5 +1,6 @@
 import { R3Wordmark, UcMark } from "../marks/brand.slint";
 import { Glyph, Icons } from "../marks/icons.slint";
+import { Spinner } from "spinner.slint";
 
 import { Theme, Layout, Type } from "../theme.slint";
 
@@ -12,6 +13,8 @@ export component PageHeader inherits Rectangle {
     // A round button across from the title: its `Icons` path, empty for none.
     in property <string> action;
     in property <bool> action-focused;
+    // The button's work is going on: a spinner turns where its glyph was.
+    in property <bool> action-busy;
     callback back();
     callback act();
 
@@ -57,10 +60,13 @@ export component PageHeader inherits Rectangle {
         background: Theme.raised;
         border-width: root.action-focused ? Layout.focus-ring : 0px;
         border-color: Theme.accent;
-        Glyph {
+        if !root.action-busy: Glyph {
             size: Layout.header-glyph;
             commands: root.action;
             tint: Theme.text;
+        }
+        if root.action-busy: Spinner {
+            size: Layout.header-glyph;
         }
         TouchArea {
             mouse-cursor: Theme.cursor;
