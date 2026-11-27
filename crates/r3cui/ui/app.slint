@@ -40,6 +40,8 @@ import { R3WebPage } from "pages/system/r3-web.slint";
 import { SoundPage } from "pages/sound.slint";
 import { TracksPage } from "pages/tracks.slint";
 import { JoinFailedPage } from "pages/wifi/join-failed.slint";
+import { WifiConnectPage } from "pages/wifi/wifi-connect.slint";
+import { WifiDetailsPage } from "pages/wifi/wifi-details.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
 import { Stage } from "stage/stage.slint";
 import { Theme, Layout, Motion } from "theme.slint";
@@ -260,6 +262,8 @@ export component AppWindow inherits Window {
                 DisplayPage { }
                 SoundPage { }
                 WifiPage { }
+                WifiDetailsPage { }
+                WifiConnectPage { }
                 KeyboardPage { }
                 IntegrationsPage { }
                 SystemPage { }

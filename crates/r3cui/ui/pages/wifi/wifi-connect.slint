@@ -1,0 +1,22 @@
+import { Nav } from "../../globals/nav.slint";
+import { Wifi } from "../../globals/wifi.slint";
+import { Icons } from "../../marks/icons.slint";
+import { PageId } from "../../types.slint";
+import { ChoiceList } from "../../widgets/choice-list.slint";
+import { Layer } from "../../widgets/layer.slint";
+
+export component WifiConnectPage inherits Layer {
+    page: PageId.wifi-connect;
+    ChoiceList {
+        title: "Connect";
+        rows: Wifi.choices;
+        empty: Wifi.scanning ? "Scanning…" : "No networks found";
+        focused-row: Nav.focus;
+        action: Icons.restart;
+        action-focused: Nav.focus == Nav.header-action;
+        action-busy: Wifi.scanning;
+        pick(i) => { Nav.activate(i); }
+        back => { Nav.back(); }
+        act => { Wifi.scan(); }
+    }
+}

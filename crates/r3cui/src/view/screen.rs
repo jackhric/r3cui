@@ -28,6 +28,8 @@ pub(crate) fn page_name(page: PageId) -> &'static str {
         PageId::Display => "display",
         PageId::Sound => "sound",
         PageId::Wifi => "wifi",
+        PageId::WifiDetails => "wifi-details",
+        PageId::WifiConnect => "wifi-connect",
         PageId::Keyboard => "keyboard",
         PageId::JoinFailed => "join-failed",
         PageId::Tracks => "tracks",
@@ -45,7 +47,7 @@ pub(crate) fn page_name(page: PageId) -> &'static str {
     }
 }
 
-const PAGES: [PageId; 21] = [
+const PAGES: [PageId; 23] = [
     PageId::Home,
     PageId::Inputs,
     PageId::Menu,
@@ -53,6 +55,8 @@ const PAGES: [PageId; 21] = [
     PageId::Display,
     PageId::Sound,
     PageId::Wifi,
+    PageId::WifiDetails,
+    PageId::WifiConnect,
     PageId::Keyboard,
     PageId::JoinFailed,
     PageId::Tracks,

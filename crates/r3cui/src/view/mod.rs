@@ -134,7 +134,7 @@ pub(crate) fn finish_join(weak: &slint::Weak<AppWindow>, ok: bool) {
             return;
         }
         app.global::<Wifi>().set_join_state(if ok { JoinState::Idle } else { JoinState::Failed });
-        app.go_to(if ok { PageId::Wifi } else { PageId::JoinFailed }, 0);
+        app.go_to(if ok { PageId::Wifi } else { PageId::JoinFailed }, app.global::<Wifi>().get_connect_row());
     });
 }
 /// Show the volume overlay and hide it again once the keys have been quiet for a moment.
@@ -174,7 +174,7 @@ pub(crate) fn kick_if_changed(m: &Model) {
     use std::hash::{Hash, Hasher};
     thread_local!(static LAST: std::cell::Cell<u64> = const { std::cell::Cell::new(0) });
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    (m.volume, m.muted, &m.input, &m.title, m.paused, m.awake, m.power_on, &m.warning, m.scanning, m.wifi.len()).hash(&mut h);
+    (m.volume, m.muted, &m.input, &m.title, m.paused, m.awake, m.power_on, &m.warning, m.scanning, m.wifi.len(), &m.wifi_ssid, m.wifi_link.as_ref().map(|l| (l.rssi, &l.ip, &l.dns))).hash(&mut h);
     format!("{:?}", m.key_light).hash(&mut h);
     let now = h.finish();
     if LAST.with(|l| l.replace(now)) != now {
@@ -256,25 +256,26 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     if app.global::<Wifi>().get_rows().iter().ne(wifi.iter().cloned()) {
         app.global::<Wifi>().set_rows(ModelRc::new(VecModel::from(wifi)));
     }
-    let mut networks: Vec<Choice> = m
+    let networks: Vec<Choice> = m
         .wifi
         .iter()
-        .map(|n| Choice {
-            label: (&n.ssid).into(),
-            checked: n.connected,
-            locked: n.secured && !n.connected,
-            bars: n.bars,
-            ..Default::default()
-        })
+        .map(|n| Choice { label: (&n.ssid).into(), checked: n.connected, locked: n.secured, bars: n.bars, ..Default::default() })
         .collect();
-    networks.push(Choice { label: if m.scanning { "Scanning…" } else { "Scan again" }.into(), ..Default::default() });
-    if let Some(band) = band_label(&m.wifi_band) {
-        networks.push(Choice { label: "Band".into(), value: band.into(), ..Default::default() });
-    }
-    app.global::<Wifi>().set_band_known(band_label(&m.wifi_band).is_some());
     if app.global::<Wifi>().get_choices().iter().ne(networks.iter().cloned()) {
         app.global::<Wifi>().set_choices(ModelRc::new(VecModel::from(networks)));
     }
+    let details: Vec<Choice> = m
+        .wifi_link
+        .iter()
+        .flat_map(|link| link.details())
+        .map(|d| Choice { label: d.label.into(), value: d.value.into(), bars: d.bars, ..Default::default() })
+        .collect();
+    if app.global::<Wifi>().get_details().iter().ne(details.iter().cloned()) {
+        app.global::<Wifi>().set_details(ModelRc::new(VecModel::from(details)));
+    }
+    app.global::<Wifi>().set_signal_bars(m.wifi_link.as_ref().map_or(0, |link| link.bars()));
+    app.global::<Wifi>().set_band_label(band_label(&m.wifi_band).unwrap_or_default().into());
+    app.global::<Wifi>().set_scanning(m.scanning);
     app.global::<Health>().set_warning(m.warning.as_str().into());
 
     app.global::<Playback>().set_staged(m.staged);

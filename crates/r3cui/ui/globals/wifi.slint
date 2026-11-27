@@ -1,20 +1,32 @@
 import { Choice, JoinState, WifiRow } from "../types.slint";
 
 export global Wifi {
-    // The network list is followed by a scan row and, when the band is known, a band row.
-    out property <int> scan-row: Wifi.rows.length;
-    out property <int> band-row: Wifi.rows.length + 1;
-    out property <int> count: Wifi.rows.length + (Wifi.band-known ? 2 : 1);
+    // The Wi-Fi page's rows: the connection, Connect, and under the settings caption the band when it is known.
+    out property <int> connection-row: 0;
+    out property <int> connect-row: 1;
+    out property <int> band-row: 2;
+    out property <int> count: Wifi.band-label != "" ? 3 : 2;
+    // Without a connection the first row only says so; focus starts on Connect.
+    out property <int> first-row: Wifi.name == "" ? Wifi.connect-row : Wifi.connection-row;
     // The join-failed page's rows.
     out property <int> retry-row: 0;
     out property <int> stay-row: 1;
+    // The network the remote is on; empty when it is on none.
     in property <string> name;
+    // Its strength, 1 to 4; 0 when the core does not say.
+    in property <int> signal-bars;
+    // The lines of the connection details.
+    in property <[Choice]> details;
     in property <[WifiRow]> rows;
     in property <[Choice]> choices;
-    in property <bool> band-known;
+    // "5 GHz" or "2.4 GHz"; empty when the core does not say.
+    in property <string> band-label;
+    in property <bool> scanning;
     in-out property <WifiRow> target;
     in-out property <JoinState> join-state;
     callback scan();
+    // Look again at the connection, for the details page.
+    callback refresh();
     // Switch the remote's preferred Wi-Fi band between 2.4 and 5 GHz.
     callback band();
     // ssid, ssid-hex, password ("" for an open network)

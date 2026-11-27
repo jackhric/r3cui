@@ -82,8 +82,25 @@ pub(super) const STEPS: &[Step] = &[
     }),
     ("14-wifi", |app, m| {
         m.power_on = true;
+        app.go_to(PageId::Wifi, 0);
+    }),
+    ("14b-wifi-not-connected", |app, m| {
+        m.wifi_ssid.clear();
+        m.wifi_link = None;
+        m.wifi.iter_mut().for_each(|n| n.connected = false);
         app.go_to(PageId::Wifi, 1);
     }),
+    ("14c-wifi-details", |app, m| {
+        let home = Scene::new();
+        (m.wifi_ssid, m.wifi, m.wifi_link) = (home.wifi_ssid.clone(), home.wifi.clone(), home.wifi_link.clone());
+        app.go_to(PageId::WifiDetails, 0);
+    }),
+    ("14d-wifi-connect", |app, _| app.go_to(PageId::WifiConnect, 0)),
+    ("14e-wifi-scanning", |app, m| {
+        m.scanning = true;
+        app.go_to(PageId::WifiConnect, 0);
+    }),
+    ("14f-wifi-idle", |_, m| m.scanning = false),
     ("15-keyboard", |app, _| {
         app.global::<Wifi>().set_target(app.global::<Wifi>().get_rows().row_data(1).unwrap_or_default());
         app.global::<Kb>().invoke_reset();

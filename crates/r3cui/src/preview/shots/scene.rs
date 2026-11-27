@@ -2,9 +2,9 @@
 
 use crate::app::model::{InputEntry, Model};
 use crate::remote::health::{self, Link};
-use crate::remote::wifi::demo_networks;
+use crate::remote::wifi::{demo_networks, LinkInfo};
 use r3cui_sdk::api::{Health, Status};
-use crate::app::demo::data::{self, AUDIO, FILM_LENGTH, FILM_TITLE, INPUTS, KODI, LEVEL_LIMIT, LINKS, RESUME_AT, START_INPUT, START_LEVEL, WIFI_BAND, WIFI_HOME};
+use crate::app::demo::data::{self, AUDIO, FILM_LENGTH, FILM_TITLE, INPUTS, KODI, LEVEL_LIMIT, LINKS, RESUME_AT, START_INPUT, START_LEVEL, WIFI_BAND, WIFI_DNS, WIFI_HOME, WIFI_IP, WIFI_MAC, WIFI_RSSI};
 use std::ops::{Deref, DerefMut};
 
 /// The model a still shows, and the one thing the session derives from drivers that a still sets by hand.
@@ -48,6 +48,7 @@ impl Scene {
             power_on: true,
             wifi_ssid: WIFI_HOME.into(),
             wifi: demo_networks(WIFI_HOME),
+            wifi_link: Some(LinkInfo { rssi: Some(WIFI_RSSI), ip: WIFI_IP.into(), mac: WIFI_MAC.into(), dns: WIFI_DNS.into() }),
             wifi_band: WIFI_BAND.into(),
             ..Default::default()
         };
