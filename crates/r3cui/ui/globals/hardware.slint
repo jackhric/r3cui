@@ -1,11 +1,10 @@
 import { Choice } from "../types.slint";
-import { Prefs } from "prefs.slint";
 
 export global Hardware {
     out property <int> display-row: 0;
     out property <int> sound-row: 1;
     out property <[Choice]> rows: [
-        { label: "Display & Lighting", value: Prefs.auto-brightness ? "Auto" : Prefs.brightness + "%", chevron: true },
-        { label: "Sound & Haptics", value: Prefs.haptics, chevron: true },
+        { label: "Display & Lighting", chevron: true },
+        { label: "Sound & Haptics", chevron: true },
     ];
 }
