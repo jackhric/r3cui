@@ -64,6 +64,8 @@ pub(super) const STEPS: &[Step] = &[
     ("07c-menu-xbox", |_, m| m.input = XBOX.into()),
     ("07d-menu-kodi", |_, m| m.input = KODI.into()),
     ("08-menu-hardware", |app, _| app.go_to(PageId::Hardware, 0)),
+    ("08b-display", |app, _| app.go_to(PageId::Display, 0)),
+    ("08c-sound", |app, _| app.go_to(PageId::Sound, 0)),
     ("09-menu-power", |app, _| {
         app.go_to(PageId::Menu, 0);
         app.global::<Power>().invoke_open();

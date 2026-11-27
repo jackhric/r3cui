@@ -1,0 +1,27 @@
+import { Nav } from "../globals/nav.slint";
+import { Prefs } from "../globals/prefs.slint";
+import { Layout } from "../theme.slint";
+import { PageId } from "../types.slint";
+import { Layer } from "../widgets/layer.slint";
+import { PageBody, Spring } from "../widgets/page-body.slint";
+import { PageHeader } from "../widgets/page-header.slint";
+import { Row } from "../widgets/row.slint";
+
+export component SoundPage inherits Layer {
+    page: PageId.sound;
+
+    PageHeader {
+        title: "Sound & Haptics";
+        back => { Nav.back(); }
+    }
+    PageBody {
+        Row {
+            height: Layout.row-max;
+            bottom-line: true;
+            choice: { label: "Haptics", value: Prefs.haptics };
+            focused: Nav.focus == Prefs.haptics-row;
+            tapped => { Nav.activate(Prefs.haptics-row); }
+        }
+        Spring { }
+    }
+}

@@ -1,14 +1,16 @@
 export global Prefs {
-    // The Hardware page's rows.
+    // The Display & Lighting page's rows.
     out property <int> brightness-row: 0;
     out property <int> auto-row: 1;
     out property <int> screen-off-row: 2;
-    out property <int> haptics-row: 3;
-    out property <int> rows: 4;
+    out property <int> display-rows: 3;
+    // The Sound & Haptics page's.
+    out property <int> haptics-row: 0;
+    out property <int> sound-rows: 1;
     in-out property <int> brightness: 90;
     in-out property <bool> auto-brightness: true;
     in property <string> screen-off-after;
     in property <string> haptics;
-    // The user changed brightness or auto brightness on the Hardware page.
+    // The user changed brightness or auto brightness on the Display & Lighting page.
     callback changed();
 }
