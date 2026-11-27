@@ -40,6 +40,7 @@ import { R3WebPage } from "pages/system/r3-web.slint";
 import { SoundPage } from "pages/sound.slint";
 import { TracksPage } from "pages/tracks.slint";
 import { JoinFailedPage } from "pages/wifi/join-failed.slint";
+import { JoinOverlay } from "overlays/join.slint";
 import { WifiConnectPage } from "pages/wifi/wifi-connect.slint";
 import { WifiDetailsPage } from "pages/wifi/wifi-details.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
@@ -91,7 +92,7 @@ export component AppWindow inherits Window {
     property <float> recede: Nav.page != PageId.home ? 1 : 0;
     animate recede { duration: Motion.recede; easing: Theme.page-easing; }
     // The deepest open overlay: the screen behind recedes by it as the stage does behind a list.
-    property <float> overlay-depth: max(max(max(volume.depth, voice.depth), max(hold.depth, charge.depth)), power.depth);
+    property <float> overlay-depth: max(max(max(volume.depth, voice.depth), max(hold.depth, charge.depth)), max(power.depth, join.depth));
     public function hold-swap() { stage.hold-swap(); }
     public function run-swap() { stage.run-swap(); }
 
@@ -141,21 +142,26 @@ export component AppWindow inherits Window {
                 }
                 return accept;
             }
+            // A join in progress has one thing to offer, and every key but the buttons' own gives it up.
+            if (Wifi.join-state == JoinState.joining) {
+                if (event.text == Key.Return || event.text == Key.Backspace || event.text == Key.Escape || event.text == Key.LeftArrow) {
+                    Nav.cancel-join();
+                }
+                return accept;
+            }
             if (Nav.page == PageId.keyboard) {
-                if (Wifi.join-state != JoinState.joining) {
-                    if (event.text == Key.UpArrow) {
-                        Kb.nav(NavKey.up);
-                    } else if (event.text == Key.DownArrow) {
-                        Kb.nav(NavKey.down);
-                    } else if (event.text == Key.LeftArrow) {
-                        Kb.nav(NavKey.left);
-                    } else if (event.text == Key.RightArrow) {
-                        Kb.nav(NavKey.right);
-                    } else if (event.text == Key.Return) {
-                        Kb.nav(NavKey.ok);
-                    } else if (event.text == Key.Backspace || event.text == Key.Escape) {
-                        Kb.nav(NavKey.back);
-                    }
+                if (event.text == Key.UpArrow) {
+                    Kb.nav(NavKey.up);
+                } else if (event.text == Key.DownArrow) {
+                    Kb.nav(NavKey.down);
+                } else if (event.text == Key.LeftArrow) {
+                    Kb.nav(NavKey.left);
+                } else if (event.text == Key.RightArrow) {
+                    Kb.nav(NavKey.right);
+                } else if (event.text == Key.Return) {
+                    Kb.nav(NavKey.ok);
+                } else if (event.text == Key.Backspace || event.text == Key.Escape) {
+                    Kb.nav(NavKey.back);
                 }
                 return accept;
             }
@@ -300,6 +306,7 @@ export component AppWindow inherits Window {
         volume := VolumeOverlay { }
         voice := VoiceOverlay { }
         power := PowerOverlay { }
+        join := JoinOverlay { }
     }
 
     hold := HoldOverlay { }

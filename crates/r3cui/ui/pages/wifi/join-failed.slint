@@ -1,35 +1,54 @@
 import { Nav } from "../../globals/nav.slint";
 import { Wifi } from "../../globals/wifi.slint";
+import { Icons, Glyph } from "../../marks/icons.slint";
 import { Theme, Layout, Type } from "../../theme.slint";
-import { PageId } from "../../types.slint";
+import { JoinFail, PageId } from "../../types.slint";
 import { Layer } from "../../widgets/layer.slint";
 import { PageBody, Gap, Spring, Inset } from "../../widgets/page-body.slint";
 import { PageHeader } from "../../widgets/page-header.slint";
 import { Pill } from "../../widgets/pill.slint";
 
+// A join that found nothing, heard nothing or could not start. A wrong password never comes here: it goes back to the
+// keyboard.
 export component JoinFailedPage inherits Layer {
     page: PageId.join-failed;
+    property <bool> not-found: Wifi.failure == JoinFail.not-found;
 
     PageHeader {
-        y: 0;
         title: Wifi.target.ssid;
         back => { Nav.back(); }
     }
     PageBody {
-        Spring { }
-        Text {
-            horizontal-alignment: center;
-            text: "Couldn’t join";
-            font-size: Type.display;
-            font-weight: Type.display-weight;
-            color: Theme.text;
+        Gap { size: Layout.gap-xl * 2; }
+        HorizontalLayout {
+            alignment: center;
+            Glyph {
+                size: Layout.status-mark;
+                commands: root.not-found ? Icons.wifi-off : Icons.clock;
+                tint: Theme.t2-muted;
+            }
+        }
+        Gap { size: Layout.gap-l; }
+        Inset {
+            Text {
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                text: (root.not-found ? "Couldn’t find " : "Couldn’t join ") + Wifi.target.ssid;
+                font-size: Type.headline;
+                color: Theme.text;
+            }
         }
         Gap { size: Layout.gap-m; }
-        Text {
-            horizontal-alignment: center;
-            text: "Check the password and try again.";
-            font-size: Type.value;
-            color: Theme.t2;
+        Inset {
+            Text {
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                text: Wifi.failure == JoinFail.not-found ? "It may be out of range or switched off."
+                    : Wifi.failure == JoinFail.timed-out ? "The network didn’t answer in time."
+                    : "The remote couldn’t start joining it.";
+                font-size: Type.value;
+                color: Theme.t2;
+            }
         }
         Spring { }
         Inset {
@@ -39,14 +58,22 @@ export component JoinFailedPage inherits Layer {
                 tapped => { Nav.activate(Wifi.retry-row); }
             }
         }
+        if Wifi.target.secured: Gap { size: Layout.gap-m; }
+        if Wifi.target.secured: Inset {
+            Pill {
+                label: "Edit password";
+                focused: Nav.focus == Wifi.edit-row;
+                tapped => { Nav.activate(Wifi.edit-row); }
+            }
+        }
         Gap { size: Layout.gap-m; }
         Inset {
             Pill {
-                label: Wifi.name == "" ? "Cancel" : "Stay on " + Wifi.name;
-                focused: Nav.focus == Wifi.stay-row;
-                tapped => { Nav.activate(Wifi.stay-row); }
+                label: "Choose another network";
+                focused: Nav.focus == Wifi.other-row;
+                tapped => { Nav.activate(Wifi.other-row); }
             }
         }
-        Spring { }
+        Gap { size: Layout.bottom-inset; }
     }
 }

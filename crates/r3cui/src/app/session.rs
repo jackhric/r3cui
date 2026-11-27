@@ -20,7 +20,7 @@ use crate::input::{slider, Route, VolumeKey};
 use crate::remote::health;
 use crate::remote::system::{load_settings, System};
 use crate::remote::link::Link;
-use crate::remote::wifi::Wifi;
+use crate::remote::wifi::{Outcome, Request, Wifi};
 use crate::view::library::Wall;
 use crate::view::screen::Screen;
 use crate::{Menu, MenuItem, PageId, PowerAction};
@@ -184,6 +184,22 @@ fn live(session: u32) {
 }
 
 impl Session<'_> {
+    /// A join is over: a failed one takes its saved network away. Whether this ended a join in progress.
+    fn end_join(&mut self, link: &Link, weak: &slint::Weak<AppWindow>, outcome: Outcome) -> bool {
+        let Some(attempt) = self.wifi.end_join() else { return false };
+        if outcome != Outcome::Joined {
+            link.forget(&attempt);
+        }
+        finish_join(weak, outcome);
+        true
+    }
+
+    async fn join(&mut self, link: &Link, request: Request, later: &mpsc::UnboundedSender<Later>) {
+        if !link.join(&mut self.wifi, request, later).await {
+            let _ = later.send(Later::Joined(Outcome::Failed));
+        }
+    }
+
     /// Put everything on screen, and tell the UI slot whether it is showing.
     fn show(&mut self, weak: &slint::Weak<AppWindow>) {
         let current = self.front.current();
@@ -523,8 +539,8 @@ pub(crate) async fn serve(
     loop {
         tokio::select! {
             _ = tick.tick() => {
-                if session.wifi.join_timed_out() {
-                    let _ = later_tx.send(Later::JoinDone(false));
+                if session.wifi.join_timed_out(Instant::now()) {
+                    let _ = later_tx.send(Later::Joined(Outcome::TimedOut));
                 }
                 software::run(session.front.software.tick(Instant::now()), &link, &later_tx, weak);
                 session.show(weak);
@@ -586,9 +602,13 @@ pub(crate) async fn serve(
                         let send = volume_gate.due(Instant::now());
                         pace(&mut volume_gate, send, &session.front.host);
                     }
-                    Later::JoinDone(ok) => {
-                        if session.wifi.end_join() {
-                            finish_join(weak, ok);
+                    Later::Joined(outcome) => {
+                        if session.end_join(&link, weak, outcome) && outcome == Outcome::Joined {
+                            refresh_wifi(WIFI_REFRESH_AFTER_JOIN);
+                        }
+                    }
+                    Later::JoinStatus(status) => {
+                        if session.wifi.joined_by(&status) && session.end_join(&link, weak, Outcome::Joined) {
                             refresh_wifi(WIFI_REFRESH_AFTER_JOIN);
                         }
                     }
@@ -616,8 +636,16 @@ pub(crate) async fn serve(
                     }
                     CoreEvent::WifiChange(w) => {
                         let response = session.wifi.on_event(&w);
-                        if let Some(ok) = response.joined {
-                            let _ = later_tx.send(Later::JoinDone(ok));
+                        if let Some(outcome) = response.outcome {
+                            let _ = later_tx.send(Later::Joined(outcome));
+                        }
+                        if response.check {
+                            let (link, tx) = (link.clone(), later_tx.clone());
+                            tokio::spawn(async move {
+                                if let Some(status) = link.wifi_status().await {
+                                    let _ = tx.send(Later::JoinStatus(status));
+                                }
+                            });
                         }
                         if response.refresh {
                             refresh_wifi(Duration::ZERO);
@@ -715,9 +743,15 @@ pub(crate) async fn serve(
                         refresh_wifi(link.settle(WIFI_REFRESH_AFTER_SCAN));
                     }
                     UiAction::WifiRefresh => refresh_wifi(Duration::ZERO),
-                    UiAction::WifiJoin { ssid, hex, password } => {
-                        if !link.join(&mut session.wifi, &ssid, &hex, &password, &later_tx).await {
-                            let _ = later_tx.send(Later::JoinDone(false));
+                    UiAction::WifiJoin { ssid, hex, password } => session.join(&link, Request { ssid, hex, password }, &later_tx).await,
+                    UiAction::WifiRetry => {
+                        if let Some(request) = session.wifi.last.clone() {
+                            session.join(&link, request, &later_tx).await;
+                        }
+                    }
+                    UiAction::WifiCancel => {
+                        if let Some(attempt) = session.wifi.end_join() {
+                            link.forget(&attempt);
                         }
                     }
                     UiAction::Integrations(action) => session.settings(weak, action, &later_tx),

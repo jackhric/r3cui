@@ -20,10 +20,11 @@ use crate::Control;
 use crate::Sys;
 use crate::Tracks;
 use crate::Cfg;
-use crate::Wifi;
+use crate::{Kb, Wifi};
 use crate::view::screen::Screen;
 use crate::PageId;
-use crate::{AppWindow, Choice, Dot, JoinState, Logos, InputRow, NoInputs as NoInputsView, Theme, WifiRow};
+use crate::remote::wifi::Outcome;
+use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, Logos, InputRow, NoInputs as NoInputsView, Theme, WifiRow};
 
 use crate::app::settings;
 use crate::app::model::{Model, NoInputs};
@@ -128,14 +129,28 @@ pub(crate) fn show_settings(weak: &slint::Weak<AppWindow>, page: crate::app::int
         }
     });
 }
-/// Leave the keyboard for the network list, or for the failure page.
-pub(crate) fn finish_join(weak: &slint::Weak<AppWindow>, ok: bool) {
+/// A join has ended: on to the Wi-Fi page if it worked, back to the keyboard for a wrong password, otherwise to the
+/// page that says why.
+pub(crate) fn finish_join(weak: &slint::Weak<AppWindow>, outcome: Outcome) {
     ui(weak, move |app| {
-        if !app.on_page(PageId::Keyboard) {
-            return;
-        }
-        app.global::<Wifi>().set_join_state(if ok { JoinState::Idle } else { JoinState::Failed });
-        app.go_to(if ok { PageId::Wifi } else { PageId::JoinFailed }, app.global::<Wifi>().get_connect_row());
+        let wifi = app.global::<Wifi>();
+        wifi.set_join_state(JoinState::Idle);
+        let failure = match outcome {
+            Outcome::Joined => return app.go_to(PageId::Wifi, wifi.get_connect_row()),
+            Outcome::WrongPassword => {
+                wifi.set_wrong_password(true);
+                app.global::<Kb>().invoke_resume();
+                if !app.on_page(PageId::Keyboard) {
+                    app.go_to(PageId::Keyboard, 0);
+                }
+                return;
+            }
+            Outcome::NotFound => JoinFail::NotFound,
+            Outcome::TimedOut => JoinFail::TimedOut,
+            Outcome::Failed => JoinFail::Failed,
+        };
+        wifi.set_failure(failure);
+        app.go_to(PageId::JoinFailed, wifi.get_retry_row());
     });
 }
 /// Show the volume overlay and hide it again once the keys have been quiet for a moment.

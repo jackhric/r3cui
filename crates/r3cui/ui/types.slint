@@ -210,6 +210,12 @@ export enum Capture {
 export enum JoinState {
     idle,
     joining,
+}
+
+// Why a join ended on the page of its own; a wrong password goes back to the keyboard instead.
+export enum JoinFail {
+    not-found,
+    timed-out,
     failed,
 }
 

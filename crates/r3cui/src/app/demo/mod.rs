@@ -11,7 +11,7 @@ use crate::app::{Later, UiAction};
 use crate::art::{backdrop_pixels, poster_pixels, vibrant};
 use crate::remote::link::Link;
 use crate::remote::system::System;
-use crate::remote::wifi::{demo_networks, Found, LinkInfo, Wifi};
+use crate::remote::wifi::{demo_networks, Found, LinkInfo, Outcome, Wifi};
 use crate::view::set_poster_accent;
 use crate::{AppWindow, Playback, Prefs};
 use crate::app::demo::data::{WIFI_BAND, WIFI_DNS, WIFI_HOME, WIFI_IP, WIFI_MAC, WIFI_RSSI};
@@ -46,8 +46,8 @@ pub(crate) struct Remote(Arc<Mutex<NetState>>, software::Updates);
 struct NetState {
     ssid: String,
     band: String,
-    /// The last network a join was tried on: the first try at a new one fails, so the failure page can be seen, and
-    /// the second works.
+    /// The last network a join was tried on: the first try at a new one fails (a wrong password, or an open network not
+    /// found), so those screens can be seen, and the second works.
     tried: String,
 }
 
@@ -73,16 +73,22 @@ impl Remote {
         net.band.clone()
     }
 
-    pub(crate) fn join(&self, ssid: &str, later: mpsc::UnboundedSender<Later>) {
+    pub(crate) fn join(&self, ssid: &str, open: bool, later: mpsc::UnboundedSender<Later>) {
         let mut net = self.0.lock().unwrap();
-        let ok = net.tried == ssid;
+        let outcome = if net.tried == ssid {
+            Outcome::Joined
+        } else if open {
+            Outcome::NotFound
+        } else {
+            Outcome::WrongPassword
+        };
         net.tried = ssid.to_string();
-        if ok {
+        if outcome == Outcome::Joined {
             net.ssid = ssid.to_string();
         }
         tokio::spawn(async move {
             tokio::time::sleep(JOIN_TIME).await;
-            let _ = later.send(Later::JoinDone(ok));
+            let _ = later.send(Later::Joined(outcome));
         });
     }
 }

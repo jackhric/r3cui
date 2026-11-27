@@ -5,7 +5,7 @@ use super::scene::Scene;
 use crate::preview::steps::open_keyboard;
 use crate::view::screen::Screen;
 use crate::NavKey as N;
-use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinState, Kb, PageId, Picker, Power, Sys, Wifi};
+use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinFail, JoinState, Kb, PageId, Picker, Power, Sys, Wifi};
 use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, START_INPUT, XBOX};
 use slint::{ComponentHandle, Model as _};
 use std::time::Duration;
@@ -123,9 +123,26 @@ pub(super) const STEPS: &[Step] = &[
         open_keyboard(app, InputKind::Password);
         app.global::<Wifi>().set_join_state(JoinState::Joining);
     }),
-    ("17-join-failed", |app, _| {
-        app.global::<Wifi>().set_join_state(JoinState::Failed);
+    ("16b-password-typed", |app, _| {
+        open_keyboard(app, InputKind::Password);
+        for k in TYPING {
+            app.global::<Kb>().invoke_nav(*k);
+        }
+        app.global::<Wifi>().set_join_state(JoinState::Idle);
+    }),
+    ("17-wrong-password", |app, _| {
+        app.global::<Wifi>().set_wrong_password(true);
+        app.global::<Kb>().invoke_resume();
+    }),
+    ("17b-join-not-found", |app, _| {
+        app.global::<Wifi>().set_wrong_password(false);
+        app.global::<Wifi>().set_target(app.global::<Wifi>().get_rows().row_data(2).unwrap_or_default());
+        app.global::<Wifi>().set_failure(JoinFail::NotFound);
         app.go_to(PageId::JoinFailed, 0);
+    }),
+    ("17c-join-timed-out", |app, _| {
+        app.global::<Wifi>().set_target(app.global::<Wifi>().get_rows().row_data(0).unwrap_or_default());
+        app.global::<Wifi>().set_failure(JoinFail::TimedOut);
     }),
     ("19-ha-down", |app, m| {
         app.global::<Wifi>().set_join_state(JoinState::Idle);
