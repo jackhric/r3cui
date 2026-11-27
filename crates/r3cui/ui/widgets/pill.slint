@@ -6,22 +6,27 @@ export component Pill inherits Rectangle {
     in property <bool> focused;
     // An `Icons` path before the label; empty for none.
     in property <string> glyph;
-    // Something that can't be undone, such as uninstalling: red, outlined until focused.
+    in property <length> glyph-size: Layout.glyph;
+    // The glyph over the label, both centred: a tall block such as the power overlay's.
+    in property <bool> stacked;
+    // Something that can't be undone, such as uninstalling: red, outlined until focused, then ringed in red.
     in property <bool> danger;
     callback tapped();
+    property <color> ink: root.danger ? Theme.off : root.focused ? Theme.text : Theme.t2;
     x: Layout.margin;
     width: Layout.content-w;
     height: Layout.row-compact;
     border-radius: Layout.card-radius;
     background: Theme.raised;
     border-width: root.focused ? Layout.focus-ring : root.danger ? Layout.hairline : 0px;
-    border-color: root.focused ? Theme.accent : Theme.off;
-    HorizontalLayout {
+    border-color: root.danger ? Theme.off : Theme.accent;
+    if !root.stacked: HorizontalLayout {
         alignment: center;
         spacing: Layout.gap-s;
         if root.glyph != "": VerticalLayout {
             alignment: center;
             Glyph {
+                size: root.glyph-size;
                 commands: root.glyph;
                 tint: root.danger ? Theme.off : Theme.t2;
             }
@@ -29,8 +34,27 @@ export component Pill inherits Rectangle {
         Text {
             text: root.label;
             font-size: Type.label-compact;
-            color: root.danger ? Theme.off : root.focused ? Theme.text : Theme.t2;
+            color: root.ink;
             vertical-alignment: center;
+        }
+    }
+    if root.stacked: VerticalLayout {
+        alignment: center;
+        spacing: Layout.gap-m;
+        if root.glyph != "": HorizontalLayout {
+            alignment: center;
+            Glyph {
+                size: root.glyph-size;
+                commands: root.glyph;
+                tint: root.ink;
+            }
+        }
+        Text {
+            horizontal-alignment: center;
+            text: root.label;
+            font-size: Type.label;
+            font-weight: root.focused ? Type.label-focused-weight : Type.label-weight;
+            color: root.ink;
         }
     }
     TouchArea {
