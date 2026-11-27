@@ -47,13 +47,12 @@ pub(crate) fn page_name(page: PageId) -> &'static str {
         PageId::FwUpdate => "fw-update",
         PageId::FwInstalling => "fw-installing",
         PageId::WebConfig => "web-config",
-        PageId::RemoteControl => "remote-control",
-        PageId::R3Web => "r3-web",
+        PageId::Configurator => "configurator",
         PageId::Onboarding => "onboarding",
     }
 }
 
-const PAGES: [PageId; 26] = [
+const PAGES: [PageId; 25] = [
     PageId::Home,
     PageId::Inputs,
     PageId::Menu,
@@ -77,8 +76,7 @@ const PAGES: [PageId; 26] = [
     PageId::FwUpdate,
     PageId::FwInstalling,
     PageId::WebConfig,
-    PageId::RemoteControl,
-    PageId::R3Web,
+    PageId::Configurator,
     PageId::Onboarding,
 ];
 

@@ -7,6 +7,7 @@ mod app;
 mod art;
 mod coreapi;
 mod hardware;
+mod configurator;
 mod host;
 mod input;
 #[cfg(feature = "preview")]
@@ -396,18 +397,12 @@ fn main() -> anyhow::Result<()> {
     let _aurora = crate::view::voice::animate_aurora(&app);
     let _sample_aurora = crate::view::voice::animate_sample_aurora(&app);
     crate::view::voice::bench_aurora();
-    let remote = remote_control::start(app.as_weak(), act_tx.clone());
-    app.global::<RemoteControl>().on_toggle({
-        let remote = remote.clone();
-        move || remote.toggle()
+    let configurator = configurator::start(app.as_weak(), act_tx.clone());
+    app.global::<Configurator>().on_toggle({
+        let configurator = configurator.clone();
+        move || configurator.toggle()
     });
-    app.global::<RemoteControl>().on_new_key(move || remote.new_key());
-    let web = webconfig::start(app.as_weak(), act_tx.clone());
-    app.global::<R3Web>().on_new_pin({
-        let web = web.clone();
-        move || web.new_pin()
-    });
-    app.global::<R3Web>().on_turn_off(move || web.off());
+    app.global::<Configurator>().on_new_key(move || configurator.new_key());
     #[cfg(feature = "preview")]
     let _recording = match record {
         Some(out) => {

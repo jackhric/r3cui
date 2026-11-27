@@ -1,4 +1,4 @@
-//! What the web configurator shows and changes (`docs/web-configurator.md`): every integration's form laid out from its
+//! What the web configurator shows and changes (`docs/configurator.md`): every integration's form laid out from its
 //! `Spec`, global control and the inputs, as JSON; and the changes a browser asks for, as a new `Modules`. Pure: the
 //! session answers the server with these.
 

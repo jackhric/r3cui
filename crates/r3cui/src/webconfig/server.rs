@@ -1,23 +1,22 @@
 //! The listener: plain HTTP/1.1, one request per connection. The page and its fonts, then a JSON API behind a sign-in
-//! with the PIN. What the API changes, the session does (`app::webconfig`); this only carries it there and back.
+//! with the configurator's key. What the API changes, the session does (`app::webconfig`); this only carries it there and back.
 
-use super::{IDLE, PORT};
 use crate::app::webconfig::{Answer, Call, InputPatch, RoleName};
 use crate::app::UiAction;
-use crate::remote_control::server::local;
+use crate::configurator::{cleared, local, locked, missed, same_key};
 use r3cui_sdk::api::{PairError, Pairer, TargetKind};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, oneshot, watch, Mutex};
 
 const PAGE: &str = include_str!("page.html");
-/// Shaping the voice warm-up live on the remote: a tool for tuning, behind the same PIN.
+/// Shaping the voice warm-up live on the remote: a tool for tuning, behind the same key.
 const TUNE_PAGE: &str = include_str!("tune.html");
 const FONTS: [(&str, &[u8]); 3] = [
     ("/fonts/Inter-400.ttf", include_bytes!("../../ui/assets/fonts/Inter-400.ttf")),
@@ -29,33 +28,28 @@ const MAX_BODY: usize = 64 << 10;
 const READ_WITHIN: Duration = Duration::from_secs(10);
 /// Asking a driver for its targets or to start pairing goes out to the device.
 const DEVICE_WITHIN: Duration = Duration::from_secs(30);
-const MISSES_ALLOWED: u32 = 5;
-const LOCKOUT: Duration = Duration::from_secs(60);
 const TOKEN_BYTES: usize = 16;
 
-/// Everything one PIN's sitting knows: who signed in, pairings under way, when it was last used.
+/// Everything one key's sitting knows: who signed in, and pairings under way. A new key starts a new sitting.
 struct Sitting {
-    pin: String,
+    key: String,
     tokens: HashSet<String>,
     pairings: HashMap<String, Box<dyn Pairer>>,
-    misses: u32,
-    locked_until: Option<Instant>,
-    used: Instant,
 }
 
 type Shared = Arc<Mutex<Sitting>>;
 
-/// Listens while there is a PIN, stops while there is none, and switches off when unused for `IDLE`.
-pub(super) async fn run(mut listen: watch::Receiver<Option<String>>, actions: mpsc::UnboundedSender<UiAction>) {
+/// Listens while there is a key, stops while there is none.
+pub(crate) async fn run(mut listen: watch::Receiver<Option<String>>, port: u16, actions: mpsc::UnboundedSender<UiAction>) {
     loop {
-        let pin = listen.borrow_and_update().clone();
-        let Some(pin) = pin else {
+        let key = listen.borrow_and_update().clone();
+        let Some(key) = key else {
             if listen.changed().await.is_err() {
                 return;
             }
             continue;
         };
-        let addr = SocketAddr::from(([0, 0, 0, 0], PORT));
+        let addr = SocketAddr::from(([0, 0, 0, 0], port));
         let listener = match TcpListener::bind(addr).await {
             Ok(l) => l,
             Err(e) => {
@@ -67,8 +61,7 @@ pub(super) async fn run(mut listen: watch::Receiver<Option<String>>, actions: mp
             }
         };
         tracing::info!("web configurator: listening on {addr}");
-        let sitting: Shared = Arc::new(Mutex::new(Sitting { pin, tokens: HashSet::new(), pairings: HashMap::new(), misses: 0, locked_until: None, used: Instant::now() }));
-        let mut idle = tokio::time::interval(Duration::from_secs(60));
+        let sitting: Shared = Arc::new(Mutex::new(Sitting { key, tokens: HashSet::new(), pairings: HashMap::new() }));
         loop {
             tokio::select! {
                 changed = listen.changed() => {
@@ -77,12 +70,6 @@ pub(super) async fn run(mut listen: watch::Receiver<Option<String>>, actions: mp
                     }
                     tracing::info!("web configurator: stopped listening");
                     break;
-                }
-                _ = idle.tick() => {
-                    if sitting.lock().await.used.elapsed() >= IDLE {
-                        tracing::info!("web configurator: unused for {}min, switching off", IDLE.as_secs() / 60);
-                        let _ = actions.send(UiAction::WebOff);
-                    }
                 }
                 accepted = listener.accept() => {
                     let Ok((stream, peer)) = accepted else { continue };
@@ -207,11 +194,10 @@ async fn route(r: Request, sitting: &Shared, actions: &mpsc::UnboundedSender<UiA
         return login(&r.body, sitting).await;
     }
     {
-        let mut s = sitting.lock().await;
+        let s = sitting.lock().await;
         if !r.token.as_ref().is_some_and(|t| s.tokens.contains(t)) {
-            return Response::error(401, "Sign in with the PIN shown on the remote");
+            return Response::error(401, "Sign in with the key shown on the remote");
         }
-        s.used = Instant::now();
     }
     let segments: Vec<&str> = r.path.trim_start_matches("/api/").split('/').collect();
     let body = || serde_json::from_slice::<Value>(&r.body).unwrap_or(Value::Null);
@@ -256,26 +242,22 @@ async fn route(r: Request, sitting: &Shared, actions: &mpsc::UnboundedSender<UiA
 }
 
 async fn login(body: &[u8], sitting: &Shared) -> Response {
-    let pin = serde_json::from_slice::<Value>(body).ok().and_then(|v| v["pin"].as_str().map(str::to_string)).unwrap_or_default();
+    let typed = serde_json::from_slice::<Value>(body).ok().and_then(|v| v["key"].as_str().map(str::to_string)).unwrap_or_default();
     let mut s = sitting.lock().await;
-    if s.locked_until.is_some_and(|until| Instant::now() < until) {
-        return Response::error(429, "Too many wrong PINs. Wait a minute, then try again.");
+    if locked() {
+        return Response::error(429, "Too many wrong keys. Wait a minute, then try again.");
     }
-    if pin != s.pin {
-        s.misses += 1;
-        if s.misses >= MISSES_ALLOWED {
-            (s.misses, s.locked_until) = (0, Some(Instant::now() + LOCKOUT));
-        }
-        return Response::error(401, "That PIN is not the one on the remote");
+    if !same_key(&typed, &s.key) {
+        missed();
+        return Response::error(401, "That key is not the one on the remote");
     }
-    s.misses = 0;
+    cleared();
     let mut bytes = [0u8; TOKEN_BYTES];
     if getrandom::getrandom(&mut bytes).is_err() {
         return Response::error(500, "No randomness for a sign-in");
     }
     let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
     s.tokens.insert(token.clone());
-    s.used = Instant::now();
     Response::json(200, &json!({ "token": token }))
 }
 
@@ -379,6 +361,20 @@ fn decode(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn sitting() -> Shared {
+        Arc::new(Mutex::new(Sitting { key: "ABCDE-FGHJK".into(), tokens: HashSet::new(), pairings: HashMap::new() }))
+    }
+
+    #[tokio::test]
+    async fn the_key_signs_in_however_it_is_typed() {
+        for typed in ["ABCDE-FGHJK", "abcde-fghjk", " abcde fghjk ", "ABCDEFGHJK"] {
+            let s = sitting();
+            let r = login(json!({ "key": typed }).to_string().as_bytes(), &s).await;
+            assert_eq!(r.status, 200, "{typed:?}");
+            assert_eq!(s.lock().await.tokens.len(), 1);
+        }
+    }
 
     #[test]
     fn escapes_are_decoded() {

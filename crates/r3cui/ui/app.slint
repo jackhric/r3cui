@@ -36,9 +36,8 @@ import { R3InstallingPage } from "pages/system/r3-installing.slint";
 import { R3UpdatePage } from "pages/system/r3-update.slint";
 import { SystemPage } from "pages/system/system.slint";
 import { UninstallPage } from "pages/system/uninstall.slint";
-import { RemoteControlPage } from "pages/system/remote-control.slint";
+import { ConfiguratorPage } from "pages/system/configurator.slint";
 import { WebConfigPage } from "pages/system/web-config.slint";
-import { R3WebPage } from "pages/system/r3-web.slint";
 import { SoundPage } from "pages/sound.slint";
 import { TracksPage } from "pages/tracks.slint";
 import { JoinFailedPage } from "pages/wifi/join-failed.slint";
@@ -60,7 +59,6 @@ export { Logos } from "marks/logos.slint";
 export { Codecs } from "marks/codecs.slint";
 export { KeyChars } from "globals/keys.slint";
 export { Cfg } from "globals/cfg.slint";
-export { R3Web } from "globals/r3-web.slint";
 export { Control } from "globals/control.slint";
 export { Fx } from "globals/fx.slint";
 export { Health } from "globals/health.slint";
@@ -77,7 +75,7 @@ export { Prefs } from "globals/prefs.slint";
 export { Software } from "globals/software.slint";
 export { Sys } from "globals/sys.slint";
 export { Tracks } from "globals/tracks.slint";
-export { RemoteControl } from "globals/remote-control.slint";
+export { Configurator } from "globals/configurator.slint";
 export { Voice } from "globals/voice.slint";
 export { Wifi } from "globals/wifi.slint";
 
@@ -300,8 +298,7 @@ export component AppWindow inherits Window {
                 FwUpdatePage { }
                 FwInstallingPage { }
                 WebConfigPage { }
-                RemoteControlPage { }
-                R3WebPage { }
+                ConfiguratorPage { }
                 LabPage { }
                 JoinFailedPage { }
                 TracksPage { }

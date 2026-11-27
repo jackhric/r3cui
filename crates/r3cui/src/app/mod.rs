@@ -63,8 +63,6 @@ pub(crate) enum UiAction {
     Software(software::Action),
     /// A browser's request to the web configurator, answered on `reply`.
     Web(webconfig::Call, tokio::sync::oneshot::Sender<webconfig::Answer>),
-    /// The web configurator went unused: switch it off.
-    WebOff,
 }
 #[derive(Debug)]
 pub(crate) enum Settings {

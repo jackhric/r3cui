@@ -6,7 +6,7 @@ use crate::input::slider::Gesture;
 use crate::input::{keys, Button};
 use crate::view::screen::page_by_name;
 use crate::view::screen::Screen as _;
-use crate::{AppWindow, Control, Nav, RemoteControl, Sys, Voice};
+use crate::{AppWindow, Control, Nav, Configurator, Sys, Voice};
 use image::ImageEncoder;
 use r3ctl::{HardKey, KeyAction, Point, Reply, Request, State};
 use slint::platform::{PointerEventButton, WindowEvent};
@@ -28,7 +28,7 @@ static ATTACHED: AtomicI32 = AtomicI32::new(0);
 /// A client came or went: the remote shows while anyone is in.
 pub(super) fn attached(weak: &slint::Weak<crate::AppWindow>, change: i32) {
     let now = ATTACHED.fetch_add(change, Ordering::SeqCst) + change;
-    let _ = weak.upgrade_in_event_loop(move |app| app.global::<RemoteControl>().set_watched(now > 0));
+    let _ = weak.upgrade_in_event_loop(move |app| app.global::<Configurator>().set_watched(now > 0));
 }
 
 fn key_text(key: HardKey) -> SharedString {

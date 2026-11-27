@@ -2,6 +2,7 @@
 //! backlight), the drivers for everything else, and the event loop that joins them to the screen. The frontend
 //! talks to the host's ports and inputs; it never names a driver.
 
+use crate::Configurator;
 use crate::Playback;
 use crate::Cfg;
 use slint::ComponentHandle;
@@ -364,12 +365,10 @@ impl Session<'_> {
                 }
             },
             Effect::Leave => ui(weak, |app| app.go_to(PageId::Menu, app.global::<Menu>().invoke_row(MenuItem::Integrations))),
-            Effect::OpenWeb => {
-                if let Some(web) = crate::webconfig::handle() {
-                    web.open();
-                }
-                ui(weak, |app| app.go_to(PageId::R3Web, 0));
-            }
+            Effect::OpenConfigurator => ui(weak, |app| {
+                app.global::<Configurator>().set_from_integrations(true);
+                app.go_to(PageId::Configurator, 0);
+            }),
         }
     }
 
@@ -781,11 +780,6 @@ pub(crate) async fn serve(
                     UiAction::Software(action) => software::run(front.software.act(action, Instant::now()), &link, &later_tx, weak),
                     UiAction::Web(call, reply) => {
                         let _ = reply.send(front.web(call));
-                    }
-                    UiAction::WebOff => {
-                        if let Some(web) = crate::webconfig::handle() {
-                            web.off();
-                        }
                     }
                     #[cfg(feature = "demo")]
                     UiAction::DemoKey(key) => crate::app::demo::toggle(key, &mut session.system, &mut session.links_down),

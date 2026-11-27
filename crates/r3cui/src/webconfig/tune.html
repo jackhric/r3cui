@@ -68,8 +68,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     <h1>Warm-up curve</h1>
     <p class="lede">Live on this remote: every change applies at once, so hold the voice key to feel it. The aurora's spread and climb and the background's zoom, blur and dim all follow this curve over the 800 ms the microphone takes to come on. Changes last until r3cui restarts; paste the line below into the code to keep one.</p>
     <div class="signin" id="signin" hidden>
-      <label for="pin">PIN shown under Settings → Integrations → Set up from a computer</label>
-      <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
+      <label for="key">Key shown under Settings → System → Configurator</label>
+      <input id="key" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button id="go">Sign in</button>
     </div>
     <p class="status" id="status" role="status">Connecting to the remote…</p>
@@ -153,7 +153,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     if (isFinite(su)) SPREAD_UNTIL = su; if (isFinite(cf)) CLIMB_FROM = cf; sync(false);
   });
 
-  // The remote: sign in with the PIN, read what it runs, and send every change.
+  // The remote: sign in with the key, read what it runs, and send every change.
   const TOKEN_KEY = "r3cui-tune-token";
   let token = null, loading = true, timer = 0;
   try { token = sessionStorage.getItem(TOKEN_KEY); } catch {}
@@ -161,7 +161,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   const api = (method, path, body) => fetch(path, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: body && JSON.stringify(body) });
   async function load() {
     const r = await api("GET", "/api/tune").catch(() => null);
-    if (!r) return status("The remote isn't answering. Is the web configurator still on?", "bad");
+    if (!r) return status("The remote isn't answering. Is the configurator still on?", "bad");
     if (r.status === 401) { $("signin").hidden = false; return status("Sign in to tune this remote."); }
     const t = await r.json();
     $("signin").hidden = true;
@@ -180,12 +180,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     }, 150);
   }
   $("go").addEventListener("click", async () => {
-    const r = await api("POST", "/api/login", { pin: $("pin").value }).catch(() => null);
+    const r = await api("POST", "/api/login", { key: $("key").value }).catch(() => null);
     if (!r || !r.ok) return status(r ? (await r.json()).error : "The remote isn't answering.", "bad");
     token = (await r.json()).token; try { sessionStorage.setItem(TOKEN_KEY, token); } catch {}
     load();
   });
-  $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+  $("key").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
   PRESETS.forEach(p => {
     const b = document.createElement("button"); b.textContent = p.name;
     b.addEventListener("click", () => { c = p.c.slice(); sync(false); });

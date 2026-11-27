@@ -6,7 +6,7 @@
 //!     r3ctl screenshot [-o shot.png]
 //!
 //! `R3CTL_HOST` is the remote (`ip` or `ip:port`, default 127.0.0.1 for the desktop demo), `R3CTL_KEY` the access key
-//! shown in Settings → System → Remote control.
+//! shown in Settings → System → Configurator.
 
 use anyhow::{anyhow, bail, Context};
 use futures_util::{SinkExt, StreamExt};

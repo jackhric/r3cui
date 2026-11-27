@@ -1,5 +1,5 @@
 import { Nav } from "../../globals/nav.slint";
-import { RemoteControl } from "../../globals/remote-control.slint";
+import { Configurator } from "../../globals/configurator.slint";
 import { Theme, Layout, Type } from "../../theme.slint";
 import { PageId } from "../../types.slint";
 import { Caption } from "../../widgets/caption.slint";
@@ -8,46 +8,60 @@ import { PageBody, Gap, Spring } from "../../widgets/page-body.slint";
 import { PageHeader } from "../../widgets/page-header.slint";
 import { Row } from "../../widgets/row.slint";
 
-// Watch and drive the remote from the local network: the switch, and the key a client needs.
-export component RemoteControlPage inherits Layer {
-    page: PageId.remote-control;
+// Set up integrations and control the remote from a computer: the switch, and the key both the web page and r3ctl need.
+export component ConfiguratorPage inherits Layer {
+    page: PageId.configurator;
 
     PageHeader {
-        title: "Remote control";
+        title: "Configurator";
+        r3-mark: true;
         back => { Nav.back(); }
     }
     PageBody {
         Gap { size: Layout.gap-l; }
-        if RemoteControl.on: Caption {
+        if !Configurator.on: Text {
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            text: "Set up integrations and control this remote from a computer on the same Wi-Fi.";
+            font-size: Type.body;
+            color: Theme.text-dim;
+        }
+        if Configurator.on: Caption {
             horizontal-alignment: center;
             text: "Key";
         }
-        if RemoteControl.on: Text {
+        if Configurator.on: Text {
             horizontal-alignment: center;
-            text: RemoteControl.key;
+            text: Configurator.key;
             font-size: Type.headline;
             letter-spacing: Type.code-spacing;
             color: Theme.text;
         }
-        if RemoteControl.on: Gap { size: Layout.gap-l; }
-        if RemoteControl.on: HorizontalLayout {
+        if Configurator.on: Gap { size: Layout.gap-l; }
+        if Configurator.on: HorizontalLayout {
             alignment: center;
             Image {
                 width: self.source.width * 1px;
                 height: self.source.height * 1px;
-                source: RemoteControl.qr;
+                source: Configurator.qr;
                 image-rendering: pixelated;
             }
         }
-        if RemoteControl.on: Gap { size: Layout.gap-m; }
-        Text {
+        if Configurator.on: Gap { size: Layout.gap-m; }
+        if Configurator.on: Text {
             horizontal-alignment: center;
-            wrap: word-wrap;
-            text: RemoteControl.on ? RemoteControl.address : "Off. Turn it on to watch and drive this remote from a computer on the same Wi-Fi.";
+            text: Configurator.address;
             font-size: Type.body;
             color: Theme.text-dim;
         }
-        if RemoteControl.watched: Text {
+        if Configurator.on: Gap { size: Layout.gap-s; }
+        if Configurator.on: Text {
+            horizontal-alignment: center;
+            text: "r3ctl " + Configurator.shell-address;
+            font-size: Type.small;
+            color: Theme.t3;
+        }
+        if Configurator.watched: Text {
             horizontal-alignment: center;
             text: "Someone is connected";
             font-size: Type.small;
@@ -57,11 +71,11 @@ export component RemoteControlPage inherits Layer {
         Row {
             top-line: true;
             bottom-line: true;
-            choice: { label: RemoteControl.on ? "Turn off" : "Turn on" };
+            choice: { label: Configurator.on ? "Turn off" : "Turn on" };
             focused: Nav.focus == 0;
             tapped => { Nav.activate(0); }
         }
-        if RemoteControl.on: Row {
+        if Configurator.on: Row {
             bottom-line: true;
             choice: { label: "New key" };
             focused: Nav.focus == 1;

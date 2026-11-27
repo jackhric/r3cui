@@ -119,7 +119,7 @@ cargo run -p r3cui -- --demo --steps scripts/tour.steps --out <dir>
 (the input list).
 `scripts/system.steps` walks the System pages in the demo (Menu, System, Update r3cui and its install, Firmware and its install,
 Web configurator, Uninstall mid-hold); it also films with `--record <file.mp4> --frame <remote photo> --script steps:scripts/system.steps`.
-The demo's firmware 2.8.4 → 2.9.0 and r3cui 0.1.0 → 0.2.0 updates, their made-up installs and the web configurator's PINs are in
+The demo's firmware 2.8.4 → 2.9.0 and r3cui 0.1.0 → 0.2.0 updates, their made-up installs and Unfolded Circle's web configurator PINs are in
 `crates/r3cui/src/app/demo/data.rs`; the demo never touches the network or the REST API. Outside the demo, `UC_RELEASES_URL` points
 the r3cui update check at a stand-in for GitHub's `releases/latest`.
 
