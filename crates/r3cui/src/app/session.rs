@@ -719,6 +719,17 @@ pub(crate) async fn serve(
                     }
                     UiAction::Wake => link.wake(),
                     UiAction::VoiceDismiss => session.voice.dismiss(session.front.host.voice().as_ref()),
+                    UiAction::Slider(gesture) if crate::app::onboarding::strip_goes(crate::app::onboarding::on_screen(), &gesture) == crate::app::onboarding::Strip::Tour => {
+                        let weak = weak.clone();
+                        let _ = slint::invoke_from_event_loop(move || {
+                            if let Some(app) = weak.upgrade() {
+                                match gesture {
+                                    slider::Gesture::Steps(n) => app.global::<crate::Onboard>().invoke_slide(n),
+                                    slider::Gesture::DoubleTap => app.global::<crate::Onboard>().invoke_toggle_mute(),
+                                }
+                            }
+                        });
+                    }
                     UiAction::Slider(slider::Gesture::Steps(n)) => {
                         let g = front.global.view(&front.host);
                         let v = slide(g.volume, n, g.volume_max);

@@ -1,0 +1,77 @@
+import { Onboard } from "../../globals/onboard.slint";
+import { Icons, Glyph } from "../../marks/icons.slint";
+import { Layout, Theme, Type } from "../../theme.slint";
+import { MiniView, OnboardKey } from "../../types.slint";
+import { MiniScreen } from "../../widgets/mini-screen.slint";
+import { Pill } from "../../widgets/pill.slint";
+import { RemoteArt } from "../../widgets/remote-art.slint";
+
+// Your keys: the Remote, drawn, with the app's screen in it. Hold the real keys (or the drawn ones) and it happens on
+// that screen: a scene for each of Menu, Home, volume, power and voice.
+export component Keys inherits Rectangle {
+    property <length> remote-w: Layout.screen-w * 0.4;
+    property <OnboardKey> target: Onboard.scene == 0 ? OnboardKey.menu : Onboard.scene == 1 ? OnboardKey.home
+        : Onboard.scene == 2 ? OnboardKey.volume-up : Onboard.scene == 3 ? OnboardKey.power : OnboardKey.voice;
+    property <bool> done: Onboard.scene-done(Onboard.scene);
+
+    RemoteArt {
+        x: Layout.margin;
+        y: Layout.navbar-h;
+        wide: root.remote-w;
+        interactive: true;
+        pressed-key: Onboard.held;
+        target-key: root.done ? OnboardKey.none : root.target;
+        down(k) => {
+            Onboard.touched = true;
+            Onboard.press(k);
+        }
+        up(k) => { Onboard.release(k); }
+        slide(n) => { Onboard.slide(n); }
+        mute() => {
+            Onboard.touched = true;
+            Onboard.toggle-mute();
+        }
+        MiniScreen { }
+    }
+
+    VerticalLayout {
+        alignment: start;
+        x: Layout.margin + root.remote-w + Layout.gap-m;
+        y: Layout.navbar-h;
+        width: Layout.screen-w - self.x - Layout.margin;
+        height: Layout.screen-h - self.y - Layout.row-compact - Layout.bottom-inset - Layout.gap-m;
+        spacing: Layout.gap-s;
+        Text {
+            text: "Your keys";
+            font-size: Type.caption;
+            color: Theme.t2;
+        }
+        Text {
+            wrap: word-wrap;
+            text: Onboard.scene == 0 ? "Hold Menu" : Onboard.scene == 1 ? "Hold Home" : Onboard.scene == 2 ? "Press + or -" : Onboard.scene == 3 ? "Hold Power" : "Hold Voice and talk";
+            font-size: Type.label-compact;
+            font-weight: 500;
+            color: Theme.text;
+        }
+        Text {
+            wrap: word-wrap;
+            text: Onboard.hint != "" ? Onboard.hint
+                : Onboard.scene == 0 ? "Half a second opens r3cui's menu."
+                : Onboard.scene == 1 ? (Onboard.mini == MiniView.inputs ? "Now tap a row, or move and press OK." : "Half a second opens your inputs.")
+                : Onboard.scene == 2 ? "Or slide along the touch strip. Double-tap it to mute."
+                : Onboard.scene == 3 ? "Hold until the ring is full. Hold again to turn on."
+                : "Let go when you are done. A simulation: nothing is recorded.";
+            font-size: Type.small;
+            color: Onboard.hint != "" ? Theme.text : Theme.t2;
+        }
+        Rectangle { vertical-stretch: 1; }
+        for name[i] in ["Menu", "Home", "Volume", "Power", "Voice"]: Pill {
+            x: 0;
+            width: parent.width;
+            label: name;
+            glyph: Onboard.scene-done(i) ? Icons.check : "";
+            focused: i == Onboard.scene;
+            tapped => { Onboard.set-scene(i); }
+        }
+    }
+}

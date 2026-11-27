@@ -17,6 +17,8 @@ import { Sys } from "globals/sys.slint";
 import { Wifi } from "globals/wifi.slint";
 import { ChargeCard } from "overlays/charge-card.slint";
 import { HoldOverlay } from "overlays/hold.slint";
+import { OnboardingPage } from "pages/onboarding.slint";
+import { Onboard } from "globals/onboard.slint";
 import { NavBar } from "overlays/navbar.slint";
 import { PowerOverlay } from "overlays/power.slint";
 import { VoiceOverlay } from "overlays/voice.slint";
@@ -48,7 +50,7 @@ import { WifiNetworkPage } from "pages/wifi/wifi-network.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
 import { Stage } from "stage/stage.slint";
 import { Theme, Layout, Motion } from "theme.slint";
-import { Capture, Haptic, HomeView, JoinState, NavKey, PageId } from "types.slint";
+import { Capture, Haptic, HomeView, JoinState, NavKey, OnboardKey, PageId } from "types.slint";
 
 // What Rust reaches: the types and every global.
 export * from "types.slint";
@@ -67,6 +69,7 @@ export { Lab } from "globals/lab.slint";
 export { Lib } from "globals/lib.slint";
 export { Menu } from "globals/menu.slint";
 export { Nav } from "globals/nav.slint";
+export { Onboard } from "globals/onboard.slint";
 export { Playback } from "globals/playback.slint";
 export { Power } from "globals/power.slint";
 export { Prefs } from "globals/prefs.slint";
@@ -112,6 +115,15 @@ export component AppWindow inherits Window {
             if (Sys.resting || Sys.charge-card) {
                 Sys.resting = false;
                 Sys.charge-card = false;
+                return accept;
+            }
+            // The first-run tour owns every key while it is up: nothing here acts for real.
+            if (Onboard.active) {
+                Onboard.key(event.text, event.repeat, true,
+                    event.text == Key.UpArrow ? OnboardKey.up : event.text == Key.DownArrow ? OnboardKey.down
+                    : event.text == Key.LeftArrow ? OnboardKey.left : event.text == Key.RightArrow ? OnboardKey.right
+                    : event.text == Key.Return ? OnboardKey.ok : event.text == Key.Escape || event.text == Key.Backspace ? OnboardKey.back
+                    : OnboardKey.none);
                 return accept;
             }
             // While software installs, the remote has no buttons.
@@ -221,6 +233,10 @@ export component AppWindow inherits Window {
         }
 
         key-released(event) => {
+            if (Onboard.active) {
+                Onboard.key(event.text, false, false, OnboardKey.none);
+                return accept;
+            }
             if (event.text == Key.Return) {
                 uninstall.release();
             }
@@ -288,6 +304,7 @@ export component AppWindow inherits Window {
                 LabPage { }
                 JoinFailedPage { }
                 TracksPage { }
+                OnboardingPage { }
             }
 
             Image {
@@ -320,7 +337,7 @@ export component AppWindow inherits Window {
 
     // The navbar belongs to no layer: it stays put through every transition, fading only with
     // sleep, and is kept out of the snapshots so no blurred copy of it shows behind it.
-    NavBar { reveal: root.reveal; }
+    NavBar { reveal: Onboard.active ? 0 : root.reveal; }
 
     if !Sys.awake: TouchArea { mouse-cursor: Theme.cursor; }
     // The first touch after resting only wakes the screen.

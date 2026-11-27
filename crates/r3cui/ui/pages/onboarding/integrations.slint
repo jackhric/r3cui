@@ -1,0 +1,135 @@
+import { Onboard } from "../../globals/onboard.slint";
+import { Logo } from "../../marks/icons.slint";
+import { UcMark } from "../../marks/brand.slint";
+import { Layout, Motion, Theme, Type } from "../../theme.slint";
+
+// One mark of an integration, floating up the screen and round again; `phase` says where it starts in the trip.
+component Floater inherits Rectangle {
+    in property <string> icon;
+    in property <float> phase;
+    in property <length> across;
+    in property <length> size;
+    property <float> trip: mod(animation-tick() / Motion.float-trip + root.phase, 1.0);
+    x: root.across;
+    y: Layout.screen-h + root.size - root.trip * (Layout.screen-h + 2 * root.size);
+    width: root.size;
+    height: root.size;
+    opacity: 0.22 * min(1, min(root.trip * 8, (1 - root.trip) * 8));
+    Logo {
+        size: root.size;
+        commands: root.icon;
+        tint: Theme.t2;
+    }
+}
+
+// One integration as a chip in a two-column grid: its mark and its name.
+component Chip inherits Rectangle {
+    in property <string> icon;
+    in property <string> name;
+    in property <bool> uc-mark;
+    in property <int> slot;
+    in property <length> top;
+    x: Layout.margin + mod(root.slot, 2) * (Layout.content-w + Layout.gap-m) / 2;
+    y: root.top + floor(root.slot / 2) * (Layout.row-compact + Layout.gap-s);
+    width: (Layout.content-w - Layout.gap-m) / 2;
+    height: Layout.row-compact;
+    border-radius: Layout.card-radius;
+    background: Theme.raised;
+    if !root.uc-mark: Logo {
+        x: Layout.gap-m;
+        y: (parent.height - self.height) / 2;
+        size: Layout.glyph;
+        commands: root.icon;
+        tint: Theme.text;
+    }
+    if root.uc-mark: UcMark {
+        x: Layout.gap-m;
+        y: (parent.height - self.height) / 2;
+        wide: Layout.glyph;
+    }
+    Text {
+        x: Layout.gap-m * 2 + Layout.glyph;
+        width: parent.width - self.x - Layout.gap-s;
+        text: root.name;
+        font-size: Type.small;
+        font-weight: 500;
+        color: Theme.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// Integrations: r3cui has its own. Every one the build carries floats up behind the words, forever.
+export component Integrations inherits Rectangle {
+    property <int> count: Onboard.marks.length;
+    property <length> chips-top: Layout.screen-h * 0.5;
+    property <int> floaters: 14;
+    if root.count > 0: Rectangle {
+        for n in root.floaters: Floater {
+            icon: Onboard.marks[mod(n, root.count)].icon;
+            phase: n / root.floaters;
+            across: mod(n * 7, 11) / 11 * (Layout.screen-w - Layout.margin) ;
+            size: Layout.glyph * (1.4 + mod(n * 5, 4) * 0.5);
+        }
+    }
+    VerticalLayout {
+        alignment: start;
+        x: Layout.margin;
+        y: Layout.navbar-h + Layout.gap-l;
+        width: Layout.content-w;
+        spacing: Layout.gap-s;
+        Text {
+            text: "Integrations";
+            font-size: Type.caption;
+            color: Theme.t2;
+        }
+        Text {
+            text: "r3cui has its own";
+            font-size: Type.headline * 1.2;
+            font-weight: 500;
+            color: Theme.text;
+        }
+        Text {
+            wrap: word-wrap;
+            text: "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone.";
+            font-size: Type.body;
+            color: Theme.text-dim;
+        }
+    }
+    // What it carries, and the bridge.
+    for mark[i] in Onboard.marks: Chip {
+        top: root.chips-top;
+        slot: i;
+        icon: mark.icon;
+        name: mark.name;
+    }
+    Chip {
+        top: root.chips-top;
+        slot: root.count;
+        name: "r3cui bridge";
+        uc-mark: true;
+    }
+    // More are coming: a quiet outline that a faint light passes along.
+    Rectangle {
+        x: Layout.margin;
+        y: root.chips-top + floor((root.count + 2) / 2) * (Layout.row-compact + Layout.gap-s);
+        width: Layout.content-w;
+        height: Layout.row-compact - Layout.gap-m;
+        border-radius: self.height / 2;
+        border-width: Layout.hairline;
+        border-color: Theme.t2-muted;
+        clip: true;
+        Rectangle {
+            x: (mod(animation-tick() / Motion.float-trip * 6, 1.0) * 2 - 1) * parent.width;
+            width: parent.width / 2;
+            background: @linear-gradient(90deg, Theme.text.with-alpha(0) 0%, Theme.text.with-alpha(0.07) 50%, Theme.text.with-alpha(0) 100%);
+        }
+        Text {
+            text: "+ More on the way…";
+            font-size: Type.small;
+            color: Theme.t2;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

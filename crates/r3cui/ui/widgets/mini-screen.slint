@@ -1,0 +1,122 @@
+import { Control } from "../globals/control.slint";
+import { Menu } from "../globals/menu.slint";
+import { Onboard } from "../globals/onboard.slint";
+import { Glyph, Icons, Logo } from "../marks/icons.slint";
+import { Layout, Motion, Theme, Type } from "../theme.slint";
+import { HoldKind, MiniView, OnboardKey, VoiceStage } from "../types.slint";
+import { OffView } from "../stage/off.slint";
+import { VolumeChip } from "../stage/volume-chip.slint";
+import { ChoiceList } from "choice-list.slint";
+import { HoldRing } from "hold-ring.slint";
+import { Spinner } from "spinner.slint";
+import { VolumeReadout } from "../overlays/volume-readout.slint";
+
+// The home screen as a still: the input's mark and the volume under it, as the stage draws them.
+export component MiniStage inherits Rectangle {
+    in property <string> icon;
+    in property <int> volume;
+    in property <bool> muted;
+    width: Layout.screen-w;
+    height: Layout.screen-h;
+    Logo {
+        y: 330px;
+        size: 140px;
+        commands: root.icon;
+        tint: Theme.t2-muted;
+    }
+    VolumeChip {
+        y: 700px;
+        height: 40px;
+        size: 32px;
+        volume: root.volume;
+        muted: root.muted;
+    }
+}
+
+// The tour's small screen, 480 x 800 like the real one and put in a remote by scaling. It is made of the app's own
+// pieces, reading the app's own data: the menu's rows, the inputs, the hold ring, the volume readout. Its focus and its
+// picks are the tour's alone; nothing it does reaches the real input list or the real volume.
+export component MiniScreen inherits Rectangle {
+    property <bool> ring-key: Onboard.is-ring-key(Onboard.held);
+    property <float> linear: Onboard.held == OnboardKey.power
+        ? clamp((animation-tick() - Onboard.held-since) / Motion.hold-power, 0, 1)
+        : clamp((animation-tick() - Onboard.held-since - Motion.hold-key-lag) / (Motion.hold-key - Motion.hold-key-lag), 0, 1);
+    property <float> eased: root.linear * root.linear * (3 - 2 * root.linear);
+    property <string> mark: Control.inputs.length > 0 ? Control.inputs[Onboard.mini-input].icon : Control.input-icon;
+
+    width: Layout.screen-w;
+    height: Layout.screen-h;
+    background: Theme.bg;
+    clip: true;
+
+    if Onboard.mini == MiniView.stage: MiniStage {
+        icon: root.mark;
+        volume: Onboard.mini-volume;
+        muted: Onboard.mini-muted;
+    }
+    if Onboard.mini == MiniView.menu: ChoiceList {
+        title: "Menu";
+        rows: Menu.rows;
+        focused-row: Onboard.mini-focus;
+        action: Icons.power;
+    }
+    if Onboard.mini == MiniView.inputs: ChoiceList {
+        show-title: false;
+        rows: Control.input-choices;
+        focused-row: Onboard.mini-focus;
+        empty: "No inputs yet";
+        pick(i) => {
+            Onboard.touched = true;
+            Onboard.pick-input(i);
+        }
+    }
+    if Onboard.mini == MiniView.off: OffView { }
+
+    if Onboard.ring-shown: HoldRing {
+        background: Theme.veil;
+        look: Onboard.hold-kind();
+        progress: root.eased;
+        tint: Onboard.held == OnboardKey.power ? Theme.off : Theme.accent;
+        icon: root.mark;
+        label: Onboard.held == OnboardKey.home ? "Inputs" : Onboard.held == OnboardKey.menu ? "Menu"
+            : Onboard.mini == MiniView.off ? "Hold to turn on" : "Hold to turn off";
+    }
+    if Onboard.volume-shown: Rectangle {
+        background: Theme.veil;
+        VolumeReadout {
+            y: 0;
+            height: Layout.screen-h;
+            top: 270px;
+            volume: Onboard.mini-volume;
+            volume-db: "";
+            muted: Onboard.mini-muted;
+        }
+    }
+    if Onboard.voice != VoiceStage.off: Rectangle {
+        background: Theme.veil;
+        // The light rising round the edge: two washes that drift, as the real overlay's aurora does with the voice.
+        Rectangle {
+            y: Layout.screen-h * 0.62;
+            height: Layout.screen-h * 0.38;
+            background: @linear-gradient(0deg, Theme.accent.with-alpha(0.55) 0%, Theme.accent.with-alpha(0) 100%);
+            opacity: Onboard.voice == VoiceStage.listening ? 0.55 + 0.45 * sin(animation-tick() / Motion.spin * 360deg) : 0.4;
+        }
+        VerticalLayout {
+            padding-left: Layout.margin;
+            padding-right: Layout.margin;
+            alignment: center;
+            spacing: Layout.gap-l;
+            if Onboard.voice == VoiceStage.thinking: HorizontalLayout {
+                alignment: center;
+                Spinner { }
+            }
+            Text {
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                text: Onboard.voice == VoiceStage.listening ? "Listening" : Onboard.voice == VoiceStage.thinking ? "Working on it" : "Done. The lights are off.";
+                font-size: Type.headline;
+                color: Theme.text;
+            }
+        }
+    }
+}

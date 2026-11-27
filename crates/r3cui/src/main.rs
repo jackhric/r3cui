@@ -42,6 +42,8 @@ use tracing_subscriber::EnvFilter;
 
 slint::include_modules!();
 
+/// The tour opens once the window is up, so the page behind it has something to blur.
+const ONBOARDING_DELAY: Duration = Duration::from_millis(400);
 const BACKLIGHT_POLL: Duration = Duration::from_millis(150);
 /// Pages blur the screen behind them, which needs the window to be showing first.
 const PAGE_FLAG_DELAY: Duration = Duration::from_millis(1500);
@@ -68,6 +70,9 @@ fn main() -> anyhow::Result<()> {
     key_chars.set_input(keys::INPUT.into());
     key_chars.set_menu(keys::MENU.into());
     key_chars.set_power(keys::POWER.into());
+    key_chars.set_volume_up(keys::VOLUME_UP.into());
+    key_chars.set_volume_down(keys::VOLUME_DOWN.into());
+    key_chars.set_mute(keys::MUTE.into());
     app.global::<Fx>().set_grain(grain());
     #[cfg(feature = "device")]
     frames::install(&app);
@@ -108,6 +113,33 @@ fn main() -> anyhow::Result<()> {
         }
         demo
     };
+
+    {
+        use crate::app::{onboarding, session::data_dir};
+        let onboard = app.global::<Onboard>();
+        let marks: Vec<OnboardMark> = onboarding::marks(app::registry::registry().specs()).into_iter().map(|(name, icon)| OnboardMark { name: name.into(), icon: icon.into() }).collect();
+        onboard.set_marks(ModelRc::new(VecModel::from(marks)));
+        onboard.on_flag(onboarding::set_on_screen);
+        #[cfg(feature = "demo")]
+        let is_demo = demo;
+        #[cfg(not(feature = "demo"))]
+        let is_demo = false;
+        onboard.on_seen(move || {
+            if !is_demo {
+                if let Err(e) = onboarding::mark_seen(&data_dir()) {
+                    tracing::warn!("could not keep that the tour was seen: {e}");
+                }
+            }
+        });
+        if onboarding::starts(args.iter().any(|a| a == "--onboarding"), is_demo, &data_dir()) {
+            let weak = app.as_weak();
+            slint::Timer::single_shot(ONBOARDING_DELAY, move || {
+                if let Some(app) = weak.upgrade() {
+                    app.global::<Onboard>().invoke_begin();
+                }
+            });
+        }
+    }
 
     let weak = app.as_weak();
     let send = |f: fn(String) -> UiAction| {

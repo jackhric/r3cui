@@ -11,15 +11,19 @@ export component Pill inherits Rectangle {
     in property <bool> stacked;
     // Something that can't be undone, such as uninstalling: red, outlined until focused, then ringed in red.
     in property <bool> danger;
+    // The one action the page wants: filled in the accent.
+    in property <bool> primary;
+    // An action that is only there if wanted: no fill.
+    in property <bool> quiet;
     callback tapped();
-    property <color> ink: root.danger ? Theme.off : root.focused ? Theme.text : Theme.t2;
+    property <color> ink: root.primary ? Theme.on-accent : root.danger ? Theme.off : root.focused ? Theme.text : Theme.t2;
     x: Layout.margin;
     width: Layout.content-w;
     height: Layout.row-compact;
     border-radius: Layout.card-radius;
-    background: Theme.raised;
+    background: root.primary ? Theme.accent : root.quiet ? transparent : Theme.raised;
     border-width: root.focused ? Layout.focus-ring : root.danger ? Layout.hairline : 0px;
-    border-color: root.danger ? Theme.off : Theme.accent;
+    border-color: root.danger ? Theme.off : root.primary ? Theme.text : Theme.accent;
     if !root.stacked: HorizontalLayout {
         alignment: center;
         spacing: Layout.gap-s;
