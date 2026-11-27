@@ -53,8 +53,13 @@ pub const LINKS: [&str; 2] = ["Home Assistant", "Kodi"];
 
 pub const BATTERY: i32 = 81;
 pub const WIFI_HOME: &str = "HomeNetwork";
-/// The networks in range, as (name, bars out of 4).
-pub const WIFI: [(&str, i32); 3] = [(WIFI_HOME, 3), ("Guest", 4), ("SmartHome", 2)];
+/// The networks in range, as (name, bars out of 4, whether it has a password).
+pub const WIFI: [(&str, i32, bool); 4] = [(WIFI_HOME, 4, true), ("Neighbour-5G", 3, true), ("Guest", 2, false), ("SmartHome", 1, true)];
+/// The link to `WIFI_HOME`: its signal in dBm, the remote's address, the DNS server and the remote's hardware address.
+pub const WIFI_RSSI: i64 = -51;
+pub const WIFI_IP: &str = "192.168.1.40";
+pub const WIFI_DNS: &str = "192.168.1.1";
+pub const WIFI_MAC: &str = "4C:11:AE:12:34:56";
 /// The preferred band as the core names it: "b" is 2.4 GHz.
 pub const WIFI_BAND: &str = "b";
 
