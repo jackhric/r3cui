@@ -17,6 +17,12 @@ pub const GET_API_ACCESS: &str = "get_api_access";
 pub const SET_API_ACCESS: &str = "set_api_access";
 pub const SET_POWER_MODE: &str = "set_power_mode";
 pub const SYSTEM_CMD: &str = "system_cmd";
+pub const GET_WIFI_STATUS: &str = "get_wifi_status";
+pub const GET_WIFI_SCAN_STATUS: &str = "get_wifi_scan_status";
+pub const WIFI_SCAN_START: &str = "wifi_scan_start";
+pub const ADD_WIFI_NETWORK: &str = "add_wifi_network";
+pub const GET_NETWORK_CFG: &str = "get_network_cfg";
+pub const SET_NETWORK_CFG: &str = "set_network_cfg";
 
 pub const POWER_MODE_CHANGE: &str = "power_mode_change";
 pub const BATTERY_STATUS: &str = "battery_status";
