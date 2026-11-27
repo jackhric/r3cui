@@ -3,7 +3,7 @@
 awake
 wait 1500
 snap 00-home
-key +
+key volume_up
 wait 350
 snap 01-volume
 wait 2300
@@ -96,7 +96,7 @@ key down
 key ok
 wait 900
 type hunter2hunter2
-tap Join
+kbtap Join
 wait 500
 snap 10f-wifi-joining
 wait 2000
@@ -165,7 +165,7 @@ key right
 key down
 wait 400
 snap 18-keyboard-nav
-tap 123
+kbtap 123
 wait 400
 snap 18a-keyboard-symbols
 keyboard url
@@ -179,7 +179,7 @@ snap 18c-keyboard-quick
 keyboard email
 wait 900
 type alex.morgan@gmail
-tap .com
+kbtap .com
 wait 400
 snap 18d-keyboard-email
 key right

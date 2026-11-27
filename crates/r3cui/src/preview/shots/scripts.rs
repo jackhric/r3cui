@@ -313,8 +313,8 @@ pub(super) fn steps_script(path: &str) -> Vec<(u64, Act)> {
     });
     // Like `--steps`, two seconds for the window and the drivers first.
     std::iter::once((2000, ui(|_| {})))
-        .chain(timeline.into_iter().map(|(wait, action)| (wait.as_millis() as u64, Box::new(move |app: &AppWindow, _: &Tx| {
-            crate::preview::steps::perform(app, &action, None);
+        .chain(timeline.into_iter().map(|(wait, action)| (wait.as_millis() as u64, Box::new(move |app: &AppWindow, actions: &Tx| {
+            crate::command::perform(app, &action, &crate::command::Ctx { actions, out: None });
         }) as Act)))
         .collect()
 }

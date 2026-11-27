@@ -3,5 +3,4 @@
 //! on and off and holds the key a client proves it has without sending it. While on it waits on its socket and works
 //! only when asked, so a remote on battery pays only for use.
 
-mod act;
 pub(crate) mod server;

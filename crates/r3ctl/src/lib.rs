@@ -1,6 +1,8 @@
 //! Remote control of r3cui: one WebSocket at `ws://<remote>:PORT/control`. The remote first sends a `Challenge`; the
 //! client answers with `Hello`, proving it holds the access key without sending it; then each `Request` gets a `Reply`
-//! with the same `id`. A screenshot's PNG follows its reply as one binary frame.
+//! with the same `id`. A request is a line of r3cui's command language (`Run`) or a question about it (`Help`); this
+//! crate knows no command, so a new one needs no change here or in a client. A screenshot's PNG follows its reply as
+//! one binary frame.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -49,36 +51,25 @@ impl HardKey {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum KeyAction {
-    Press,
-    Release,
-    /// Press and release, as a quick tap.
-    Tap,
-    /// Press, hold this long, release; timed on the remote so the network cannot shorten it.
-    Hold { ms: u32 },
-}
-
-/// Screen coordinates in the 480×800 portrait layout.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-pub struct Point {
-    pub x: f32,
-    pub y: f32,
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Request {
-    Key { key: HardKey, action: KeyAction },
-    Tap { at: Point },
-    Swipe { from: Point, to: Point, ms: u32 },
-    /// The touch slider: positive steps up, negative down, as a finger moving along it.
-    Slide { steps: i32 },
-    /// Go straight to a page by its name (the `--page` names).
-    Page { name: String },
-    State,
-    Screenshot,
+    /// One line of the command language.
+    Run { line: String },
+    Help,
+}
+
+/// One command, as the remote lists it for `Help`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct HelpEntry {
+    pub name: String,
+    /// The argument syntax, as in `hold <key> <ms>`.
+    pub args: String,
+    pub summary: String,
+    pub example: String,
+    /// The values its first argument takes, when it is a choice.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -93,21 +84,19 @@ pub struct Envelope<T> {
 pub enum Reply {
     Ok,
     Error { message: String },
-    State(State),
+    /// What a command answers with, as JSON of its own shape.
+    Data { value: serde_json::Value },
+    Help { commands: Vec<HelpEntry> },
     /// A PNG of `bytes` follows as a binary frame.
     Screenshot { width: u32, height: u32, bytes: u64, capture_ms: f32, encode_ms: f32 },
 }
 
-/// What the remote shows, as far as a client needs to know where it is.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct State {
-    pub page: String,
-    pub focus: i32,
-    pub input: String,
-    pub voice: String,
-    pub awake: bool,
-    pub battery: i32,
-    pub charging: bool,
+/// The lines of a script, numbered from 1: a `#` starts a comment, blank lines are left out.
+pub fn script_lines(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    text.lines().enumerate().filter_map(|(n, line)| {
+        let line = line.split('#').next().unwrap_or("").trim();
+        (!line.is_empty()).then_some((n + 1, line))
+    })
 }
 
 /// Sent by the remote first.
@@ -124,18 +113,27 @@ pub enum Hello {
     Hello { proof: String },
 }
 
-/// HMAC-SHA256 of `nonce` under `key`, in hex: the proof that a client holds the key.
-pub fn proof(key: &str, nonce: &str) -> String {
+/// A key as a person writes it: the dash, spaces and the case do not matter.
+pub fn canonical_key(key: &str) -> String {
+    key.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_uppercase()).collect()
+}
+
+fn hmac_sha256(key: &[u8], message: &[u8]) -> String {
     const BLOCK: usize = 64;
-    let mut k = key.as_bytes().to_vec();
+    let mut k = key.to_vec();
     if k.len() > BLOCK {
         k = Sha256::digest(&k).to_vec();
     }
     k.resize(BLOCK, 0);
     let pad = |byte: u8| k.iter().map(|b| b ^ byte).collect::<Vec<u8>>();
-    let inner = Sha256::new().chain_update(pad(0x36)).chain_update(nonce.as_bytes()).finalize();
+    let inner = Sha256::new().chain_update(pad(0x36)).chain_update(message).finalize();
     let outer = Sha256::new().chain_update(pad(0x5c)).chain_update(inner).finalize();
     outer.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// HMAC-SHA256 of `nonce` under the key's canonical form, in hex: the proof that a client holds the key.
+pub fn proof(key: &str, nonce: &str) -> String {
+    hmac_sha256(canonical_key(key).as_bytes(), nonce.as_bytes())
 }
 
 /// Comparing proofs in constant time, so timing reveals nothing about the right one.
@@ -148,19 +146,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn proof_is_hmac_sha256() {
+    fn hmac_is_sha256() {
         // RFC 4231, test case 2.
-        assert_eq!(proof("Jefe", "what do ya want for nothing?"), "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
-        assert!(same(&proof("k", "n"), &proof("k", "n")) && !same(&proof("k", "n"), &proof("j", "n")));
+        assert_eq!(hmac_sha256(b"Jefe", b"what do ya want for nothing?"), "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
+    }
+
+    #[test]
+    fn the_proof_is_of_the_canonical_key() {
+        let shown = proof("ABCDE-FGHJK", "n");
+        assert_eq!(proof("abcdefghjk", "n"), shown);
+        assert_eq!(proof(" abcde fghjk ", "n"), shown);
+        assert!(same(&shown, &proof("ABCDEFGHJK", "n")));
+        assert!(!same(&shown, &proof("ABCDE-FGHJM", "n")));
+        assert!(!same(&shown, &proof("ABCDE-FGHJK", "m")));
     }
 
     #[test]
     fn messages_have_their_wire_shape() {
-        let r = Envelope { id: 3, body: Request::Key { key: HardKey::VolumeUp, action: KeyAction::Hold { ms: 800 } } };
-        assert_eq!(serde_json::to_string(&r).unwrap(), r#"{"id":3,"type":"key","key":"volume_up","action":{"hold":{"ms":800}}}"#);
-        let r = Envelope { id: 4, body: Request::Tap { at: Point { x: 240.0, y: 400.0 } } };
-        assert_eq!(serde_json::from_str::<Envelope<Request>>(r#"{"id":4,"type":"tap","at":{"x":240,"y":400}}"#).unwrap(), r);
+        let r = Envelope { id: 3, body: Request::Run { line: "hold home 800".into() } };
+        assert_eq!(serde_json::to_string(&r).unwrap(), r#"{"id":3,"type":"run","line":"hold home 800"}"#);
+        assert_eq!(serde_json::from_str::<Envelope<Request>>(r#"{"id":4,"type":"help"}"#).unwrap(), Envelope { id: 4, body: Request::Help });
+        assert_eq!(serde_json::to_string(&Reply::Ok).unwrap(), r#"{"type":"ok"}"#);
         assert_eq!(HardKey::from_name("voice"), Some(HardKey::Voice));
         assert!(HardKey::ALL.iter().all(|k| HardKey::from_name(&k.name()) == Some(*k)));
+    }
+
+    #[test]
+    fn scripts_lose_comments_and_blank_lines() {
+        let lines: Vec<_> = script_lines("# a\nwait 5 # b\n\n  key ok  \n").collect();
+        assert_eq!(lines, [(2, "wait 5"), (4, "key ok")]);
     }
 }

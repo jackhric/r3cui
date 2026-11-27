@@ -3,7 +3,7 @@ name = "r3ctl"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Drive and watch r3cui on a remote (or the desktop demo) over the network: keys, touches, pages, state, screenshots. The library is the wire protocol r3cui serves; the r3ctl binary is the CLI."
+description = "Drive and watch r3cui on a remote (or the desktop demo) over the network. The library is the wire protocol r3cui serves; the r3ctl binary is an interactive shell and a one-shot CLI for r3cui's command language."
 
 [dependencies]
 serde.workspace = true
@@ -13,11 +13,13 @@ tokio = { workspace = true, optional = true }
 tokio-tungstenite = { workspace = true, optional = true }
 futures-util = { workspace = true, optional = true }
 anyhow = { workspace = true, optional = true }
+rustyline = { version = "19.0.0", optional = true }
+toml = { version = "1.2.3", optional = true }
 
 [features]
 default = ["cli"]
 # The r3ctl binary; r3cui takes the protocol alone.
-cli = ["dep:tokio", "dep:tokio-tungstenite", "dep:futures-util", "dep:anyhow"]
+cli = ["dep:tokio", "dep:tokio-tungstenite", "dep:futures-util", "dep:anyhow", "dep:rustyline", "dep:toml"]
 
 [[bin]]
 name = "r3ctl"
