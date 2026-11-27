@@ -43,6 +43,7 @@ const VOLUME_MAX_WAIT: Duration = Duration::from_millis(600);
 const WIFI_REFRESH_AFTER_JOIN: Duration = Duration::from_millis(500);
 const WIFI_REFRESH_AFTER_BAND_SWITCH: Duration = Duration::from_secs(10);
 const WIFI_REFRESH_AFTER_SCAN: Duration = Duration::from_secs(6);
+const WIFI_REFRESH_AFTER_ACTION: Duration = Duration::from_millis(800);
 const KEYS_REPAINT_AFTER_WAKE: Duration = Duration::from_millis(400);
 
 /// What outlives a core reconnect: the drivers and what the screen keeps of them.
@@ -409,6 +410,7 @@ impl Session<'_> {
             key_light: host.key_light().unwrap_or_default(),
             wifi_ssid: self.wifi.ssid.clone(),
             wifi: self.wifi.networks.clone(),
+            wifi_saved: self.wifi.saved.clone(),
             wifi_link: self.wifi.link.clone(),
             wifi_band: self.wifi.band.clone(),
             scanning: self.wifi.scanning,
@@ -739,11 +741,21 @@ pub(crate) async fn serve(
                     }
                     UiAction::WifiScan => {
                         link.start_scan(&mut session.wifi);
+                        // The saved networks need no scan.
+                        refresh_wifi(Duration::ZERO);
                         // SCAN_COMPLETED normally brings the results sooner; this covers a missed event.
                         refresh_wifi(link.settle(WIFI_REFRESH_AFTER_SCAN));
                     }
                     UiAction::WifiRefresh => refresh_wifi(Duration::ZERO),
-                    UiAction::WifiJoin { ssid, hex, password } => session.join(&link, Request { ssid, hex, password }, &later_tx).await,
+                    UiAction::WifiJoin { ssid, hex, password, saved } => session.join(&link, Request { ssid, hex, password, saved }, &later_tx).await,
+                    UiAction::WifiDisconnect => {
+                        link.disconnect();
+                        refresh_wifi(link.settle(WIFI_REFRESH_AFTER_ACTION));
+                    }
+                    UiAction::WifiForget(id) => {
+                        link.forget_saved(id);
+                        refresh_wifi(link.settle(WIFI_REFRESH_AFTER_ACTION));
+                    }
                     UiAction::WifiRetry => {
                         if let Some(request) = session.wifi.last.clone() {
                             session.join(&link, request, &later_tx).await;

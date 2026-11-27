@@ -69,7 +69,7 @@ impl Link {
             Self::Core(core) => wifi.join(core, request).await,
             #[cfg(feature = "demo")]
             Self::Demo(net) => {
-                net.join(&request.ssid, request.password.is_empty(), later.clone());
+                net.join(&request.ssid, request.password.is_empty(), request.saved, later.clone());
                 wifi.begin_join(request);
                 true
             }
@@ -82,6 +82,24 @@ impl Link {
             Self::Core(core) => core.fetch(crate::coreapi::messages::GET_WIFI_STATUS).await,
             #[cfg(feature = "demo")]
             Self::Demo(_) => None,
+        }
+    }
+
+    /// Take the remote off Wi-Fi until a network is joined.
+    pub(crate) fn disconnect(&self) {
+        match self {
+            Self::Core(core) => wifi::disconnect(core),
+            #[cfg(feature = "demo")]
+            Self::Demo(net) => net.disconnect(),
+        }
+    }
+
+    /// Remove a saved network.
+    pub(crate) fn forget_saved(&self, id: i64) {
+        match self {
+            Self::Core(core) => wifi::forget(core, id),
+            #[cfg(feature = "demo")]
+            Self::Demo(net) => net.forget(id),
         }
     }
 

@@ -23,8 +23,8 @@ export global Nav {
     pure public function depth-of(p: PageId) -> int {
         p == PageId.home || p == PageId.inputs || p == PageId.menu || p == PageId.tracks ? 1
             : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound ? 3
-            : p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing ? 4
-            : p == PageId.join-failed ? 5
+            : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing ? 4
+            : p == PageId.join-failed || p == PageId.wifi-forget ? 5
             : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.remote-control || p == PageId.r3-web ? 3
             : 2
     }
@@ -47,7 +47,7 @@ export global Nav {
     }
     // The first row a page's focus can rest on.
     pure function first-row() -> int {
-        Nav.page == PageId.wifi ? Wifi.first-row : 0
+        Nav.page == PageId.wifi ? Wifi.first-row : Nav.page == PageId.wifi-details ? Wifi.disconnect-row : 0
     }
 
     public function inner(deeper: bool) {
@@ -85,6 +85,13 @@ export global Nav {
         }
         if (p == PageId.wifi-connect) {
             return { page: PageId.wifi, focus: Wifi.connect-row };
+        }
+        if (p == PageId.wifi-network) {
+            return { page: PageId.wifi-connect, focus: 0 };
+        }
+        // Forgetting the network the remote is on is asked from its details; any other from its own page.
+        if (p == PageId.wifi-forget) {
+            return Wifi.forget-id == Wifi.current-id ? { page: PageId.wifi-details, focus: Wifi.forget-row } : { page: PageId.wifi-network, focus: Wifi.network-forget-row };
         }
         if (p == PageId.system) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.system) };
@@ -148,6 +155,8 @@ export global Nav {
             : Nav.page == PageId.sound ? Prefs.sound-rows
             : Nav.page == PageId.wifi ? Wifi.count
             : Nav.page == PageId.wifi-connect ? max(Wifi.rows.length, 1)
+            : Nav.page == PageId.wifi-details ? Wifi.details.length
+            : Nav.page == PageId.wifi-network || Nav.page == PageId.wifi-forget ? 2
             : Nav.page == PageId.join-failed ? Wifi.other-row + 1
             : Nav.page == PageId.tracks ? Tracks.rows.length
             : Nav.page == PageId.feedback-lab ? Lab.rows.length
@@ -233,7 +242,7 @@ export global Nav {
         if (i == Wifi.connection-row) {
             if (Wifi.name != "") {
                 Wifi.refresh();
-                Nav.go(PageId.wifi-details, 0);
+                Nav.go(PageId.wifi-details, Wifi.disconnect-row);
             }
         } else if (i == Wifi.connect-row) {
             Wifi.scan();
@@ -244,7 +253,13 @@ export global Nav {
     }
 
     function activate-network(i: int) {
-        if (i >= 0 && i < Wifi.rows.length && !Wifi.rows[i].connected) {
+        if (i >= 0 && i < Wifi.rows.length && Wifi.rows[i].connected) {
+            Wifi.refresh();
+            Nav.go(PageId.wifi-details, Wifi.disconnect-row);
+        } else if (i >= 0 && i < Wifi.rows.length && Wifi.rows[i].saved) {
+            Wifi.target = Wifi.rows[i];
+            Nav.go(PageId.wifi-network, 0);
+        } else if (i >= 0 && i < Wifi.rows.length) {
             Wifi.target = Wifi.rows[i];
             Wifi.wrong-password = false;
             if (Wifi.rows[i].secured) {
@@ -253,15 +268,52 @@ export global Nav {
                 Nav.go(PageId.keyboard, 0);
             } else {
                 Wifi.join-state = JoinState.joining;
-                Wifi.join(Wifi.target.ssid, Wifi.target.ssid-hex, "");
+                Wifi.join(Wifi.target, "");
             }
+        }
+    }
+
+    // The saved network of the details page's connection: Disconnect, or Forget after asking.
+    function activate-details(i: int) {
+        if (i == Wifi.disconnect-row) {
+            Wifi.disconnect();
+            Nav.go(PageId.wifi, Wifi.connect-row);
+        } else if (i == Wifi.forget-row) {
+            Wifi.forget-id = Wifi.current-id;
+            Wifi.forget-name = Wifi.name;
+            Nav.go(PageId.wifi-forget, 0);
+        }
+    }
+
+    // A saved network that is not the one connected: join it, which needs no password, or forget it after asking.
+    function activate-network-page(i: int) {
+        if (i == Wifi.join-row) {
+            Wifi.wrong-password = false;
+            Kb.purpose = KbPurpose.wifi-password;
+            Kb.reset();
+            Nav.go(PageId.wifi-connect, 0);
+            Wifi.join-state = JoinState.joining;
+            Wifi.join(Wifi.target, "");
+        } else {
+            Wifi.forget-id = Wifi.target.id;
+            Wifi.forget-name = Wifi.target.ssid;
+            Nav.go(PageId.wifi-forget, 0);
+        }
+    }
+
+    function activate-forget(i: int) {
+        if (i == 0) {
+            Wifi.forget(Wifi.forget-id);
+            Nav.go(PageId.wifi, Wifi.connect-row);
+        } else {
+            Nav.back();
         }
     }
 
     function activate-failed(i: int) {
         if (i == Wifi.retry-row) {
             // The password is kept, so the attempt starts again over the keyboard, or over the list for an open network.
-            Nav.go(Wifi.target.secured ? PageId.keyboard : PageId.wifi-connect, 0);
+            Nav.go(Wifi.target.secured && !Wifi.target.saved ? PageId.keyboard : PageId.wifi-connect, 0);
             Wifi.wrong-password = false;
             Wifi.join-state = JoinState.joining;
             Wifi.retry();
@@ -360,6 +412,12 @@ export global Nav {
                 Nav.activate-wifi(i);
             } else if (Nav.page == PageId.wifi-connect) {
                 Nav.activate-network(i);
+            } else if (Nav.page == PageId.wifi-details) {
+                Nav.activate-details(i);
+            } else if (Nav.page == PageId.wifi-network) {
+                Nav.activate-network-page(i);
+            } else if (Nav.page == PageId.wifi-forget) {
+                Nav.activate-forget(i);
             } else if (Nav.page == PageId.join-failed) {
                 Nav.activate-failed(i);
             }

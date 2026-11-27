@@ -11,10 +11,10 @@ use crate::app::{Later, UiAction};
 use crate::art::{backdrop_pixels, poster_pixels, vibrant};
 use crate::remote::link::Link;
 use crate::remote::system::System;
-use crate::remote::wifi::{demo_networks, Found, LinkInfo, Outcome, Wifi};
+use crate::remote::wifi::{demo_found, Found, LinkInfo, Outcome, Saved, SavedState, Wifi};
 use crate::view::set_poster_accent;
 use crate::{AppWindow, Playback, Prefs};
-use crate::app::demo::data::{WIFI_BAND, WIFI_DNS, WIFI_HOME, WIFI_IP, WIFI_MAC, WIFI_RSSI};
+use crate::app::demo::data::{WIFI, WIFI_BAND, WIFI_DNS, WIFI_HOME, WIFI_IP, WIFI_MAC, WIFI_RSSI, WIFI_SAVED};
 use slint::ComponentHandle;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -49,11 +49,12 @@ struct NetState {
     /// The last network a join was tried on: the first try at a new one fails (a wrong password, or an open network not
     /// found), so those screens can be seen, and the second works.
     tried: String,
+    saved: Vec<Saved>,
 }
 
 impl Remote {
     fn new() -> Self {
-        Self(Arc::new(Mutex::new(NetState { ssid: WIFI_HOME.into(), band: WIFI_BAND.into(), tried: String::new() })), software::Updates::default())
+        Self(Arc::new(Mutex::new(NetState { ssid: WIFI_HOME.into(), band: WIFI_BAND.into(), tried: String::new(), saved: demo_saved() })), software::Updates::default())
     }
 
     pub(crate) fn updates(&self) -> &software::Updates {
@@ -61,10 +62,22 @@ impl Remote {
     }
 
     pub(crate) fn scan(&self) -> Found {
-        let ssid = self.0.lock().unwrap().ssid.clone();
-        let networks = demo_networks(&ssid);
-        let link = (ssid == WIFI_HOME).then(|| LinkInfo { rssi: Some(WIFI_RSSI), ip: WIFI_IP.into(), mac: WIFI_MAC.into(), dns: WIFI_DNS.into() });
-        Found { ssid, networks, link }
+        let net = self.0.lock().unwrap();
+        let link = (!net.ssid.is_empty()).then(|| LinkInfo { rssi: Some(WIFI_RSSI), ip: WIFI_IP.into(), mac: WIFI_MAC.into(), dns: WIFI_DNS.into() });
+        Found { link, ..demo_found(&net.ssid, &net.saved) }
+    }
+
+    pub(crate) fn disconnect(&self) {
+        self.0.lock().unwrap().ssid.clear();
+    }
+
+    pub(crate) fn forget(&self, id: i64) {
+        let mut net = self.0.lock().unwrap();
+        if let Some(gone) = net.saved.iter().position(|n| n.id == id).map(|i| net.saved.remove(i)) {
+            if net.ssid == gone.ssid {
+                net.ssid.clear();
+            }
+        }
     }
 
     pub(crate) fn toggle_band(&self) -> String {
@@ -73,9 +86,12 @@ impl Remote {
         net.band.clone()
     }
 
-    pub(crate) fn join(&self, ssid: &str, open: bool, later: mpsc::UnboundedSender<Later>) {
+    pub(crate) fn join(&self, ssid: &str, open: bool, saved: Option<i64>, later: mpsc::UnboundedSender<Later>) {
         let mut net = self.0.lock().unwrap();
-        let outcome = if net.tried == ssid {
+        let in_range = WIFI.iter().any(|(name, ..)| *name == ssid);
+        let outcome = if saved.is_some() {
+            if in_range { Outcome::Joined } else { Outcome::NotFound }
+        } else if net.tried == ssid {
             Outcome::Joined
         } else if open {
             Outcome::NotFound
@@ -85,12 +101,20 @@ impl Remote {
         net.tried = ssid.to_string();
         if outcome == Outcome::Joined {
             net.ssid = ssid.to_string();
+            if saved.is_none() {
+                let id = net.saved.iter().map(|n| n.id + 1).max().unwrap_or(0);
+                net.saved.push(Saved { id, ssid: ssid.into(), hex: String::new(), secured: !open, state: SavedState::Connected });
+            }
         }
         tokio::spawn(async move {
             tokio::time::sleep(JOIN_TIME).await;
             let _ = later.send(Later::Joined(outcome));
         });
     }
+}
+
+pub(crate) fn demo_saved() -> Vec<Saved> {
+    WIFI_SAVED.iter().map(|(id, ssid, secured)| Saved { id: *id, ssid: (*ssid).into(), hex: String::new(), secured: *secured, state: SavedState::Other }).collect()
 }
 
 /// Keys that act as the remote and its drivers would: `c` on and off the charger, `z` asleep and awake, `x` every

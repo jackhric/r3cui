@@ -41,6 +41,8 @@ pub(crate) struct Model {
     pub power_on: bool,
     pub wifi_ssid: String,
     pub wifi: Vec<wifi::Network>,
+    /// The saved networks, in range or not.
+    pub wifi_saved: Vec<wifi::Network>,
     /// The link to the connected network.
     pub wifi_link: Option<wifi::LinkInfo>,
     /// The preferred Wi-Fi band as the core names it: "a" 5 GHz, "b" 2.4 GHz; empty when unknown.

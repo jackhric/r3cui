@@ -10,6 +10,7 @@ pub(crate) mod library;
 pub(crate) mod qr;
 pub(crate) mod screen;
 pub(crate) mod software;
+pub(crate) mod wifi;
 pub(crate) mod stage;
 pub(crate) mod voice;
 
@@ -264,31 +265,22 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     voice::show(app, m.voice.as_ref());
 
     app.global::<Wifi>().set_name(m.wifi_ssid.as_str().into());
-    let wifi: Vec<WifiRow> = m
-        .wifi
-        .iter()
-        .map(|n| WifiRow { ssid: (&n.ssid).into(), ssid_hex: (&n.hex).into(), secured: n.secured, bars: n.bars, connected: n.connected })
-        .collect();
-    if app.global::<Wifi>().get_rows().iter().ne(wifi.iter().cloned()) {
-        app.global::<Wifi>().set_rows(ModelRc::new(VecModel::from(wifi)));
+    let entries = wifi::entries(&m.wifi_saved, &m.wifi);
+    let rows: Vec<WifiRow> = entries.iter().map(|e| wifi::wifi_row(e.network)).collect();
+    if app.global::<Wifi>().get_rows().iter().ne(rows.iter().cloned()) {
+        app.global::<Wifi>().set_rows(ModelRc::new(VecModel::from(rows)));
     }
-    let networks: Vec<Choice> = m
-        .wifi
-        .iter()
-        .map(|n| Choice { label: (&n.ssid).into(), checked: n.connected, locked: n.secured, bars: n.bars, ..Default::default() })
-        .collect();
+    let networks: Vec<Choice> = entries.iter().map(wifi::network_choice).collect();
     if app.global::<Wifi>().get_choices().iter().ne(networks.iter().cloned()) {
         app.global::<Wifi>().set_choices(ModelRc::new(VecModel::from(networks)));
     }
-    let details: Vec<Choice> = m
-        .wifi_link
-        .iter()
-        .flat_map(|link| link.details())
-        .map(|d| Choice { label: d.label.into(), value: d.value.into(), bars: d.bars, ..Default::default() })
-        .collect();
+    let current = m.wifi_saved.iter().find(|n| n.connected).and_then(|n| n.id);
+    let (details, info) = wifi::details(m.wifi_link.as_ref(), current.is_some());
     if app.global::<Wifi>().get_details().iter().ne(details.iter().cloned()) {
         app.global::<Wifi>().set_details(ModelRc::new(VecModel::from(details)));
     }
+    app.global::<Wifi>().set_info_count(info);
+    app.global::<Wifi>().set_current_id(current.map_or(-1, |id| id as i32));
     app.global::<Wifi>().set_signal_bars(m.wifi_link.as_ref().map_or(0, |link| link.bars()));
     app.global::<Wifi>().set_band_label(band_label(&m.wifi_band).unwrap_or_default().into());
     app.global::<Wifi>().set_scanning(m.scanning);

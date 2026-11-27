@@ -2,7 +2,8 @@
 
 use crate::app::model::{InputEntry, Model};
 use crate::remote::health::{self, Link};
-use crate::remote::wifi::{demo_networks, LinkInfo};
+use crate::app::demo::demo_saved;
+use crate::remote::wifi::{demo_found, LinkInfo};
 use r3cui_sdk::api::{Health, Status};
 use crate::app::demo::data::{self, AUDIO, FILM_LENGTH, FILM_TITLE, INPUTS, KODI, LEVEL_LIMIT, LINKS, RESUME_AT, START_INPUT, START_LEVEL, WIFI_BAND, WIFI_DNS, WIFI_HOME, WIFI_IP, WIFI_MAC, WIFI_RSSI};
 use std::ops::{Deref, DerefMut};
@@ -30,6 +31,7 @@ impl Scene {
     /// `UC_DEMO_TITLE`, `UC_DEMO_SOURCE` and `UC_DEMO_FORMAT` pick what it shows, for previews of other films.
     pub(super) fn new() -> Self {
         let var = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+        let found = demo_found(WIFI_HOME, &demo_saved());
         let model = Model {
             volume: START_LEVEL,
             has_volume: true,
@@ -47,7 +49,8 @@ impl Scene {
             awake: true,
             power_on: true,
             wifi_ssid: WIFI_HOME.into(),
-            wifi: demo_networks(WIFI_HOME),
+            wifi: found.networks,
+            wifi_saved: found.saved,
             wifi_link: Some(LinkInfo { rssi: Some(WIFI_RSSI), ip: WIFI_IP.into(), mac: WIFI_MAC.into(), dns: WIFI_DNS.into() }),
             wifi_band: WIFI_BAND.into(),
             ..Default::default()

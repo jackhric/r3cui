@@ -43,6 +43,8 @@ import { JoinFailedPage } from "pages/wifi/join-failed.slint";
 import { JoinOverlay } from "overlays/join.slint";
 import { WifiConnectPage } from "pages/wifi/wifi-connect.slint";
 import { WifiDetailsPage } from "pages/wifi/wifi-details.slint";
+import { WifiForgetPage } from "pages/wifi/wifi-forget.slint";
+import { WifiNetworkPage } from "pages/wifi/wifi-network.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
 import { Stage } from "stage/stage.slint";
 import { Theme, Layout, Motion } from "theme.slint";
@@ -270,6 +272,8 @@ export component AppWindow inherits Window {
                 WifiPage { }
                 WifiDetailsPage { }
                 WifiConnectPage { }
+                WifiNetworkPage { }
+                WifiForgetPage { }
                 KeyboardPage { }
                 IntegrationsPage { }
                 SystemPage { }
