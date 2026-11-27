@@ -22,7 +22,7 @@ export component FwInstallingPage inherits Layer {
         Gap { size: Layout.gap-xl; }
         Caption {
             horizontal-alignment: center;
-            text: Software.fw-phase == InstallPhase.download ? "DOWNLOADING" : Software.fw-phase == InstallPhase.restart ? "RESTARTING" : "INSTALLING";
+            text: Software.fw-phase == InstallPhase.download ? "Downloading" : Software.fw-phase == InstallPhase.restart ? "Restarting" : "Installing";
         }
         Gap { size: Layout.gap-xs; }
         Text {

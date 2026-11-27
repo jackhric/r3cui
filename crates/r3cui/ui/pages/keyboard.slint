@@ -34,7 +34,7 @@ export component KeyboardPage inherits Layer {
         Gap { size: Layout.gap-m; }
         Inset {
             Caption {
-                text: root.wrong ? "WRONG PASSWORD" : Kb.purpose != KbPurpose.wifi-password ? Kb.caption : "PASSWORD";
+                text: root.wrong ? "Wrong password" : Kb.purpose != KbPurpose.wifi-password ? Kb.caption : "Password";
                 color: root.wrong ? Theme.off : Theme.t2;
                 font-weight: root.wrong ? Type.label-focused-weight : Type.label-weight;
             }

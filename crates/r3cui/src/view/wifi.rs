@@ -3,8 +3,8 @@
 use crate::remote::wifi::{LinkInfo, Network};
 use crate::{Choice, WifiRow};
 
-const SAVED: &str = "SAVED";
-const NEARBY: &str = "NEARBY";
+const SAVED: &str = "Saved";
+const NEARBY: &str = "Nearby";
 const DISCONNECT: &str = "Disconnect";
 const FORGET: &str = "Forget this network";
 
@@ -88,7 +88,7 @@ mod tests {
         let saved = [net("Home", Some(0), true, true), net("Office", Some(1), false, false)];
         let nearby = [net("Guest", None, true, false), net("Shop", None, true, false)];
         let heads: Vec<_> = entries(&saved, &nearby).iter().map(|e| (e.network.ssid.as_str(), e.head, e.section)).collect();
-        assert_eq!(heads, [("Home", "SAVED", 1), ("Office", "", 1), ("Guest", "NEARBY", 2), ("Shop", "", 2)]);
+        assert_eq!(heads, [("Home", "Saved", 1), ("Office", "", 1), ("Guest", "Nearby", 2), ("Shop", "", 2)]);
     }
 
     #[test]

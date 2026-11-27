@@ -33,7 +33,7 @@ export component WifiPage inherits Layer {
             tapped => { Nav.activate(Wifi.connect-row); }
         }
         if Wifi.band-label != "": Gap { size: Layout.gap-xl; }
-        if Wifi.band-label != "": Inset { Caption { text: "SETTINGS"; } }
+        if Wifi.band-label != "": Inset { Caption { text: "Settings"; } }
         if Wifi.band-label != "": Gap { size: Layout.gap-m; }
         // Tapping it switches to the other band, so it shows no chevron.
         if Wifi.band-label != "": Row {

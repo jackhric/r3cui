@@ -20,13 +20,13 @@ export component RemoteControlPage inherits Layer {
         Gap { size: Layout.gap-l; }
         if RemoteControl.on: Caption {
             horizontal-alignment: center;
-            text: "KEY";
+            text: "Key";
         }
         if RemoteControl.on: Text {
             horizontal-alignment: center;
             text: RemoteControl.key;
             font-size: Type.headline;
-            letter-spacing: Type.caption-spacing;
+            letter-spacing: Type.code-spacing;
             color: Theme.text;
         }
         if RemoteControl.on: Gap { size: Layout.gap-l; }
