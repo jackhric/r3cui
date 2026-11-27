@@ -13,8 +13,6 @@ ws-token
 .claude/
 CLAUDE.md
 
-# Manufacturer product photo used only for local previews; not ours to redistribute.
-docs/design/device/
 
 # Generated previews (stills and recordings); they include the manufacturer photo.
 docs/design/poc-shots/
