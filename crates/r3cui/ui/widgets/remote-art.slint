@@ -44,6 +44,8 @@ export component RemoteArt inherits Rectangle {
     callback up(OnboardKey);
     callback slide(int);
     callback mute();
+    // The foot of the last row of keys: below it is only the handle, which a page may fade out.
+    out property <length> keys-bottom: (Device.grid-y + 2 * Device.grid-h + Device.grid-gap) * root.u;
 
     property <length> u: root.wide / Device.photo-w;
     property <length> pad: Device.edge-x * root.u;
