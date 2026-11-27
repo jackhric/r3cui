@@ -31,6 +31,10 @@ pub struct FakeState {
     pub wifi_saved: Vec<(i64, String)>,
     /// What `get_wifi_status` answers.
     pub wifi_status: Value,
+    /// Every saved network is switched off, as after `DISABLE_ALL_NETWORKS`.
+    pub wifi_disabled: bool,
+    /// The Wi-Fi commands and updates received, as (message, msg_data).
+    pub wifi_calls: Vec<(String, Value)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -65,6 +69,8 @@ impl FakeState {
             system_commands: Vec::new(),
             wifi_saved: Vec::new(),
             wifi_status: json!({"wpa_state": "DISCONNECTED"}),
+            wifi_disabled: false,
+            wifi_calls: Vec::new(),
         }
     }
 
@@ -193,7 +199,8 @@ impl Peer<Value> for FakeCore {
                 Reply::say(answer(200, json!({})))
             }
             Some(messages::GET_ALL_WIFI_NETWORKS) => {
-                let saved: Vec<Value> = state.wifi_saved.iter().map(|(id, ssid)| json!({"id": id, "ssid": ssid})).collect();
+                let wifi_state = if state.wifi_disabled { "DISABLED" } else { "OUT_OF_RANGE" };
+                let saved: Vec<Value> = state.wifi_saved.iter().map(|(id, ssid)| json!({"id": id, "ssid": ssid, "state": wifi_state})).collect();
                 Reply::say(answer(200, json!(saved)))
             }
             // Adding a network that is saved already gives back its id, as the core does.
@@ -209,6 +216,15 @@ impl Peer<Value> for FakeCore {
             Some(messages::DEL_WIFI_NETWORK) => {
                 let id = data["id"].as_i64();
                 state.wifi_saved.retain(|(saved, _)| Some(*saved) != id);
+                Reply::say(answer(200, json!({})))
+            }
+            Some(messages::WIFI_COMMAND) => {
+                state.wifi_disabled = data["cmd"] == messages::wifi_cmd::DISABLE_ALL_NETWORKS;
+                state.wifi_calls.push((messages::WIFI_COMMAND.into(), data.clone()));
+                Reply::say(answer(200, json!({})))
+            }
+            Some(message @ (messages::WIFI_NETWORK_COMMAND | messages::UPDATE_WIFI_NETWORK)) => {
+                state.wifi_calls.push((message.into(), data.clone()));
                 Reply::say(answer(200, json!({})))
             }
             Some(messages::GET_WIFI_STATUS) => Reply::say(answer(200, state.wifi_status.clone())),
