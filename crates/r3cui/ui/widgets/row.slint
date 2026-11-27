@@ -84,7 +84,7 @@ export component Row inherits Rectangle {
     label-text := Text {
         x: root.lead;
         y: root.choice.detail == "" ? (parent.height - self.height) / 2 : parent.height / 2 - self.height + 2px;
-        width: root.edge - root.lead - (root.choice.value == "" ? 0px : value-text.width + 20px);
+        width: root.edge - root.lead - (root.choice.value == "" ? 0px : value-text.width + Layout.value-gap);
         overflow: elide;
         text: root.choice.label;
         transform-origin: { x: 0, y: self.height / 2 };
@@ -98,7 +98,7 @@ export component Row inherits Rectangle {
         visible: root.choice.detail != "";
         x: root.lead;
         y: parent.height / 2 + 2px;
-        width: root.edge - root.lead - (root.choice.value == "" ? 0px : value-text.width + 20px);
+        width: root.edge - root.lead - (root.choice.value == "" ? 0px : value-text.width + Layout.value-gap);
         overflow: elide;
         text: root.choice.detail;
         font-size: Type.detail;
@@ -121,9 +121,9 @@ export component Row inherits Rectangle {
             color: Theme.accent;
         }
     }
-    // The label and its detail come first: the value gets what they leave, but always room for a status word.
+    // The label and its detail come first: the value gets what they leave, and is cut with … when that is not enough.
     value-text := Text {
-        width: max(min(self.preferred-width, root.edge - root.lead - max(label-text.preferred-width * root.lift, detail-text.preferred-width) - 20px), min(self.preferred-width, 140px));
+        width: max(0px, min(self.preferred-width, root.edge - root.lead - max(label-text.preferred-width * root.lift, detail-text.preferred-width) - Layout.value-gap));
         x: root.edge - self.width;
         overflow: elide;
         horizontal-alignment: right;
