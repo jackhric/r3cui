@@ -19,13 +19,16 @@ export component Row inherits Rectangle {
     in property <bool> top-line;
     in property <bool> bottom-line;
     in property <length> trailing: 0px;
+    // The bars (and lock) end at the value edge, for a row with nothing after them; a list keeps them in one column.
+    in property <bool> bars-flush;
     callback tapped();
 
     property <bool> down: root.choice.dot == Dot.down;
     property <bool> compact: root.size == RowSize.compact;
     property <length> mark-w: root.choice.icon != "" ? 32px : root.uc-mark ? 27px : root.glyph != "" ? 24px : root.choice.dot != Dot.none ? Layout.dot-size : 0px;
     property <length> lead: root.mark-w > 0 ? Layout.margin + root.mark-w + Layout.lead-gap : Layout.margin;
-    property <length> edge: (root.choice.bars > 0 ? (root.choice.locked ? Layout.lock-x : Layout.bars-x) - Layout.lead-gap : root.choice.checked || root.choice.chevron ? Layout.value-edge-trailing : Layout.value-edge) - root.trailing;
+    property <length> bars-shift: root.bars-flush ? Layout.value-edge - (Layout.bars-x + 3 * Layout.bar-pitch + Layout.bar-w) : 0px;
+    property <length> edge: (root.choice.bars > 0 ? (root.choice.locked ? Layout.lock-x : Layout.bars-x) + root.bars-shift - Layout.lead-gap : root.choice.checked || root.choice.chevron ? Layout.value-edge-trailing : Layout.value-edge) - root.trailing;
     // The focused or hovered row lifts very slightly; the others settle back.
     property <float> lift: (root.focused || ta.has-hover) && !root.dimmed ? Motion.lift-scale : 1;
     animate lift { duration: Motion.lift; easing: ease-out; }
@@ -133,13 +136,13 @@ export component Row inherits Rectangle {
         color: Theme.t2;
     }
     if root.choice.locked: Glyph {
-        x: Layout.lock-x;
+        x: Layout.lock-x + root.bars-shift;
         commands: Icons.lock;
         tint: Theme.t3;
     }
     if root.choice.bars > 0: Rectangle {
         for n in 4: Rectangle {
-            x: Layout.bars-x + n * Layout.bar-pitch;
+            x: Layout.bars-x + root.bars-shift + n * Layout.bar-pitch;
             y: parent.height / 2 + Layout.bars-drop - self.height;
             width: Layout.bar-w;
             height: Layout.bar-base + n * Layout.bar-step;
