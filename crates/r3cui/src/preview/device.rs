@@ -1,7 +1,7 @@
 //! Preview only: draws the UI into a photo of the Remote 3 and lights the keys by backlight zone,
 //! so stills and recordings show the whole device. Not part of the on-device build path.
 
-use crate::hardware::backlight::Keys;
+use crate::hardware::backlight::{Fader, Light};
 use anyhow::Context;
 use image::RgbaImage;
 use std::path::Path;
@@ -15,32 +15,32 @@ const PATCH: i32 = 36;
 const GLYPH_RADIUS: f32 = 24.0;
 
 
-/// Key glyph centres in the original photo, with the backlight zone each belongs to.
-/// Key glyph centres in the original photo, and whether the key is in the power zone.
-const KEYS: &[(bool, i32, i32)] = &[
-    (false, 230, 843),
-    (false, 63, 845),
-    (true, 395, 845),
-    (false, 64, 954),
-    (true, 394, 953),
-    (false, 229, 996),
-    (false, 103, 1121),
-    (false, 355, 1121),
-    (false, 229, 1247),
-    (false, 64, 1286),
-    (false, 394, 1286),
-    (false, 63, 1397),
-    (false, 176, 1397),
-    (false, 286, 1398),
-    (false, 396, 1396),
-    (false, 63, 1480),
-    (false, 175, 1480),
-    (false, 287, 1480),
-    (false, 397, 1480),
+/// Key glyph centres in the original photo, with the backlight zone each sits in. Back has no zone of its own
+/// in the button layout; it is given the volume-up zone, the nearest, and the power key its zone 4.
+const KEYS: &[(u8, i32, i32)] = &[
+    (1, 230, 843),
+    (2, 63, 845),
+    (4, 395, 845),
+    (2, 64, 954),
+    (4, 394, 953),
+    (3, 229, 996),
+    (5, 103, 1121),
+    (6, 355, 1121),
+    (7, 229, 1247),
+    (8, 64, 1286),
+    (9, 394, 1286),
+    (10, 63, 1397),
+    (11, 176, 1397),
+    (11, 286, 1398),
+    (12, 396, 1396),
+    (10, 63, 1480),
+    (11, 175, 1480),
+    (11, 287, 1480),
+    (12, 397, 1480),
 ];
 
 struct Key {
-    power: bool,
+    zone: u8,
     x0: i32,
     y0: i32,
     /// How much of each pixel is printed glyph, and a blurred copy of that for the glow.
@@ -51,10 +51,9 @@ struct Key {
 pub struct Device {
     base: RgbaImage,
     keys: Vec<Key>,
-    /// The key fade, eased like the remote's own: from `from` to `to`, `t` of the way there.
-    from: Keys,
-    to: Keys,
-    t: f32,
+    /// The keys as the remote shows them, fading and flowing on the preview's own clock.
+    fader: Fader,
+    clock: f32,
 }
 
 impl Device {
@@ -78,7 +77,7 @@ impl Device {
         let side = (2 * PATCH + 1) as usize;
         let keys = KEYS
             .iter()
-            .map(|&(power, cx, cy)| {
+            .map(|&(zone, cx, cy)| {
                 let (cx, cy) = ((cx as f32 * SCALE).round() as i32, (cy as f32 * SCALE).round() as i32);
                 let (x0, y0) = (cx - PATCH, cy - PATCH);
                 let mut glyph = vec![0.0f32; side * side];
@@ -94,28 +93,27 @@ impl Device {
                     }
                 }
                 let glow = blur(&blur(&glyph, side, 5), side, 5);
-                Key { power, x0, y0, glyph, glow }
+                Key { zone, x0, y0, glyph, glow }
             })
             .collect();
-        Ok(Self { base, keys, from: Keys::OFF, to: Keys::OFF, t: 1.0 })
+        Ok(Self { base, keys, fader: Fader::dark(), clock: 0.0 })
     }
 
-    /// One picture: the photo, the keys lit as `keys` asks, and `screen` (RGBA) on the panel.
+    /// One picture: the photo, the keys lit as `light` asks, and `screen` (RGBA) on the panel.
     /// `dt` is the time since the previous picture, for the key fade; pass `f32::MAX` for a still.
-    pub fn compose(&mut self, screen: &[u8], screen_size: (u32, u32), keys: Keys, dt: f32) -> RgbaImage {
-        if keys != self.to {
-            self.from = self.from.mix(self.to, self.t);
-            self.to = keys;
-            self.t = 0.0;
-        }
-        self.t = (self.t + dt / crate::hardware::backlight::FADE.as_secs_f32()).min(1.0);
-        let now = self.from.mix(self.to, self.t);
-        let level = [now.rest, now.power].map(|c| [c.0 as f32, c.1 as f32, c.2 as f32]);
+    pub fn compose(&mut self, screen: &[u8], screen_size: (u32, u32), light: Light, dt: f32) -> RgbaImage {
+        let now = if dt == f32::MAX {
+            self.fader.jump(light, self.clock)
+        } else {
+            self.clock += dt;
+            self.fader.frame(light, self.clock)
+        };
 
         let mut out = self.base.clone();
         let side = 2 * PATCH + 1;
         for key in &self.keys {
-            let colour = level[key.power as usize];
+            let c = now.zone(key.zone);
+            let colour = [c.0 as f32, c.1 as f32, c.2 as f32];
             let lvl = colour.iter().cloned().fold(0.0, f32::max) / 255.0;
             for py in 0..side {
                 for px in 0..side {

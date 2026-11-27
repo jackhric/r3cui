@@ -25,9 +25,9 @@ use std::time::{Duration, Instant};
 use table::STEPS;
 
 /// What the keys show for what the window is showing.
-pub(super) fn keys(app: &AppWindow) -> backlight::Keys {
+pub(super) fn keys(app: &AppWindow) -> backlight::Light {
     let (state, accent) = backlight::observe(app);
-    backlight::keys_for(state, accent)
+    backlight::light_for(state, accent)
 }
 
 pub fn run(app: AppWindow, dir: PathBuf, mut frame: Option<Device>) -> anyhow::Result<()> {

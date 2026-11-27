@@ -33,7 +33,7 @@ pub fn record(app: &AppWindow, tx: Tx, mut device: Device, out: PathBuf, which: 
     // The UI thread only grabs the screen, often; composing onto the remote and writing happen here. Each
     // output frame shows the latest grab taken at or before its moment, so the video keeps real time evenly
     // whatever a grab costs.
-    let (grabs, grabbed) = std::sync::mpsc::sync_channel::<(Instant, Vec<u8>, (u32, u32), backlight::Keys, f32)>(4);
+    let (grabs, grabbed) = std::sync::mpsc::sync_channel::<(Instant, Vec<u8>, (u32, u32), backlight::Light, f32)>(4);
     let writer = std::thread::spawn(move || {
         let mut start = None;
         let mut written = 0u64;
