@@ -3,7 +3,7 @@
 use crate::app::meter;
 use crate::view::aurora::{self, Look};
 use crate::view::ease::Bezier;
-use crate::{AppWindow, Motion, Theme, Voice as Shown, VoiceStage};
+use crate::{AppWindow, Motion, Onboard, OnboardStep, Sample, Theme, Voice as Shown, VoiceStage};
 use r3cui_sdk::api::{Voice, VoiceFailure, VoicePhase};
 use slint::ComponentHandle;
 use std::cell::RefCell;
@@ -129,8 +129,11 @@ struct Scene {
     depth: f32,
 }
 
+/// Where a drawn frame goes, on the UI thread, with the seed it was drawn for.
+type Deliver = fn(&AppWindow, slint::SharedPixelBuffer<slint::Rgba8Pixel>, u32);
+
 /// Draws aurora frames off the UI thread, always the newest asked for, and hands each to the window.
-fn painter(weak: slint::Weak<AppWindow>) -> std::sync::mpsc::Sender<(Look, [[f32; 3]; 4])> {
+fn painter(weak: slint::Weak<AppWindow>, deliver: Deliver) -> std::sync::mpsc::Sender<(Look, [[f32; 3]; 4])> {
     let (tx, rx) = std::sync::mpsc::channel::<(Look, [[f32; 3]; 4])>();
     std::thread::spawn(move || {
         let (mut frames, mut total, mut longest) = (0u32, Duration::ZERO, Duration::ZERO);
@@ -148,11 +151,7 @@ fn painter(weak: slint::Weak<AppWindow>) -> std::sync::mpsc::Sender<(Look, [[f32
                 (frames, total, longest) = (0, Duration::ZERO, Duration::ZERO);
             }
             let seed = job.0.seed;
-            let _ = weak.upgrade_in_event_loop(move |app| {
-                if SHOWING.load(Ordering::SeqCst) == seed {
-                    app.global::<Shown>().set_aurora(slint::Image::from_rgba8(pixels));
-                }
-            });
+            let _ = weak.upgrade_in_event_loop(move |app| deliver(&app, pixels, seed));
         }
     });
     tx
@@ -193,10 +192,36 @@ fn follow(cur: f32, target: f32, dt: f32, attack: Duration, release: Duration) -
     cur + (target - cur) * (1.0 - (-dt / tau).exp())
 }
 
+/// One frame of the aurora's motion, `since` it began and `dt` after the last: it follows the voice, settles once the
+/// answer is being worked out, and the front spreads and climbs as the warm-up (`warm`, 0 to 1) goes.
+fn advance(l: &mut Look, heard: &meter::Heard, listening: bool, bloom: f32, warm: f32, since: Duration, dt: f32) {
+    let tn = tuning();
+    let part = |of: Duration| since.as_secs_f32() / of.as_secs_f32();
+    l.level = follow(l.level, heard.level, dt, ATTACK, RELEASE);
+    for (b, target) in l.bands.iter_mut().zip(heard.bands) {
+        *b = follow(*b, target, dt, ATTACK, RELEASE);
+    }
+    let settled = follow(l.dim, if listening { 0.0 } else { 1.0 }, dt, SETTLE, SETTLE);
+    l.dim = settled.max(MUTED_DIM * (1.0 - bloom));
+    l.spread = (warm / tn.spread_until).clamp(SPREAD_FIRST, 1.0);
+    l.reach = ((warm - tn.climb_from) / (1.0 - tn.climb_from)).clamp(0.0, 1.0);
+    l.spike = 0.0;
+    l.wheel += dt * (WHEEL_START + (WHEEL_REST - WHEEL_START) * WHEEL_CURVE.at(part(WHEEL_EASE)) + WHEEL_TALK * l.level);
+    l.flow += dt * (1.0 + 3.0 * l.level) * (1.0 - 0.6 * l.dim);
+}
+
+fn palette_for(accent: (u8, u8, u8), bloom: f32) -> [[f32; 3]; 4] {
+    muted(aurora::palette(accent), MUTED_COLOUR + (1.0 - MUTED_COLOUR) * bloom)
+}
+
 /// Redraws the aurora while the voice overlay is up; each session gets its own seed.
 pub(crate) fn animate_aurora(app: &AppWindow) -> slint::Timer {
     let weak = app.as_weak();
-    let paint = painter(app.as_weak());
+    let paint = painter(app.as_weak(), |app, pixels, seed| {
+        if SHOWING.load(Ordering::SeqCst) == seed {
+            app.global::<Shown>().set_aurora(slint::Image::from_rgba8(pixels));
+        }
+    });
     let scene: RefCell<Option<Scene>> = RefCell::new(None);
     let timer = slint::Timer::default();
     timer.start(slint::TimerMode::Repeated, FRAME, move || {
@@ -242,21 +267,44 @@ pub(crate) fn animate_aurora(app: &AppWindow) -> slint::Timer {
         let warm = Bezier(tn.curve).at(part(WARM));
         s.depth = warm;
         app.global::<Shown>().set_depth(s.depth);
-        let l = &mut s.look;
-        l.level = follow(l.level, heard.level, dt, ATTACK, RELEASE);
-        for (b, target) in l.bands.iter_mut().zip(heard.bands) {
-            *b = follow(*b, target, dt, ATTACK, RELEASE);
-        }
-        let settled = follow(l.dim, if listening { 0.0 } else { 1.0 }, dt, SETTLE, SETTLE);
-        l.dim = settled.max(MUTED_DIM * (1.0 - s.bloom));
-        l.spread = (warm / tn.spread_until).clamp(SPREAD_FIRST, 1.0);
-        l.reach = ((warm - tn.climb_from) / (1.0 - tn.climb_from)).clamp(0.0, 1.0);
-        l.spike = 0.0;
-        l.wheel += dt * (WHEEL_START + (WHEEL_REST - WHEEL_START) * WHEEL_CURVE.at(part(WHEEL_EASE)) + WHEEL_TALK * l.level);
-        l.flow += dt * (1.0 + 3.0 * l.level) * (1.0 - 0.6 * l.dim);
+        advance(&mut s.look, &heard, listening, s.bloom, warm, since, dt);
         let a = app.global::<Theme>().get_accent();
-        let palette = muted(aurora::palette((a.red(), a.green(), a.blue())), MUTED_COLOUR + (1.0 - MUTED_COLOUR) * s.bloom);
-        let _ = paint.send((*l, palette));
+        let palette = palette_for((a.red(), a.green(), a.blue()), s.bloom);
+        let _ = paint.send((s.look, palette));
+    });
+    timer
+}
+
+/// The first-run tour's aurora, drawn only while the tour shows one (its first page, and its voice scene) from a made-up
+/// voice; no session or microphone is involved, and nothing is drawn otherwise.
+pub(crate) fn animate_sample_aurora(app: &AppWindow) -> slint::Timer {
+    const SEED: u32 = 7;
+    let weak = app.as_weak();
+    let paint = painter(app.as_weak(), |app, pixels, _| app.global::<Sample>().set_aurora(slint::Image::from_rgba8(pixels)));
+    let scene: RefCell<Option<(Look, Instant, Instant)>> = RefCell::new(None);
+    let timer = slint::Timer::default();
+    timer.start(slint::TimerMode::Repeated, FRAME, move || {
+        let Some(app) = weak.upgrade() else { return };
+        let tour = app.global::<Onboard>();
+        let welcome = tour.get_step() == OnboardStep::Welcome;
+        let mut scene = scene.borrow_mut();
+        if !tour.get_active() || !(welcome || tour.get_voice() != VoiceStage::Off) {
+            if scene.take().is_some() {
+                app.global::<Sample>().set_aurora(slint::Image::default());
+            }
+            return;
+        }
+        let now = Instant::now();
+        let (look, began, last) = scene.get_or_insert_with(|| (Look { seed: SEED, flow: 0.0, spread: 0.0, reach: 0.0, level: 0.0, bands: [0.0; 4], dim: 0.0, spike: 0.0, wheel: 0.0 }, now, now));
+        let dt = now.duration_since(*last).as_secs_f32();
+        *last = now;
+        let since = now.duration_since(*began);
+        let warm = Bezier(tuning().curve).at(since.as_secs_f32() / WARM.as_secs_f32());
+        let listening = welcome || tour.get_voice() == VoiceStage::Listening;
+        let heard = if listening { meter::made_up(since.as_secs_f32()) } else { meter::Heard::default() };
+        advance(look, &heard, listening, 1.0, warm, since, dt);
+        let a = app.global::<Theme>().get_accent();
+        let _ = paint.send((*look, palette_for((a.red(), a.green(), a.blue()), 1.0)));
     });
     timer
 }

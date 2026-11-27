@@ -1,0 +1,168 @@
+{
+ "movies": [
+  {
+   "title": "Pulp Fiction",
+   "year": 1994,
+   "runtime": 9264,
+   "rating": 8.5,
+   "mpaa": "R",
+   "genre": [
+    "Thriller",
+    "Crime",
+    "Comedy"
+   ],
+   "plot": "A burger-loving hit man, his philosophical partner, a drug-addled gangster's moll and a washed-up boxer converge in this sprawling, comedic crime caper. Their adventures unfurl in three stories that ingeniously trip back and forth in time.",
+   "file": "m00.jpg"
+  },
+  {
+   "title": "Fight Club",
+   "year": 1999,
+   "runtime": 6028,
+   "rating": 8.4,
+   "mpaa": "R",
+   "genre": [
+    "Drama",
+    "Thriller"
+   ],
+   "plot": "A ticking-time-bomb insomniac and a slippery soap salesman channel primal male aggression into a shocking new form of therapy. Their concept catches on, with underground 'fight clubs' forming in every town, until an eccentric gets in the way and ignites an out-of-control spiral toward oblivion.",
+   "file": "m01.jpg"
+  },
+  {
+   "title": "Blade Runner",
+   "year": 1982,
+   "runtime": 7056,
+   "rating": 7.9,
+   "mpaa": "R",
+   "genre": [
+    "Science Fiction",
+    "Drama",
+    "Thriller"
+   ],
+   "plot": "In the smog-choked dystopian Los Angeles of 2019, blade runner Rick Deckard is called out of retirement to terminate a quartet of replicants who have escaped to Earth seeking their creator for a way to extend their short life spans.",
+   "file": "m02.jpg"
+  },
+  {
+   "title": "Kill Bill: Vol. 1",
+   "year": 2003,
+   "runtime": 6643,
+   "rating": 8.0,
+   "mpaa": "R",
+   "genre": [
+    "Action",
+    "Crime"
+   ],
+   "plot": "An assassin is shot by her ruthless employer, Bill, and other members of their assassination circle – but she lives to plot her vengeance.",
+   "file": "m03.jpg"
+  },
+  {
+   "title": "Kill Bill: Vol. 2",
+   "year": 2004,
+   "runtime": 8217,
+   "rating": 7.9,
+   "mpaa": "R",
+   "genre": [
+    "Action",
+    "Crime",
+    "Thriller"
+   ],
+   "plot": "The Bride unwaveringly continues on her roaring rampage of revenge against the band of assassins who had tried to kill her and her unborn child. She visits each of her former associates one-by-one, checking off the victims on her Death List Five until there's nothing left to do … but kill Bill.",
+   "file": "m04.jpg"
+  },
+  {
+   "title": "Kill List",
+   "year": 2011,
+   "runtime": 5731,
+   "rating": 6.2,
+   "mpaa": "Not Rated",
+   "genre": [
+    "Horror",
+    "Thriller",
+    "Crime"
+   ],
+   "plot": "Nearly a year after a botched job, a hitman takes a new assignment with the promise of a big payoff for three killings. What starts off as an easy task soon unravels, sending the killer into the heart of darkness.",
+   "file": "m05.jpg"
+  },
+  {
+   "title": "Kingsman: The Secret Service",
+   "year": 2015,
+   "runtime": 7724,
+   "rating": 7.6,
+   "mpaa": "R",
+   "genre": [
+    "Crime",
+    "Comedy",
+    "Action",
+    "Adventure"
+   ],
+   "plot": "The story of a super-secret spy organization that recruits an unrefined but promising street kid into the agency's ultra-competitive training program just as a global threat emerges from a twisted tech genius.",
+   "file": "m06.jpg"
+  },
+  {
+   "title": "Late Night with the Devil",
+   "year": 2024,
+   "runtime": 5557,
+   "rating": 7.1,
+   "mpaa": "R",
+   "genre": [
+    "Horror"
+   ],
+   "plot": "A live broadcast of a late-night talk show in 1977 goes horribly wrong, unleashing evil into the nation's living rooms.",
+   "file": "m07.jpg"
+  },
+  {
+   "title": "Lean On Me",
+   "year": 1989,
+   "runtime": 6510,
+   "rating": 7.3,
+   "mpaa": "PG-13",
+   "genre": [
+    "Drama"
+   ],
+   "plot": "When principal Joe Clark takes over decaying Eastside High School, he's faced with students wearing gang colors and graffiti-covered walls. Determined to do anything he must to turn the school around, he expels suspected drug dealers, padlocks doors and demands effort and results from students, staff and parents. Autocratic to a fault, this real-life educator put it all on the line.",
+   "file": "m08.jpg"
+  },
+  {
+   "title": "Lilo & Stitch",
+   "year": 2002,
+   "runtime": 5115,
+   "rating": 7.6,
+   "mpaa": "PG",
+   "genre": [
+    "Animation",
+    "Family",
+    "Comedy",
+    "Science Fiction"
+   ],
+   "plot": "As Stitch, a runaway genetic experiment from a faraway planet, wreaks havoc on the Hawaiian Islands, he becomes the mischievous adopted alien 'puppy' of an independent little girl named Lilo and learns about loyalty, friendship, and ʻohana, the Hawaiian tradition of family.",
+   "file": "m09.jpg"
+  },
+  {
+   "title": "Looper",
+   "year": 2012,
+   "runtime": 7133,
+   "rating": 6.9,
+   "mpaa": "R",
+   "genre": [
+    "Action",
+    "Thriller",
+    "Science Fiction"
+   ],
+   "plot": "In the year 2044, time travel has not yet been invented but in 30 years it will have been. When the mob wants to get rid of someone, they will send their target into the past where a looper, a hired gun, like Joe is waiting to mop up. Joe is getting rich and life is good until the day the mob decides to close the loop, sending back Joe's future self for assassination.",
+   "file": "m10.jpg"
+  },
+  {
+   "title": "Sinners",
+   "year": 2025,
+   "runtime": 8255,
+   "rating": 7.5,
+   "mpaa": "R",
+   "genre": [
+    "Horror",
+    "Action",
+    "Thriller"
+   ],
+   "plot": "Trying to leave their troubled lives behind, twin brothers return to their hometown to start again, only to discover that an even greater evil is waiting to welcome them back.",
+   "file": "m11.jpg"
+  }
+ ]
+}

@@ -119,7 +119,13 @@ fn main() -> anyhow::Result<()> {
         let onboard = app.global::<Onboard>();
         let marks: Vec<OnboardMark> = onboarding::marks(app::registry::registry().specs()).into_iter().map(|(name, icon)| OnboardMark { name: name.into(), icon: icon.into() }).collect();
         onboard.set_marks(ModelRc::new(VecModel::from(marks)));
-        onboard.on_flag(onboarding::set_on_screen);
+        let weak = app.as_weak();
+        onboard.on_flag(move |on| {
+            onboarding::set_on_screen(on);
+            if let Some(app) = weak.upgrade().filter(|_| on) {
+                app::sample::load(&app);
+            }
+        });
         #[cfg(feature = "demo")]
         let is_demo = demo;
         #[cfg(not(feature = "demo"))]
@@ -388,6 +394,7 @@ fn main() -> anyhow::Result<()> {
     let _rest = rest_on_charger(&app);
     let _lava = animate_lava(&app);
     let _aurora = crate::view::voice::animate_aurora(&app);
+    let _sample_aurora = crate::view::voice::animate_sample_aurora(&app);
     crate::view::voice::bench_aurora();
     let remote = remote_control::start(app.as_weak(), act_tx.clone());
     app.global::<RemoteControl>().on_toggle({

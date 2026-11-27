@@ -1,0 +1,22 @@
+import { FormatMark, LibItem } from "../types.slint";
+
+// The little the first-run tour shows of a remote that has nothing yet: a baked library, a film playing, the aurora.
+// Rust fills it (`app/sample.rs`) only when the tour opens; the real library and playback are never touched.
+export global Sample {
+    in property <[LibItem]> items;
+    in property <int> focus;
+    in property <string> title;
+    in property <string> sub;
+    in property <image> poster;
+    in property <image> backdrop;
+    in property <color> accent;
+    in property <float> progress;
+    in property <string> elapsed;
+    in property <string> time-left;
+    in property <string> ends-at;
+    in property <FormatMark> format;
+    in property <string> format-label;
+    in property <int> volume;
+    // Drawn by Rust while the tour shows an aurora.
+    in property <image> aurora;
+}

@@ -1,6 +1,7 @@
 import { Control } from "../globals/control.slint";
 import { Menu } from "../globals/menu.slint";
 import { Onboard } from "../globals/onboard.slint";
+import { Sample } from "../globals/sample.slint";
 import { Glyph, Icons, Logo } from "../marks/icons.slint";
 import { Layout, Motion, Theme, Type } from "../theme.slint";
 import { HoldKind, MiniView, OnboardKey, VoiceStage } from "../types.slint";
@@ -8,7 +9,7 @@ import { OffView } from "../stage/off.slint";
 import { VolumeChip } from "../stage/volume-chip.slint";
 import { ChoiceList } from "choice-list.slint";
 import { HoldRing } from "hold-ring.slint";
-import { Spinner } from "spinner.slint";
+import { VoiceScreen } from "../overlays/voice-screen.slint";
 import { VolumeReadout } from "../overlays/volume-readout.slint";
 
 // The home screen as a still: the input's mark and the volume under it, as the stage draws them.
@@ -94,29 +95,11 @@ export component MiniScreen inherits Rectangle {
     }
     if Onboard.voice != VoiceStage.off: Rectangle {
         background: Theme.veil;
-        // The light rising round the edge: two washes that drift, as the real overlay's aurora does with the voice.
-        Rectangle {
-            y: Layout.screen-h * 0.62;
-            height: Layout.screen-h * 0.38;
-            background: @linear-gradient(0deg, Theme.accent.with-alpha(0.55) 0%, Theme.accent.with-alpha(0) 100%);
-            opacity: Onboard.voice == VoiceStage.listening ? 0.55 + 0.45 * sin(animation-tick() / Motion.spin * 360deg) : 0.4;
-        }
-        VerticalLayout {
-            padding-left: Layout.margin;
-            padding-right: Layout.margin;
-            alignment: center;
-            spacing: Layout.gap-l;
-            if Onboard.voice == VoiceStage.thinking: HorizontalLayout {
-                alignment: center;
-                Spinner { }
-            }
-            Text {
-                horizontal-alignment: center;
-                wrap: word-wrap;
-                text: Onboard.voice == VoiceStage.listening ? "Listening" : Onboard.voice == VoiceStage.thinking ? "Working on it" : "Done. The lights are off.";
-                font-size: Type.headline;
-                color: Theme.text;
-            }
+        VoiceScreen {
+            stage: Onboard.voice;
+            heard: "Turn off the lights";
+            answer: Onboard.voice == VoiceStage.answered ? "Done. The lights are off." : "";
+            aurora: Sample.aurora;
         }
     }
 }
