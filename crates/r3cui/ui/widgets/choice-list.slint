@@ -2,6 +2,7 @@ import { Theme, Layout, Type, Motion } from "../theme.slint";
 import { Choice } from "../types.slint";
 import { PageHeader } from "page-header.slint";
 import { Icons } from "../marks/icons.slint";
+import { Caption } from "caption.slint";
 import { Row } from "row.slint";
 
 // The one primitive for every option layer (inputs, menu, settings, tracks): a header with a
@@ -29,13 +30,14 @@ export component ChoiceList inherits Rectangle {
     // Rows shrink to fit a short list on screen, but never below a comfortable touch target;
     // a longer list scrolls instead.
     property <length> row-h: clamp(root.room / max(1, root.rows.length), Layout.row-min, Layout.row-max);
-    property <length> list-h: root.rows.length * root.row-h;
+    // The captions that start a section each take a strip, so a row's place is its own count of rows and sections.
+    property <length> list-h: root.rows.length * root.row-h + (root.rows.length > 0 ? root.rows[root.rows.length - 1].section : 0) * Layout.section-h;
     property <bool> scrolls: root.list-h > root.room;
 
     // Keys move the focus; keep it in view with a row of context either side where there is one.
     changed focused-row => {
         if root.focused-row < 0 || !root.scrolls { return; }
-        let row-top = root.focused-row * root.row-h;
+        let row-top = root.focused-row * root.row-h + root.rows[root.focused-row].section * Layout.section-h;
         if row-top + list.content-y < root.row-h {
             list.content-y = min(0px, root.row-h - row-top);
         } else if row-top + root.row-h + list.content-y > root.room - root.row-h {
@@ -67,14 +69,23 @@ export component ChoiceList inherits Rectangle {
         interactive: root.scrolls;
         animate content-y { duration: Motion.list-scroll; easing: ease-out; }
         for row[i] in root.rows: Row {
-            y: i * root.row-h;
+            y: i * root.row-h + row.section * Layout.section-h;
             height: root.row-h;
             choice: row;
             glyph: Icons.row(row.glyph);
             bars-flush: root.bars-flush;
             focused: i == root.focused-row;
-            top-line: i > 0;
+            danger: row.danger;
+            dimmed: row.dimmed;
+            top-line: i > 0 && row.head == "";
             tapped => { root.pick(i); }
+            if row.head != "": Caption {
+                x: Layout.margin;
+                y: -Layout.section-h;
+                height: Layout.section-h - Layout.gap-s;
+                vertical-alignment: bottom;
+                text: row.head;
+            }
         }
     }
 

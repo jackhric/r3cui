@@ -16,8 +16,24 @@ export global Wifi {
     in property <string> name;
     // Its strength, 1 to 4; 0 when the core does not say.
     in property <int> signal-bars;
-    // The lines of the connection details.
+    // The connection details: its lines, which nothing opens, then Disconnect and Forget.
     in property <[Choice]> details;
+    out property <int> disconnect-row: Wifi.info-count;
+    out property <int> forget-row: Wifi.info-count + 1;
+    // How many of the details are lines to read.
+    in property <int> info-count;
+    // The saved network the remote is on, if it is one.
+    in property <int> current-id: -1;
+    // The saved network the confirmation is about.
+    in-out property <int> forget-id: -1;
+    // Its page, for a saved network that is not the one connected: join or forget.
+    out property <[Choice]> network-choices: [{ label: "Join" }, { label: "Forget this network", danger: true }];
+    out property <int> join-row: 0;
+    out property <int> network-forget-row: 1;
+    // The confirmation: forgetting cannot be undone.
+    out property <[Choice]> forget-choices: [{ label: "Forget " + Wifi.forget-name, danger: true }, { label: "Cancel" }];
+    in-out property <string> forget-name;
+    // The Connect page's networks: the saved ones, then those only in range.
     in property <[WifiRow]> rows;
     in property <[Choice]> choices;
     // "5 GHz" or "2.4 GHz"; empty when the core does not say.
@@ -34,10 +50,14 @@ export global Wifi {
     callback refresh();
     // Switch the remote's preferred Wi-Fi band between 2.4 and 5 GHz.
     callback band();
-    // ssid, ssid-hex, password ("" for an open network)
-    callback join(string, string, string);
+    // The network and its password ("" for an open network, or a saved one that keeps its own).
+    callback join(WifiRow, string);
     // Join the last network again with the same password.
     callback retry();
     // Give up the join in progress.
     callback cancel();
+    // Take the remote off Wi-Fi until a network is joined.
+    callback disconnect();
+    // Remove a saved network, by its id.
+    callback forget(int);
 }

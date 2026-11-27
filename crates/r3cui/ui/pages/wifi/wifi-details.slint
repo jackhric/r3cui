@@ -4,13 +4,15 @@ import { PageId } from "../../types.slint";
 import { ChoiceList } from "../../widgets/choice-list.slint";
 import { Layer } from "../../widgets/layer.slint";
 
-// Read-only: nothing here is focused or opens.
+// The lines are for reading and the focus never rests on them; Disconnect and Forget come after.
 export component WifiDetailsPage inherits Layer {
     page: PageId.wifi-details;
     ChoiceList {
         title: Wifi.name == "" ? "Connection" : Wifi.name;
         rows: Wifi.details;
+        focused-row: Nav.focus;
         bars-flush: true;
+        pick(i) => { Nav.activate(i); }
         back => { Nav.back(); }
     }
 }

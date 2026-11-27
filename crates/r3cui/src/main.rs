@@ -213,6 +213,18 @@ fn main() -> anyhow::Result<()> {
             let _ = tx.send(UiAction::WifiCancel);
         }
     });
+    app.global::<Wifi>().on_disconnect({
+        let tx = act_tx.clone();
+        move || {
+            let _ = tx.send(UiAction::WifiDisconnect);
+        }
+    });
+    app.global::<Wifi>().on_forget({
+        let tx = act_tx.clone();
+        move |id| {
+            let _ = tx.send(UiAction::WifiForget(id as i64));
+        }
+    });
     app.global::<Wifi>().on_refresh({
         let tx = act_tx.clone();
         move || {
@@ -227,8 +239,9 @@ fn main() -> anyhow::Result<()> {
     });
     app.global::<Wifi>().on_join({
         let tx = act_tx.clone();
-        move |ssid, hex, password| {
-            let _ = tx.send(UiAction::WifiJoin { ssid: ssid.into(), hex: hex.into(), password: password.into() });
+        move |network, password| {
+            let saved = network.saved.then_some(network.id as i64);
+            let _ = tx.send(UiAction::WifiJoin { ssid: network.ssid.into(), hex: network.ssid_hex.into(), password: password.into(), saved });
         }
     });
     app.global::<Control>().on_seek({

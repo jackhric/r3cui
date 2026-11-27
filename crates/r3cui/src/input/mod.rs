@@ -224,7 +224,7 @@ pub(crate) fn wire_keyboard(app: &AppWindow, tx: mpsc::UnboundedSender<UiAction>
                     let target = app.global::<Wifi>().get_target();
                     app.global::<Wifi>().set_wrong_password(false);
                     app.global::<Wifi>().set_join_state(JoinState::Joining);
-                    let _ = tx.send(UiAction::WifiJoin { ssid: target.ssid.into(), hex: target.ssid_hex.into(), password });
+                    let _ = tx.send(UiAction::WifiJoin { ssid: target.ssid.into(), hex: target.ssid_hex.into(), password, saved: target.saved.then_some(target.id as i64) });
                 }
             }
         }

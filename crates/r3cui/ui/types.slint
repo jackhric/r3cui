@@ -26,6 +26,10 @@ export enum PageId {
     // The connection's signal and addresses, and the networks to join: both open from the Wi-Fi page.
     wifi-details,
     wifi-connect,
+    // A saved network that is not the one connected: join it or forget it.
+    wifi-network,
+    // Asks before a saved network is forgotten.
+    wifi-forget,
     // A Wi-Fi password, or other text for an integration or an input's name.
     keyboard,
     join-failed,
@@ -250,6 +254,10 @@ export struct InputRow {
 export struct WifiRow {
     ssid: string,
     ssid-hex: string,
+    // A saved network, and the core's id for it.
+    saved: bool,
+    id: int,
+    in-range: bool,
     secured: bool,
     // 1 to 4
     bars: int,
@@ -294,6 +302,14 @@ export struct Choice {
     // Wi-Fi strength, 1 to 4; 0 for none.
     bars: int,
     locked: bool,
+    // Takes something away: red.
+    danger: bool,
+    // Shown but not available now.
+    dimmed: bool,
+    // A caption over this row, which starts a section of the list.
+    head: string,
+    // How many sections have started by this row, its own included: each takes a caption's height.
+    section: int,
 }
 
 export struct LibItem {

@@ -19,6 +19,7 @@ const WPA_COMPLETED: &str = "COMPLETED";
 pub(crate) struct Wifi {
     /// The network the remote is on; empty when disconnected.
     pub(crate) ssid: String,
+    pub(crate) saved: Vec<Network>,
     pub(crate) networks: Vec<Network>,
     /// The link the remote is on; `None` when disconnected.
     pub(crate) link: Option<LinkInfo>,
@@ -46,8 +47,28 @@ pub(crate) enum Outcome {
 pub(crate) struct Request {
     pub(crate) ssid: String,
     pub(crate) hex: String,
-    /// Empty for an open network.
+    /// Empty for an open network, or a saved one joined with the password it has.
     pub(crate) password: String,
+    /// The id of the network when it is saved already.
+    pub(crate) saved: Option<i64>,
+}
+
+impl Request {
+    /// The message that starts the join: a saved network is joined by its id, and given a new password if there is
+    /// one; any other is added, which saves it.
+    fn message(&self) -> (&'static str, Value) {
+        match (self.saved, self.password.is_empty()) {
+            (Some(id), true) => (messages::WIFI_NETWORK_COMMAND, json!({ "id": id, "cmd": messages::wifi_cmd::JOIN })),
+            (Some(id), false) => (messages::UPDATE_WIFI_NETWORK, json!({ "id": id, "password": self.password })),
+            (None, _) => {
+                let mut network = if self.hex.is_empty() { json!({ "ssid": self.ssid }) } else { json!({ "ssid_hex": self.hex }) };
+                if !self.password.is_empty() {
+                    network["password"] = json!(self.password);
+                }
+                (messages::ADD_WIFI_NETWORK, network)
+            }
+        }
+    }
 }
 
 /// A join in progress.
@@ -125,14 +146,17 @@ impl Wifi {
 
     /// The results of a fetch.
     pub(crate) fn found(&mut self, found: Found) {
-        let Found { ssid, networks, link } = found;
-        (self.ssid, self.networks, self.link, self.scanning) = (ssid, networks, link, false);
+        let Found { ssid, saved, networks, link } = found;
+        (self.ssid, self.saved, self.networks, self.link, self.scanning) = (ssid, saved, networks, link, false);
     }
 
     pub(crate) fn on_event(&self, w: &WifiChange) -> Response {
         let outcome = self.attempt.as_ref().and_then(|a| a.judge(w));
         let check = self.attempt.is_some() && w.event == WifiEvent::Connected;
-        let refresh = matches!(w.event, WifiEvent::ScanCompleted | WifiEvent::Connected | WifiEvent::Disconnected);
+        let refresh = matches!(
+            w.event,
+            WifiEvent::ScanCompleted | WifiEvent::Connected | WifiEvent::Disconnected | WifiEvent::NetworkAdded | WifiEvent::NetworkRemoved
+        );
         Response { outcome, check, refresh }
     }
 
@@ -152,20 +176,21 @@ impl Wifi {
 
     /// Ask the core to join a network. Whether the core took it.
     pub(crate) async fn join(&mut self, core: &crate::coreapi::Core, request: Request) -> bool {
-        let mut network = if request.hex.is_empty() { json!({ "ssid": request.ssid }) } else { json!({ "ssid_hex": request.hex }) };
-        if !request.password.is_empty() {
-            network["password"] = json!(request.password);
-        }
         let ssid = request.ssid.clone();
-        self.begin_join(request);
+        self.begin_join(request.clone());
         // The core hands back the id of a network it has saved already, so what was saved before is told apart here.
-        let saved = saved_ids(core).await;
-        match core.request(messages::ADD_WIFI_NETWORK, network).await {
+        let saved = saved_list(core).await;
+        // Disconnect switched every saved network off, and the remote stays off Wi-Fi until one is joined.
+        if self.ssid.is_empty() && all_disabled(&saved) {
+            let _ = core.request(messages::WIFI_COMMAND, json!({ "cmd": messages::wifi_cmd::ENABLE_ALL_NETWORKS })).await;
+        }
+        let (message, payload) = request.message();
+        match core.request(message, payload).await {
             Ok(r) if r.is_ok() => {
-                let id = r.data.get("id").and_then(Value::as_i64);
+                let id = request.saved.or_else(|| r.data.get("id").and_then(Value::as_i64));
                 if let Some(attempt) = &mut self.attempt {
                     attempt.id = id;
-                    attempt.created = id.is_some_and(|id| !saved.contains(&id));
+                    attempt.created = request.saved.is_none() && id.is_some_and(|id| !saved.iter().any(|n| n.id == id));
                 }
                 true
             }
@@ -214,6 +239,9 @@ const MAX_NETWORKS: usize = 8;
 pub(crate) struct Found {
     /// The connected network's name; empty when disconnected.
     pub(crate) ssid: String,
+    /// The saved networks, in or out of range.
+    pub(crate) saved: Vec<Network>,
+    /// The networks in range that are not saved.
     pub(crate) networks: Vec<Network>,
     pub(crate) link: Option<LinkInfo>,
 }
@@ -291,9 +319,75 @@ pub struct Network {
     /// The SSID's raw bytes, hex encoded: what the core wants when joining from a scan result.
     pub hex: String,
     pub secured: bool,
-    /// 1 to 4
+    /// 1 to 4; 0 for a saved network that is out of range.
     pub bars: i32,
     pub connected: bool,
+    /// The core's id for it when it is a saved network.
+    pub id: Option<i64>,
+    /// Seen in the last scan, or the network the remote is on.
+    pub in_range: bool,
+}
+
+/// A network the core has saved.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Saved {
+    pub(crate) id: i64,
+    pub(crate) ssid: String,
+    pub(crate) hex: String,
+    pub(crate) secured: bool,
+    pub(crate) state: SavedState,
+}
+
+/// What the core says of a saved network.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SavedState {
+    Connected,
+    OutOfRange,
+    /// Switched off: by Disconnect, which turns every saved network off until one is joined.
+    Disabled,
+    Other,
+}
+
+/// The core's saved networks.
+pub(crate) fn parse_saved(list: &Value) -> Vec<Saved> {
+    let text = |n: &Value, key: &str| n.get(key).and_then(Value::as_str).unwrap_or_default().to_string();
+    list.as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|n| {
+            let state = match n.get("state").and_then(Value::as_str) {
+                Some("CONNECTED") => SavedState::Connected,
+                Some("OUT_OF_RANGE") => SavedState::OutOfRange,
+                Some("DISABLED") => SavedState::Disabled,
+                _ => SavedState::Other,
+            };
+            Some(Saved { id: n.get("id")?.as_i64()?, ssid: text(n, "ssid"), hex: text(n, "ssid_hex"), secured: n.get("secured").and_then(Value::as_bool).unwrap_or(true), state })
+        })
+        .collect()
+}
+
+/// The remote was taken off Wi-Fi on purpose: every saved network is switched off, so joining one needs them back on.
+fn all_disabled(saved: &[Saved]) -> bool {
+    !saved.is_empty() && saved.iter().all(|n| n.state == SavedState::Disabled)
+}
+
+/// The saved networks with what the scan saw of them, and the scanned networks that are not saved. The connected
+/// network is first among the saved, then the ones in range by strength, then the ones out of range by name.
+pub(crate) fn merge(saved: &[Saved], seen: Vec<(i64, Network)>, ssid: &str) -> (Vec<Network>, Vec<(i64, Network)>) {
+    let mut seen = seen;
+    let mut mine: Vec<(i64, Network)> = Vec::new();
+    for s in saved {
+        let at = seen.iter().position(|(_, n)| if s.hex.is_empty() || n.hex.is_empty() { n.ssid == s.ssid } else { n.hex == s.hex });
+        let found = at.map(|i| seen.remove(i));
+        let connected = !ssid.is_empty() && s.ssid == ssid;
+        let (level, bars) = found.as_ref().map_or((i64::MIN, 0), |(level, n)| (*level, n.bars));
+        let hex = if s.hex.is_empty() { found.map(|(_, n)| n.hex).unwrap_or_default() } else { s.hex.clone() };
+        let net = Network { ssid: s.ssid.clone(), hex, secured: s.secured, bars, connected, id: Some(s.id), in_range: level != i64::MIN || connected };
+        mine.push((level, net));
+    }
+    mine.sort_by(|a, b| b.1.connected.cmp(&a.1.connected).then(b.0.cmp(&a.0)).then_with(|| a.1.ssid.cmp(&b.1.ssid)));
+    seen.sort_by_key(|(level, _)| std::cmp::Reverse(*level));
+    (mine.into_iter().map(|(_, n)| n).collect(), seen)
 }
 
 fn bars(dbm: i64) -> i32 {
@@ -305,16 +399,16 @@ fn bars(dbm: i64) -> i32 {
     }
 }
 
-/// The network the remote is on, the link to it, and what the last scan found.
+/// The network the remote is on, the link to it, the saved networks and what the last scan found.
 pub(crate) async fn scan(core: &crate::coreapi::Core) -> Found {
     // The simulator has no Wi-Fi; previews of it can name a network to show as joined.
     #[cfg(feature = "preview")]
     if let Ok(ssid) = std::env::var("UC_PREVIEW_WIFI") {
-        return Found { networks: demo_networks(&ssid), ssid, link: None };
+        return demo_found(&ssid, &[]);
     }
-    let (status, scan) = tokio::join!(core.fetch(messages::GET_WIFI_STATUS), core.fetch(messages::GET_WIFI_SCAN_STATUS));
+    let (status, scan, saved) = tokio::join!(core.fetch(messages::GET_WIFI_STATUS), core.fetch(messages::GET_WIFI_SCAN_STATUS), saved_list(core));
     let field = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).unwrap_or_default().to_string();
-    let connected = status.as_ref().filter(|s| field(s, "wpa_state") == "COMPLETED");
+    let connected = status.as_ref().filter(|s| field(s, "wpa_state") == WPA_COMPLETED);
     let ssid = connected.map(|s| field(s, "ssid")).unwrap_or_default();
 
     let mut best: HashMap<String, (i64, Network)> = HashMap::new();
@@ -325,7 +419,7 @@ pub(crate) async fn scan(core: &crate::coreapi::Core) -> Found {
             return;
         }
         let secured = ap.get("security").and_then(Value::as_str).is_none_or(|s| s != "OPEN");
-        let net = Network { connected: name == ssid, hex: field(ap, "ssid_hex"), secured, bars: bars(level), ssid: name.clone() };
+        let net = Network { connected: name == ssid, hex: field(ap, "ssid_hex"), secured, bars: bars(level), ssid: name.clone(), id: None, in_range: true };
         best.insert(name, (level, net));
     };
     for ap in scan.as_ref().and_then(|s| s.get("scan")).and_then(Value::as_array).into_iter().flatten() {
@@ -336,32 +430,41 @@ pub(crate) async fn scan(core: &crate::coreapi::Core) -> Found {
         consider(s);
     }
 
-    let mut found: Vec<(i64, Network)> = best.into_values().collect();
-    found.sort_by(|a, b| b.1.connected.cmp(&a.1.connected).then(b.0.cmp(&a.0)));
+    let (saved, nearby) = merge(&saved, best.into_values().collect(), &ssid);
     let link = match connected {
         Some(status) => Some(LinkInfo { dns: dns().await, ..LinkInfo::from_status(status) }),
         None => None,
     };
-    Found { ssid, networks: found.into_iter().take(MAX_NETWORKS).map(|(_, n)| n).collect(), link }
+    Found { ssid, saved, networks: nearby.into_iter().take(MAX_NETWORKS).map(|(_, n)| n).collect(), link }
 }
 
+/// The made-up Wi-Fi: the networks in range, and the saved ones among them or out of range.
 #[cfg(feature = "demo")]
-pub fn demo_networks(connected: &str) -> Vec<Network> {
-    let mut found: Vec<Network> = crate::app::demo::data::WIFI
+pub fn demo_found(connected: &str, saved: &[Saved]) -> Found {
+    let seen: Vec<(i64, Network)> = crate::app::demo::data::WIFI
         .into_iter()
-        .map(|(ssid, bars, secured)| Network { ssid: ssid.into(), hex: String::new(), secured, bars, connected: ssid == connected })
+        .map(|(ssid, bars, secured)| (bars as i64, Network { ssid: ssid.into(), hex: String::new(), secured, bars, connected: ssid == connected, id: None, in_range: true }))
         .collect();
-    found.sort_by_key(|n| !n.connected);
-    found
+    let (saved, nearby) = merge(saved, seen, connected);
+    Found { ssid: connected.into(), saved, networks: nearby.into_iter().map(|(_, n)| n).collect(), link: None }
 }
 
-/// The ids of the networks the core has saved.
-async fn saved_ids(core: &crate::coreapi::Core) -> Vec<i64> {
-    let saved = core.fetch(messages::GET_ALL_WIFI_NETWORKS).await;
-    saved.as_ref().and_then(Value::as_array).into_iter().flatten().filter_map(|n| n.get("id").and_then(Value::as_i64)).collect()
+/// The networks the core has saved.
+async fn saved_list(core: &crate::coreapi::Core) -> Vec<Saved> {
+    core.fetch(messages::GET_ALL_WIFI_NETWORKS).await.map(|list| parse_saved(&list)).unwrap_or_default()
 }
 
-/// Take a network the attempt saved away again.
+/// Take the remote off Wi-Fi until a network is joined again: every saved network is switched off.
+pub(crate) fn disconnect(core: &crate::coreapi::Core) {
+    let core = core.clone();
+    tokio::spawn(async move {
+        if let Err(e) = core.request(messages::WIFI_COMMAND, json!({ "cmd": messages::wifi_cmd::DISABLE_ALL_NETWORKS })).await {
+            tracing::warn!("disconnecting: {e:#}");
+        }
+    });
+}
+
+/// Take a saved network away.
 pub(crate) fn forget(core: &crate::coreapi::Core, id: i64) {
     let core = core.clone();
     tokio::spawn(async move {
@@ -444,8 +547,112 @@ mod tests {
         assert!(w.end_join().is_some() && w.end_join().is_none());
     }
 
+    fn saved_net(id: i64, ssid: &str, hex: &str, state: SavedState) -> Saved {
+        Saved { id, ssid: ssid.into(), hex: hex.into(), secured: true, state }
+    }
+
+    fn seen(ssid: &str, hex: &str, level: i64) -> (i64, Network) {
+        (level, Network { ssid: ssid.into(), hex: hex.into(), secured: true, bars: bars(level), connected: false, id: None, in_range: true })
+    }
+
+    #[test]
+    fn the_saved_list_is_read() {
+        let list = json!([
+            { "id": 0, "ssid": "Home", "ssid_hex": "486f6d65", "secured": true, "state": "CONNECTED" },
+            { "id": 3, "ssid": "Cafe", "secured": false, "state": "OUT_OF_RANGE" },
+            { "ssid": "no id" },
+        ]);
+        let saved = parse_saved(&list);
+        assert_eq!(saved, [saved_net(0, "Home", "486f6d65", SavedState::Connected), Saved { secured: false, ..saved_net(3, "Cafe", "", SavedState::OutOfRange) }]);
+        assert!(parse_saved(&json!({})).is_empty());
+    }
+
+    #[test]
+    fn saved_networks_are_matched_to_the_scan_by_their_raw_name() {
+        let saved = [saved_net(1, "Office", "aa", SavedState::OutOfRange), saved_net(0, "Home", "bb", SavedState::Connected), saved_net(2, "Shop", "cc", SavedState::Other)];
+        let scanned = vec![seen("Guest", "dd", -40), seen("Home", "bb", -60), seen("Shop", "cc", -70), seen("Neighbour", "ee", -50)];
+        let (mine, nearby) = merge(&saved, scanned, "Home");
+        let summary: Vec<_> = mine.iter().map(|n| (n.ssid.as_str(), n.id, n.in_range, n.connected, n.bars)).collect();
+        assert_eq!(summary, [("Home", Some(0), true, true, 3), ("Shop", Some(2), true, false, 2), ("Office", Some(1), false, false, 0)]);
+        let others: Vec<_> = nearby.iter().map(|(_, n)| n.ssid.as_str()).collect();
+        assert_eq!(others, ["Guest", "Neighbour"], "the saved ones are not listed twice, the stronger first");
+    }
+
+    #[test]
+    fn a_saved_network_without_a_raw_name_is_matched_by_its_name() {
+        let (mine, nearby) = merge(&[saved_net(0, "Home", "", SavedState::Other)], vec![seen("Home", "bb", -60)], "");
+        assert_eq!((mine[0].in_range, mine[0].hex.as_str(), nearby.len()), (true, "bb", 0));
+    }
+
+    #[test]
+    fn the_network_the_remote_is_on_is_in_range_even_if_the_scan_missed_it() {
+        let (mine, _) = merge(&[saved_net(0, "Home", "bb", SavedState::Connected)], Vec::new(), "Home");
+        assert!(mine[0].in_range && mine[0].connected);
+    }
+
+    #[test]
+    fn disconnecting_switches_every_saved_network_off() {
+        assert!(all_disabled(&[saved_net(0, "A", "", SavedState::Disabled), saved_net(1, "B", "", SavedState::Disabled)]));
+        assert!(!all_disabled(&[saved_net(0, "A", "", SavedState::Disabled), saved_net(1, "B", "", SavedState::OutOfRange)]));
+        assert!(!all_disabled(&[]), "nothing saved is nothing switched off");
+    }
+
+    #[test]
+    fn a_join_is_asked_for_by_what_is_known_of_the_network() {
+        let new = Request { ssid: "Home".into(), hex: String::new(), password: "hunter22".into(), saved: None };
+        assert_eq!(new.message(), (messages::ADD_WIFI_NETWORK, json!({ "ssid": "Home", "password": "hunter22" })));
+        let scanned = Request { hex: "486f6d65".into(), password: String::new(), ..new.clone() };
+        assert_eq!(scanned.message(), (messages::ADD_WIFI_NETWORK, json!({ "ssid_hex": "486f6d65" })), "open, from a scan");
+        let saved = Request { saved: Some(4), password: String::new(), ..new.clone() };
+        assert_eq!(saved.message(), (messages::WIFI_NETWORK_COMMAND, json!({ "id": 4, "cmd": "JOIN" })));
+        let mended = Request { saved: Some(4), ..new };
+        assert_eq!(mended.message(), (messages::UPDATE_WIFI_NETWORK, json!({ "id": 4, "password": "hunter22" })));
+    }
+
+    #[tokio::test]
+    async fn a_saved_network_is_joined_by_its_id_and_never_forgotten_for_failing() {
+        let (_server, state, core) = core().await;
+        state.lock().unwrap().wifi_saved.push((7, "Home".into()));
+        let mut w = Wifi::default();
+        let request = Request { saved: Some(7), password: String::new(), ..request("Home") };
+        assert!(w.join(&core, request).await);
+        let attempt = w.end_join().unwrap();
+        assert_eq!((attempt.id, attempt.to_forget()), (Some(7), None));
+        assert_eq!(state.lock().unwrap().wifi_calls, [(messages::WIFI_NETWORK_COMMAND.to_string(), json!({ "id": 7, "cmd": "JOIN" }))]);
+    }
+
+    #[tokio::test]
+    async fn joining_after_disconnecting_switches_the_networks_back_on() {
+        let (_server, state, core) = core().await;
+        state.lock().unwrap().wifi_saved.push((7, "Home".into()));
+        disconnect(&core);
+        for _ in 0..50 {
+            if state.lock().unwrap().wifi_disabled {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert!(state.lock().unwrap().wifi_disabled);
+        let mut w = Wifi::default();
+        assert!(w.join(&core, Request { saved: Some(7), password: String::new(), ..request("Home") }).await);
+        let calls = state.lock().unwrap().wifi_calls.clone();
+        let names: Vec<_> = calls.iter().map(|(m, d)| (m.as_str(), d["cmd"].as_str().unwrap_or_default().to_string())).collect();
+        assert_eq!(
+            names,
+            [(messages::WIFI_COMMAND, "DISABLE_ALL_NETWORKS".to_string()), (messages::WIFI_COMMAND, "ENABLE_ALL_NETWORKS".to_string()), (messages::WIFI_NETWORK_COMMAND, "JOIN".to_string())]
+        );
+        assert!(!state.lock().unwrap().wifi_disabled);
+    }
+
+    #[test]
+    fn the_saved_list_changing_is_worth_a_look() {
+        let w = Wifi::default();
+        assert!(w.on_event(&ev(WifiEvent::NetworkAdded, Some(1))).refresh);
+        assert!(w.on_event(&ev(WifiEvent::NetworkRemoved, Some(1))).refresh);
+    }
+
     fn request(ssid: &str) -> Request {
-        Request { ssid: ssid.into(), hex: String::new(), password: "hunter22".into() }
+        Request { ssid: ssid.into(), hex: String::new(), password: "hunter22".into(), saved: None }
     }
 
     async fn core() -> (r3cui_sdk::ws::testing::FakeServer<Value>, crate::coreapi::testing::Shared, crate::coreapi::Core) {

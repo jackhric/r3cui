@@ -35,7 +35,11 @@ pub(crate) enum UiAction {
     WifiScan,
     WifiRefresh,
     WifiBand,
-    WifiJoin { ssid: String, hex: String, password: String },
+    WifiJoin { ssid: String, hex: String, password: String, saved: Option<i64> },
+    /// Take the remote off Wi-Fi until a network is joined.
+    WifiDisconnect,
+    /// Remove a saved network.
+    WifiForget(i64),
     /// Join the network of the last attempt again, with the same password.
     WifiRetry,
     /// Give up the join in progress.

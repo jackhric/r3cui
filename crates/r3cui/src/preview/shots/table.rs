@@ -6,7 +6,7 @@ use crate::preview::steps::open_keyboard;
 use crate::view::screen::Screen;
 use crate::NavKey as N;
 use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinFail, JoinState, Kb, PageId, Picker, Power, Sys, Wifi};
-use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, START_INPUT, XBOX};
+use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, START_INPUT, WIFI_HOME, XBOX};
 use slint::{ComponentHandle, Model as _};
 use std::time::Duration;
 
@@ -32,6 +32,19 @@ macro_rules! codec {
         })
     };
 }
+
+/// The Connect page's row for a network, by name.
+fn row_named(app: &AppWindow, ssid: &str) -> crate::WifiRow {
+    app.global::<Wifi>().get_rows().iter().find(|r| r.ssid == ssid).unwrap_or_default()
+}
+
+/// How many lines of the connection details come before Disconnect.
+fn details_info(m: &Scene) -> i32 {
+    crate::view::wifi::details(m.wifi_link.as_ref(), true).1
+}
+
+/// The saved network that is out of range.
+const OFFICE: &str = "Office";
 
 pub(super) const STEPS: &[Step] = &[
     ("01-receiver", |_, _| {}),
@@ -93,22 +106,31 @@ pub(super) const STEPS: &[Step] = &[
     ("14b-wifi-not-connected", |app, m| {
         m.wifi_ssid.clear();
         m.wifi_link = None;
-        m.wifi.iter_mut().for_each(|n| n.connected = false);
+        m.wifi_saved.iter_mut().for_each(|n| n.connected = false);
         app.go_to(PageId::Wifi, 1);
     }),
     ("14c-wifi-details", |app, m| {
         let home = Scene::new();
-        (m.wifi_ssid, m.wifi, m.wifi_link) = (home.wifi_ssid.clone(), home.wifi.clone(), home.wifi_link.clone());
-        app.go_to(PageId::WifiDetails, 0);
+        (m.wifi_ssid, m.wifi_saved, m.wifi_link) = (home.wifi_ssid.clone(), home.wifi_saved.clone(), home.wifi_link.clone());
+        app.go_to(PageId::WifiDetails, details_info(m));
+    }),
+    ("14c2-wifi-details-forget", |app, m| app.go_to(PageId::WifiDetails, details_info(m) + 1)),
+    ("14c3-wifi-forget", |app, m| {
+        app.global::<Wifi>().set_forget_name(m.wifi_ssid.as_str().into());
+        app.go_to(PageId::WifiForget, 0);
     }),
     ("14d-wifi-connect", |app, _| app.go_to(PageId::WifiConnect, 0)),
+    ("14d2-wifi-saved-network", |app, _| {
+        app.global::<Wifi>().set_target(row_named(app, OFFICE));
+        app.go_to(PageId::WifiNetwork, 0);
+    }),
     ("14e-wifi-scanning", |app, m| {
         m.scanning = true;
         app.go_to(PageId::WifiConnect, 0);
     }),
     ("14f-wifi-idle", |_, m| m.scanning = false),
     ("15-keyboard", |app, _| {
-        app.global::<Wifi>().set_target(app.global::<Wifi>().get_rows().row_data(1).unwrap_or_default());
+        app.global::<Wifi>().set_target(row_named(app, "Neighbour-5G"));
         app.global::<Kb>().invoke_reset();
         app.go_to(PageId::Keyboard, 0);
         for k in TYPING {
@@ -136,12 +158,12 @@ pub(super) const STEPS: &[Step] = &[
     }),
     ("17b-join-not-found", |app, _| {
         app.global::<Wifi>().set_wrong_password(false);
-        app.global::<Wifi>().set_target(app.global::<Wifi>().get_rows().row_data(2).unwrap_or_default());
+        app.global::<Wifi>().set_target(row_named(app, "Guest"));
         app.global::<Wifi>().set_failure(JoinFail::NotFound);
         app.go_to(PageId::JoinFailed, 0);
     }),
     ("17c-join-timed-out", |app, _| {
-        app.global::<Wifi>().set_target(app.global::<Wifi>().get_rows().row_data(0).unwrap_or_default());
+        app.global::<Wifi>().set_target(row_named(app, WIFI_HOME));
         app.global::<Wifi>().set_failure(JoinFail::TimedOut);
     }),
     ("19-ha-down", |app, m| {
