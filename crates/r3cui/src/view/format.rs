@@ -61,6 +61,20 @@ pub(crate) fn clock(secs: f64) -> String {
         format!("{}:{:02}", s / 60, s % 60)
     }
 }
+/// How far in a film is, how much is left, and when it ends if it plays on, as the now-playing screen words them.
+pub(crate) struct PlaybackTimes {
+    pub(crate) elapsed: String,
+    pub(crate) left: String,
+    pub(crate) ends_at: String,
+}
+pub(crate) fn playback_times(position: f64, duration: f64, now: chrono::DateTime<chrono::Local>) -> PlaybackTimes {
+    let left = (duration - position).max(0.0);
+    PlaybackTimes {
+        elapsed: clock(position),
+        left: format!("−{}", clock(left.ceil())),
+        ends_at: (now + chrono::Duration::seconds(left as i64)).format("ends %H:%M").to_string(),
+    }
+}
 /// The badge for Kodi's audio stream: a logo id and what the logo does not already say. The
 /// stream name is free text from the file (often "DTS-HD MA 5.1", sometimes the driver's fallback
 /// such as "Truehd_Atmos 8 channels"), so this matches families by keyword, most specific first.

@@ -33,7 +33,7 @@ use crate::app::model::{Model, NoInputs};
 use r3cui_sdk::api::Health as DriverHealth;
 use crate::hardware::backlight;
 use crate::app::global::{volume_db, volume_percent};
-use crate::view::format::{address_label, band_label, clock, codec_badge, codec_logo, input_logo};
+use crate::view::format::{address_label, band_label, codec_badge, codec_logo, input_logo, playback_times};
 use crate::view::idle::poke;
 use crate::view::stage::stage_change;
 #[cfg(feature = "device")]
@@ -295,12 +295,12 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     app.global::<Playback>().set_title(m.title.as_str().into());
     app.global::<Playback>().set_sub(m.media_sub.as_str().into());
     app.global::<Playback>().set_paused(m.paused);
-    let left = (m.duration - m.position).max(0.0);
     let known = m.duration > 0.0;
+    let times = known.then(|| playback_times(m.position, m.duration, now));
     app.global::<Playback>().set_progress(if known { (m.position / m.duration) as f32 } else { 0.0 });
-    app.global::<Playback>().set_elapsed(if known { clock(m.position).into() } else { SharedString::new() });
-    app.global::<Playback>().set_time_left(if known { format!("−{}", clock(left.ceil())).into() } else { SharedString::new() });
-    app.global::<Playback>().set_ends_at(if known { (now + chrono::Duration::seconds(left as i64)).format("ends %H:%M").to_string().into() } else { SharedString::new() });
+    app.global::<Playback>().set_elapsed(times.as_ref().map_or_else(SharedString::new, |t| t.elapsed.as_str().into()));
+    app.global::<Playback>().set_time_left(times.as_ref().map_or_else(SharedString::new, |t| t.left.as_str().into()));
+    app.global::<Playback>().set_ends_at(times.as_ref().map_or_else(SharedString::new, |t| t.ends_at.as_str().into()));
     let (logo, label) = codec_badge(&m.media_format);
     let mark = codec_logo(app, logo);
     app.global::<Playback>().set_format(mark);
