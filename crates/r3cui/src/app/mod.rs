@@ -46,7 +46,7 @@ pub(crate) enum UiAction {
     WifiRetry,
     /// Give up the join in progress.
     WifiCancel,
-    Backlight(backlight::Keys),
+    Backlight(backlight::Light),
     Seek(i32),
     OpenPicker(Picker),
     /// A row of the picker, by position.

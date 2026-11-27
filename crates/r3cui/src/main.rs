@@ -383,7 +383,7 @@ fn main() -> anyhow::Result<()> {
         timer.start(slint::TimerMode::Repeated, BACKLIGHT_POLL, move || {
             let Some(app) = weak.upgrade() else { return };
             let (state, accent) = backlight::observe(&app);
-            let keys = backlight::keys_for(state, accent);
+            let keys = backlight::light_for(state, accent);
             if last != Some(keys) {
                 last = Some(keys);
                 let _ = tx.send(UiAction::Backlight(keys));
