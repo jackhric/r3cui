@@ -9,9 +9,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 /// How long a join may take before it counts as failed.
-const JOIN_TIMEOUT: Duration = Duration::from_secs(45);
+const JOIN_TIMEOUT: Duration = Duration::from_secs(20);
 /// The core does not report the DNS server, so it is read from here.
 const RESOLV_CONF: &str = "/etc/resolv.conf";
+/// The status the core reports once the remote is on a network.
+const WPA_COMPLETED: &str = "COMPLETED";
 
 #[derive(Default)]
 pub(crate) struct Wifi {
@@ -23,15 +25,88 @@ pub(crate) struct Wifi {
     /// "a" (5 GHz) or "b" (2.4 GHz); empty when the core doesn't say.
     pub(crate) band: String,
     pub(crate) scanning: bool,
-    /// A join in progress: the network id once the core has given one, and when it started.
-    joining: Option<(Option<i64>, Instant)>,
+    attempt: Option<Attempt>,
+    /// The last join asked for, so Try again needs no keyboard.
+    pub(crate) last: Option<Request>,
+}
+
+/// How a join ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Outcome {
+    Joined,
+    WrongPassword,
+    NotFound,
+    TimedOut,
+    /// The core would not even start it.
+    Failed,
+}
+
+/// A network to join: by its raw name from a scan when there is one.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Request {
+    pub(crate) ssid: String,
+    pub(crate) hex: String,
+    /// Empty for an open network.
+    pub(crate) password: String,
+}
+
+/// A join in progress.
+#[derive(Debug, PartialEq)]
+pub(crate) struct Attempt {
+    ssid: String,
+    /// The id the core gave the network; events about the attempt carry it.
+    id: Option<i64>,
+    /// The attempt saved the network, so a failed or cancelled one takes it away again. A network saved before stays.
+    created: bool,
+    since: Instant,
+}
+
+impl Attempt {
+    fn new(ssid: &str, now: Instant) -> Self {
+        Self { ssid: ssid.to_string(), id: None, created: false, since: now }
+    }
+
+    /// What a Wi-Fi event says of the attempt. Only events with its own id count: a NETWORK_NOT_FOUND without one is a
+    /// scan notice, and CONNECTED says nothing of which network (see `is_joined`).
+    fn judge(&self, w: &WifiChange) -> Option<Outcome> {
+        if self.id.is_none() || w.id != self.id {
+            return None;
+        }
+        match w.event {
+            WifiEvent::WrongKey => Some(Outcome::WrongPassword),
+            WifiEvent::NetworkNotFound => Some(Outcome::NotFound),
+            _ => None,
+        }
+    }
+
+    /// Whether the core's status shows the remote on the network being joined: a fallback to the old one is not.
+    fn is_joined(&self, status: &Value) -> bool {
+        if status.get("wpa_state").and_then(Value::as_str) != Some(WPA_COMPLETED) {
+            return false;
+        }
+        match (status.get("id").and_then(Value::as_i64), self.id) {
+            (Some(on), Some(ours)) => on == ours,
+            _ => status.get("ssid").and_then(Value::as_str) == Some(self.ssid.as_str()),
+        }
+    }
+
+    fn timed_out(&self, now: Instant) -> bool {
+        now.saturating_duration_since(self.since) > JOIN_TIMEOUT
+    }
+
+    /// The saved network to remove now that the attempt is over without joining.
+    pub(crate) fn to_forget(&self) -> Option<i64> {
+        self.id.filter(|_| self.created)
+    }
 }
 
 /// What a Wi-Fi event means for the screen.
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct Response {
-    /// A join in progress has finished, and whether it worked.
-    pub(crate) joined: Option<bool>,
+    /// A join in progress has ended without a status check.
+    pub(crate) outcome: Option<Outcome>,
+    /// A join may have worked: the status says whether.
+    pub(crate) check: bool,
     /// The network list is worth fetching again.
     pub(crate) refresh: bool,
 }
@@ -55,36 +130,43 @@ impl Wifi {
     }
 
     pub(crate) fn on_event(&self, w: &WifiChange) -> Response {
-        let joined = self.joining.and_then(|(ours, _)| match w.event {
-            WifiEvent::Connected => Some(true),
-            WifiEvent::WrongKey => Some(false),
-            // A NETWORK_NOT_FOUND without our id is only a scan notice, not the outcome.
-            WifiEvent::NetworkNotFound if w.id.is_some() && w.id == ours => Some(false),
-            _ => None,
-        });
+        let outcome = self.attempt.as_ref().and_then(|a| a.judge(w));
+        let check = self.attempt.is_some() && w.event == WifiEvent::Connected;
         let refresh = matches!(w.event, WifiEvent::ScanCompleted | WifiEvent::Connected | WifiEvent::Disconnected);
-        Response { joined, refresh }
+        Response { outcome, check, refresh }
     }
 
-    pub(crate) fn join_timed_out(&self) -> bool {
-        self.joining.is_some_and(|(_, since)| since.elapsed() > JOIN_TIMEOUT)
+    /// The core's status, asked for after a CONNECTED event: whether it shows the join worked.
+    pub(crate) fn joined_by(&self, status: &Value) -> bool {
+        self.attempt.as_ref().is_some_and(|a| a.is_joined(status))
     }
 
-    /// The join is over; whether one was in progress.
-    pub(crate) fn end_join(&mut self) -> bool {
-        self.joining.take().is_some()
+    pub(crate) fn join_timed_out(&self, now: Instant) -> bool {
+        self.attempt.as_ref().is_some_and(|a| a.timed_out(now))
     }
 
-    /// Ask the core to join a network: by its raw name from a scan when there is one. Whether the core took it.
-    pub(crate) async fn join(&mut self, core: &crate::coreapi::Core, ssid: &str, hex: &str, password: &str) -> bool {
-        let mut network = if hex.is_empty() { json!({ "ssid": ssid }) } else { json!({ "ssid_hex": hex }) };
-        if !password.is_empty() {
-            network["password"] = json!(password);
+    /// The join is over: the attempt, if one was in progress.
+    pub(crate) fn end_join(&mut self) -> Option<Attempt> {
+        self.attempt.take()
+    }
+
+    /// Ask the core to join a network. Whether the core took it.
+    pub(crate) async fn join(&mut self, core: &crate::coreapi::Core, request: Request) -> bool {
+        let mut network = if request.hex.is_empty() { json!({ "ssid": request.ssid }) } else { json!({ "ssid_hex": request.hex }) };
+        if !request.password.is_empty() {
+            network["password"] = json!(request.password);
         }
-        self.begin_join();
+        let ssid = request.ssid.clone();
+        self.begin_join(request);
+        // The core hands back the id of a network it has saved already, so what was saved before is told apart here.
+        let saved = saved_ids(core).await;
         match core.request(messages::ADD_WIFI_NETWORK, network).await {
             Ok(r) if r.is_ok() => {
-                self.joining = Some((r.data.get("id").and_then(Value::as_i64), Instant::now()));
+                let id = r.data.get("id").and_then(Value::as_i64);
+                if let Some(attempt) = &mut self.attempt {
+                    attempt.id = id;
+                    attempt.created = id.is_some_and(|id| !saved.contains(&id));
+                }
                 true
             }
             other => {
@@ -94,8 +176,9 @@ impl Wifi {
         }
     }
 
-    pub(crate) fn begin_join(&mut self) {
-        self.joining = Some((None, Instant::now()));
+    pub(crate) fn begin_join(&mut self, request: Request) {
+        self.attempt = Some(Attempt::new(&request.ssid, Instant::now()));
+        self.last = Some(request);
     }
 
     /// Switch the preferred band to the other one.
@@ -272,6 +355,22 @@ pub fn demo_networks(connected: &str) -> Vec<Network> {
     found
 }
 
+/// The ids of the networks the core has saved.
+async fn saved_ids(core: &crate::coreapi::Core) -> Vec<i64> {
+    let saved = core.fetch(messages::GET_ALL_WIFI_NETWORKS).await;
+    saved.as_ref().and_then(Value::as_array).into_iter().flatten().filter_map(|n| n.get("id").and_then(Value::as_i64)).collect()
+}
+
+/// Take a network the attempt saved away again.
+pub(crate) fn forget(core: &crate::coreapi::Core, id: i64) {
+    let core = core.clone();
+    tokio::spawn(async move {
+        if let Err(e) = core.request(messages::DEL_WIFI_NETWORK, json!({ "id": id })).await {
+            tracing::warn!("removing the saved network {id}: {e:#}");
+        }
+    });
+}
+
 /// The preferred Wi-Fi band ("a" or "b"), or empty when the core does not say.
 async fn band(core: &crate::coreapi::Core) -> String {
     core.request(messages::GET_NETWORK_CFG, json!({}))
@@ -285,16 +384,106 @@ async fn band(core: &crate::coreapi::Core) -> String {
 mod tests {
     use super::*;
 
+    fn attempt(id: Option<i64>) -> Attempt {
+        Attempt { ssid: "Home".into(), id, created: true, since: Instant::now() }
+    }
+
+    fn ev(event: WifiEvent, id: Option<i64>) -> WifiChange {
+        WifiChange { event, id }
+    }
+
+    fn joining(id: Option<i64>) -> Wifi {
+        Wifi { attempt: Some(attempt(id)), ..Wifi::default() }
+    }
+
     #[test]
-    fn join_outcomes() {
+    fn events_decide_only_for_the_attempts_own_network() {
+        let w = joining(Some(4));
+        assert_eq!(w.on_event(&ev(WifiEvent::WrongKey, Some(4))).outcome, Some(Outcome::WrongPassword));
+        assert_eq!(w.on_event(&ev(WifiEvent::NetworkNotFound, Some(4))).outcome, Some(Outcome::NotFound));
+        assert_eq!(w.on_event(&ev(WifiEvent::NetworkNotFound, None)).outcome, None, "a scan notice");
+        assert_eq!(w.on_event(&ev(WifiEvent::WrongKey, Some(9))).outcome, None, "another network");
+        assert_eq!(w.on_event(&ev(WifiEvent::WrongKey, None)).outcome, None);
+        assert_eq!(joining(None).on_event(&ev(WifiEvent::WrongKey, Some(4))).outcome, None, "before the core named the network");
+    }
+
+    #[test]
+    fn a_connection_is_checked_not_believed() {
+        let w = joining(Some(4));
+        let connected = w.on_event(&ev(WifiEvent::Connected, None));
+        assert_eq!(connected, Response { outcome: None, check: true, refresh: true });
+        assert_eq!(Wifi::default().on_event(&ev(WifiEvent::Connected, None)), Response { outcome: None, check: false, refresh: true }, "no join in progress");
+        assert_eq!(w.on_event(&ev(WifiEvent::ScanCompleted, None)), Response { outcome: None, check: false, refresh: true });
+    }
+
+    #[test]
+    fn the_status_says_which_network_the_remote_is_on() {
+        let a = attempt(Some(4));
+        assert!(a.is_joined(&json!({ "wpa_state": "COMPLETED", "id": 4, "ssid": "Home" })));
+        assert!(!a.is_joined(&json!({ "wpa_state": "COMPLETED", "id": 1, "ssid": "Old" })), "a fallback to the old network");
+        assert!(!a.is_joined(&json!({ "wpa_state": "ASSOCIATING", "id": 4, "ssid": "Home" })), "not there yet");
+        assert!(a.is_joined(&json!({ "wpa_state": "COMPLETED", "ssid": "Home" })), "by name when the status has no id");
+        assert!(!a.is_joined(&json!({ "wpa_state": "COMPLETED", "ssid": "Old" })));
+        assert!(!a.is_joined(&json!({})));
+    }
+
+    #[test]
+    fn a_join_times_out_after_twenty_seconds() {
+        let a = attempt(Some(4));
+        assert!(!a.timed_out(a.since + JOIN_TIMEOUT));
+        assert!(a.timed_out(a.since + JOIN_TIMEOUT + Duration::from_millis(1)));
+        assert!(!a.timed_out(a.since), "and not before it began");
+    }
+
+    #[test]
+    fn only_a_network_the_attempt_saved_is_forgotten() {
+        assert_eq!(attempt(Some(4)).to_forget(), Some(4));
+        assert_eq!(Attempt { created: false, ..attempt(Some(4)) }.to_forget(), None);
+        assert_eq!(attempt(None).to_forget(), None);
+        let mut w = joining(Some(4));
+        assert!(w.end_join().is_some() && w.end_join().is_none());
+    }
+
+    fn request(ssid: &str) -> Request {
+        Request { ssid: ssid.into(), hex: String::new(), password: "hunter22".into() }
+    }
+
+    async fn core() -> (r3cui_sdk::ws::testing::FakeServer<Value>, crate::coreapi::testing::Shared, crate::coreapi::Core) {
+        let (server, state) = crate::coreapi::testing::FakeCore::start("t").await;
+        let cfg = crate::coreapi::Config { url: format!("ws://{}", server.addr()), token: "t".into(), basic_auth: None };
+        let (core, events) = crate::coreapi::connect(cfg).await.unwrap();
+        // The events only need to be kept from closing the connection.
+        std::mem::forget(events);
+        (server, state, core)
+    }
+
+    #[tokio::test]
+    async fn a_join_saves_the_network_and_a_failed_one_takes_it_away() {
+        let (_server, state, core) = core().await;
         let mut w = Wifi::default();
-        let ev = |event, id| WifiChange { event, id };
-        assert_eq!(w.on_event(&ev(WifiEvent::Connected, None)), Response { joined: None, refresh: true }, "no join in progress");
-        w.joining = Some((Some(4), Instant::now()));
-        assert_eq!(w.on_event(&ev(WifiEvent::NetworkNotFound, None)).joined, None, "a scan notice");
-        assert_eq!(w.on_event(&ev(WifiEvent::NetworkNotFound, Some(4))).joined, Some(false));
-        assert_eq!(w.on_event(&ev(WifiEvent::WrongKey, None)).joined, Some(false));
-        assert!(w.end_join() && !w.end_join());
+        assert!(w.join(&core, request("Home")).await);
+        let attempt = w.end_join().unwrap();
+        assert_eq!(state.lock().unwrap().wifi_saved, [(0, "Home".to_string())]);
+        assert_eq!(attempt.to_forget(), Some(0));
+        forget(&core, 0);
+        for _ in 0..50 {
+            if state.lock().unwrap().wifi_saved.is_empty() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert!(state.lock().unwrap().wifi_saved.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_network_saved_before_stays() {
+        let (_server, state, core) = core().await;
+        state.lock().unwrap().wifi_saved.push((7, "Home".into()));
+        let mut w = Wifi::default();
+        assert!(w.join(&core, request("Home")).await);
+        let attempt = w.end_join().unwrap();
+        assert_eq!((attempt.id, attempt.to_forget()), (Some(7), None));
+        assert_eq!(w.last, Some(request("Home")));
     }
 
     #[test]

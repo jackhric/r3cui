@@ -222,6 +222,7 @@ pub(crate) fn wire_keyboard(app: &AppWindow, tx: mpsc::UnboundedSender<UiAction>
                 }
                 keyboard::Outcome::Done(password) => {
                     let target = app.global::<Wifi>().get_target();
+                    app.global::<Wifi>().set_wrong_password(false);
                     app.global::<Wifi>().set_join_state(JoinState::Joining);
                     let _ = tx.send(UiAction::WifiJoin { ssid: target.ssid.into(), hex: target.ssid_hex.into(), password });
                 }
@@ -265,6 +266,13 @@ pub(crate) fn wire_keyboard(app: &AppWindow, tx: mpsc::UnboundedSender<UiAction>
         move |index| {
             let outcome = kb.borrow_mut().tap_quick(index.max(0) as usize);
             after(outcome);
+        }
+    });
+    app.global::<Kb>().on_resume({
+        let (kb, after) = (kb.clone(), after.clone());
+        move || {
+            kb.borrow_mut().focus_delete();
+            after(keyboard::Outcome::Stay);
         }
     });
     app.global::<Kb>().on_tap_eye({

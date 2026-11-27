@@ -1,4 +1,4 @@
-import { Choice, JoinState, WifiRow } from "../types.slint";
+import { Choice, JoinFail, JoinState, WifiRow } from "../types.slint";
 
 export global Wifi {
     // The Wi-Fi page's rows: the connection, Connect, and under the settings caption the band when it is known.
@@ -8,9 +8,10 @@ export global Wifi {
     out property <int> count: Wifi.band-label != "" ? 3 : 2;
     // Without a connection the first row only says so; focus starts on Connect.
     out property <int> first-row: Wifi.name == "" ? Wifi.connect-row : Wifi.connection-row;
-    // The join-failed page's rows.
+    // The join-failed page's rows: editing the password is for a secured network only.
     out property <int> retry-row: 0;
-    out property <int> stay-row: 1;
+    out property <int> edit-row: 1;
+    out property <int> other-row: Wifi.target.secured ? 2 : 1;
     // The network the remote is on; empty when it is on none.
     in property <string> name;
     // Its strength, 1 to 4; 0 when the core does not say.
@@ -24,6 +25,10 @@ export global Wifi {
     in property <bool> scanning;
     in-out property <WifiRow> target;
     in-out property <JoinState> join-state;
+    // Why the last join ended on the join-failed page.
+    in-out property <JoinFail> failure;
+    // The last join was refused for its password: the keyboard says so until the password is edited.
+    in-out property <bool> wrong-password;
     callback scan();
     // Look again at the connection, for the details page.
     callback refresh();
@@ -31,4 +36,8 @@ export global Wifi {
     callback band();
     // ssid, ssid-hex, password ("" for an open network)
     callback join(string, string, string);
+    // Join the last network again with the same password.
+    callback retry();
+    // Give up the join in progress.
+    callback cancel();
 }

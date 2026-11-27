@@ -1,0 +1,50 @@
+import { Nav } from "../globals/nav.slint";
+import { Wifi } from "../globals/wifi.slint";
+import { Theme, Layout, Type } from "../theme.slint";
+import { JoinState } from "../types.slint";
+import { Caption } from "../widgets/caption.slint";
+import { Overlay } from "../widgets/overlay.slint";
+import { PageBody, Gap, Spring, Inset } from "../widgets/page-body.slint";
+import { Pill } from "../widgets/pill.slint";
+import { Spinner } from "../widgets/spinner.slint";
+
+// A join in progress, over the keyboard or the network list. Cancel, Back or the navbar gives it up.
+export component JoinOverlay inherits Overlay {
+    shown: Wifi.join-state == JoinState.joining;
+    TouchArea { mouse-cursor: Theme.cursor; }
+    PageBody {
+        under-header: false;
+        Spring { vertical-stretch: 2; }
+        HorizontalLayout {
+            alignment: center;
+            Spinner {
+                size: Layout.status-mark;
+                tint: Theme.accent;
+                ring: Theme.track;
+            }
+        }
+        Gap { size: Layout.gap-xl; }
+        Caption {
+            horizontal-alignment: center;
+            text: "JOINING";
+        }
+        Gap { size: Layout.gap-s; }
+        Inset {
+            Text {
+                horizontal-alignment: center;
+                overflow: elide;
+                text: Wifi.target.ssid;
+                font-size: Type.headline;
+                color: Theme.text;
+            }
+        }
+        Spring { vertical-stretch: 3; }
+        Inset {
+            Pill {
+                label: "Cancel";
+                focused: true;
+                tapped => { Nav.cancel-join(); }
+            }
+        }
+    }
+}

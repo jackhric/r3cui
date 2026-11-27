@@ -396,6 +396,15 @@ impl Keyboard {
         self.press(Slot::Quick(*q))
     }
 
+    /// Back at what was typed to mend it: the focus goes to Delete.
+    pub fn focus_delete(&mut self) {
+        let rows = self.rows();
+        let found = rows.iter().enumerate().find_map(|(r, row)| row.iter().position(|k| k.slot == Slot::Delete).map(|c| (r, c)));
+        if let Some((r, c)) = found {
+            self.at(&rows, r, c);
+        }
+    }
+
     pub fn tap_eye(&mut self) -> Outcome {
         if self.has_eye() {
             let rows = self.rows();
@@ -602,6 +611,18 @@ mod tests {
         type_label(&mut kb, "g");
         assert_eq!((action(&kb).label.as_str(), action(&kb).style), ("Join", KeyStyle::JoinReady));
         assert_eq!(kb.tap(last), Outcome::Done("gggggggg".to_string()));
+    }
+
+    #[test]
+    fn focus_can_return_to_delete_with_the_text_kept() {
+        let mut kb = Keyboard::new();
+        kb.key(NavKey::Ok);
+        kb.key(NavKey::Ok);
+        let typed = kb.text().to_string();
+        kb.focus_delete();
+        assert_eq!(kb.text(), typed);
+        kb.key(NavKey::Ok);
+        assert_eq!(kb.text().len(), typed.len() - 1, "OK now rubs out");
     }
 
     #[test]

@@ -8,7 +8,7 @@ use crate::remote::software::{self, Progress};
 use crate::remote::system;
 use crate::remote::voice;
 use crate::remote::voicesetup;
-use crate::remote::wifi::{self, Found, Wifi};
+use crate::remote::wifi::{self, Attempt, Found, Request, Wifi};
 use std::time::Duration;
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -64,15 +64,31 @@ impl Link {
 
     /// Whether the join started; if not, the caller reports the failure itself. The demo answers through `later`.
     #[cfg_attr(not(feature = "demo"), allow(unused_variables))]
-    pub(crate) async fn join(&self, wifi: &mut Wifi, ssid: &str, hex: &str, password: &str, later: &UnboundedSender<Later>) -> bool {
+    pub(crate) async fn join(&self, wifi: &mut Wifi, request: Request, later: &UnboundedSender<Later>) -> bool {
         match self {
-            Self::Core(core) => wifi.join(core, ssid, hex, password).await,
+            Self::Core(core) => wifi.join(core, request).await,
             #[cfg(feature = "demo")]
             Self::Demo(net) => {
-                wifi.begin_join();
-                net.join(ssid, later.clone());
+                net.join(&request.ssid, request.password.is_empty(), later.clone());
+                wifi.begin_join(request);
                 true
             }
+        }
+    }
+
+    /// The core's Wi-Fi status, to see which network the remote is on.
+    pub(crate) async fn wifi_status(&self) -> Option<serde_json::Value> {
+        match self {
+            Self::Core(core) => core.fetch(crate::coreapi::messages::GET_WIFI_STATUS).await,
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => None,
+        }
+    }
+
+    /// A join that did not end on its network: take away the network it saved.
+    pub(crate) fn forget(&self, attempt: &Attempt) {
+        if let (Self::Core(core), Some(id)) = (self, attempt.to_forget()) {
+            wifi::forget(core, id);
         }
     }
 

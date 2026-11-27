@@ -32,7 +32,7 @@ export global Nav {
         p == PageId.home || p == PageId.inputs
     }
     pure public function hides-navbar(p: PageId) -> bool {
-        p == PageId.keyboard || p == PageId.join-failed
+        (p == PageId.keyboard && Wifi.join-state != JoinState.joining) || p == PageId.join-failed
     }
 
     // Haptics mark arriving somewhere new and pressing OK; moving the focus stays silent.
@@ -107,8 +107,16 @@ export global Nav {
         return { page: PageId.home, focus: 0 };
     }
 
+    // Back, OK and the navbar all give up a join in progress; the page beneath stays as it was.
+    public function cancel-join() {
+        Wifi.join-state = JoinState.idle;
+        Wifi.cancel();
+    }
+
     public function back() {
-        if (Power.shown) {
+        if (Wifi.join-state == JoinState.joining) {
+            Nav.cancel-join();
+        } else if (Power.shown) {
             Power.close();
         } else if (Nav.page == PageId.feedback-lab) {
             let focus = Lab.back();
@@ -140,7 +148,7 @@ export global Nav {
             : Nav.page == PageId.sound ? Prefs.sound-rows
             : Nav.page == PageId.wifi ? Wifi.count
             : Nav.page == PageId.wifi-connect ? max(Wifi.rows.length, 1)
-            : Nav.page == PageId.join-failed ? Wifi.stay-row + 1
+            : Nav.page == PageId.join-failed ? Wifi.other-row + 1
             : Nav.page == PageId.tracks ? Tracks.rows.length
             : Nav.page == PageId.feedback-lab ? Lab.rows.length
             : Nav.page == PageId.system ? Software.system-rows
@@ -238,21 +246,40 @@ export global Nav {
     function activate-network(i: int) {
         if (i >= 0 && i < Wifi.rows.length && !Wifi.rows[i].connected) {
             Wifi.target = Wifi.rows[i];
+            Wifi.wrong-password = false;
             if (Wifi.rows[i].secured) {
                 Kb.purpose = KbPurpose.wifi-password;
                 Kb.reset();
                 Nav.go(PageId.keyboard, 0);
             } else {
                 Wifi.join-state = JoinState.joining;
-                Nav.go(PageId.keyboard, 0);
                 Wifi.join(Wifi.target.ssid, Wifi.target.ssid-hex, "");
             }
         }
     }
 
+    function activate-failed(i: int) {
+        if (i == Wifi.retry-row) {
+            // The password is kept, so the attempt starts again over the keyboard, or over the list for an open network.
+            Nav.go(Wifi.target.secured ? PageId.keyboard : PageId.wifi-connect, 0);
+            Wifi.wrong-password = false;
+            Wifi.join-state = JoinState.joining;
+            Wifi.retry();
+        } else if (i == Wifi.edit-row && Wifi.target.secured) {
+            Wifi.wrong-password = false;
+            Nav.go(PageId.keyboard, 0);
+            Kb.resume();
+        } else {
+            Wifi.scan();
+            Nav.go(PageId.wifi-connect, 0);
+        }
+    }
+
     public function activate(i: int) {
         Nav.focus = i;
-        if (Nav.page == PageId.inputs && Control.inputs.length == 0) {
+        if (Wifi.join-state == JoinState.joining) {
+            Nav.cancel-join();
+        } else if (Nav.page == PageId.inputs && Control.inputs.length == 0) {
             Cfg.open-for-inputs();
         } else if (Nav.page == PageId.inputs) {
             Control.select-input(Control.inputs[i].id);
@@ -334,8 +361,7 @@ export global Nav {
             } else if (Nav.page == PageId.wifi-connect) {
                 Nav.activate-network(i);
             } else if (Nav.page == PageId.join-failed) {
-                Wifi.join-state = JoinState.idle;
-                Nav.go(i == Wifi.retry-row ? PageId.keyboard : PageId.wifi-connect, 0);
+                Nav.activate-failed(i);
             }
         }
     }

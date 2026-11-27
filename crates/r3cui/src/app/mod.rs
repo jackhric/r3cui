@@ -36,6 +36,10 @@ pub(crate) enum UiAction {
     WifiRefresh,
     WifiBand,
     WifiJoin { ssid: String, hex: String, password: String },
+    /// Join the network of the last attempt again, with the same password.
+    WifiRetry,
+    /// Give up the join in progress.
+    WifiCancel,
     Backlight(backlight::Keys),
     Seek(i32),
     OpenPicker(Picker),
@@ -70,7 +74,10 @@ pub(crate) enum Settings {
 /// Results of work that finishes later than the request that started it.
 pub(crate) enum Later {
     Wifi(wifi::Found),
-    JoinDone(bool),
+    /// A join has ended.
+    Joined(wifi::Outcome),
+    /// The core's Wi-Fi status, asked for after it said it connected.
+    JoinStatus(serde_json::Value),
     /// The slider's throttled volume command is due.
     SendVolume,
     /// What an Integrations picker offers, as its driver answered.

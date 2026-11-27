@@ -3,7 +3,7 @@ import { Nav } from "../globals/nav.slint";
 import { Wifi } from "../globals/wifi.slint";
 import { Icons } from "../marks/icons.slint";
 import { Theme, Layout, Type, Motion } from "../theme.slint";
-import { JoinState, KbPurpose, KeyGlyph, KeyStyle, PageId } from "../types.slint";
+import { KbPurpose, KeyGlyph, KeyStyle, PageId } from "../types.slint";
 import { Caption } from "../widgets/caption.slint";
 import { Field } from "../widgets/field.slint";
 import { Key } from "../widgets/key.slint";
@@ -14,7 +14,10 @@ import { QuickStrip } from "../widgets/quick-strip.slint";
 
 export component KeyboardPage inherits Layer {
     property <bool> caret-on: true;
-    property <bool> joining: Wifi.join-state == JoinState.joining;
+    // The last join was refused for the password; the first edit takes the notice away.
+    property <bool> wrong: Kb.purpose == KbPurpose.wifi-password && Wifi.wrong-password;
+    property <string> typed: Kb.text;
+    changed typed => { Wifi.wrong-password = false; }
     Timer {
         interval: Motion.caret;
         running: Nav.page == PageId.keyboard;
@@ -27,10 +30,14 @@ export component KeyboardPage inherits Layer {
         title: Kb.purpose != KbPurpose.wifi-password ? Kb.title : Wifi.target.ssid;
         back => { Nav.back(); }
     }
-    if !root.joining: PageBody {
+    PageBody {
         Gap { size: Layout.gap-m; }
         Inset {
-            Caption { text: Kb.purpose != KbPurpose.wifi-password ? Kb.caption : "PASSWORD"; }
+            Caption {
+                text: root.wrong ? "WRONG PASSWORD" : Kb.purpose != KbPurpose.wifi-password ? Kb.caption : "PASSWORD";
+                color: root.wrong ? Theme.off : Theme.t2;
+                font-weight: root.wrong ? Type.label-focused-weight : Type.label-weight;
+            }
         }
         Gap { size: Layout.gap-s; }
         Inset {
@@ -65,33 +72,5 @@ export component KeyboardPage inherits Layer {
                 tapped => { Kb.tap(i); }
             }
         }
-    }
-    if root.joining: PageBody {
-        Spring { }
-        Text {
-            horizontal-alignment: center;
-            text: "Joining…";
-            font-size: Type.headline;
-            font-weight: Type.value-weight;
-            color: Theme.text;
-        }
-        Gap { size: Layout.gap-xl; }
-        HorizontalLayout {
-            alignment: center;
-            Rectangle {
-                width: Layout.busy-w;
-                height: Layout.busy-h;
-                border-radius: self.height / 2;
-                background: Theme.track;
-                clip: true;
-                Rectangle {
-                    width: parent.width / 3;
-                    x: (parent.width - self.width) / 2 * (1 + sin(animation-tick() / Motion.spin * 360deg));
-                    border-radius: self.height / 2;
-                    background: Theme.accent;
-                }
-            }
-        }
-        Spring { }
     }
 }

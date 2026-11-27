@@ -201,6 +201,18 @@ fn main() -> anyhow::Result<()> {
             let _ = tx.send(UiAction::WifiScan);
         }
     });
+    app.global::<Wifi>().on_retry({
+        let tx = act_tx.clone();
+        move || {
+            let _ = tx.send(UiAction::WifiRetry);
+        }
+    });
+    app.global::<Wifi>().on_cancel({
+        let tx = act_tx.clone();
+        move || {
+            let _ = tx.send(UiAction::WifiCancel);
+        }
+    });
     app.global::<Wifi>().on_refresh({
         let tx = act_tx.clone();
         move || {
