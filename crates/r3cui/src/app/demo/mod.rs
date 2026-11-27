@@ -11,10 +11,10 @@ use crate::app::{Later, UiAction};
 use crate::art::{backdrop_pixels, poster_pixels, vibrant};
 use crate::remote::link::Link;
 use crate::remote::system::System;
-use crate::remote::wifi::{demo_networks, Network, Wifi};
+use crate::remote::wifi::{demo_networks, Found, LinkInfo, Wifi};
 use crate::view::set_poster_accent;
 use crate::{AppWindow, Playback, Prefs};
-use crate::app::demo::data::{WIFI_BAND, WIFI_HOME};
+use crate::app::demo::data::{WIFI_BAND, WIFI_DNS, WIFI_HOME, WIFI_IP, WIFI_MAC, WIFI_RSSI};
 use slint::ComponentHandle;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -60,10 +60,11 @@ impl Remote {
         &self.1
     }
 
-    pub(crate) fn scan(&self) -> (String, Vec<Network>) {
+    pub(crate) fn scan(&self) -> Found {
         let ssid = self.0.lock().unwrap().ssid.clone();
         let networks = demo_networks(&ssid);
-        (ssid, networks)
+        let link = (ssid == WIFI_HOME).then(|| LinkInfo { rssi: Some(WIFI_RSSI), ip: WIFI_IP.into(), mac: WIFI_MAC.into(), dns: WIFI_DNS.into() });
+        Found { ssid, networks, link }
     }
 
     pub(crate) fn toggle_band(&self) -> String {
@@ -100,8 +101,7 @@ pub(crate) fn toggle(key: char, system: &mut System, links_down: &mut bool) {
 /// The real session over the demo drivers and a made-up remote.
 pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::UnboundedReceiver<UiAction>, front: &mut Frontend) {
     let net = Remote::new();
-    let (ssid, networks) = net.scan();
-    let wifi = Wifi::new(ssid, networks, WIFI_BAND.into());
+    let wifi = Wifi::new(net.scan(), WIFI_BAND.into());
     // The sender stays so the link never reports the core gone.
     let (_core_events, events) = mpsc::channel(1);
     if let Err(e) = serve(weak, actions, front, Link::Demo(net), events, System::demo(), wifi).await {

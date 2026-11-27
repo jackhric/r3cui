@@ -8,7 +8,7 @@ use crate::remote::software::{self, Progress};
 use crate::remote::system;
 use crate::remote::voice;
 use crate::remote::voicesetup;
-use crate::remote::wifi::{self, Network, Wifi};
+use crate::remote::wifi::{self, Found, Wifi};
 use std::time::Duration;
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -38,7 +38,7 @@ impl Link {
     }
 
     /// The network the remote is on, and what it can see.
-    pub(crate) async fn scan(&self) -> (String, Vec<Network>) {
+    pub(crate) async fn scan(&self) -> Found {
         match self {
             Self::Core(core) => wifi::scan(core).await,
             #[cfg(feature = "demo")]

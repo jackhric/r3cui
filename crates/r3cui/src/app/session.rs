@@ -391,6 +391,7 @@ impl Session<'_> {
             key_light: host.key_light().unwrap_or_default(),
             wifi_ssid: self.wifi.ssid.clone(),
             wifi: self.wifi.networks.clone(),
+            wifi_link: self.wifi.link.clone(),
             wifi_band: self.wifi.band.clone(),
             scanning: self.wifi.scanning,
             warning,
@@ -495,8 +496,7 @@ pub(crate) async fn serve(
         let (link, tx) = (link.clone(), later_tx.clone());
         tokio::spawn(async move {
             tokio::time::sleep(delay).await;
-            let (ssid, networks) = link.scan().await;
-            let _ = tx.send(Later::Wifi(ssid, networks));
+            let _ = tx.send(Later::Wifi(link.scan().await));
         });
     };
     let mut tick = tokio::time::interval(CLOCK_TICK);
@@ -553,7 +553,7 @@ pub(crate) async fn serve(
                         let todo = session.voice.end_due(s);
                         session.voice_do(&link, &later_tx, todo);
                     }
-                    Later::Wifi(ssid, networks) => session.wifi.found(ssid, networks),
+                    Later::Wifi(found) => session.wifi.found(found),
                     Later::Targets { driver, kind, targets } => {
                         let front = &mut *session.front;
                         if front.settings.targets_loaded(&driver, kind, targets) {

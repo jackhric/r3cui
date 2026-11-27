@@ -68,7 +68,7 @@ pub(crate) enum Settings {
 
 /// Results of work that finishes later than the request that started it.
 pub(crate) enum Later {
-    Wifi(String, Vec<wifi::Network>),
+    Wifi(wifi::Found),
     JoinDone(bool),
     /// The slider's throttled volume command is due.
     SendVolume,
