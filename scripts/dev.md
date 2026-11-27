@@ -106,13 +106,15 @@ are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same o
 `--steps <file> --out <dir>` presses keys through the window and takes pictures along the way
 (`crates/r3cui/src/preview/steps.rs` lists the steps; `page <name>` opens a page by name, the same names `--page <name>`
 takes). `awake` puts away the charger card the simulator always shows.
-`scripts/tour.steps` visits every page and overlay (57 pictures): run it before and after a change to the Slint files
+`scripts/tour.steps` visits every page and overlay (72 pictures): run it before and after a change to the Slint files
 and compare the pictures to see that nothing moved:
 
 ```sh
 cargo run -p r3cui -- --demo --steps scripts/tour.steps --out <dir>
 ```
 
+`scripts/onboarding.steps` walks the first-run tour: every page, then each key held on the Remote's small screen
+(`--onboarding` opens the tour in the demo, and anywhere else to see it again; it films with `--record` like the others). See docs/onboarding.md.
 `scripts/voice.steps` holds the voice key in the demo (listening, thinking, the made-up answer) and taps it
 (the input list).
 `scripts/system.steps` walks the System pages in the demo (Menu, System, Update r3cui and its install, Firmware and its install,

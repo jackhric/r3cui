@@ -289,4 +289,38 @@ page uninstall
 wait 900
 snap 40-uninstall
 wait 1500
+onboarding
+wait 2500
+snap 41-onboarding-welcome
+key ok
+wait 1200
+snap 42-onboarding-integrations
+key ok
+wait 1200
+snap 43-onboarding-global-control
+key ok
+wait 1200
+snap 44-onboarding-keys
+press menu
+wait 900
+awake
+wait 150
+snap 45-onboarding-menu-held
+release menu
+key back
+key ok
+wait 700
+key ok
+wait 700
+key ok
+wait 700
+key ok
+wait 700
+key ok
+wait 1200
+snap 46-onboarding-setup
+key ok
+wait 1200
+snap 47-onboarding-done
+wait 800
 quit
