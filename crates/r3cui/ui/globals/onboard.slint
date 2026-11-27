@@ -1,0 +1,373 @@
+import { Cfg } from "cfg.slint";
+import { Control } from "control.slint";
+import { KeyChars } from "keys.slint";
+import { Menu } from "menu.slint";
+import { Nav } from "nav.slint";
+import { Motion, Theme } from "../theme.slint";
+import { HoldKind, MiniView, OnboardKey, OnboardMark, OnboardStep, PageId, VoiceStage } from "../types.slint";
+
+// The first-run tour. While it is up it owns the hard keys (app.slint hands every key here first), so Power and Voice do
+// nothing for real, and Rust sends it the touch strip. The tour's small screen is built from the app's own primitives
+// and reads the app's own data (Menu.rows, the inputs); everything here is only its focus, its holds and its picks.
+export global Onboard {
+    in-out property <bool> active;
+    in-out property <OnboardStep> step: OnboardStep.welcome;
+    // The page's buttons, for the d-pad: the primary one first.
+    in-out property <int> focus;
+    // The integrations this build carries, and the accent each of the app's inputs has.
+    in property <[OnboardMark]> marks;
+    in property <[color]> input-accents;
+    // The tour has been left by either way out: Rust keeps that it has been seen.
+    callback seen();
+    // Whether the tour is on screen, for Rust, which then sends it the strip instead of acting on it.
+    callback flag(bool);
+    property <color> saved-accent;
+
+    // The tour of the keys: one scene each for Menu, Home, volume, power and voice.
+    in-out property <int> scene;
+    in-out property <MiniView> mini: MiniView.stage;
+    in-out property <int> mini-focus;
+    in-out property <int> mini-input;
+    in-out property <int> mini-volume;
+    in-out property <bool> mini-muted;
+    in-out property <bool> volume-shown;
+    in-out property <VoiceStage> voice;
+    out property <OnboardKey> held;
+    in-out property <bool> held-used;
+    in-out property <bool> ring-shown;
+    in-out property <duration> held-since;
+    in-out property <bool> touched;
+    in-out property <string> hint;
+    in-out property <bool> done-menu;
+    in-out property <bool> done-home;
+    in-out property <bool> done-volume;
+    in-out property <bool> done-power;
+    in-out property <bool> done-voice;
+    property <int> volume-moves;
+
+    pure public function scene-done(i: int) -> bool {
+        i == 0 ? Onboard.done-menu : i == 1 ? Onboard.done-home : i == 2 ? Onboard.done-volume : i == 3 ? Onboard.done-power : Onboard.done-voice
+    }
+    pure public function step-number() -> int {
+        Onboard.step == OnboardStep.welcome ? 0 : Onboard.step == OnboardStep.integrations ? 1 : Onboard.step == OnboardStep.global-control ? 2 : Onboard.step == OnboardStep.keys ? 3 : 4
+    }
+    pure public function hold-kind() -> HoldKind {
+        Onboard.held == OnboardKey.menu ? HoldKind.menu : Onboard.held == OnboardKey.power ? HoldKind.power : HoldKind.home
+    }
+    // The key's hold, as the key being held has it: Home and the menu key start their ring after a short wait.
+    pure public function is-ring-key(k: OnboardKey) -> bool {
+        k == OnboardKey.menu || k == OnboardKey.home
+    }
+    // How many buttons the page has.
+    pure public function buttons() -> int {
+        Onboard.step == OnboardStep.welcome ? 1 : 3
+    }
+
+    public function reset-scene() {
+        Onboard.mini = MiniView.stage;
+        Onboard.mini-focus = 0;
+        Onboard.volume-shown = false;
+        Onboard.voice = VoiceStage.off;
+        Onboard.held = OnboardKey.none;
+        Onboard.ring-shown = false;
+        Onboard.touched = false;
+        Onboard.hint = "";
+        Onboard.volume-moves = 0;
+    }
+    public function reset-tour() {
+        Onboard.reset-scene();
+        Onboard.scene = 0;
+        Onboard.mini-input = max(0, Control.input-index);
+        Onboard.mini-volume = Control.volume;
+        Onboard.mini-muted = false;
+        Onboard.done-menu = false;
+        Onboard.done-home = false;
+        Onboard.done-volume = false;
+        Onboard.done-power = false;
+        Onboard.done-voice = false;
+    }
+    public function set-scene(i: int) {
+        Onboard.reset-scene();
+        Onboard.scene = i;
+    }
+
+    public function begin() {
+        Onboard.saved-accent = Theme.accent;
+        Onboard.reset-tour();
+        Onboard.step = OnboardStep.welcome;
+        Onboard.focus = 0;
+        Onboard.active = true;
+        Onboard.flag(true);
+        Nav.go(PageId.onboarding, 0);
+    }
+    // Either way out, and Skip: the tour is seen. Setting up opens Settings, Integrations; the other goes home.
+    public function leave(setup: bool) {
+        Onboard.active = false;
+        Onboard.flag(false);
+        Theme.accent = Onboard.saved-accent;
+        Onboard.seen();
+        if (setup) {
+            Cfg.open();
+            Nav.go(PageId.integrations, 0);
+        } else {
+            Nav.go(PageId.home, 0);
+        }
+    }
+    public function go-step(to: OnboardStep, deeper: bool) {
+        Onboard.step = to;
+        Onboard.focus = 0;
+        Onboard.reset-scene();
+        Onboard.scene = 0;
+        Nav.inner(deeper);
+    }
+    public function next() {
+        if (Onboard.step == OnboardStep.welcome) {
+            Onboard.go-step(OnboardStep.integrations, true);
+        } else if (Onboard.step == OnboardStep.integrations) {
+            Onboard.go-step(OnboardStep.global-control, true);
+        } else if (Onboard.step == OnboardStep.global-control) {
+            Onboard.go-step(OnboardStep.keys, true);
+        } else if (Onboard.step == OnboardStep.keys && Onboard.scene < 4) {
+            Onboard.set-scene(Onboard.scene + 1);
+        } else if (Onboard.step == OnboardStep.keys) {
+            Onboard.go-step(OnboardStep.setup, true);
+        } else {
+            Onboard.leave(true);
+        }
+    }
+    public function back() {
+        if (Onboard.step == OnboardStep.integrations) {
+            Onboard.go-step(OnboardStep.welcome, false);
+        } else if (Onboard.step == OnboardStep.global-control) {
+            Onboard.go-step(OnboardStep.integrations, false);
+        } else if (Onboard.step == OnboardStep.keys && Onboard.scene > 0) {
+            Onboard.set-scene(Onboard.scene - 1);
+        } else if (Onboard.step == OnboardStep.keys) {
+            Onboard.go-step(OnboardStep.global-control, false);
+        } else if (Onboard.step == OnboardStep.setup) {
+            Onboard.go-step(OnboardStep.keys, false);
+        }
+    }
+    // The page's buttons by their place: Next (or Set up integrations), then Back (or Continue without setting up),
+    // then Skip (or Back on the last page).
+    public function activate(i: int) {
+        Onboard.focus = i;
+        if (i == 0) {
+            Onboard.next();
+        } else if (Onboard.step == OnboardStep.setup) {
+            if (i == 1) {
+                Onboard.leave(false);
+            } else {
+                Onboard.back();
+            }
+        } else if (i == 1) {
+            Onboard.back();
+        } else {
+            Onboard.leave(false);
+        }
+    }
+
+    function mark(i: int) {
+        if (Onboard.scene != i) {
+            return;
+        }
+        if (i == 0) { Onboard.done-menu = true; }
+        else if (i == 1) { Onboard.done-home = true; }
+        else if (i == 2) { Onboard.done-volume = true; }
+        else if (i == 3) { Onboard.done-power = true; }
+        else { Onboard.done-voice = true; }
+    }
+
+    // What a pick of the small screen's input does: the stage shows its mark, and the colour follows it.
+    public function pick-input(i: int) {
+        Onboard.mini-input = i;
+        Onboard.mini = MiniView.stage;
+        if (i < Onboard.input-accents.length && Onboard.input-accents[i].alpha > 0) {
+            Theme.accent = Onboard.input-accents[i];
+        }
+        Onboard.mark(1);
+    }
+    public function volume-step(by: int) {
+        Onboard.mini-volume = max(0, min(100, Onboard.mini-volume + by));
+        Onboard.mini-muted = false;
+        Onboard.volume-shown = true;
+        Onboard.volume-moves += 1;
+        if (Onboard.volume-moves >= 3) {
+            Onboard.mark(2);
+        }
+    }
+    public function toggle-mute() {
+        Onboard.mini-muted = !Onboard.mini-muted;
+        Onboard.volume-shown = true;
+        Onboard.mark(2);
+    }
+    // The touch strip, as Rust hears it.
+    public function slide(steps: int) {
+        if (Onboard.step == OnboardStep.keys) {
+            Onboard.touched = true;
+            Onboard.volume-step(steps);
+        }
+    }
+
+    public function voice-answered() {
+        Onboard.voice = VoiceStage.answered;
+        Onboard.mark(4);
+    }
+
+    // A hold has run its course.
+    public function hold-done() {
+        Onboard.held-used = true;
+        Onboard.ring-shown = false;
+        if (Onboard.held == OnboardKey.menu) {
+            Onboard.mini = MiniView.menu;
+            Onboard.mini-focus = 0;
+            Onboard.mark(0);
+        } else if (Onboard.held == OnboardKey.home) {
+            Onboard.mini = MiniView.inputs;
+            Onboard.mini-focus = max(0, Onboard.mini-input);
+        } else if (Onboard.held == OnboardKey.power) {
+            Onboard.mini = Onboard.mini == MiniView.off ? MiniView.stage : MiniView.off;
+            if (Onboard.mini == MiniView.off) {
+                Onboard.mark(3);
+            }
+        }
+    }
+
+    public function press(k: OnboardKey) {
+        if (Onboard.step != OnboardStep.keys || Onboard.held != OnboardKey.none) {
+            return;
+        }
+        Onboard.touched = true;
+        Onboard.hint = "";
+        if (Onboard.mini == MiniView.off && k != OnboardKey.power) {
+            return;
+        }
+        if (k == OnboardKey.volume-up) {
+            Onboard.volume-step(5);
+        } else if (k == OnboardKey.volume-down) {
+            Onboard.volume-step(-5);
+        } else if (k == OnboardKey.mute) {
+            Onboard.toggle-mute();
+        } else if (k == OnboardKey.menu || k == OnboardKey.home || k == OnboardKey.power || k == OnboardKey.voice) {
+            Onboard.held = k;
+            Onboard.held-used = false;
+            Onboard.ring-shown = k == OnboardKey.power;
+            Onboard.held-since = animation-tick();
+            if (k == OnboardKey.voice) {
+                Onboard.voice = VoiceStage.listening;
+            }
+        }
+    }
+    public function release(k: OnboardKey) {
+        if (Onboard.held != k || k == OnboardKey.none) {
+            return;
+        }
+        let long = animation-tick() - Onboard.held-since;
+        Onboard.held = OnboardKey.none;
+        Onboard.ring-shown = false;
+        if (k == OnboardKey.voice) {
+            if (long >= Motion.hold-key) {
+                Onboard.voice = VoiceStage.thinking;
+            } else {
+                Onboard.voice = VoiceStage.off;
+                Onboard.hint = "Let go too early and it cancels. Keep holding.";
+            }
+        } else if (!Onboard.held-used) {
+            Onboard.hint = long < Motion.hold-key-lag ? "That was a tap. Hold it instead." : "Let go early and it cancels. Keep holding.";
+        }
+    }
+
+    // The d-pad and Back, for the page; on the keys page they work the small screen first.
+    public function navigate(k: OnboardKey) {
+        if (Onboard.step == OnboardStep.keys && (Onboard.mini == MiniView.inputs || Onboard.mini == MiniView.menu)) {
+            Onboard.touched = true;
+            let count = Onboard.mini == MiniView.inputs ? Control.input-choices.length : Menu.rows.length;
+            if (k == OnboardKey.up) {
+                Onboard.mini-focus = max(0, Onboard.mini-focus - 1);
+            } else if (k == OnboardKey.down) {
+                Onboard.mini-focus = min(max(0, count - 1), Onboard.mini-focus + 1);
+            } else if (k == OnboardKey.ok && Onboard.mini == MiniView.inputs && Control.input-choices.length > 0) {
+                Onboard.pick-input(Onboard.mini-focus);
+            } else if (k == OnboardKey.back || (k == OnboardKey.ok && Onboard.mini == MiniView.menu)) {
+                Onboard.mini = MiniView.stage;
+            }
+            return;
+        }
+        if (k == OnboardKey.up || k == OnboardKey.left) {
+            Onboard.focus = max(0, Onboard.focus - 1);
+        } else if (k == OnboardKey.down || k == OnboardKey.right) {
+            Onboard.focus = min(Onboard.buttons() - 1, Onboard.focus + 1);
+        } else if (k == OnboardKey.ok) {
+            Onboard.activate(Onboard.focus);
+        } else if (k == OnboardKey.back) {
+            Onboard.back();
+        }
+    }
+
+    // The hard key a key event's text stands for.
+    pure public function key-of(text: string) -> OnboardKey {
+        text.to-lowercase() == KeyChars.menu ? OnboardKey.menu
+            : text.to-lowercase() == KeyChars.home ? OnboardKey.home
+            : text.to-lowercase() == KeyChars.power ? OnboardKey.power
+            : text.to-lowercase() == KeyChars.input ? OnboardKey.voice
+            : text == KeyChars.volume-up ? OnboardKey.volume-up
+            : text == KeyChars.volume-down ? OnboardKey.volume-down
+            : text == KeyChars.mute ? OnboardKey.mute
+            : OnboardKey.none
+    }
+
+    // One key event while the tour is up. Everything is accepted here and nothing reaches the rest of the app.
+    public function key(text: string, event-repeat: bool, is-down: bool, nav: OnboardKey) {
+        let hard = Onboard.key-of(text);
+        if (nav != OnboardKey.none) {
+            if (is-down) {
+                Onboard.navigate(nav);
+            }
+        } else if (hard != OnboardKey.none) {
+            if (is-down && !event-repeat) {
+                Onboard.press(hard);
+            } else if (!is-down) {
+                Onboard.release(hard);
+            }
+        }
+    }
+
+    // The tour plays a scene by itself when nothing has been pressed for a while: the same presses, on a script.
+    in-out property <bool> auto;
+    in-out property <duration> auto-since;
+    property <int> auto-phase;
+    public function auto-start() {
+        Onboard.touched = true;
+        Onboard.auto = true;
+        Onboard.auto-since = animation-tick();
+        Onboard.auto-phase = 0;
+    }
+    public function auto-tick() {
+        let t = (animation-tick() - Onboard.auto-since) / 1ms;
+        let n = Onboard.auto-phase;
+        if (Onboard.scene == 0) {
+            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.menu); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 1000) { Onboard.release(OnboardKey.menu); Onboard.auto-phase = 2; }
+            else if (n == 2 && t >= 2200) { Onboard.auto = false; }
+        } else if (Onboard.scene == 1) {
+            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.home); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 1000) { Onboard.release(OnboardKey.home); Onboard.auto-phase = 2; }
+            else if (n == 2 && t >= 1700) { Onboard.mini-focus = min(max(0, Control.input-choices.length - 1), Onboard.mini-focus + 1); Onboard.auto-phase = 3; }
+            else if (n == 3 && t >= 2300) { Onboard.mini-focus = min(max(0, Control.input-choices.length - 1), Onboard.mini-focus + 1); Onboard.auto-phase = 4; }
+            else if (n == 4 && t >= 2900) { if (Control.input-choices.length > 0) { Onboard.pick-input(Onboard.mini-focus); } Onboard.auto-phase = 5; }
+            else if (n == 5 && t >= 3600) { Onboard.auto = false; }
+        } else if (Onboard.scene == 2) {
+            if (n < 4 && t >= 300 + n * 350) { Onboard.volume-step(5); Onboard.auto-phase = n + 1; }
+            else if (n >= 4 && n < 6 && t >= 300 + n * 350) { Onboard.volume-step(-5); Onboard.auto-phase = n + 1; }
+            else if (n == 6 && t >= 3200) { Onboard.auto = false; }
+        } else if (Onboard.scene == 3) {
+            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.power); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 1500) { Onboard.release(OnboardKey.power); Onboard.auto-phase = 2; }
+            else if (n == 2 && t >= 2800) { Onboard.auto = false; }
+        } else {
+            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.voice); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 2200) { Onboard.release(OnboardKey.voice); Onboard.auto-phase = 2; }
+            else if (n == 2 && t >= 3000) { Onboard.auto = false; }
+        }
+    }
+}

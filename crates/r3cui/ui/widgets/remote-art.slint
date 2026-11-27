@@ -1,0 +1,301 @@
+import { Glyph, Icons } from "../marks/icons.slint";
+import { Device, Motion, Theme } from "../theme.slint";
+import { OnboardKey } from "../types.slint";
+
+// One key of the drawn remote: a pad with its printed glyph, which lights in the accent with a soft glow round it, as
+// the key light does on the device. `target` rings the key the tour is teaching; a plain key is only a glyph.
+component RemoteKey inherits Rectangle {
+    in property <string> glyph;
+    in property <color> accent;
+    in property <bool> pressed;
+    in property <bool> target;
+    in property <bool> plain;
+    in property <length> corner;
+    in property <bool> interactive;
+    callback down();
+    callback up();
+
+    background: root.plain ? transparent : root.pressed ? Theme.raised-on : Theme.raised-hi;
+    border-radius: root.corner;
+    border-width: root.target ? max(1px, root.height * 0.04) : 0px;
+    border-color: root.accent;
+    Rectangle {
+        background: @radial-gradient(circle, root.accent.with-alpha(root.pressed ? 0.5 : 0.22) 0%, root.accent.with-alpha(0) 70%);
+    }
+    Glyph {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        size: min(parent.width, parent.height) * 0.46;
+        commands: root.glyph;
+        tint: root.accent;
+    }
+    TouchArea {
+        enabled: root.interactive;
+        mouse-cursor: Theme.cursor;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                root.down();
+            } else if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                root.up();
+            }
+        }
+    }
+}
+
+// The Remote 3, drawn from shapes in the proportions of the manufacturer's photo (`Device`), with the app's screen
+// inside it: the children are laid out on the 480 x 800 screen and scaled to fit. `accent` is the key light.
+export component RemoteArt inherits Rectangle {
+    in property <length> wide: 160px;
+    in property <color> accent: Theme.accent;
+    // The tour's remote takes presses; the others are pictures.
+    in property <bool> interactive;
+    in property <OnboardKey> pressed-key: OnboardKey.none;
+    // Volume is taught on three controls at once, so `volume-up` rings the + and - keys and the strip.
+    in property <OnboardKey> target-key: OnboardKey.none;
+    callback down(OnboardKey);
+    callback up(OnboardKey);
+    callback slide(int);
+    callback mute();
+
+    property <length> u: root.wide / Device.photo-w;
+    property <length> pad: Device.edge-x * root.u;
+    property <length> gap: Device.key-gap * root.u;
+    property <length> key-w: (Device.body-w * root.u - 3 * root.gap) / 4;
+    property <length> nav-w: (Device.body-w * root.u - 2 * root.gap) / 4;
+    property <length> screen-w: 480 * root.u;
+
+    // Where a key is, from the Remote's corner: the page draws its pulses from there.
+    pure public function key-x(k: OnboardKey) -> length {
+        k == OnboardKey.power ? root.pad + 3 * root.nav-w + 2 * root.gap + root.nav-w / 2
+            : k == OnboardKey.home ? root.pad + root.nav-w + root.gap + root.nav-w
+            : k == OnboardKey.voice ? root.pad + 3 * (root.key-w + root.gap) + root.key-w / 2
+            : root.pad + Device.body-w * root.u * 0.1
+    }
+    pure public function key-y(k: OnboardKey) -> length {
+        k == OnboardKey.power || k == OnboardKey.home ? (Device.nav-y + Device.nav-h / 2) * root.u
+            : k == OnboardKey.voice ? (Device.grid-y + Device.grid-h / 2) * root.u
+            : (Device.pad-y + Device.body-w * 0.08) * root.u
+    }
+
+    width: root.wide;
+    height: Device.photo-h * root.u;
+    border-radius: Device.corner * root.u;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: Theme.hair;
+    clip: true;
+
+    Rectangle {
+        y: Device.stand-y * root.u;
+        height: parent.height - self.y;
+        background: @linear-gradient(180deg, Theme.t2-muted 0%, Theme.t3 100%);
+    }
+    Rectangle {
+        x: Device.screen-x * root.u;
+        y: Device.screen-y * root.u;
+        width: root.screen-w;
+        height: 800 * root.u;
+        background: Theme.bg;
+        clip: true;
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: 480px;
+            height: 800px;
+            transform-origin: { x: 0, y: 0 };
+            transform-scale: root.u / 1px;
+            @children
+        }
+    }
+
+    // The touch strip: slid along, it steps the volume; tapped twice, it mutes.
+    Rectangle {
+        x: Device.screen-x * root.u;
+        y: Device.strip-y * root.u;
+        width: root.screen-w;
+        height: Device.strip-h * root.u;
+        border-radius: self.height / 2;
+        background: Theme.bg;
+        border-width: root.target-key == OnboardKey.volume-up ? max(1px, root.u * 6) : 0px;
+        border-color: root.accent;
+        Rectangle {
+            x: self.height;
+            width: parent.width - 2 * self.height;
+            height: max(1px, root.u * 6);
+            y: (parent.height - self.height) / 2;
+            border-radius: self.height / 2;
+            background: Theme.track;
+        }
+        TouchArea {
+            property <length> last-x;
+            property <length> start-x;
+            property <duration> start-at;
+            property <duration> last-tap: -1s;
+            enabled: root.interactive;
+            mouse-cursor: Theme.cursor;
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    self.last-x = self.mouse-x;
+                    self.start-x = self.mouse-x;
+                    self.start-at = animation-tick();
+                } else if (e.kind == PointerEventKind.up) {
+                    if (abs(self.mouse-x - self.start-x) < self.width * 0.05 && animation-tick() - self.start-at < Motion.hold-key-lag * 2) {
+                        if (animation-tick() - self.last-tap < Motion.hold-key-lag * 3) {
+                            self.last-tap = -1s;
+                            root.mute();
+                        } else {
+                            self.last-tap = animation-tick();
+                        }
+                    }
+                }
+            }
+            moved => {
+                if (self.pressed) {
+                    let steps = (self.mouse-x - self.last-x) / (self.width / 100);
+                    if (abs(steps) >= 1) {
+                        self.last-x += floor(steps) * self.width / 100;
+                        root.slide(floor(steps));
+                    }
+                }
+            }
+        }
+    }
+
+    RemoteKey {
+        x: root.pad;
+        y: Device.nav-y * root.u;
+        width: root.nav-w;
+        height: Device.nav-h * root.u;
+        corner: Device.key-corner * root.u;
+        glyph: Icons.left;
+        accent: root.accent;
+    }
+    RemoteKey {
+        x: root.pad + root.nav-w + root.gap;
+        y: Device.nav-y * root.u;
+        width: 2 * root.nav-w;
+        height: Device.nav-h * root.u;
+        corner: Device.key-corner * root.u;
+        glyph: Icons.home;
+        accent: root.accent;
+        interactive: root.interactive;
+        pressed: root.pressed-key == OnboardKey.home;
+        target: root.target-key == OnboardKey.home;
+        down => { root.down(OnboardKey.home); }
+        up => { root.up(OnboardKey.home); }
+    }
+    RemoteKey {
+        x: root.pad + 3 * root.nav-w + 2 * root.gap;
+        y: Device.nav-y * root.u;
+        width: root.nav-w;
+        height: Device.nav-h * root.u;
+        corner: Device.key-corner * root.u;
+        glyph: Icons.power;
+        accent: root.accent;
+        interactive: root.interactive;
+        pressed: root.pressed-key == OnboardKey.power;
+        target: root.target-key == OnboardKey.power;
+        down => { root.down(OnboardKey.power); }
+        up => { root.up(OnboardKey.power); }
+    }
+
+    // The d-pad block: a ring, its OK, four dots, and the volume and channel marks in the corners.
+    Rectangle {
+        x: root.pad;
+        y: Device.pad-y * root.u;
+        width: Device.body-w * root.u;
+        height: Device.pad-h * root.u;
+        border-radius: Device.key-corner * root.u;
+        background: Theme.raised-hi;
+        Rectangle {
+            width: parent.height;
+            height: parent.height;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: self.width / 2;
+            background: Theme.raised;
+            border-width: max(1px, root.u * 4);
+            border-color: Theme.bg;
+        }
+        Rectangle {
+            width: parent.height * 0.3;
+            height: self.width;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: self.width / 2;
+            background: Theme.raised-hi;
+            border-width: max(1px, root.u * 4);
+            border-color: Theme.bg;
+        }
+        for dot[i] in 4: Rectangle {
+            width: max(3px, root.u * 14);
+            height: self.width;
+            border-radius: self.width / 2;
+            background: root.accent;
+            x: parent.width / 2 - self.width / 2 + (i == 0 ? 0px : i == 1 ? parent.height * 0.38 : i == 2 ? 0px : -parent.height * 0.38);
+            y: parent.height / 2 - self.height / 2 + (i == 0 ? -parent.height * 0.38 : i == 1 ? 0px : i == 2 ? parent.height * 0.38 : 0px);
+        }
+        RemoteKey {
+            x: 0;
+            y: 0;
+            width: parent.width * 0.2;
+            height: parent.width * 0.16;
+            plain: true;
+            glyph: Icons.plus;
+            accent: root.accent;
+            interactive: root.interactive;
+            pressed: root.pressed-key == OnboardKey.volume-up;
+            target: root.target-key == OnboardKey.volume-up;
+            down => { root.down(OnboardKey.volume-up); }
+            up => { root.up(OnboardKey.volume-up); }
+        }
+        RemoteKey {
+            x: 0;
+            y: parent.height - self.height;
+            width: parent.width * 0.2;
+            height: parent.width * 0.16;
+            plain: true;
+            glyph: Icons.minus;
+            accent: root.accent;
+            interactive: root.interactive;
+            pressed: root.pressed-key == OnboardKey.volume-down;
+            target: root.target-key == OnboardKey.volume-up;
+            down => { root.down(OnboardKey.volume-down); }
+            up => { root.up(OnboardKey.volume-down); }
+        }
+        RemoteKey {
+            x: parent.width - self.width;
+            y: 0;
+            width: parent.width * 0.2;
+            height: parent.width * 0.16;
+            plain: true;
+            glyph: Icons.up;
+            accent: root.accent;
+        }
+        RemoteKey {
+            x: parent.width - self.width;
+            y: parent.height - self.height;
+            width: parent.width * 0.2;
+            height: parent.width * 0.16;
+            plain: true;
+            glyph: Icons.down;
+            accent: root.accent;
+        }
+    }
+
+    // Two rows of four keys: mute, a circle, the menu key and the voice key; then the transport.
+    for glyph[i] in [Icons.muted, Icons.circle, Icons.menu, Icons.mic, Icons.prev, Icons.stop, Icons.play-pause, Icons.next]: RemoteKey {
+        x: root.pad + mod(i, 4) * (root.key-w + root.gap);
+        y: (Device.grid-y + floor(i / 4) * (Device.grid-h + Device.grid-gap)) * root.u;
+        width: root.key-w;
+        height: Device.grid-h * root.u;
+        corner: Device.key-corner * root.u;
+        glyph: glyph;
+        accent: root.accent;
+        interactive: root.interactive && (i == 2 || i == 3);
+        pressed: (i == 2 && root.pressed-key == OnboardKey.menu) || (i == 3 && root.pressed-key == OnboardKey.voice);
+        target: (i == 2 && root.target-key == OnboardKey.menu) || (i == 3 && root.target-key == OnboardKey.voice);
+        down => { root.down(i == 2 ? OnboardKey.menu : OnboardKey.voice); }
+        up => { root.up(i == 2 ? OnboardKey.menu : OnboardKey.voice); }
+    }
+}

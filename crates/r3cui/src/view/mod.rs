@@ -21,6 +21,7 @@ use crate::Control;
 use crate::Sys;
 use crate::Tracks;
 use crate::Cfg;
+use crate::Onboard;
 use crate::{Kb, Wifi};
 use crate::view::screen::Screen;
 use crate::PageId;
@@ -259,6 +260,10 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
         .collect();
     if app.global::<Control>().get_input_choices().iter().ne(inputs.iter().cloned()) {
         app.global::<Control>().set_input_choices(ModelRc::new(VecModel::from(inputs)));
+    }
+    let accents: Vec<slint::Color> = m.inputs.iter().map(|s| settings::get().accent_for(&s.id).and_then(parse_color).unwrap_or(slint::Color::from_argb_u8(0, 0, 0, 0))).collect();
+    if app.global::<Onboard>().get_input_accents().iter().ne(accents.iter().copied()) {
+        app.global::<Onboard>().set_input_accents(ModelRc::new(VecModel::from(accents)));
     }
     app.global::<Control>().set_no_inputs(no_inputs(&m.no_inputs));
     app.global::<Control>().set_has_voice(m.has_voice);

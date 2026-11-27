@@ -1,0 +1,89 @@
+import { Control } from "../../globals/control.slint";
+import { Menu } from "../../globals/menu.slint";
+import { Onboard } from "../../globals/onboard.slint";
+import { R3Wordmark } from "../../marks/brand.slint";
+import { Device, Layout, Motion, Theme } from "../../theme.slint";
+import { ChoiceList } from "../../widgets/choice-list.slint";
+import { MiniStage } from "../../widgets/mini-screen.slint";
+import { RemoteArt } from "../../widgets/remote-art.slint";
+
+// Welcome: the wordmark, and three Remotes rising out of the dark under it, the two at the sides turned in toward the
+// middle one, each with its own key light and its own screen of the app.
+export component Welcome inherits Rectangle {
+    property <bool> started;
+    property <float> enter: root.started ? 1 : 0;
+    animate enter { duration: Motion.swing; easing: Theme.page-easing; }
+    Timer {
+        interval: Motion.tour-tick;
+        running: !root.started;
+        triggered => {
+            self.running = false;
+            root.started = true;
+        }
+    }
+
+    R3Wordmark {
+        x: (Layout.screen-w - self.width) / 2;
+        y: Layout.gap-xl * 2;
+        wide: Layout.screen-w * 0.5;
+        opacity: root.enter;
+    }
+
+    // The side Remotes are narrowed toward their inner edge, as if turned; the middle one stands a little forward.
+    RemoteArt {
+        x: Layout.gap-s - (1 - root.enter) * Layout.margin;
+        y: Layout.screen-h * 0.34;
+        wide: Layout.screen-w * 0.37;
+        accent: Theme.good;
+        opacity: 0.7 * root.enter;
+        transform-origin: { x: self.width, y: 0 };
+        transform-scale-x: 0.82;
+        ChoiceList {
+            title: "Menu";
+            rows: Menu.rows;
+            focused-row: 0;
+        }
+    }
+    RemoteArt {
+        x: Layout.screen-w - Layout.gap-s - self.width + (1 - root.enter) * Layout.margin;
+        y: Layout.screen-h * 0.34;
+        wide: Layout.screen-w * 0.37;
+        accent: Theme.off;
+        opacity: 0.7 * root.enter;
+        transform-origin: { x: 0, y: 0 };
+        transform-scale-x: 0.82;
+        ChoiceList {
+            show-title: false;
+            rows: Control.input-choices;
+            focused-row: 0;
+            empty: "No inputs yet";
+        }
+    }
+    RemoteArt {
+        x: (Layout.screen-w - self.width) / 2;
+        y: Layout.screen-h * 0.27 + (1 - root.enter) * Layout.screen-h * 0.1;
+        wide: Layout.screen-w * 0.46;
+        accent: Theme.accent;
+        opacity: root.enter;
+        MiniStage {
+            icon: Control.input-icon;
+            volume: Control.volume;
+            muted: Control.muted;
+        }
+    }
+
+    // The Remotes run off the bottom of the screen; they come out of black.
+    Rectangle {
+        y: Layout.screen-h * 0.6;
+        height: Layout.screen-h * 0.4;
+        background: @linear-gradient(180deg,
+            Theme.bg.with-alpha(0) 0%,
+            Theme.bg.with-alpha(0.04) 10%,
+            Theme.bg.with-alpha(0.12) 20%,
+            Theme.bg.with-alpha(0.28) 32%,
+            Theme.bg.with-alpha(0.5) 45%,
+            Theme.bg.with-alpha(0.74) 58%,
+            Theme.bg.with-alpha(0.92) 70%,
+            Theme.bg 80%);
+    }
+}

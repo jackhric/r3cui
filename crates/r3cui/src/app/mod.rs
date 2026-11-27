@@ -8,6 +8,7 @@ pub(crate) mod integrations;
 pub(crate) mod legacy;
 pub(crate) mod meter;
 pub(crate) mod model;
+pub(crate) mod onboarding;
 pub(crate) mod optimistic;
 pub(crate) mod registry;
 pub(crate) mod session;

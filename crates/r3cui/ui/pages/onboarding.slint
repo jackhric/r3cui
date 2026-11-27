@@ -1,0 +1,133 @@
+import { Onboard } from "../globals/onboard.slint";
+import { Icons } from "../marks/icons.slint";
+import { Layout, Motion, Theme, Type } from "../theme.slint";
+import { OnboardKey, OnboardStep, PageId, VoiceStage } from "../types.slint";
+import { Layer } from "../widgets/layer.slint";
+import { Pill } from "../widgets/pill.slint";
+import { GlobalControl } from "onboarding/global-control.slint";
+import { Integrations } from "onboarding/integrations.slint";
+import { Keys } from "onboarding/keys.slint";
+import { Setup } from "onboarding/setup.slint";
+import { Welcome } from "onboarding/welcome.slint";
+
+// The first-run tour: five pages in one Layer, sliding as the app's pages do. The d-pad walks the page's buttons and OK
+// presses one; touch does the same. On the keys page the hard keys are the tour's (see `Onboard.key`).
+export component OnboardingPage inherits Layer {
+    page: PageId.onboarding;
+    property <bool> last: Onboard.step == OnboardStep.setup;
+    property <bool> keys: Onboard.step == OnboardStep.keys;
+
+    if Onboard.step == OnboardStep.welcome: Welcome { }
+    if Onboard.step == OnboardStep.integrations: Integrations { }
+    if Onboard.step == OnboardStep.global-control: GlobalControl { }
+    if Onboard.step == OnboardStep.keys: Keys { }
+    if Onboard.step == OnboardStep.setup: Setup { }
+
+    // Where you are in it, and the way out (Skip; on the last page, Back).
+    HorizontalLayout {
+        y: (Layout.navbar-h - Layout.gap-s) / 2;
+        height: Layout.gap-s;
+        alignment: center;
+        spacing: Layout.gap-s;
+        for n in 5: Rectangle {
+            width: n == Onboard.step-number() ? Layout.gap-xl : Layout.gap-s;
+            border-radius: Layout.gap-xs;
+            background: n == Onboard.step-number() ? Theme.accent : Theme.raised-on;
+            animate width { duration: Motion.lift; easing: ease-out; }
+        }
+    }
+    if Onboard.step != OnboardStep.welcome: Rectangle {
+        x: Layout.screen-w - Layout.margin - self.width;
+        y: 0;
+        width: Layout.row-compact + Layout.gap-l;
+        height: Layout.navbar-h;
+        Text {
+            text: root.last ? "Back" : "Skip";
+            font-size: Type.small;
+            color: Onboard.focus == 2 ? Theme.text : Theme.t2;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            mouse-cursor: Theme.cursor;
+            clicked => { Onboard.activate(2); }
+        }
+    }
+
+    // The page's buttons: the one it wants first, which the d-pad starts on.
+    property <length> bottom: Layout.screen-h - Layout.bottom-inset - Layout.row-compact;
+    if !root.last: Pill {
+        y: root.bottom;
+        x: Onboard.step == OnboardStep.welcome ? Layout.margin : Layout.margin + Layout.row-compact * 2;
+        width: Onboard.step == OnboardStep.welcome ? Layout.content-w : Layout.content-w - Layout.row-compact * 2;
+        label: "Next";
+        glyph: Icons.right;
+        focused: Onboard.focus == 0;
+        primary: root.keys && Onboard.scene-done(Onboard.scene);
+        tapped => { Onboard.activate(0); }
+    }
+    if !root.last && Onboard.step != OnboardStep.welcome: Pill {
+        y: root.bottom;
+        width: Layout.row-compact * 2 - Layout.gap-s;
+        label: "Back";
+        glyph: Icons.left;
+        focused: Onboard.focus == 1;
+        tapped => { Onboard.activate(1); }
+    }
+    if root.last: Pill {
+        y: root.bottom - Layout.row-compact - Layout.gap-s;
+        label: "Set up integrations";
+        focused: Onboard.focus == 0;
+        primary: true;
+        tapped => { Onboard.activate(0); }
+    }
+    if root.last: Pill {
+        y: root.bottom;
+        label: "Continue without setting up";
+        focused: Onboard.focus == 1;
+        quiet: true;
+        tapped => { Onboard.activate(1); }
+    }
+
+    // The tour's holds run on the same tokens as the hold overlay's.
+    Timer {
+        interval: Motion.hold-key-lag;
+        running: Onboard.is-ring-key(Onboard.held) && !Onboard.held-used && !Onboard.ring-shown;
+        triggered => { Onboard.ring-shown = true; }
+    }
+    Timer {
+        interval: Motion.hold-key;
+        running: Onboard.is-ring-key(Onboard.held) && !Onboard.held-used;
+        triggered => { Onboard.hold-done(); }
+    }
+    Timer {
+        interval: Motion.hold-power;
+        running: Onboard.held == OnboardKey.power && !Onboard.held-used;
+        triggered => { Onboard.hold-done(); }
+    }
+    Timer {
+        interval: Motion.tour-think;
+        running: Onboard.voice == VoiceStage.thinking;
+        triggered => { Onboard.voice-answered(); }
+    }
+    Timer {
+        interval: Motion.voice-linger;
+        running: Onboard.voice == VoiceStage.answered;
+        triggered => { Onboard.voice = VoiceStage.off; }
+    }
+    Timer {
+        interval: Motion.tour-volume;
+        running: Onboard.volume-shown;
+        triggered => { Onboard.volume-shown = false; }
+    }
+    Timer {
+        interval: Motion.tour-idle;
+        running: root.keys && !Onboard.touched && !Onboard.auto;
+        triggered => { Onboard.auto-start(); }
+    }
+    Timer {
+        interval: Motion.tour-tick;
+        running: Onboard.auto;
+        triggered => { Onboard.auto-tick(); }
+    }
+}
