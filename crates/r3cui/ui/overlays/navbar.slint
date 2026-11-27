@@ -14,7 +14,7 @@ export component NavBar inherits Rectangle {
     in property <float> reveal;
     y: 0;
     height: Layout.navbar-h;
-    opacity: root.reveal * (Nav.hides-navbar(Nav.page) ? 0 : 1);
+    opacity: root.reveal;
     visible: self.opacity > 0 && Fx.capturing == Capture.none;
     animate opacity { duration: Theme.page-time; }
     StatusBar {
