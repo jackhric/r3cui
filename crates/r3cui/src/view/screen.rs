@@ -80,6 +80,10 @@ const PAGES: [PageId; 25] = [
     PageId::Onboarding,
 ];
 
+pub(crate) fn page_names() -> impl Iterator<Item = &'static str> {
+    PAGES.into_iter().map(page_name)
+}
+
 pub(crate) fn page_by_name(name: &str) -> Option<PageId> {
     PAGES.into_iter().find(|p| page_name(*p) == name)
 }

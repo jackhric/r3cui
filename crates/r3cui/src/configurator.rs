@@ -60,8 +60,7 @@ pub(crate) fn random_key() -> String {
 
 /// A key as typed by a person: the dash, spaces and the case do not matter.
 pub(crate) fn same_key(typed: &str, key: &str) -> bool {
-    let plain = |k: &str| k.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect::<String>();
-    r3ctl::same(&plain(typed), &plain(key))
+    r3ctl::same(&r3ctl::canonical_key(typed), &r3ctl::canonical_key(key))
 }
 
 /// The switch and the key, and what both servers listen by.

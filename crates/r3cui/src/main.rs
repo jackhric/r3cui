@@ -5,6 +5,7 @@
 
 mod app;
 mod art;
+mod command;
 mod coreapi;
 mod hardware;
 mod configurator;
@@ -370,7 +371,7 @@ fn main() -> anyhow::Result<()> {
     }
     #[cfg(feature = "preview")]
     let _steps = match arg("--steps") {
-        Some(script) => Some(preview::steps::run(&app, std::path::Path::new(script), arg("--out").map_or_else(|| "steps".into(), Into::into))?),
+        Some(script) => Some(preview::steps::run(&app, std::path::Path::new(script), arg("--out").map_or_else(|| "steps".into(), Into::into), act_tx.clone())?),
         None => None,
     };
     #[cfg(feature = "preview")]

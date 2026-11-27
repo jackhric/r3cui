@@ -2,7 +2,7 @@
 
 use super::acts::open_picker;
 use super::scene::Scene;
-use crate::preview::steps::open_keyboard;
+use crate::command::open_keyboard;
 use crate::view::screen::Screen;
 use crate::NavKey as N;
 use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinFail, JoinState, Kb, Onboard, OnboardStep, PageId, Picker, Power, Sys, Wifi};

@@ -54,9 +54,9 @@ wait 700
 snap 13-home-picked
 key ok
 wait 700
-key +
-key +
-key +
+key volume_up
+key volume_up
+key volume_up
 wait 500
 awake
 wait 150
@@ -77,13 +77,13 @@ release power
 wait 500
 key ok
 wait 700
-press input
+press voice
 wait 900
 awake
 wait 150
 snap 17-voice-listening
 wait 800
-release input
+release voice
 wait 500
 awake
 wait 150
