@@ -1,12 +1,27 @@
 import { Theme, Layout, Type } from "../theme.slint";
 import { Glyph } from "../marks/icons.slint";
 
+// The glyph beside a pill's label, centred on its line.
+component Mark inherits VerticalLayout {
+    in property <length> size;
+    in property <string> commands;
+    in property <color> tint;
+    alignment: center;
+    Glyph {
+        size: root.size;
+        commands: root.commands;
+        tint: root.tint;
+    }
+}
+
 export component Pill inherits Rectangle {
     in property <string> label;
     in property <bool> focused;
     // An `Icons` path before the label; empty for none.
     in property <string> glyph;
     in property <length> glyph-size: Layout.glyph;
+    // The glyph after the label: an arrow pointing on, as Next's does.
+    in property <bool> glyph-after;
     // The glyph over the label, both centred: a tall block such as the power overlay's.
     in property <bool> stacked;
     // Something that can't be undone, such as uninstalling: red, outlined until focused, then ringed in red.
@@ -19,6 +34,7 @@ export component Pill inherits Rectangle {
     in property <bool> dimmed;
     callback tapped();
     property <color> ink: root.dimmed ? Theme.t3 : root.primary ? Theme.on-accent : root.danger ? Theme.off : root.focused ? Theme.text : Theme.t2;
+    property <color> mark-ink: root.dimmed ? Theme.t3 : root.danger ? Theme.off : Theme.t2;
     x: Layout.margin;
     width: Layout.content-w;
     height: Layout.row-compact;
@@ -29,19 +45,21 @@ export component Pill inherits Rectangle {
     if !root.stacked: HorizontalLayout {
         alignment: center;
         spacing: Layout.gap-s;
-        if root.glyph != "": VerticalLayout {
-            alignment: center;
-            Glyph {
-                size: root.glyph-size;
-                commands: root.glyph;
-                tint: root.dimmed ? Theme.t3 : root.danger ? Theme.off : Theme.t2;
-            }
+        if root.glyph != "" && !root.glyph-after: Mark {
+            size: root.glyph-size;
+            commands: root.glyph;
+            tint: root.mark-ink;
         }
         Text {
             text: root.label;
             font-size: Type.label-compact;
             color: root.ink;
             vertical-alignment: center;
+        }
+        if root.glyph != "" && root.glyph-after: Mark {
+            size: root.glyph-size;
+            commands: root.glyph;
+            tint: root.mark-ink;
         }
     }
     if root.stacked: VerticalLayout {
