@@ -1,0 +1,30 @@
+import { Layout, Theme, Type } from "../../theme.slint";
+import { Caption } from "../../widgets/caption.slint";
+
+// How a tour page of words opens: what it is about, said large, then in a sentence or two. Its rows start at `rows-y`.
+export component TourHeading inherits VerticalLayout {
+    in property <string> caption;
+    in property <string> title;
+    in property <string> body;
+    out property <length> rows-y: Layout.screen-h * 0.46;
+
+    alignment: start;
+    x: Layout.margin;
+    y: Layout.navbar-h + Layout.gap-l;
+    width: Layout.content-w;
+    spacing: Layout.gap-s;
+    Caption { text: root.caption; }
+    Text {
+        wrap: word-wrap;
+        text: root.title;
+        font-size: Type.headline * 1.2;
+        font-weight: 500;
+        color: Theme.text;
+    }
+    Text {
+        wrap: word-wrap;
+        text: root.body;
+        font-size: Type.body;
+        color: Theme.text-dim;
+    }
+}

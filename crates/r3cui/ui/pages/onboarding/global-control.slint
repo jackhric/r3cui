@@ -1,141 +1,24 @@
-import { Control } from "../../globals/control.slint";
-import { Menu } from "../../globals/menu.slint";
-import { Onboard } from "../../globals/onboard.slint";
-import { Logo } from "../../marks/icons.slint";
-import { Device, Layout, Motion, Theme, Type } from "../../theme.slint";
-import { OnboardKey } from "../../types.slint";
-import { ChoiceList } from "../../widgets/choice-list.slint";
-import { MiniStage } from "../../widgets/mini-screen.slint";
-import { RemoteArt } from "../../widgets/remote-art.slint";
-import { RemoteFade } from "../../widgets/remote-fade.slint";
+import { Icons } from "../../marks/icons.slint";
+import { Layout } from "../../theme.slint";
+import { Row } from "../../widgets/row.slint";
+import { TourHeading } from "heading.slint";
 
-// A device the keys reach, with the role that reaches it; it lights as a pulse arrives.
-component Target inherits Rectangle {
-    in property <string> icon;
-    in property <string> role;
-    in property <bool> arrive;
-    width: Layout.content-w * 0.34;
-    height: Layout.row-compact;
-    border-radius: Layout.card-radius;
-    background: Theme.raised;
-    border-width: root.arrive ? Layout.focus-ring : 0px;
-    border-color: Theme.accent;
-    Logo {
-        x: Layout.gap-m;
-        y: (parent.height - self.height) / 2;
-        size: Layout.glyph;
-        commands: root.icon;
-        tint: Theme.text;
-    }
-    Text {
-        x: Layout.gap-m * 2 + Layout.glyph;
-        text: root.role;
-        font-size: Type.small;
-        font-weight: 500;
-        color: Theme.text;
-        vertical-alignment: center;
-    }
-}
-
-// Global control: Power, Inputs, Voice and Volume work from every screen. A pulse leaves each key in turn for a device,
-// while the screen in the Remote changes underneath.
+// Global control: what it is, and the four things it answers from any screen, each with the key that reaches it.
 export component GlobalControl inherits Rectangle {
-    property <length> remote-w: Layout.screen-w * 0.31;
-    property <length> u: root.remote-w / Device.photo-w;
-    property <length> remote-x: Layout.margin;
-    property <length> remote-y: Layout.navbar-h + Layout.gap-m;
-    property <length> col-x: Layout.screen-w - Layout.margin - Layout.content-w * 0.34;
-    property <duration> cycle: Motion.pulse-trip * 4;
-    property <duration> now: mod(animation-tick(), root.cycle);
-
-    VerticalLayout {
-        alignment: start;
-        x: root.remote-x + root.remote-w + Layout.gap-l;
-        y: Layout.navbar-h + Layout.gap-l;
-        width: Layout.screen-w - self.x - Layout.margin;
-        spacing: Layout.gap-s;
-        Text {
-            text: "Global control";
-            font-size: Type.caption;
-            color: Theme.t2;
-        }
-        Text {
-            wrap: word-wrap;
-            text: "Works on every screen";
-            font-size: Type.headline;
-            font-weight: 500;
-            color: Theme.text;
-        }
-        Text {
-            wrap: word-wrap;
-            text: "Power, Inputs, Voice and Volume reach your devices from anywhere in the app.";
-            font-size: Type.small;
-            color: Theme.text-dim;
-        }
+    heading := TourHeading {
+        caption: "Global control";
+        title: "Four things work everywhere";
+        body: "Pick the device that runs your room, usually a receiver or TV. It answers from any screen in r3cui.";
     }
-
-    art := RemoteArt {
-        x: root.remote-x;
-        y: root.remote-y;
-        wide: root.remote-w;
-        property <int> view: mod(floor(animation-tick() / Motion.pulse-trip), 3);
-        if self.view == 0: MiniStage {
-            icon: Control.input-icon;
-            volume: Control.volume;
-            muted: Control.muted;
-        }
-        if self.view == 1: ChoiceList {
-            title: "Menu";
-            rows: Menu.rows;
-            focused-row: 0;
-        }
-        if self.view == 2: ChoiceList {
-            show-title: false;
-            rows: Control.input-choices;
-            focused-row: Control.input-index;
-            empty: "No inputs yet";
-        }
-    }
-    RemoteFade {
-        x: root.remote-x;
-        y: Layout.screen-h * 0.6;
-        width: root.remote-w;
-        height: Layout.screen-h * 0.4;
-    }
-
-    // Power, Inputs, Voice and Volume: the key's place on the Remote, and the place of what it reaches.
-    for role[i] in ["Power", "Inputs", "Voice", "Volume"]: Rectangle {
-        property <OnboardKey> key: i == 0 ? OnboardKey.power : i == 1 ? OnboardKey.home : i == 2 ? OnboardKey.voice : OnboardKey.volume-up;
-        property <length> key-x: root.remote-x + art.key-x(self.key);
-        property <length> key-y: root.remote-y + art.key-y(self.key);
-        property <length> to-x: root.col-x;
-        property <length> to-y: Layout.screen-h * 0.42 + i * (Layout.row-compact + Layout.gap-m);
-        property <float> raw: (root.now - i * Motion.pulse-trip) / Motion.pulse-trip;
-        property <float> t: clamp(self.raw, 0, 1);
-        Path {
-            width: Layout.screen-w;
-            height: Layout.screen-h;
-            viewbox-width: Layout.screen-w / 1px;
-            viewbox-height: Layout.screen-h / 1px;
-            commands: "M " + parent.key-x / 1px + " " + parent.key-y / 1px + " L " + parent.to-x / 1px + " " + (parent.to-y + Layout.row-compact / 2) / 1px;
-            stroke: Theme.hair;
-            stroke-width: Layout.hairline;
-        }
-        Rectangle {
-            visible: parent.t > 0 && parent.t < 1;
-            width: Layout.gap-m;
-            height: Layout.gap-m;
-            border-radius: self.width / 2;
-            background: Theme.accent;
-            x: parent.key-x + (parent.to-x - parent.key-x) * parent.t - self.width / 2;
-            y: parent.key-y + (parent.to-y + Layout.row-compact / 2 - parent.key-y) * parent.t - self.height / 2;
-        }
-        Target {
-            x: parent.to-x;
-            y: parent.to-y;
-            icon: Onboard.marks.length > 0 ? Onboard.marks[mod(i, Onboard.marks.length)].icon : "";
-            role: role;
-            arrive: parent.raw > 0.9 && parent.raw < 1.3;
-        }
+    for role[i] in [
+        { label: "Volume", detail: "The + and - keys, or slide the touch strip.", glyph: Icons.speaker },
+        { label: "Inputs", detail: "Hold Home, then pick one.", glyph: Icons.home },
+        { label: "Power", detail: "Hold Power to turn it on or off.", glyph: Icons.power },
+        { label: "Voice", detail: "Hold the voice key and talk.", glyph: Icons.mic },
+    ]: Row {
+        y: heading.rows-y + i * Layout.row-detail;
+        choice: { label: role.label, detail: role.detail };
+        glyph: role.glyph;
+        bottom-line: i < 3;
     }
 }
