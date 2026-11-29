@@ -47,7 +47,6 @@ export global Onboard {
     in-out property <bool> done-volume;
     in-out property <bool> done-power;
     in-out property <bool> done-voice;
-    property <int> volume-moves;
 
     pure public function scene-done(i: int) -> bool {
         i == 0 ? Onboard.done-menu : i == 1 ? Onboard.done-home : i == 2 ? Onboard.done-volume : i == 3 ? Onboard.done-power : Onboard.done-voice
@@ -63,9 +62,13 @@ export global Onboard {
         k == OnboardKey.menu || k == OnboardKey.home
     }
 
-    // The small screen has a list open: the d-pad and OK are its own until it closes.
-    pure public function list-open() -> bool {
-        Onboard.step == OnboardStep.keys && (Onboard.mini == MiniView.inputs || Onboard.mini == MiniView.menu)
+    // Each task hears its own keys alone: Home held while volume is being taught does nothing.
+    pure public function scene-takes(k: OnboardKey) -> bool {
+        Onboard.scene == 0 ? k == OnboardKey.menu
+            : Onboard.scene == 1 ? k == OnboardKey.home
+            : Onboard.scene == 2 ? k == OnboardKey.volume-up || k == OnboardKey.volume-down || k == OnboardKey.mute
+            : Onboard.scene == 3 ? k == OnboardKey.power
+            : k == OnboardKey.voice
     }
     // A key's task has to be done before the tour goes on.
     pure public function next-locked() -> bool {
@@ -81,7 +84,6 @@ export global Onboard {
         Onboard.ring-shown = false;
         Onboard.touched = false;
         Onboard.hint = "";
-        Onboard.volume-moves = 0;
     }
     public function reset-tour() {
         Onboard.reset-scene();
@@ -197,25 +199,25 @@ export global Onboard {
         if (i < Onboard.input-accents.length && Onboard.input-accents[i].alpha > 0) {
             Theme.accent = Onboard.input-accents[i];
         }
-        Onboard.mark(1);
     }
     public function volume-step(by: int) {
         Onboard.mini-volume = max(0, min(100, Onboard.mini-volume + by));
         Onboard.mini-muted = false;
         Onboard.volume-shown = true;
-        Onboard.volume-moves += 1;
-        if (Onboard.volume-moves >= 3) {
-            Onboard.mark(2);
-        }
+        Onboard.mark(2);
     }
     public function toggle-mute() {
+        if (!Onboard.scene-takes(OnboardKey.mute)) {
+            return;
+        }
+        Onboard.touched = true;
         Onboard.mini-muted = !Onboard.mini-muted;
         Onboard.volume-shown = true;
         Onboard.mark(2);
     }
     // The touch strip, as Rust hears it.
     public function slide(steps: int) {
-        if (Onboard.step == OnboardStep.keys) {
+        if (Onboard.step == OnboardStep.keys && Onboard.scene-takes(OnboardKey.volume-up)) {
             Onboard.touched = true;
             Onboard.volume-step(steps);
         }
@@ -223,7 +225,6 @@ export global Onboard {
 
     public function voice-answered() {
         Onboard.voice = VoiceStage.answered;
-        Onboard.mark(4);
     }
 
     // A hold has run its course.
@@ -237,6 +238,7 @@ export global Onboard {
         } else if (Onboard.held == OnboardKey.home) {
             Onboard.mini = MiniView.inputs;
             Onboard.mini-focus = max(0, Onboard.mini-input);
+            Onboard.mark(1);
         } else if (Onboard.held == OnboardKey.power) {
             Onboard.mini = Onboard.mini == MiniView.off ? MiniView.stage : MiniView.off;
             if (Onboard.mini == MiniView.off) {
@@ -246,7 +248,7 @@ export global Onboard {
     }
 
     public function press(k: OnboardKey) {
-        if (Onboard.step != OnboardStep.keys || Onboard.held != OnboardKey.none) {
+        if (Onboard.step != OnboardStep.keys || Onboard.held != OnboardKey.none || !Onboard.scene-takes(k)) {
             return;
         }
         Onboard.touched = true;
@@ -280,6 +282,7 @@ export global Onboard {
         if (k == OnboardKey.voice) {
             if (long >= Motion.hold-key) {
                 Onboard.voice = VoiceStage.thinking;
+                Onboard.mark(4);
             } else {
                 Onboard.voice = VoiceStage.off;
                 Onboard.hint = "Let go too early and it cancels. Keep holding.";
@@ -289,22 +292,8 @@ export global Onboard {
         }
     }
 
-    // The d-pad and Back, for the page; on the keys page they work the small screen first.
+    // The d-pad, OK and Back, for the page's two buttons.
     public function navigate(k: OnboardKey) {
-        if (Onboard.list-open()) {
-            Onboard.touched = true;
-            let count = Onboard.mini == MiniView.inputs ? Control.input-choices.length : Menu.rows.length;
-            if (k == OnboardKey.up) {
-                Onboard.mini-focus = max(0, Onboard.mini-focus - 1);
-            } else if (k == OnboardKey.down) {
-                Onboard.mini-focus = min(max(0, count - 1), Onboard.mini-focus + 1);
-            } else if (k == OnboardKey.ok && Onboard.mini == MiniView.inputs && Control.input-choices.length > 0) {
-                Onboard.pick-input(Onboard.mini-focus);
-            } else if (k == OnboardKey.back || (k == OnboardKey.ok && Onboard.mini == MiniView.menu)) {
-                Onboard.mini = MiniView.stage;
-            }
-            return;
-        }
         // The d-pad goes where the buttons stand: Back is left of Next, and on the last page the two are one above
         // the other. Welcome has Next alone.
         let stacked = Onboard.step == OnboardStep.setup;
@@ -367,10 +356,7 @@ export global Onboard {
         } else if (Onboard.scene == 1) {
             if (n == 0 && t >= 0) { Onboard.press(OnboardKey.home); Onboard.auto-phase = 1; }
             else if (n == 1 && t >= 1000) { Onboard.release(OnboardKey.home); Onboard.auto-phase = 2; }
-            else if (n == 2 && t >= 1700) { Onboard.mini-focus = min(max(0, Control.input-choices.length - 1), Onboard.mini-focus + 1); Onboard.auto-phase = 3; }
-            else if (n == 3 && t >= 2300) { Onboard.mini-focus = min(max(0, Control.input-choices.length - 1), Onboard.mini-focus + 1); Onboard.auto-phase = 4; }
-            else if (n == 4 && t >= 2900) { if (Control.input-choices.length > 0) { Onboard.pick-input(Onboard.mini-focus); } Onboard.auto-phase = 5; }
-            else if (n == 5 && t >= 3600) { Onboard.auto = false; }
+            else if (n == 2 && t >= 2200) { Onboard.auto = false; }
         } else if (Onboard.scene == 2) {
             if (n < 4 && t >= 300 + n * 350) { Onboard.volume-step(5); Onboard.auto-phase = n + 1; }
             else if (n >= 4 && n < 6 && t >= 300 + n * 350) { Onboard.volume-step(-5); Onboard.auto-phase = n + 1; }

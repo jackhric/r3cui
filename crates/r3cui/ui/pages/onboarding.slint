@@ -73,8 +73,7 @@ export component OnboardingPage inherits Layer {
         width: Onboard.step == OnboardStep.welcome ? Layout.content-w : Layout.content-w - Layout.row-compact * 2;
         label: "Next";
         glyph: Icons.right;
-        focused: Onboard.focus == TourButton.primary && !Onboard.list-open();
-        primary: root.keys && !Onboard.next-locked();
+        focused: Onboard.focus == TourButton.primary;
         dimmed: Onboard.next-locked();
         tapped => { Onboard.activate(TourButton.primary); }
     }
@@ -83,7 +82,7 @@ export component OnboardingPage inherits Layer {
         width: Layout.row-compact * 2 - Layout.gap-s;
         label: "Back";
         glyph: Icons.left;
-        focused: Onboard.focus == TourButton.secondary && !Onboard.list-open();
+        focused: Onboard.focus == TourButton.secondary;
         tapped => { Onboard.activate(TourButton.secondary); }
     }
     if root.last: Pill {
