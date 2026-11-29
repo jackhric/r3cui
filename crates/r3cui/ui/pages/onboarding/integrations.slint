@@ -2,6 +2,7 @@ import { Onboard } from "../../globals/onboard.slint";
 import { Logo } from "../../marks/icons.slint";
 import { UcMark } from "../../marks/brand.slint";
 import { Layout, Motion, Theme, Type } from "../../theme.slint";
+import { TourHeading } from "heading.slint";
 
 // One mark of an integration, floating up the screen and round again; `phase` says where it starts in the trip.
 component Floater inherits Rectangle {
@@ -72,29 +73,9 @@ export component Integrations inherits Rectangle {
             size: Layout.glyph * (1.4 + mod(n * 5, 4) * 0.5);
         }
     }
-    VerticalLayout {
-        alignment: start;
-        x: Layout.margin;
-        y: Layout.navbar-h + Layout.gap-l;
-        width: Layout.content-w;
-        spacing: Layout.gap-s;
-        Text {
-            text: "Integrations";
-            font-size: Type.caption;
-            color: Theme.t2;
-        }
-        Text {
-            text: "r3cui has its own";
-            font-size: Type.headline * 1.2;
-            font-weight: 500;
-            color: Theme.text;
-        }
-        Text {
-            wrap: word-wrap;
-            text: "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone.";
-            font-size: Type.body;
-            color: Theme.text-dim;
-        }
+    TourHeading {
+        title: "r3cui has its own integrations";
+        body: "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone.";
     }
     // What it carries, and the bridge.
     for mark[i] in Onboard.marks: Chip {
