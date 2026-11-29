@@ -41,47 +41,44 @@ export component Welcome inherits Rectangle {
     }
     property <float> slid: root.intro ? slide.value : 1;
 
-    // The Remotes come in one after another; each fades over the start of its rise.
-    property <duration> step: Motion.intro-remote-step;
+    // The Remotes come in one after another, the middle one whole before the sides start; each fades over the start
+    // of its rise. From the boot logo they wait for the mark; any other way in, they start at once.
+    property <bool> remotes-go: root.intro ? Onboard.intro-go : root.started;
+    property <duration> remotes-at: root.intro ? Motion.intro-remote-at : 0ms;
+    property <duration> sides-at: root.remotes-at + Motion.intro-remote-fade;
     middle := Phase {
-        go: Onboard.intro-go;
-        at: Motion.intro-remote-at;
+        go: root.remotes-go;
+        at: root.remotes-at;
         time: Motion.intro-remote;
         curve: Theme.page-easing;
     }
     middle-fade := Phase {
-        go: Onboard.intro-go;
-        at: Motion.intro-remote-at;
+        go: root.remotes-go;
+        at: root.remotes-at;
         time: Motion.intro-remote-fade;
     }
     left := Phase {
-        go: Onboard.intro-go;
-        at: Motion.intro-sides-at;
+        go: root.remotes-go;
+        at: root.sides-at;
         time: Motion.intro-remote;
         curve: Theme.page-easing;
     }
     left-fade := Phase {
-        go: Onboard.intro-go;
-        at: Motion.intro-sides-at;
+        go: root.remotes-go;
+        at: root.sides-at;
         time: Motion.intro-remote-fade;
     }
     right := Phase {
-        go: Onboard.intro-go;
-        at: Motion.intro-sides-at + root.step;
+        go: root.remotes-go;
+        at: root.sides-at + Motion.intro-remote-step;
         time: Motion.intro-remote;
         curve: Theme.page-easing;
     }
     right-fade := Phase {
-        go: Onboard.intro-go;
-        at: Motion.intro-sides-at + root.step;
+        go: root.remotes-go;
+        at: root.sides-at + Motion.intro-remote-step;
         time: Motion.intro-remote-fade;
     }
-    property <float> middle-in: root.intro ? middle.value : root.enter;
-    property <float> middle-seen: root.intro ? middle-fade.value : root.enter;
-    property <float> left-in: root.intro ? left.value : root.enter;
-    property <float> left-seen: root.intro ? left-fade.value : root.enter;
-    property <float> right-in: root.intro ? right.value : root.enter;
-    property <float> right-seen: root.intro ? right-fade.value : root.enter;
 
     // The mark's box: the curtain stands against it.
     Rectangle {
@@ -106,10 +103,10 @@ export component Welcome inherits Rectangle {
     // The middle Remote stands a little forward of the two at the sides.
     RemoteArt {
         x: Layout.gap-l;
-        y: Layout.screen-h * 0.34 + (1 - root.left-in) * Layout.intro-rise;
+        y: Layout.screen-h * 0.34 + (1 - left.value) * Layout.intro-rise;
         wide: Layout.screen-w * 0.37;
         accent: Sample.accent;
-        opacity: 0.7 * root.left-seen;
+        opacity: 0.7 * left-fade.value;
         PlayingScreen {
             width: Layout.screen-w;
             height: Layout.screen-h;
@@ -131,10 +128,10 @@ export component Welcome inherits Rectangle {
     }
     RemoteArt {
         x: Layout.screen-w - Layout.gap-l - self.width;
-        y: Layout.screen-h * 0.34 + (1 - root.right-in) * Layout.intro-rise;
+        y: Layout.screen-h * 0.34 + (1 - right.value) * Layout.intro-rise;
         wide: Layout.screen-w * 0.37;
         accent: Theme.accent;
-        opacity: 0.7 * root.right-seen;
+        opacity: 0.7 * right-fade.value;
         MiniStage {
             icon: Control.input-icon;
             volume: Control.volume;
@@ -152,10 +149,10 @@ export component Welcome inherits Rectangle {
     }
     RemoteArt {
         x: (Layout.screen-w - self.width) / 2;
-        y: Layout.screen-h * 0.27 + (1 - root.middle-in) * Layout.intro-rise;
+        y: Layout.screen-h * 0.27 + (1 - middle.value) * Layout.intro-rise;
         wide: Layout.screen-w * 0.46;
         accent: Theme.off;
-        opacity: root.middle-seen;
+        opacity: middle-fade.value;
         Library {
             width: Layout.screen-w;
             height: Layout.screen-h;
