@@ -9,15 +9,44 @@ component RemoteKey inherits Rectangle {
     in property <bool> target;
     // 0..1, where the swell is; RemoteArt keeps one for all its keys.
     in property <float> swell;
+    // The Remote's size: the taught key stands over the dark laid on the others, by drawing its own piece of the photo.
+    in property <length> art-w;
+    in property <length> art-h;
     in property <length> corner;
     in property <bool> interactive;
     callback down();
     callback up();
 
-    background: root.pressed ? Theme.bg.with-alpha(0.45) : root.target ? root.accent.with-alpha(0.3 * root.swell) : transparent;
     border-radius: root.corner;
-    border-width: root.target ? max(1px, root.height * 0.04) : 0px;
-    border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
+    if root.target: Rectangle {
+        clip: true;
+        border-radius: root.corner;
+        Image {
+            x: -root.x;
+            y: -root.y;
+            width: root.art-w;
+            height: root.art-h;
+            source: @image-url("../assets/remote/body.png");
+        }
+        Image {
+            x: -root.x;
+            y: -root.y;
+            width: root.art-w;
+            height: root.art-h;
+            source: @image-url("../assets/remote/glyphs.png");
+            colorize: root.accent;
+        }
+        Rectangle {
+            border-radius: root.corner;
+            background: root.accent.with-alpha(0.3 * root.swell);
+            border-width: max(1px, root.height * 0.04);
+            border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
+        }
+    }
+    if root.pressed: Rectangle {
+        border-radius: root.corner;
+        background: Theme.bg.with-alpha(0.45);
+    }
     TouchArea {
         enabled: root.interactive;
         mouse-cursor: Theme.cursor;
@@ -50,6 +79,9 @@ export component RemoteArt inherits Rectangle {
     out property <length> keys-bottom: (Device.grid-y + 2 * Device.grid-h + Device.grid-gap) * root.u;
 
     property <float> swell: root.target-key == OnboardKey.none ? 0 : 0.5 - 0.5 * cos(360deg * mod(animation-tick(), Motion.key-pulse) / Motion.key-pulse);
+    // While a key is being taught the other keys go dark, so only that one stands out.
+    property <float> dark: root.target-key == OnboardKey.none ? 0 : 1;
+    animate dark { duration: Motion.lift; }
     property <length> u: root.wide / Device.photo-w;
     property <length> pad: Device.edge-x * root.u;
     property <length> gap: Device.key-gap * root.u;
@@ -111,6 +143,14 @@ export component RemoteArt inherits Rectangle {
         colorize: root.accent;
         opacity: 0.5;
     }
+    Rectangle {
+        x: root.pad;
+        y: Device.nav-y * root.u;
+        width: Device.body-w * root.u;
+        height: root.keys-bottom - self.y;
+        border-radius: root.corner;
+        background: Theme.bg.with-alpha(0.72 * root.dark);
+    }
 
     // The touch strip: slid along, it steps the volume; tapped twice, it mutes.
     Rectangle {
@@ -164,6 +204,8 @@ export component RemoteArt inherits Rectangle {
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
+        art-w: root.width;
+        art-h: root.height;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.home;
         target: root.target-key == OnboardKey.home;
@@ -178,6 +220,8 @@ export component RemoteArt inherits Rectangle {
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
+        art-w: root.width;
+        art-h: root.height;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.power;
         target: root.target-key == OnboardKey.power;
@@ -193,6 +237,8 @@ export component RemoteArt inherits Rectangle {
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
+        art-w: root.width;
+        art-h: root.height;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.volume-up;
         target: root.target-key == OnboardKey.volume-up;
@@ -207,6 +253,8 @@ export component RemoteArt inherits Rectangle {
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
+        art-w: root.width;
+        art-h: root.height;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.volume-down;
         target: root.target-key == OnboardKey.volume-up;
@@ -222,6 +270,8 @@ export component RemoteArt inherits Rectangle {
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
+        art-w: root.width;
+        art-h: root.height;
         interactive: root.interactive;
         pressed: root.pressed-key == (i == 0 ? OnboardKey.menu : OnboardKey.voice);
         target: root.target-key == (i == 0 ? OnboardKey.menu : OnboardKey.voice);
