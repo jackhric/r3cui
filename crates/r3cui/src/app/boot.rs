@@ -27,22 +27,47 @@ pub(crate) fn play(app: &AppWindow) {
     crate::hardware::frames::kick();
 }
 
+/// Whether the logo has had its launch since the remote turned on.
+pub(crate) fn shown(dir: &Path) -> bool {
+    shown_in(dir, Path::new(BOOT_ID)).unwrap_or(false)
+}
+
+/// Off makes the next launch the first since the remote turned on, so the logo shows again.
+pub(crate) fn set_shown(dir: &Path, on: bool) -> std::io::Result<()> {
+    if on {
+        return keep(dir, Path::new(BOOT_ID));
+    }
+    match std::fs::remove_file(dir.join(LAST_BOOT)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+fn shown_in(dir: &Path, boot_id: &Path) -> std::io::Result<bool> {
+    let id = std::fs::read_to_string(boot_id)?;
+    Ok(std::fs::read_to_string(dir.join(LAST_BOOT)).is_ok_and(|last| last == id))
+}
+
+fn keep(dir: &Path, boot_id: &Path) -> std::io::Result<()> {
+    let id = std::fs::read_to_string(boot_id)?;
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(dir.join(LAST_BOOT), id)
+}
+
 fn first_since_boot(dir: &Path, boot_id: &Path) -> bool {
-    let id = match std::fs::read_to_string(boot_id) {
-        Ok(id) => id,
+    match shown_in(dir, boot_id) {
+        Ok(true) => false,
+        Ok(false) => {
+            if let Err(e) = keep(dir, boot_id) {
+                tracing::warn!("could not keep which boot this is: {e}");
+            }
+            true
+        }
         Err(e) => {
             tracing::warn!("no boot logo: {} is not readable: {e}", boot_id.display());
-            return false;
+            false
         }
-    };
-    let kept = dir.join(LAST_BOOT);
-    if std::fs::read_to_string(&kept).is_ok_and(|last| last == id) {
-        return false;
     }
-    if let Err(e) = std::fs::create_dir_all(dir).and_then(|()| std::fs::write(&kept, id)) {
-        tracing::warn!("could not keep which boot this is: {e}");
-    }
-    true
 }
 
 #[cfg(test)]

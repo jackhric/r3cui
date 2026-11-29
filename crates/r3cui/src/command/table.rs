@@ -2,6 +2,7 @@
 //! tests check all read this table; the match in `Command::kind` and the `kinds!` list keep it complete.
 
 use super::{Command, Key, Kind, Point, DEFAULT_SWIPE};
+use crate::app::flags::Flag;
 use crate::view::screen::{page_by_name, page_names};
 use crate::InputKind;
 use r3ctl::{HardKey, HelpEntry};
@@ -62,6 +63,25 @@ fn pages() -> Vec<String> {
 
 fn keyboards() -> Vec<String> {
     KEYBOARDS.map(|(name, _)| name.to_owned()).into()
+}
+
+fn flags() -> Vec<String> {
+    Flag::ALL.map(|f| f.name().to_owned()).into()
+}
+
+/// Nothing, or a flag and what to set it to.
+fn flag(rest: &str) -> Result<Command, String> {
+    let words = words(rest, 0..=2)?;
+    let [name, to] = words[..] else {
+        return if words.is_empty() { Ok(Command::Flag(None)) } else { Err("too few arguments".into()) };
+    };
+    let flag = Flag::from_name(name).ok_or_else(|| format!("no flag {name:?}; flags: {}", flags().join(" ")))?;
+    let on = match to {
+        "on" => true,
+        "off" => false,
+        _ => return Err(format!("{to:?} is neither on nor off")),
+    };
+    Ok(Command::Flag(Some((flag, on))))
 }
 
 fn words(rest: &str, count: RangeInclusive<usize>) -> Result<Vec<&str>, String> {
@@ -299,6 +319,16 @@ const TABLE: &[Entry] = &[
         parse: |rest| none(rest, Command::Screenshot),
     },
     Entry {
+        kind: Kind::Flag,
+        name: "flag",
+        args: "[name on|off]",
+        summary: "What r3cui remembers between launches, after setting one: off, and the next launch shows the tour or the boot logo again.",
+        scope: Scope::Network,
+        example: "flag onboarding-seen off",
+        choices: flags,
+        parse: flag,
+    },
+    Entry {
         kind: Kind::Snap,
         name: "snap",
         args: "<name>",
@@ -421,5 +451,16 @@ mod tests {
         let tap = parse("touch 10 20", Place::Network).unwrap().timeline();
         assert_eq!(tap.iter().map(|(t, _)| *t).sum::<Duration>(), super::super::TAP);
         assert!(parse("state", Place::Network).unwrap().timeline().is_empty());
+    }
+
+    #[test]
+    fn a_flag_is_listed_or_set() {
+        assert_eq!(parse("flag", Place::Network).unwrap(), Command::Flag(None));
+        assert_eq!(parse("flag boot-shown off", Place::Network).unwrap(), Command::Flag(Some((Flag::BootShown, false))));
+        assert_eq!(parse("flag onboarding-seen on", Place::Network).unwrap(), Command::Flag(Some((Flag::OnboardingSeen, true))));
+        for line in ["flag boot-shown", "flag nope off", "flag boot-shown maybe", "flag boot-shown off now"] {
+            assert!(parse(line, Place::Network).is_err(), "{line:?}");
+        }
+        assert!(parse("flag", Place::Local).unwrap_err().contains("network"));
     }
 }

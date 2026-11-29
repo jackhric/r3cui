@@ -4,6 +4,7 @@
 pub(crate) mod boot;
 #[cfg(feature = "demo")]
 pub(crate) mod demo;
+pub(crate) mod flags;
 pub(crate) mod global;
 pub(crate) mod integrations;
 pub(crate) mod legacy;
