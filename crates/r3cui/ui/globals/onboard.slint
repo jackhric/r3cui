@@ -59,6 +59,15 @@ export global Onboard {
         k == OnboardKey.menu || k == OnboardKey.home
     }
 
+    // The small screen has a list open: the d-pad and OK are its own until it closes.
+    pure public function list-open() -> bool {
+        Onboard.step == OnboardStep.keys && (Onboard.mini == MiniView.inputs || Onboard.mini == MiniView.menu)
+    }
+    // A key's task has to be done before the tour goes on.
+    pure public function next-locked() -> bool {
+        Onboard.step == OnboardStep.keys && !Onboard.scene-done(Onboard.scene)
+    }
+
     public function reset-scene() {
         Onboard.mini = MiniView.stage;
         Onboard.mini-focus = 0;
@@ -117,7 +126,9 @@ export global Onboard {
         Nav.inner(deeper);
     }
     public function next() {
-        if (Onboard.step == OnboardStep.welcome) {
+        if (Onboard.next-locked()) {
+            Onboard.hint = "Try it first. Next opens when it works.";
+        } else if (Onboard.step == OnboardStep.welcome) {
             Onboard.go-step(OnboardStep.integrations, true);
         } else if (Onboard.step == OnboardStep.integrations) {
             Onboard.go-step(OnboardStep.global-control, true);
@@ -163,8 +174,9 @@ export global Onboard {
         }
     }
 
+    // Only the user's own doing counts, not the tour showing how.
     function mark(i: int) {
-        if (Onboard.scene != i) {
+        if (Onboard.scene != i || Onboard.auto) {
             return;
         }
         if (i == 0) { Onboard.done-menu = true; }
@@ -275,7 +287,7 @@ export global Onboard {
 
     // The d-pad and Back, for the page; on the keys page they work the small screen first.
     public function navigate(k: OnboardKey) {
-        if (Onboard.step == OnboardStep.keys && (Onboard.mini == MiniView.inputs || Onboard.mini == MiniView.menu)) {
+        if (Onboard.list-open()) {
             Onboard.touched = true;
             let count = Onboard.mini == MiniView.inputs ? Control.input-choices.length : Menu.rows.length;
             if (k == OnboardKey.up) {

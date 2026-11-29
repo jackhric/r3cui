@@ -1,19 +1,24 @@
 import { Onboard } from "../../globals/onboard.slint";
-import { Icons, Glyph } from "../../marks/icons.slint";
+import { Icons } from "../../marks/icons.slint";
 import { Layout, Theme, Type } from "../../theme.slint";
-import { MiniView, OnboardKey } from "../../types.slint";
+import { MiniView, OnboardKey, RowSize } from "../../types.slint";
 import { MiniScreen } from "../../widgets/mini-screen.slint";
-import { Pill } from "../../widgets/pill.slint";
+import { Caption } from "../../widgets/caption.slint";
 import { RemoteArt } from "../../widgets/remote-art.slint";
 import { RemoteFade } from "../../widgets/remote-fade.slint";
+import { Row } from "../../widgets/row.slint";
 
-// Your keys: the Remote, with the app's screen in it. Hold the real keys (or the pictured ones) and it happens on
-// that screen: a scene for each of Menu, Home, volume, power and voice.
+// Your keys: the Remote, with the app's screen in it, and one task at a time beside it. Hold the real key (or the
+// pictured one, which swells) and it happens on that screen; the list under the task ticks off Menu, Home, volume,
+// power and voice, and Next stays shut until the task in hand is done.
 export component Keys inherits Rectangle {
-    property <length> remote-w: Layout.screen-w * 0.34;
+    property <length> remote-w: Layout.screen-w * 0.4;
+    property <length> col-x: Layout.margin + root.remote-w + Layout.gap-m;
     property <OnboardKey> target: Onboard.scene == 0 ? OnboardKey.menu : Onboard.scene == 1 ? OnboardKey.home
         : Onboard.scene == 2 ? OnboardKey.volume-up : Onboard.scene == 3 ? OnboardKey.power : OnboardKey.voice;
     property <bool> done: Onboard.scene-done(Onboard.scene);
+    property <[string]> names: ["Menu", "Home", "Volume", "Power", "Voice"];
+    property <[string]> glyphs: [Icons.menu, Icons.home, Icons.speaker, Icons.power, Icons.mic];
 
     art := RemoteArt {
         x: Layout.margin;
@@ -43,37 +48,40 @@ export component Keys inherits Rectangle {
 
     VerticalLayout {
         alignment: start;
-        x: Layout.margin + root.remote-w + Layout.gap-m;
+        x: root.col-x;
         y: Layout.navbar-h;
         width: Layout.screen-w - self.x - Layout.margin;
-        height: Layout.screen-h - self.y - Layout.row-compact - Layout.bottom-inset - Layout.gap-m;
         spacing: Layout.gap-s;
+        Caption { text: (Onboard.scene + 1) + " of " + root.names.length; }
         Text {
             wrap: word-wrap;
             text: Onboard.scene == 0 ? "Hold Menu" : Onboard.scene == 1 ? "Hold Home" : Onboard.scene == 2 ? "Press + or -" : Onboard.scene == 3 ? "Hold Power" : "Hold Voice and talk";
-            font-size: Type.label-compact;
+            font-size: Type.headline;
             font-weight: 500;
             color: Theme.text;
         }
         Text {
             wrap: word-wrap;
             text: Onboard.hint != "" ? Onboard.hint
+                : root.done && !Onboard.list-open() ? "Done. Next is open."
                 : Onboard.scene == 0 ? "Half a second opens r3cui's menu."
                 : Onboard.scene == 1 ? (Onboard.mini == MiniView.inputs ? "Now tap a row, or move and press OK." : "Half a second opens your inputs.")
                 : Onboard.scene == 2 ? "Or slide along the touch strip. Double-tap it to mute."
                 : Onboard.scene == 3 ? "Hold until the ring is full. Hold again to turn on."
                 : "Let go when you are done. A simulation: nothing is recorded.";
             font-size: Type.small;
-            color: Onboard.hint != "" ? Theme.text : Theme.t2;
+            color: Onboard.hint != "" || root.done ? Theme.text : Theme.t2;
         }
-        Rectangle { vertical-stretch: 1; }
-        for name[i] in ["Menu", "Home", "Volume", "Power", "Voice"]: Pill {
-            x: 0;
-            width: parent.width;
-            label: name;
-            glyph: Onboard.scene-done(i) ? Icons.check : [Icons.menu, Icons.home, Icons.speaker, Icons.power, Icons.mic][i];
-            focused: i == Onboard.scene;
-            tapped => { Onboard.set-scene(i); }
-        }
+    }
+
+    // Not buttons: where the tour is in its five tasks, and which are done.
+    for name[i] in root.names: Row {
+        x: root.col-x;
+        y: Layout.screen-h - Layout.bottom-inset - Layout.row-compact - Layout.gap-m - (root.names.length - i) * Layout.row-compact;
+        size: RowSize.compact;
+        choice: { label: name };
+        glyph: Onboard.scene-done(i) ? Icons.check : root.glyphs[i];
+        focused: i == Onboard.scene;
+        dimmed: i != Onboard.scene && !Onboard.scene-done(i);
     }
 }
