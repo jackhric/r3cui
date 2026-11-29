@@ -221,16 +221,7 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     app.global::<Control>().set_power_on(m.power_on);
     backlight::set_requested(m.key_light);
     app.global::<Sys>().set_battery(m.battery);
-    if m.charging != app.global::<Sys>().get_charging() {
-        // Put on the charger: show the battery, and start counting down to dark from now.
-        app.global::<Sys>().set_charge_card(m.charging);
-        if m.charging {
-            poke();
-        } else {
-            app.global::<Sys>().set_resting(false);
-        }
-    }
-    app.global::<Sys>().set_charging(m.charging);
+    set_charging(app, m.charging);
     // Shown as 0-100 of the volume limit; the dB figure stays the device's own.
     app.global::<Control>().set_volume(volume_percent(m.volume, m.volume_max));
     app.global::<Control>().set_volume_db(volume_db(m.volume).into());
@@ -325,4 +316,19 @@ fn no_inputs(why: &NoInputs) -> NoInputsView {
             NoInputsView { message: message.into(), icon: (*icon).into(), dot, row: name.into(), value: status.word().into() }
         }
     }
+}
+
+/// The remote went on its charger or came off it.
+pub(crate) fn set_charging(app: &AppWindow, charging: bool) {
+    let sys = app.global::<Sys>();
+    if charging != sys.get_charging() {
+        // Put on the charger: show the battery, and start counting down to dark from now.
+        sys.set_charge_card(charging);
+        if charging {
+            poke();
+        } else {
+            sys.set_resting(false);
+        }
+    }
+    sys.set_charging(charging);
 }

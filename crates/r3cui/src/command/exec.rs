@@ -124,6 +124,7 @@ pub(crate) fn perform(app: &AppWindow, act: &Do, ctx: &Ctx) -> Flow {
             app.global::<Sys>().set_charge_card(false);
             app.global::<Sys>().set_resting(false);
         }
+        Do::Charger(on) => crate::view::set_charging(app, *on),
         Do::Quit => return Flow::Stop,
     }
     Flow::Go

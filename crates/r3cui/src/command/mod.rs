@@ -105,6 +105,8 @@ pub(crate) enum Command {
     Onboarding,
     Boot,
     Awake,
+    /// The remote on its charger or off it, as far as the screen knows: for seeing the charging overlay.
+    Charger(bool),
     State,
     Screenshot,
     /// Every flag as it stands, after setting one if asked.
@@ -126,7 +128,7 @@ macro_rules! kinds {
     };
 }
 
-kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, State, Screenshot, Flag, Snap, Quit);
+kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, Charger, State, Screenshot, Flag, Snap, Quit);
 
 /// One thing done to the window, after waiting `Duration`.
 pub(crate) type Step = (Duration, Do);
@@ -146,6 +148,7 @@ pub(crate) enum Do {
     Onboarding,
     Boot,
     Awake,
+    Charger(bool),
     Snap(String),
     Quit,
 }
@@ -177,6 +180,7 @@ impl Command {
             Self::Onboarding => Kind::Onboarding,
             Self::Boot => Kind::Boot,
             Self::Awake => Kind::Awake,
+            Self::Charger(_) => Kind::Charger,
             Self::State => Kind::State,
             Self::Screenshot => Kind::Screenshot,
             Self::Flag(_) => Kind::Flag,
@@ -209,6 +213,7 @@ impl Command {
             Self::Onboarding => vec![(now, Do::Onboarding)],
             Self::Boot => vec![(now, Do::Boot)],
             Self::Awake => vec![(now, Do::Awake)],
+            Self::Charger(on) => vec![(now, Do::Charger(*on))],
             Self::Snap(name) => vec![(now, Do::Snap(name.clone()))],
             Self::Quit => vec![(now, Do::Quit)],
             Self::State | Self::Screenshot | Self::Flag(_) => Vec::new(),
