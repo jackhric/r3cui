@@ -44,8 +44,6 @@ use tracing_subscriber::EnvFilter;
 
 slint::include_modules!();
 
-/// The tour opens once the window is up, so the page behind it has something to blur.
-const ONBOARDING_DELAY: Duration = Duration::from_millis(400);
 const BACKLIGHT_POLL: Duration = Duration::from_millis(150);
 /// Pages blur the screen behind them, which needs the window to be showing first.
 const PAGE_FLAG_DELAY: Duration = Duration::from_millis(1500);
@@ -144,23 +142,8 @@ fn main() -> anyhow::Result<()> {
             }
         });
         if onboarding::starts(args.iter().any(|a| a == "--onboarding"), is_demo, &data_dir()) {
-            let weak = app.as_weak();
-            let begin = move || {
-                if let Some(app) = weak.upgrade() {
-                    app.global::<Onboard>().invoke_begin();
-                }
-            };
-            if app.get_booting() {
-                // Taken, so once: `boot` can play the logo again.
-                let begin = std::cell::Cell::new(Some(begin));
-                app.on_booted(move || {
-                    if let Some(begin) = begin.take() {
-                        begin();
-                    }
-                });
-            } else {
-                slint::Timer::single_shot(ONBOARDING_DELAY, begin);
-            }
+            // Before the window shows, so the main screen is never seen first.
+            onboard.invoke_begin();
         }
     }
 

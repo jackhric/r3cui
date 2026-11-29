@@ -88,9 +88,8 @@ export component AppWindow inherits Window {
     default-font-family: "Inter";
     forward-focus: keys;
 
-    // The boot logo is up. Rust sets it before the window shows, and hears when it has gone.
+    // The boot logo is up. Rust sets it before the window shows.
     in-out property <bool> booting;
-    callback booted();
     property <float> boot-depth;
     public function hold-library() { stage.hold-library(); }
     public function run-library() { stage.run-library(); }
@@ -364,7 +363,6 @@ export component AppWindow inherits Window {
         done => {
             root.boot-depth = 0;
             root.booting = false;
-            root.booted();
         }
     }
 }
