@@ -76,12 +76,19 @@ fn flag(rest: &str) -> Result<Command, String> {
         return if words.is_empty() { Ok(Command::Flag(None)) } else { Err("too few arguments".into()) };
     };
     let flag = Flag::from_name(name).ok_or_else(|| format!("no flag {name:?}; flags: {}", flags().join(" ")))?;
-    let on = match to {
-        "on" => true,
-        "off" => false,
-        _ => return Err(format!("{to:?} is neither on nor off")),
-    };
-    Ok(Command::Flag(Some((flag, on))))
+    Ok(Command::Flag(Some((flag, on_off(to)?))))
+}
+
+fn on_off(word: &str) -> Result<bool, String> {
+    match word {
+        "on" => Ok(true),
+        "off" => Ok(false),
+        _ => Err(format!("{word:?} is neither on nor off")),
+    }
+}
+
+fn switches() -> Vec<String> {
+    ["on", "off"].map(str::to_owned).into()
 }
 
 fn words(rest: &str, count: RangeInclusive<usize>) -> Result<Vec<&str>, String> {
@@ -297,6 +304,16 @@ const TABLE: &[Entry] = &[
         example: "awake",
         choices: no_choices,
         parse: |rest| none(rest, Command::Awake),
+    },
+    Entry {
+        kind: Kind::Charger,
+        name: "charger",
+        args: "<on|off>",
+        summary: "Show the screen the remote going on its charger or coming off it, until the remote next says otherwise.",
+        scope: Scope::Both,
+        example: "charger on",
+        choices: switches,
+        parse: |rest| words(rest, 1..=1).and_then(|w| on_off(w[0])).map(Command::Charger),
     },
     Entry {
         kind: Kind::State,
