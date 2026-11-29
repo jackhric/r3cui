@@ -53,6 +53,9 @@ export global Layout {
     // The r3cui wordmark when a whole screen is about it, and the soft edge that uncovers it at boot, measured across.
     out property <length> wordmark-hero: Layout.screen-w * 0.5;
     out property <length> boot-edge: 120px;
+    // How far the tour's Remotes rise as they come in, and how far Next lifts as it fades in.
+    out property <length> intro-rise: 140px;
+    out property <length> intro-lift: 12px;
     out property <length> header-y: 64px;
     out property <length> header-h: 104px;
     // The round button across from a header's title (the menu's power).
@@ -189,6 +192,17 @@ export global Motion {
     out property <duration> boot-hold: 600ms;
     out property <duration> boot-sweep: 700ms;
     out property <duration> boot-fade: 300ms;
+    // The first-run tour's opening when the boot logo is due: the wordmark is uncovered at the centre, slides up to its
+    // place, the Remotes rise one after another, and the dots and Next come last. Times run from the end of boot-delay.
+    out property <duration> intro-wipe: 900ms;
+    out property <duration> intro-slide: 900ms;
+    out property <duration> intro-remote-at: 1350ms;
+    out property <duration> intro-remote-step: 140ms;
+    out property <duration> intro-remote: 1000ms;
+    out property <duration> intro-remote-fade: 550ms;
+    out property <duration> intro-chrome-at: 2050ms;
+    out property <duration> intro-chrome: 500ms;
+    out property <duration> intro-total: Motion.intro-remote-at + 2 * Motion.intro-remote-step + Motion.intro-remote;
     // The step a counted delay goes by.
     out property <duration> tick: 50ms;
     // One turn of a spinner.

@@ -3,6 +3,7 @@ import { Icons } from "../marks/icons.slint";
 import { Layout, Motion, Theme, Type } from "../theme.slint";
 import { OnboardKey, OnboardStep, PageId, TourButton, VoiceStage } from "../types.slint";
 import { Layer } from "../widgets/layer.slint";
+import { Phase } from "../widgets/phase.slint";
 import { Pill } from "../widgets/pill.slint";
 import { GlobalControl } from "onboarding/global-control.slint";
 import { Integrations } from "onboarding/integrations.slint";
@@ -23,8 +24,17 @@ export component OnboardingPage inherits Layer {
     if Onboard.step == OnboardStep.keys: Keys { }
     if Onboard.step == OnboardStep.setup: Setup { }
 
+    // The dots and Next come in last when the tour opens with the intro.
+    chrome := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-chrome-at;
+        time: Motion.intro-chrome;
+    }
+    property <float> shown: Onboard.intro ? chrome.value : 1;
+
     // Where you are in it, and the way out (Skip; on the last page, Back).
     HorizontalLayout {
+        opacity: root.shown;
         y: (Layout.navbar-h - Layout.gap-s) / 2;
         height: Layout.gap-s;
         alignment: center;
@@ -57,7 +67,8 @@ export component OnboardingPage inherits Layer {
     // The page's buttons: the one it wants first, which the d-pad starts on.
     property <length> bottom: Layout.screen-h - Layout.bottom-inset - Layout.row-compact;
     if !root.last: Pill {
-        y: root.bottom;
+        y: root.bottom + (1 - root.shown) * Layout.intro-lift;
+        opacity: root.shown;
         x: Onboard.step == OnboardStep.welcome ? Layout.margin : Layout.margin + Layout.row-compact * 2;
         width: Onboard.step == OnboardStep.welcome ? Layout.content-w : Layout.content-w - Layout.row-compact * 2;
         label: "Next";
@@ -89,6 +100,26 @@ export component OnboardingPage inherits Layer {
         quiet: true;
         tapped => { Onboard.activate(TourButton.secondary); }
     }
+
+    // The intro's delay is counted in ticks, as the boot logo's is, and then it runs its course.
+    property <duration> waited;
+    Timer {
+        interval: Motion.tick;
+        running: Onboard.intro && !Onboard.intro-go;
+        triggered => {
+            root.waited += self.interval;
+            Onboard.intro-go = root.waited >= Motion.boot-delay;
+        }
+    }
+    Timer {
+        interval: Motion.intro-total;
+        running: Onboard.intro && Onboard.intro-go;
+        triggered => {
+            Onboard.intro = false;
+            Onboard.intro-go = false;
+        }
+    }
+    if Onboard.intro: TouchArea { mouse-cursor: Theme.cursor; }
 
     // The tour's holds run on the same tokens as the hold overlay's.
     Timer {

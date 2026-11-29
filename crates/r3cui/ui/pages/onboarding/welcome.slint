@@ -1,3 +1,4 @@
+import { Onboard } from "../../globals/onboard.slint";
 import { Control } from "../../globals/control.slint";
 import { Fx } from "../../globals/fx.slint";
 import { Sample } from "../../globals/sample.slint";
@@ -7,14 +8,18 @@ import { Library } from "../../stage/library.slint";
 import { PlayingScreen } from "../../stage/playing-screen.slint";
 import { Device, Layout, Motion, Theme } from "../../theme.slint";
 import { LibMode, VoiceStage } from "../../types.slint";
+import { Curtain } from "../../widgets/curtain.slint";
 import { MiniNavBar, MiniStage } from "../../widgets/mini-screen.slint";
+import { Phase } from "../../widgets/phase.slint";
 import { RemoteArt } from "../../widgets/remote-art.slint";
 import { RemoteFade } from "../../widgets/remote-fade.slint";
 
 // Welcome: the wordmark, and three Remotes rising out of the dark under it, the two at the sides behind the
 // middle one, each with its own key light and its own screen of the app: a film playing, the library, the voice
-// overlay listening.
+// overlay listening. When the tour opens with the boot logo, the wordmark first stands at the centre, uncovered from the
+// left, and slides up to its place; then the Remotes rise one after another, middle first.
 export component Welcome inherits Rectangle {
+    property <bool> intro: Onboard.intro;
     property <bool> started;
     property <float> enter: root.started ? 1 : 0;
     animate enter { duration: Motion.swing; easing: Theme.page-easing; }
@@ -27,20 +32,85 @@ export component Welcome inherits Rectangle {
         }
     }
 
-    R3Wordmark {
+    property <length> mark-y: Layout.gap-xl * 2;
+    slide := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-wipe;
+        time: Motion.intro-slide;
+        curve: ease-in-out;
+    }
+    property <float> slid: root.intro ? slide.value : 1;
+
+    // The Remotes come in one after another; each fades over the start of its rise.
+    property <duration> step: Motion.intro-remote-step;
+    middle := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-remote-at;
+        time: Motion.intro-remote;
+        curve: Theme.page-easing;
+    }
+    middle-fade := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-remote-at;
+        time: Motion.intro-remote-fade;
+    }
+    left := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-remote-at + root.step;
+        time: Motion.intro-remote;
+        curve: Theme.page-easing;
+    }
+    left-fade := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-remote-at + root.step;
+        time: Motion.intro-remote-fade;
+    }
+    right := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-remote-at + 2 * root.step;
+        time: Motion.intro-remote;
+        curve: Theme.page-easing;
+    }
+    right-fade := Phase {
+        go: Onboard.intro-go;
+        at: Motion.intro-remote-at + 2 * root.step;
+        time: Motion.intro-remote-fade;
+    }
+    property <float> middle-in: root.intro ? middle.value : root.enter;
+    property <float> middle-seen: root.intro ? middle-fade.value : root.enter;
+    property <float> left-in: root.intro ? left.value : root.enter;
+    property <float> left-seen: root.intro ? left-fade.value : root.enter;
+    property <float> right-in: root.intro ? right.value : root.enter;
+    property <float> right-seen: root.intro ? right-fade.value : root.enter;
+    property <length> side-rise: root.intro ? Layout.intro-rise : 0;
+
+    // The mark's box: the curtain stands against it.
+    Rectangle {
         x: (Layout.screen-w - self.width) / 2;
-        y: Layout.gap-xl * 2;
-        wide: Layout.wordmark-hero;
-        opacity: root.enter;
+        y: root.mark-y + (1 - root.slid) * ((Layout.screen-h - self.height) / 2 - root.mark-y);
+        width: mark.width;
+        height: mark.height;
+
+        mark := R3Wordmark {
+            wide: Layout.wordmark-hero;
+            opacity: root.intro ? 1 : root.enter;
+        }
+        if root.intro: Curtain {
+            across: Onboard.intro-go;
+            time: Motion.intro-wipe;
+            curve: ease-out;
+            mark-w: mark.width;
+            mark-h: mark.height;
+        }
     }
 
     // The middle Remote stands a little forward of the two at the sides.
     RemoteArt {
-        x: Layout.gap-l - (1 - root.enter) * Layout.margin;
-        y: Layout.screen-h * 0.34;
+        x: Layout.gap-l - (1 - root.left-in) * Layout.margin;
+        y: Layout.screen-h * 0.34 + (1 - root.left-in) * root.side-rise;
         wide: Layout.screen-w * 0.37;
         accent: Sample.accent;
-        opacity: 0.7 * root.enter;
+        opacity: 0.7 * root.left-seen;
         PlayingScreen {
             width: Layout.screen-w;
             height: Layout.screen-h;
@@ -61,11 +131,11 @@ export component Welcome inherits Rectangle {
         MiniNavBar { }
     }
     RemoteArt {
-        x: Layout.screen-w - Layout.gap-l - self.width + (1 - root.enter) * Layout.margin;
-        y: Layout.screen-h * 0.34;
+        x: Layout.screen-w - Layout.gap-l - self.width + (1 - root.right-in) * Layout.margin;
+        y: Layout.screen-h * 0.34 + (1 - root.right-in) * root.side-rise;
         wide: Layout.screen-w * 0.37;
         accent: Theme.accent;
-        opacity: 0.7 * root.enter;
+        opacity: 0.7 * root.right-seen;
         MiniStage {
             icon: Control.input-icon;
             volume: Control.volume;
@@ -83,10 +153,10 @@ export component Welcome inherits Rectangle {
     }
     RemoteArt {
         x: (Layout.screen-w - self.width) / 2;
-        y: Layout.screen-h * 0.27 + (1 - root.enter) * Layout.screen-h * 0.1;
+        y: Layout.screen-h * 0.27 + (1 - root.middle-in) * (root.intro ? Layout.intro-rise : Layout.screen-h * 0.1);
         wide: Layout.screen-w * 0.46;
         accent: Theme.off;
-        opacity: root.enter;
+        opacity: root.middle-seen;
         Library {
             width: Layout.screen-w;
             height: Layout.screen-h;
