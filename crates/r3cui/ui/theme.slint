@@ -185,11 +185,12 @@ export global Motion {
     // The boot logo: black while the panel comes up, the wordmark uncovered from the left, a look at it, swept away,
     // then the black clears off the screen behind.
     out property <duration> boot-delay: 300ms;
-    out property <duration> boot-tick: 50ms;
     out property <duration> boot-wipe: 1000ms;
     out property <duration> boot-hold: 600ms;
     out property <duration> boot-sweep: 700ms;
     out property <duration> boot-fade: 300ms;
+    // The step a counted delay goes by.
+    out property <duration> tick: 50ms;
     // One turn of a spinner.
     out property <duration> spin: 1100ms;
     // The caret in a field blinks at this pace.
@@ -209,7 +210,6 @@ export global Motion {
     out property <duration> tour-volume: 1500ms;
     out property <duration> tour-idle: 5s;
     out property <duration> tour-think: 1100ms;
-    out property <duration> tour-tick: 50ms;
     // The first-run tour: a remote swinging in, a mark floating up the whole screen, a pulse making its trip.
     out property <duration> swing: 1300ms;
     out property <duration> float-trip: 20s;

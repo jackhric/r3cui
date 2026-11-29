@@ -126,7 +126,7 @@ export component OnboardingPage inherits Layer {
         triggered => { Onboard.auto-start(); }
     }
     Timer {
-        interval: Motion.tour-tick;
+        interval: Motion.tick;
         running: Onboard.auto;
         triggered => { Onboard.auto-tick(); }
     }

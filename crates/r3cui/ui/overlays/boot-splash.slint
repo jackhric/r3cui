@@ -9,8 +9,6 @@ import { Capture } from "../types.slint";
 component Curtain inherits Rectangle {
     in property <bool> covering;
     in property <bool> across;
-    in property <length> mark-x;
-    in property <length> mark-y;
     in property <length> mark-w;
     in property <length> mark-h;
     in property <duration> time;
@@ -26,13 +24,15 @@ component Curtain inherits Rectangle {
     property <length> offset: self.across ? self.to : self.from;
     animate offset { duration: root.time; easing: root.curve; }
 
-    x: self.mark-x + self.offset;
-    y: self.mark-y + (self.mark-h - self.side) / 2;
+    property <color> lead: self.covering ? Theme.bg : Theme.bg-clear;
+    property <color> tail: self.covering ? Theme.bg-clear : Theme.bg;
+
+    x: self.offset;
+    y: (self.mark-h - self.side) / 2;
     width: self.side;
     height: self.side;
     Rectangle {
-        background: root.covering ? @linear-gradient(135deg, Theme.bg 43.75%, Theme.bg-clear 56.25%)
-            : @linear-gradient(135deg, Theme.bg-clear 43.75%, Theme.bg 56.25%);
+        background: @linear-gradient(135deg, root.lead 43.75%, root.tail 56.25%);
     }
     Rectangle {
         x: root.covering ? -self.width : root.side;
@@ -60,7 +60,7 @@ export component BootSplash inherits Overlay {
     // The delay is counted in ticks: a slow start can overrun a single timer before the first frame is drawn, and the
     // mark would then appear whole.
     Timer {
-        interval: Motion.boot-tick;
+        interval: Motion.tick;
         running: !root.uncovering;
         triggered => {
             root.waited += self.interval;
@@ -99,29 +99,29 @@ export component BootSplash inherits Overlay {
         opacity: root.clearing ? 0 : 1;
         animate opacity { duration: Motion.boot-fade; easing: ease-in-out; }
 
-        mark := R3Wordmark {
+        // The mark's box: the curtains stand against it.
+        Rectangle {
             x: (Layout.screen-w - self.width) / 2;
             y: (Layout.screen-h - self.height) / 2;
-            wide: Layout.wordmark-hero;
-        }
-        Curtain {
-            across: root.uncovering;
-            time: Motion.boot-wipe;
-            curve: ease-out;
-            mark-x: mark.x;
-            mark-y: mark.y;
-            mark-w: mark.width;
-            mark-h: mark.height;
-        }
-        Curtain {
-            covering: true;
-            across: root.sweeping;
-            time: Motion.boot-sweep;
-            curve: ease-in;
-            mark-x: mark.x;
-            mark-y: mark.y;
-            mark-w: mark.width;
-            mark-h: mark.height;
+            width: mark.width;
+            height: mark.height;
+
+            mark := R3Wordmark { wide: Layout.wordmark-hero; }
+            Curtain {
+                across: root.uncovering;
+                time: Motion.boot-wipe;
+                curve: ease-out;
+                mark-w: mark.width;
+                mark-h: mark.height;
+            }
+            Curtain {
+                covering: true;
+                across: root.sweeping;
+                time: Motion.boot-sweep;
+                curve: ease-in;
+                mark-w: mark.width;
+                mark-h: mark.height;
+            }
         }
     }
 }
