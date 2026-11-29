@@ -11,6 +11,7 @@ pub(crate) use exec::{execute, Outcome};
 pub(crate) use exec::{open_keyboard, perform, Ctx, Flow};
 pub(crate) use table::{help, parse, Place};
 
+use crate::app::flags::Flag;
 use crate::input::{keys, Button};
 use crate::{InputKind, PageId};
 use r3ctl::HardKey;
@@ -106,6 +107,8 @@ pub(crate) enum Command {
     Awake,
     State,
     Screenshot,
+    /// Every flag as it stands, after setting one if asked.
+    Flag(Option<(Flag, bool)>),
     Snap(String),
     Quit,
 }
@@ -123,7 +126,7 @@ macro_rules! kinds {
     };
 }
 
-kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, State, Screenshot, Snap, Quit);
+kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, State, Screenshot, Flag, Snap, Quit);
 
 /// One thing done to the window, after waiting `Duration`.
 pub(crate) type Step = (Duration, Do);
@@ -176,6 +179,7 @@ impl Command {
             Self::Awake => Kind::Awake,
             Self::State => Kind::State,
             Self::Screenshot => Kind::Screenshot,
+            Self::Flag(_) => Kind::Flag,
             Self::Snap(_) => Kind::Snap,
             Self::Quit => Kind::Quit,
         }
@@ -207,7 +211,7 @@ impl Command {
             Self::Awake => vec![(now, Do::Awake)],
             Self::Snap(name) => vec![(now, Do::Snap(name.clone()))],
             Self::Quit => vec![(now, Do::Quit)],
-            Self::State | Self::Screenshot => Vec::new(),
+            Self::State | Self::Screenshot | Self::Flag(_) => Vec::new(),
         }
     }
 }

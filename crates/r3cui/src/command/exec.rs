@@ -2,6 +2,8 @@
 //! and touchscreen, so it behaves exactly alike. A command's timeline runs to its end before `execute` returns.
 
 use super::{Command, Do};
+use crate::app::flags::Flag;
+use crate::app::session::data_dir;
 use crate::app::UiAction;
 use crate::input::inject::dispatch;
 use crate::input::slider::Gesture;
@@ -166,6 +168,14 @@ fn state(app: &AppWindow) -> State {
     }
 }
 
+fn flags(change: Option<(Flag, bool)>) -> anyhow::Result<serde_json::Value> {
+    let dir = data_dir();
+    if let Some((flag, on)) = change {
+        flag.set(&dir, on)?;
+    }
+    Ok(Flag::ALL.into_iter().map(|f| (f.name().to_owned(), serde_json::Value::Bool(f.get(&dir)))).collect::<serde_json::Map<_, _>>().into())
+}
+
 /// Runs on the UI thread and hands back what `f` returns.
 async fn on_ui<T: Send + 'static>(weak: &slint::Weak<AppWindow>, f: impl FnOnce(AppWindow) -> T + Send + 'static) -> anyhow::Result<T> {
     let (tx, rx) = tokio::sync::oneshot::channel();
@@ -206,6 +216,7 @@ pub(crate) async fn execute(command: Command, weak: &slint::Weak<AppWindow>, act
     match command {
         Command::State => return Ok(Outcome::Data(serde_json::to_value(on_ui(weak, |app| state(&app)).await?)?)),
         Command::Screenshot => return Ok(Outcome::Screenshot(screenshot(weak).await?)),
+        Command::Flag(change) => return Ok(Outcome::Data(flags(change)?)),
         _ => {}
     }
     let steps = command.timeline();

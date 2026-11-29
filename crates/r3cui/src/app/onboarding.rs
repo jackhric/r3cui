@@ -25,6 +25,14 @@ pub(crate) fn mark_seen(dir: &Path) -> std::io::Result<()> {
     std::fs::write(dir.join(SEEN), b"")
 }
 
+/// The next launch is a first run again.
+pub(crate) fn forget(dir: &Path) -> std::io::Result<()> {
+    match std::fs::remove_file(dir.join(SEEN)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
 /// Whether to open the tour at launch: always when asked for (`--onboarding`), and on a first run. The demo is a
 /// preview and keeps nothing, so it shows the tour only when asked.
 pub(crate) fn starts(asked: bool, demo: bool, dir: &Path) -> bool {
@@ -76,6 +84,9 @@ mod tests {
         mark_seen(&dir).unwrap();
         assert!(!needed(&dir));
         assert!(!starts(false, false, &dir));
+        forget(&dir).unwrap();
+        forget(&dir).unwrap();
+        assert!(needed(&dir));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
