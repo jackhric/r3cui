@@ -28,9 +28,6 @@ wait 150
 snap 09-menu-open
 release menu
 wait 600
-key back
-wait 500
-snap 09b-menu-closed
 key ok
 wait 700
 press home
@@ -44,12 +41,6 @@ wait 150
 snap 11-home-inputs
 release home
 wait 300
-key down
-wait 400
-snap 12-home-inputs-focus
-key ok
-wait 700
-snap 13-home-picked
 key ok
 wait 700
 key volume_up

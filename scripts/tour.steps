@@ -310,15 +310,18 @@ awake
 wait 150
 snap 45-onboarding-menu-held
 release menu
-key back
 key ok
 wait 700
+hold home 900
 key ok
 wait 700
+key volume_up
 key ok
 wait 700
+hold power 1400
 key ok
 wait 700
+hold voice 900
 key ok
 wait 1200
 snap 46-onboarding-setup
