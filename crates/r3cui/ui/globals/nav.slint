@@ -51,7 +51,13 @@ export global Nav {
         Nav.inner-moves += 1;
     }
 
+    // The first-run tour holds the screen until it is left: no join result, update or command takes its place.
+    in-out property <bool> held;
+
     public function go(p: PageId, f: int) {
+        if (Nav.held && p != Nav.page) {
+            return;
+        }
         if (p != Nav.page) {
             Fx.haptic(Haptic.page);
         }

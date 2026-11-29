@@ -110,10 +110,12 @@ export global Onboard {
         Onboard.active = true;
         Onboard.flag(true);
         Nav.go(PageId.onboarding, 0);
+        Nav.held = true;
     }
     // Either way out, and Skip: the tour is seen. Setting up opens Settings, Integrations; the other goes home.
     public function leave(setup: bool) {
         Onboard.active = false;
+        Nav.held = false;
         Onboard.flag(false);
         Theme.accent = Onboard.saved-accent;
         Onboard.seen();
