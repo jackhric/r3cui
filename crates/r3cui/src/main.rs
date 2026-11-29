@@ -116,6 +116,10 @@ fn main() -> anyhow::Result<()> {
         demo
     };
 
+    if app::boot::splashes(args.iter().any(|a| a == "--boot"), &app::session::data_dir()) {
+        app::boot::play(&app);
+    }
+
     {
         use crate::app::{onboarding, session::data_dir};
         let onboard = app.global::<Onboard>();
@@ -141,11 +145,22 @@ fn main() -> anyhow::Result<()> {
         });
         if onboarding::starts(args.iter().any(|a| a == "--onboarding"), is_demo, &data_dir()) {
             let weak = app.as_weak();
-            slint::Timer::single_shot(ONBOARDING_DELAY, move || {
+            let begin = move || {
                 if let Some(app) = weak.upgrade() {
                     app.global::<Onboard>().invoke_begin();
                 }
-            });
+            };
+            if app.get_booting() {
+                // Once: `boot` can play the logo again.
+                let pending = std::cell::Cell::new(true);
+                app.on_booted(move || {
+                    if pending.replace(false) {
+                        begin();
+                    }
+                });
+            } else {
+                slint::Timer::single_shot(ONBOARDING_DELAY, begin);
+            }
         }
     }
 

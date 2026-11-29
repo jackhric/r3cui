@@ -1,6 +1,7 @@
 //! The app's state and its loop: what the UI asks for (`UiAction`), what background work reports back (`Later`),
 //! the model the screen shows, and the session that joins the core and the drivers to it.
 
+pub(crate) mod boot;
 #[cfg(feature = "demo")]
 pub(crate) mod demo;
 pub(crate) mod global;

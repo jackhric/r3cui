@@ -44,8 +44,8 @@ pub fn kick() {
         let (timer, until, app) = (pump.timer.clone(), pump.until.clone(), pump.app.clone());
         pump.timer.start(slint::TimerMode::Repeated, TICK, move || {
             let Some(app) = app.upgrade() else { return };
-            // The power-hold fill and the joining spinner run for as long as they are on screen.
-            if Instant::now() < until.get() || app.get_power_overlay() || app.global::<Wifi>().get_join_state() == JoinState::Joining {
+            // The boot logo, the power-hold fill and the joining spinner run for as long as they are on screen.
+            if Instant::now() < until.get() || app.get_booting() || app.get_power_overlay() || app.global::<Wifi>().get_join_state() == JoinState::Joining {
                 app.window().request_redraw();
             } else {
                 timer.stop();

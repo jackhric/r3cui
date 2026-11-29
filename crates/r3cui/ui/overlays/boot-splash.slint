@@ -1,0 +1,127 @@
+import { Fx } from "../globals/fx.slint";
+import { R3Wordmark } from "../marks/brand.slint";
+import { Overlay } from "../widgets/overlay.slint";
+import { Theme, Layout, Motion } from "../theme.slint";
+import { Capture } from "../types.slint";
+
+// A curtain in the background's colour crossing the mark from the left, its soft edge at 45 degrees: a 135 degree
+// gradient across a square, with solid on one side. It uncovers the mark, or `covering` it, takes it away.
+component Curtain inherits Rectangle {
+    in property <bool> covering;
+    in property <bool> across;
+    in property <length> mark-x;
+    in property <length> mark-y;
+    in property <length> mark-w;
+    in property <length> mark-h;
+    in property <duration> time;
+    in property <easing> curve;
+    // The mark's height with a margin, so none of its antialiasing shows.
+    property <length> band: self.mark-h + 2 * Layout.gap-xs;
+    // Four edges, so the whole slant crosses the band inside the square, and the stops below stand half an edge either
+    // side of the diagonal: along the gradient an edge across is an eighth of the square's diagonal.
+    property <length> side: 4 * Layout.boot-edge;
+    // Where the square stands against the mark: the edge wholly before it, then wholly past it.
+    property <length> from: -(self.side + self.band + Layout.boot-edge) / 2 - Layout.gap-xs;
+    property <length> to: self.mark-w - (self.side - self.band - Layout.boot-edge) / 2 + Layout.gap-xs;
+    property <length> offset: self.across ? self.to : self.from;
+    animate offset { duration: root.time; easing: root.curve; }
+
+    x: self.mark-x + self.offset;
+    y: self.mark-y + (self.mark-h - self.side) / 2;
+    width: self.side;
+    height: self.side;
+    Rectangle {
+        background: root.covering ? @linear-gradient(135deg, Theme.bg 43.75%, Theme.bg-clear 56.25%)
+            : @linear-gradient(135deg, Theme.bg-clear 43.75%, Theme.bg 56.25%);
+    }
+    Rectangle {
+        x: root.covering ? -self.width : root.side;
+        width: root.mark-w + root.side;
+        background: Theme.bg;
+    }
+}
+
+// The r3cui wordmark as the remote turns on: uncovered from the left on black, swept away the same way, and then the
+// screen behind comes forward as it does when any overlay closes.
+export component BootSplash inherits Overlay {
+    callback done();
+    property <duration> waited;
+    property <bool> uncovering;
+    property <bool> sweeping;
+    property <bool> clearing;
+    property <bool> leaving;
+    property <float> push: root.leaving ? 0 : 1;
+    animate push { duration: Motion.recede; easing: Theme.page-easing; }
+
+    shown: !root.leaving;
+    driven: root.push;
+    fade-out: Motion.recede;
+
+    // The delay is counted in ticks: a slow start can overrun a single timer before the first frame is drawn, and the
+    // mark would then appear whole.
+    Timer {
+        interval: Motion.boot-tick;
+        running: !root.uncovering;
+        triggered => {
+            root.waited += self.interval;
+            root.uncovering = root.waited >= Motion.boot-delay;
+        }
+    }
+    Timer {
+        interval: Motion.boot-wipe + Motion.boot-hold;
+        running: root.uncovering && !root.sweeping;
+        triggered => {
+            // The picture to blur, taken while the screen is still black over it.
+            Fx.capture(Capture.world);
+            root.sweeping = true;
+        }
+    }
+    Timer {
+        interval: Motion.boot-sweep;
+        running: root.sweeping && !root.clearing;
+        triggered => { root.clearing = true; }
+    }
+    Timer {
+        interval: Motion.boot-fade;
+        running: root.clearing && !root.leaving;
+        triggered => { root.leaving = true; }
+    }
+    Timer {
+        interval: Motion.recede;
+        running: root.leaving;
+        triggered => { root.done(); }
+    }
+
+    TouchArea { mouse-cursor: Theme.cursor; }
+
+    Rectangle {
+        background: Theme.bg;
+        opacity: root.clearing ? 0 : 1;
+        animate opacity { duration: Motion.boot-fade; easing: ease-in-out; }
+
+        mark := R3Wordmark {
+            x: (Layout.screen-w - self.width) / 2;
+            y: (Layout.screen-h - self.height) / 2;
+            wide: Layout.wordmark-hero;
+        }
+        Curtain {
+            across: root.uncovering;
+            time: Motion.boot-wipe;
+            curve: ease-out;
+            mark-x: mark.x;
+            mark-y: mark.y;
+            mark-w: mark.width;
+            mark-h: mark.height;
+        }
+        Curtain {
+            covering: true;
+            across: root.sweeping;
+            time: Motion.boot-sweep;
+            curve: ease-in;
+            mark-x: mark.x;
+            mark-y: mark.y;
+            mark-w: mark.width;
+            mark-h: mark.height;
+        }
+    }
+}
