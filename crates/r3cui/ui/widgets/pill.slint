@@ -15,8 +15,10 @@ export component Pill inherits Rectangle {
     in property <bool> primary;
     // An action that is only there if wanted: no fill.
     in property <bool> quiet;
+    // Shown but not available yet: it takes no taps.
+    in property <bool> dimmed;
     callback tapped();
-    property <color> ink: root.primary ? Theme.on-accent : root.danger ? Theme.off : root.focused ? Theme.text : Theme.t2;
+    property <color> ink: root.dimmed ? Theme.t3 : root.primary ? Theme.on-accent : root.danger ? Theme.off : root.focused ? Theme.text : Theme.t2;
     x: Layout.margin;
     width: Layout.content-w;
     height: Layout.row-compact;
@@ -32,7 +34,7 @@ export component Pill inherits Rectangle {
             Glyph {
                 size: root.glyph-size;
                 commands: root.glyph;
-                tint: root.danger ? Theme.off : Theme.t2;
+                tint: root.dimmed ? Theme.t3 : root.danger ? Theme.off : Theme.t2;
             }
         }
         Text {
@@ -62,6 +64,7 @@ export component Pill inherits Rectangle {
         }
     }
     TouchArea {
+        enabled: !root.dimmed;
         mouse-cursor: Theme.cursor;
         clicked => { root.tapped(); }
     }

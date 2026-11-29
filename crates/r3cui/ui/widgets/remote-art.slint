@@ -1,21 +1,23 @@
 import { Device, Motion, Theme } from "../theme.slint";
 import { OnboardKey } from "../types.slint";
 
-// Where one key of the photo is: it takes presses, darkens while held and rings the key the tour is teaching. The glyph
+// Where one key of the photo is: it takes presses, darkens while held and, as the key the tour is teaching, swells. The glyph
 // itself is in the photo; RemoteArt lights it.
 component RemoteKey inherits Rectangle {
     in property <color> accent;
     in property <bool> pressed;
     in property <bool> target;
+    // 0..1, where the swell is; RemoteArt keeps one for all its keys.
+    in property <float> swell;
     in property <length> corner;
     in property <bool> interactive;
     callback down();
     callback up();
 
-    background: root.pressed ? Theme.bg.with-alpha(0.45) : transparent;
+    background: root.pressed ? Theme.bg.with-alpha(0.45) : root.target ? root.accent.with-alpha(0.3 * root.swell) : transparent;
     border-radius: root.corner;
     border-width: root.target ? max(1px, root.height * 0.04) : 0px;
-    border-color: root.accent;
+    border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
     TouchArea {
         enabled: root.interactive;
         mouse-cursor: Theme.cursor;
@@ -47,6 +49,7 @@ export component RemoteArt inherits Rectangle {
     // The foot of the last row of keys: below it is only the handle, which a page may fade out.
     out property <length> keys-bottom: (Device.grid-y + 2 * Device.grid-h + Device.grid-gap) * root.u;
 
+    property <float> swell: root.target-key == OnboardKey.none ? 0 : 0.5 - 0.5 * cos(360deg * mod(animation-tick(), Motion.key-pulse) / Motion.key-pulse);
     property <length> u: root.wide / Device.photo-w;
     property <length> pad: Device.edge-x * root.u;
     property <length> gap: Device.key-gap * root.u;
@@ -117,7 +120,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.strip-h * root.u;
         border-radius: self.height / 2;
         border-width: root.target-key == OnboardKey.volume-up ? max(1px, root.u * 6) : 0px;
-        border-color: root.accent;
+        border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
         TouchArea {
             property <length> last-x;
             property <length> start-x;
@@ -160,6 +163,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.nav-h * root.u;
         corner: root.corner;
         accent: root.accent;
+        swell: root.swell;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.home;
         target: root.target-key == OnboardKey.home;
@@ -173,6 +177,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.nav-h * root.u;
         corner: root.corner;
         accent: root.accent;
+        swell: root.swell;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.power;
         target: root.target-key == OnboardKey.power;
@@ -187,6 +192,7 @@ export component RemoteArt inherits Rectangle {
         height: root.corner-key-h;
         corner: root.corner;
         accent: root.accent;
+        swell: root.swell;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.volume-up;
         target: root.target-key == OnboardKey.volume-up;
@@ -200,6 +206,7 @@ export component RemoteArt inherits Rectangle {
         height: root.corner-key-h;
         corner: root.corner;
         accent: root.accent;
+        swell: root.swell;
         interactive: root.interactive;
         pressed: root.pressed-key == OnboardKey.volume-down;
         target: root.target-key == OnboardKey.volume-up;
@@ -214,6 +221,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.grid-h * root.u;
         corner: root.corner;
         accent: root.accent;
+        swell: root.swell;
         interactive: root.interactive;
         pressed: root.pressed-key == (i == 0 ? OnboardKey.menu : OnboardKey.voice);
         target: root.target-key == (i == 0 ? OnboardKey.menu : OnboardKey.voice);
