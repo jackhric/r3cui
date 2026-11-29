@@ -56,24 +56,24 @@ export component Welcome inherits Rectangle {
     }
     left := Phase {
         go: Onboard.intro-go;
-        at: Motion.intro-remote-at + root.step;
+        at: Motion.intro-sides-at;
         time: Motion.intro-remote;
         curve: Theme.page-easing;
     }
     left-fade := Phase {
         go: Onboard.intro-go;
-        at: Motion.intro-remote-at + root.step;
+        at: Motion.intro-sides-at;
         time: Motion.intro-remote-fade;
     }
     right := Phase {
         go: Onboard.intro-go;
-        at: Motion.intro-remote-at + 2 * root.step;
+        at: Motion.intro-sides-at + root.step;
         time: Motion.intro-remote;
         curve: Theme.page-easing;
     }
     right-fade := Phase {
         go: Onboard.intro-go;
-        at: Motion.intro-remote-at + 2 * root.step;
+        at: Motion.intro-sides-at + root.step;
         time: Motion.intro-remote-fade;
     }
     property <float> middle-in: root.intro ? middle.value : root.enter;

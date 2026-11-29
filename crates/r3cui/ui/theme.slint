@@ -200,9 +200,11 @@ export global Motion {
     out property <duration> intro-remote-step: 140ms;
     out property <duration> intro-remote: 1000ms;
     out property <duration> intro-remote-fade: 550ms;
-    out property <duration> intro-chrome-at: 2050ms;
+    out property <duration> intro-chrome-at: 2450ms;
     out property <duration> intro-chrome: 500ms;
-    out property <duration> intro-total: Motion.intro-remote-at + 2 * Motion.intro-remote-step + Motion.intro-remote;
+    // The Remotes at the sides wait until the middle one has faded in whole, then come one after the other.
+    out property <duration> intro-sides-at: Motion.intro-remote-at + Motion.intro-remote-fade;
+    out property <duration> intro-total: Motion.intro-sides-at + Motion.intro-remote-step + Motion.intro-remote;
     // The step a counted delay goes by.
     out property <duration> tick: 50ms;
     // One turn of a spinner.
