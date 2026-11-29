@@ -14,8 +14,6 @@ snap 04-integrations-later
 key ok
 wait 1200
 snap 05-global-control
-wait 3000
-snap 06-global-control-pulse
 key ok
 wait 1200
 snap 07-keys-menu

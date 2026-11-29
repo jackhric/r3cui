@@ -1,43 +1,22 @@
-import { Onboard } from "../../globals/onboard.slint";
 import { Icons } from "../../marks/icons.slint";
-import { Choice } from "../../types.slint";
-import { Layout, Motion, Theme, Type } from "../../theme.slint";
+import { Layout, Motion } from "../../theme.slint";
 import { Row } from "../../widgets/row.slint";
+import { TourHeading } from "heading.slint";
 
 // Set up your integrations: the way there, a focus that walks down it from Menu to Integrations to Add.
 export component Setup inherits Rectangle {
     property <int> walking: mod(floor(animation-tick() / Motion.pulse-trip), 4);
-    VerticalLayout {
-        alignment: start;
-        x: Layout.margin;
-        y: Layout.navbar-h + Layout.gap-l;
-        width: Layout.content-w;
-        spacing: Layout.gap-s;
-        Text {
-            text: "Last step";
-            font-size: Type.caption;
-            color: Theme.t2;
-        }
-        Text {
-            wrap: word-wrap;
-            text: "Set up your integrations";
-            font-size: Type.headline * 1.2;
-            font-weight: 500;
-            color: Theme.text;
-        }
-        Text {
-            wrap: word-wrap;
-            text: "Nothing is connected yet. Add your devices once, then pick them for each key.";
-            font-size: Type.body;
-            color: Theme.text-dim;
-        }
+    heading := TourHeading {
+        caption: "Last step";
+        title: "Set up your integrations";
+        body: "Nothing is connected yet. Add your devices once, then pick them for each key.";
     }
     for step[i] in [
         { label: "Hold Menu", detail: "Half a second opens r3cui's menu.", glyph: Icons.menu },
         { label: "Integrations", detail: "It is in the menu.", glyph: Icons.right },
         { label: "Add integration", detail: "Home Assistant, Kodi or Android TV.", glyph: Icons.add },
     ]: Row {
-        y: Layout.screen-h * 0.46 + i * Layout.row-detail;
+        y: heading.rows-y + i * Layout.row-detail;
         choice: { label: step.label, detail: step.detail };
         glyph: step.glyph;
         focused: i == root.walking;
