@@ -116,7 +116,7 @@ export component AppWindow inherits Window {
         key-pressed(event) => {
             Sys.activity();
             // Nothing acts on a screen that cannot be seen yet.
-            if (root.booting) {
+            if (root.booting || Onboard.intro) {
                 return accept;
             }
             if (Sys.resting || Sys.charge-card) {
@@ -286,6 +286,12 @@ export component AppWindow inherits Window {
                 background: Theme.veil;
                 // The stage behind is only scenery while a list is open.
                 TouchArea { mouse-cursor: Theme.cursor; }
+                // The tour's intro starts from black, with none of that scenery showing through the veil.
+                Rectangle {
+                    background: Theme.bg;
+                    opacity: Onboard.intro ? 1 : 0;
+                    animate opacity { duration: Motion.recede; easing: ease-out; }
+                }
 
                 InputsPage { }
                 MenuPage { }

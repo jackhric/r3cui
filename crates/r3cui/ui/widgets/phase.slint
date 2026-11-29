@@ -1,0 +1,12 @@
+// One step of a timed sequence: 0 until `go`, then to 1 after `at`, over `time`. Sequences start every step at once and
+// stagger them by `at`, so they stay in step whatever the frame rate.
+export component Phase inherits Rectangle {
+    in property <bool> go;
+    in property <duration> at;
+    in property <duration> time;
+    in property <easing> curve: ease-out;
+    out property <float> value: root.go ? 1 : 0;
+    animate value { delay: root.at; duration: root.time; easing: root.curve; }
+    width: 0;
+    height: 0;
+}

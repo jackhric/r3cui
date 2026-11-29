@@ -1,7 +1,7 @@
 //! The boot logo is for the remote turning on, not for the UI restarting (an update, a crash) while it stays on.
 
 use crate::view::idle::poke;
-use crate::{AppWindow, Sys};
+use crate::{AppWindow, Onboard, Sys};
 use slint::ComponentHandle;
 use std::path::Path;
 
@@ -16,13 +16,41 @@ pub(crate) fn splashes(asked: bool, dir: &Path) -> bool {
     asked || (cfg!(feature = "device") && booted_at().is_some_and(|booted| first_since_boot(dir, booted)))
 }
 
+/// How a launch opens: the tour carries the logo's moment itself, so the two are not shown one after the other.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Opening {
+    Plain,
+    Splash,
+    Intro,
+}
+
+impl Opening {
+    pub(crate) fn of(logo: bool, tour: bool) -> Self {
+        match (logo, tour) {
+            (false, _) => Self::Plain,
+            (true, false) => Self::Splash,
+            (true, true) => Self::Intro,
+        }
+    }
+}
+
 /// Puts the logo up on a lit screen; it takes itself down. UI thread only.
 pub(crate) fn play(app: &AppWindow) {
+    wake(app);
+    app.set_booting(true);
+}
+
+/// Has the tour open with its intro, which takes itself down. UI thread only.
+pub(crate) fn play_intro(app: &AppWindow) {
+    wake(app);
+    app.global::<Onboard>().set_intro(true);
+}
+
+fn wake(app: &AppWindow) {
     // So that on the charger the remote does not go dark under the logo.
     poke();
     app.global::<Sys>().set_charge_card(false);
     app.global::<Sys>().set_resting(false);
-    app.set_booting(true);
     #[cfg(feature = "device")]
     crate::hardware::frames::kick();
 }
@@ -87,6 +115,14 @@ mod tests {
         std::fs::write(dir.join(LAST_BOOT), "an id from an older r3cui").unwrap();
         assert!(first_since_boot(&dir, booted + 60));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_tour_takes_the_logo_into_its_own_opening() {
+        assert_eq!(Opening::of(false, false), Opening::Plain);
+        assert_eq!(Opening::of(false, true), Opening::Plain);
+        assert_eq!(Opening::of(true, false), Opening::Splash);
+        assert_eq!(Opening::of(true, true), Opening::Intro);
     }
 
     #[test]

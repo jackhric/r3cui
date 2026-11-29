@@ -114,9 +114,7 @@ fn main() -> anyhow::Result<()> {
         demo
     };
 
-    if app::boot::splashes(args.iter().any(|a| a == "--boot"), &app::session::data_dir()) {
-        app::boot::play(&app);
-    }
+    let logo = app::boot::splashes(args.iter().any(|a| a == "--boot"), &app::session::data_dir());
 
     {
         use crate::app::{onboarding, session::data_dir};
@@ -141,7 +139,13 @@ fn main() -> anyhow::Result<()> {
                 }
             }
         });
-        if onboarding::starts(args.iter().any(|a| a == "--onboarding"), is_demo, &data_dir()) {
+        let tour = onboarding::starts(args.iter().any(|a| a == "--onboarding"), is_demo, &data_dir());
+        match app::boot::Opening::of(logo, tour) {
+            app::boot::Opening::Plain => {}
+            app::boot::Opening::Splash => app::boot::play(&app),
+            app::boot::Opening::Intro => app::boot::play_intro(&app),
+        }
+        if tour {
             // Before the window shows, so the main screen is never seen first.
             onboard.invoke_begin();
         }

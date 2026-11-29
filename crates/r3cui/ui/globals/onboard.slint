@@ -11,6 +11,10 @@ import { HoldKind, MiniView, OnboardKey, OnboardMark, OnboardStep, PageId, TourB
 // and reads the app's own data (Menu.rows, the inputs); everything here is only its focus, its holds and its picks.
 export global Onboard {
     in-out property <bool> active;
+    // The tour opens with the boot logo's intro: Rust sets it before the window shows, and it is cleared when the intro
+    // is over. `intro-go` is when its clock starts, after the black.
+    in-out property <bool> intro;
+    in-out property <bool> intro-go;
     in-out property <OnboardStep> step: OnboardStep.welcome;
     // Which of the page's two buttons the d-pad is on.
     in-out property <TourButton> focus;
