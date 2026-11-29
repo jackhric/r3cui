@@ -7,7 +7,6 @@ import { TourHeading } from "heading.slint";
 export component Setup inherits Rectangle {
     property <int> walking: mod(floor(animation-tick() / Motion.pulse-trip), 4);
     heading := TourHeading {
-        caption: "Last step";
         title: "Set up your integrations";
         body: "Nothing is connected yet. Add your devices once, then pick them for each key.";
     }

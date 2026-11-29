@@ -3,7 +3,6 @@ import { Icons } from "../../marks/icons.slint";
 import { Layout, Theme, Type } from "../../theme.slint";
 import { OnboardKey, RowSize } from "../../types.slint";
 import { MiniScreen } from "../../widgets/mini-screen.slint";
-import { Caption } from "../../widgets/caption.slint";
 import { RemoteArt } from "../../widgets/remote-art.slint";
 import { RemoteFade } from "../../widgets/remote-fade.slint";
 import { Row } from "../../widgets/row.slint";
@@ -50,7 +49,6 @@ export component Keys inherits Rectangle {
         y: Layout.navbar-h;
         width: Layout.screen-w - self.x - Layout.margin;
         spacing: Layout.gap-s;
-        Caption { text: (Onboard.scene + 1) + " of " + root.names.length; }
         Text {
             wrap: word-wrap;
             text: Onboard.scene == 0 ? "Hold Menu" : Onboard.scene == 1 ? "Hold Home" : Onboard.scene == 2 ? "Press + or -" : Onboard.scene == 3 ? "Hold Power" : "Hold Voice and talk";
