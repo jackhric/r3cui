@@ -82,7 +82,6 @@ export component Welcome inherits Rectangle {
     property <float> left-seen: root.intro ? left-fade.value : root.enter;
     property <float> right-in: root.intro ? right.value : root.enter;
     property <float> right-seen: root.intro ? right-fade.value : root.enter;
-    property <length> side-rise: root.intro ? Layout.intro-rise : 0;
 
     // The mark's box: the curtain stands against it.
     Rectangle {
@@ -106,8 +105,8 @@ export component Welcome inherits Rectangle {
 
     // The middle Remote stands a little forward of the two at the sides.
     RemoteArt {
-        x: Layout.gap-l - (1 - root.left-in) * Layout.margin;
-        y: Layout.screen-h * 0.34 + (1 - root.left-in) * root.side-rise;
+        x: Layout.gap-l;
+        y: Layout.screen-h * 0.34 + (1 - root.left-in) * Layout.intro-rise;
         wide: Layout.screen-w * 0.37;
         accent: Sample.accent;
         opacity: 0.7 * root.left-seen;
@@ -131,8 +130,8 @@ export component Welcome inherits Rectangle {
         MiniNavBar { }
     }
     RemoteArt {
-        x: Layout.screen-w - Layout.gap-l - self.width + (1 - root.right-in) * Layout.margin;
-        y: Layout.screen-h * 0.34 + (1 - root.right-in) * root.side-rise;
+        x: Layout.screen-w - Layout.gap-l - self.width;
+        y: Layout.screen-h * 0.34 + (1 - root.right-in) * Layout.intro-rise;
         wide: Layout.screen-w * 0.37;
         accent: Theme.accent;
         opacity: 0.7 * root.right-seen;
@@ -153,7 +152,7 @@ export component Welcome inherits Rectangle {
     }
     RemoteArt {
         x: (Layout.screen-w - self.width) / 2;
-        y: Layout.screen-h * 0.27 + (1 - root.middle-in) * (root.intro ? Layout.intro-rise : Layout.screen-h * 0.1);
+        y: Layout.screen-h * 0.27 + (1 - root.middle-in) * Layout.intro-rise;
         wide: Layout.screen-w * 0.46;
         accent: Theme.off;
         opacity: root.middle-seen;

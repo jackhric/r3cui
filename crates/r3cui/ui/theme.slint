@@ -53,9 +53,10 @@ export global Layout {
     // The r3cui wordmark when a whole screen is about it, and the soft edge that uncovers it at boot, measured across.
     out property <length> wordmark-hero: Layout.screen-w * 0.5;
     out property <length> boot-edge: 120px;
-    // How far the tour's Remotes rise as they come in, and how far Next lifts as it fades in.
+    // How far the tour's Remotes rise as they come in, always from below, and how far Next does as the tour opens from
+    // the boot logo: from under the screen's edge.
     out property <length> intro-rise: 140px;
-    out property <length> intro-lift: 12px;
+    out property <length> intro-lift: Layout.row-compact + Layout.bottom-inset;
     out property <length> header-y: 64px;
     out property <length> header-h: 104px;
     // The round button across from a header's title (the menu's power).
