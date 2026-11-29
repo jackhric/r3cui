@@ -49,10 +49,7 @@ pub(crate) fn set_shown(dir: &Path, on: bool) -> std::io::Result<()> {
         let booted = booted_at().ok_or_else(|| std::io::Error::other("the clock is before the remote turned on"))?;
         return keep(dir, booted);
     }
-    match std::fs::remove_file(dir.join(LAST_BOOT)) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
-        _ => Ok(()),
-    }
+    crate::app::session::forget(&dir.join(LAST_BOOT))
 }
 
 fn shown_in(dir: &Path, booted: u64) -> bool {

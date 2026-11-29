@@ -151,10 +151,10 @@ fn main() -> anyhow::Result<()> {
                 }
             };
             if app.get_booting() {
-                // Once: `boot` can play the logo again.
-                let pending = std::cell::Cell::new(true);
+                // Taken, so once: `boot` can play the logo again.
+                let begin = std::cell::Cell::new(Some(begin));
                 app.on_booted(move || {
-                    if pending.replace(false) {
+                    if let Some(begin) = begin.take() {
                         begin();
                     }
                 });

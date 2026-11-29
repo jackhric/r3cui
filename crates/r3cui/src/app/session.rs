@@ -168,6 +168,14 @@ pub(crate) fn data_dir() -> std::path::PathBuf {
     std::env::var_os("UC_DATA_HOME").map_or_else(config_dir, std::path::PathBuf::from)
 }
 
+/// Removes something kept there; it not being there is fine.
+pub(crate) fn forget(path: &std::path::Path) -> std::io::Result<()> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
 struct Session<'a> {
     front: &'a mut Frontend,
     system: System,

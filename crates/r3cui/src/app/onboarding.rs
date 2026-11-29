@@ -27,10 +27,7 @@ pub(crate) fn mark_seen(dir: &Path) -> std::io::Result<()> {
 
 /// The next launch is a first run again.
 pub(crate) fn forget(dir: &Path) -> std::io::Result<()> {
-    match std::fs::remove_file(dir.join(SEEN)) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
-        _ => Ok(()),
-    }
+    crate::app::session::forget(&dir.join(SEEN))
 }
 
 /// Whether to open the tour at launch: always when asked for (`--onboarding`), and on a first run. The demo is a
