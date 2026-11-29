@@ -1,7 +1,7 @@
 import { Onboard } from "../globals/onboard.slint";
 import { Icons } from "../marks/icons.slint";
 import { Layout, Motion, Theme, Type } from "../theme.slint";
-import { OnboardKey, OnboardStep, PageId, VoiceStage } from "../types.slint";
+import { OnboardKey, OnboardStep, PageId, TourButton, VoiceStage } from "../types.slint";
 import { Layer } from "../widgets/layer.slint";
 import { Pill } from "../widgets/pill.slint";
 import { GlobalControl } from "onboarding/global-control.slint";
@@ -44,13 +44,13 @@ export component OnboardingPage inherits Layer {
         Text {
             text: root.last ? "Back" : "Skip";
             font-size: Type.small;
-            color: Onboard.focus == 2 ? Theme.text : Theme.t2;
+            color: Theme.t2;
             horizontal-alignment: right;
             vertical-alignment: center;
         }
         TouchArea {
             mouse-cursor: Theme.cursor;
-            clicked => { Onboard.activate(2); }
+            clicked => { Onboard.corner(); }
         }
     }
 
@@ -62,31 +62,31 @@ export component OnboardingPage inherits Layer {
         width: Onboard.step == OnboardStep.welcome ? Layout.content-w : Layout.content-w - Layout.row-compact * 2;
         label: "Next";
         glyph: Icons.right;
-        focused: Onboard.focus == 0;
+        focused: Onboard.focus == TourButton.primary;
         primary: root.keys && Onboard.scene-done(Onboard.scene);
-        tapped => { Onboard.activate(0); }
+        tapped => { Onboard.activate(TourButton.primary); }
     }
     if !root.last && Onboard.step != OnboardStep.welcome: Pill {
         y: root.bottom;
         width: Layout.row-compact * 2 - Layout.gap-s;
         label: "Back";
         glyph: Icons.left;
-        focused: Onboard.focus == 1;
-        tapped => { Onboard.activate(1); }
+        focused: Onboard.focus == TourButton.secondary;
+        tapped => { Onboard.activate(TourButton.secondary); }
     }
     if root.last: Pill {
         y: root.bottom - Layout.row-compact - Layout.gap-s;
         label: "Set up integrations";
-        focused: Onboard.focus == 0;
+        focused: Onboard.focus == TourButton.primary;
         primary: true;
-        tapped => { Onboard.activate(0); }
+        tapped => { Onboard.activate(TourButton.primary); }
     }
     if root.last: Pill {
         y: root.bottom;
         label: "Continue without setting up";
-        focused: Onboard.focus == 1;
+        focused: Onboard.focus == TourButton.secondary;
         quiet: true;
-        tapped => { Onboard.activate(1); }
+        tapped => { Onboard.activate(TourButton.secondary); }
     }
 
     // The tour's holds run on the same tokens as the hold overlay's.
