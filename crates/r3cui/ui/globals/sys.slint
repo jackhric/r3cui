@@ -6,6 +6,8 @@ export global Sys {
     in property <string> clock;
     in property <int> battery: 100;
     in property <bool> charging;
+    // Below this, off the charger, the battery's fill turns red.
+    out property <int> battery-low: 20;
     // On the charger the screen and keys go dark after a short while; any input brings them back.
     in-out property <bool> resting;
     in-out property <bool> charge-card;
