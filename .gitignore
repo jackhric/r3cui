@@ -14,8 +14,9 @@ ws-token
 CLAUDE.md
 
 
-# Generated previews (stills and recordings); they include the manufacturer photo.
-docs/design/poc-shots/
+# Notes and design work are local only; only the images the README and site use are published.
+/docs/*
+!/docs/images/
 
 # Local driver setup: it holds tokens.
 config/modules.json
