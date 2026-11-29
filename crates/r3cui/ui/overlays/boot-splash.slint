@@ -1,45 +1,9 @@
 import { Fx } from "../globals/fx.slint";
 import { R3Wordmark } from "../marks/brand.slint";
+import { Curtain } from "../widgets/curtain.slint";
 import { Overlay } from "../widgets/overlay.slint";
 import { Theme, Layout, Motion } from "../theme.slint";
 import { Capture } from "../types.slint";
-
-// A curtain in the background's colour crossing the mark from the left, its soft edge at 45 degrees: a 135 degree
-// gradient across a square, with solid on one side. It uncovers the mark, or `covering` it, takes it away.
-component Curtain inherits Rectangle {
-    in property <bool> covering;
-    in property <bool> across;
-    in property <length> mark-w;
-    in property <length> mark-h;
-    in property <duration> time;
-    in property <easing> curve;
-    // The mark's height with a margin, so none of its antialiasing shows.
-    property <length> band: self.mark-h + 2 * Layout.gap-xs;
-    // Four edges, so the whole slant crosses the band inside the square, and the stops below stand half an edge either
-    // side of the diagonal: along the gradient an edge across is an eighth of the square's diagonal.
-    property <length> side: 4 * Layout.boot-edge;
-    // Where the square stands against the mark: the edge wholly before it, then wholly past it.
-    property <length> from: -(self.side + self.band + Layout.boot-edge) / 2 - Layout.gap-xs;
-    property <length> to: self.mark-w - (self.side - self.band - Layout.boot-edge) / 2 + Layout.gap-xs;
-    property <length> offset: self.across ? self.to : self.from;
-    animate offset { duration: root.time; easing: root.curve; }
-
-    property <color> lead: self.covering ? Theme.bg : Theme.bg-clear;
-    property <color> tail: self.covering ? Theme.bg-clear : Theme.bg;
-
-    x: self.offset;
-    y: (self.mark-h - self.side) / 2;
-    width: self.side;
-    height: self.side;
-    Rectangle {
-        background: @linear-gradient(135deg, root.lead 43.75%, root.tail 56.25%);
-    }
-    Rectangle {
-        x: root.covering ? -self.width : root.side;
-        width: root.mark-w + root.side;
-        background: Theme.bg;
-    }
-}
 
 // The r3cui wordmark as the remote turns on: uncovered from the left on black, swept away the same way, and then the
 // screen behind comes forward as it does when any overlay closes.
