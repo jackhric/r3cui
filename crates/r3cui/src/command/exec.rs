@@ -112,6 +112,7 @@ pub(crate) fn perform(app: &AppWindow, act: &Do, ctx: &Ctx) -> Flow {
         Do::Page(page) => app.go_to(*page, 0),
         Do::Keyboard(kind) => open_keyboard(app, *kind),
         Do::Onboarding => app.global::<crate::Onboard>().invoke_begin(),
+        Do::Boot => crate::app::boot::play(app),
         Do::Snap(name) => {
             if let Some(dir) = ctx.out {
                 snap(app, &dir.join(format!("{name}.png")));

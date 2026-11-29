@@ -259,6 +259,16 @@ const TABLE: &[Entry] = &[
         parse: |rest| none(rest, Command::Onboarding),
     },
     Entry {
+        kind: Kind::Boot,
+        name: "boot",
+        args: "",
+        summary: "Play the boot logo. Keys and touches do nothing until it has gone.",
+        scope: Scope::Both,
+        example: "boot",
+        choices: no_choices,
+        parse: |rest| none(rest, Command::Boot),
+    },
+    Entry {
         kind: Kind::Awake,
         name: "awake",
         args: "",

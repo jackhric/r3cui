@@ -102,6 +102,7 @@ pub(crate) enum Command {
     Page(PageId),
     Keyboard(InputKind),
     Onboarding,
+    Boot,
     Awake,
     State,
     Screenshot,
@@ -122,7 +123,7 @@ macro_rules! kinds {
     };
 }
 
-kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Awake, State, Screenshot, Snap, Quit);
+kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, State, Screenshot, Snap, Quit);
 
 /// One thing done to the window, after waiting `Duration`.
 pub(crate) type Step = (Duration, Do);
@@ -140,15 +141,17 @@ pub(crate) enum Do {
     Page(PageId),
     Keyboard(InputKind),
     Onboarding,
+    Boot,
     Awake,
     Snap(String),
     Quit,
 }
 
 impl Do {
-    /// Input the remote's own keys and screen would deliver: an asleep remote is woken for it first.
+    /// Input the remote's own keys and screen would deliver, and what is only worth showing on a lit screen: an asleep
+    /// remote is woken for it first.
     pub(crate) fn wakes(&self) -> bool {
-        matches!(self, Self::Input(_) | Self::Slide(_))
+        matches!(self, Self::Input(_) | Self::Slide(_) | Self::Boot)
     }
 }
 
@@ -169,6 +172,7 @@ impl Command {
             Self::Page(_) => Kind::Page,
             Self::Keyboard(_) => Kind::Keyboard,
             Self::Onboarding => Kind::Onboarding,
+            Self::Boot => Kind::Boot,
             Self::Awake => Kind::Awake,
             Self::State => Kind::State,
             Self::Screenshot => Kind::Screenshot,
@@ -199,6 +203,7 @@ impl Command {
             Self::Page(page) => vec![(now, Do::Page(*page))],
             Self::Keyboard(kind) => vec![(now, Do::Keyboard(*kind))],
             Self::Onboarding => vec![(now, Do::Onboarding)],
+            Self::Boot => vec![(now, Do::Boot)],
             Self::Awake => vec![(now, Do::Awake)],
             Self::Snap(name) => vec![(now, Do::Snap(name.clone()))],
             Self::Quit => vec![(now, Do::Quit)],

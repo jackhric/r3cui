@@ -130,6 +130,9 @@ from the demo data, `--snap <png>` one picture of the running window, `--press <
 `--record <file.mp4> --frame <remote photo>` films a session (the demo, or the real one with `--live`;
 `--script steps:<file>` films a steps file).
 
+`--boot` shows the boot logo (the `boot` command plays it again). On the remote it shows by itself at the first launch after the remote turns on (the
+kernel's boot id differs from the one in `last-boot` in the data folder), not when only the UI restarts.
+
 ## Hot reload
 
 `scripts/dev.sh` runs the UI against the simulator with Slint live preview

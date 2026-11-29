@@ -15,6 +15,7 @@ import { Software } from "globals/software.slint";
 import { Voice } from "globals/voice.slint";
 import { Sys } from "globals/sys.slint";
 import { Wifi } from "globals/wifi.slint";
+import { BootSplash } from "overlays/boot-splash.slint";
 import { ChargeCard } from "overlays/charge-card.slint";
 import { HoldOverlay } from "overlays/hold.slint";
 import { OnboardingPage } from "pages/onboarding.slint";
@@ -87,6 +88,10 @@ export component AppWindow inherits Window {
     default-font-family: "Inter";
     forward-focus: keys;
 
+    // The boot logo is up. Rust sets it before the window shows, and hears when it has gone.
+    in-out property <bool> booting;
+    callback booted();
+    property <float> boot-depth;
     public function hold-library() { stage.hold-library(); }
     public function run-library() { stage.run-library(); }
     out property <bool> lava-on: Nav.page == PageId.home && Home.view == HomeView.mark && Sys.lit;
@@ -96,7 +101,7 @@ export component AppWindow inherits Window {
     property <float> recede: Nav.page != PageId.home ? 1 : 0;
     animate recede { duration: Motion.recede; easing: Theme.page-easing; }
     // The deepest open overlay: the screen behind recedes by it as the stage does behind a list.
-    property <float> overlay-depth: max(max(max(volume.depth, voice.depth), max(hold.depth, charge.depth)), max(power.depth, join.depth));
+    property <float> overlay-depth: max(max(max(volume.depth, voice.depth), max(hold.depth, charge.depth)), max(max(power.depth, join.depth), root.boot-depth));
     public function hold-swap() { stage.hold-swap(); }
     public function run-swap() { stage.run-swap(); }
 
@@ -111,6 +116,10 @@ export component AppWindow inherits Window {
         opacity: root.reveal;
         key-pressed(event) => {
             Sys.activity();
+            // Nothing acts on a screen that cannot be seen yet.
+            if (root.booting) {
+                return accept;
+            }
             if (Sys.resting || Sys.charge-card) {
                 Sys.resting = false;
                 Sys.charge-card = false;
@@ -346,6 +355,16 @@ export component AppWindow inherits Window {
                 Sys.resting = false;
                 Sys.activity();
             }
+        }
+    }
+
+    if root.booting: BootSplash {
+        init => { root.boot-depth = 1; }
+        changed depth => { root.boot-depth = self.depth; }
+        done => {
+            root.boot-depth = 0;
+            root.booting = false;
+            root.booted();
         }
     }
 }

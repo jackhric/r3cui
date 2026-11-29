@@ -50,6 +50,9 @@ export global Layout {
     // A line icon in a tile's corner, and the r3cui wordmark when it stands there instead, about as tall as the UC mark.
     out property <length> glyph: 24px;
     out property <length> wordmark-mark: 44px;
+    // The r3cui wordmark when a whole screen is about it, and the soft edge that uncovers it at boot, measured across.
+    out property <length> wordmark-hero: Layout.screen-w * 0.5;
+    out property <length> boot-edge: 120px;
     out property <length> header-y: 64px;
     out property <length> header-h: 104px;
     // The round button across from a header's title (the menu's power).
@@ -179,6 +182,14 @@ export global Motion {
     // How long the voice overlay stays once it has the answer, and how slowly it then goes.
     out property <duration> voice-linger: 4s;
     out property <duration> voice-fade: 1000ms;
+    // The boot logo: black while the panel comes up, the wordmark uncovered from the left, a look at it, swept away,
+    // then the black clears off the screen behind.
+    out property <duration> boot-delay: 300ms;
+    out property <duration> boot-tick: 50ms;
+    out property <duration> boot-wipe: 1000ms;
+    out property <duration> boot-hold: 600ms;
+    out property <duration> boot-sweep: 700ms;
+    out property <duration> boot-fade: 300ms;
     // One turn of a spinner.
     out property <duration> spin: 1100ms;
     // The caret in a field blinks at this pace.
