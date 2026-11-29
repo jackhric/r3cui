@@ -3725,6 +3725,7 @@ dependencies = [
  "r3ctl",
  "r3cui-bridge",
  "r3cui-sdk",
+ "rustix 1.1.6",
  "semver",
  "serde",
  "serde_json",
