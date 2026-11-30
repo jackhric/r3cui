@@ -198,11 +198,15 @@ impl Pcm {
         Err(last)
     }
 
-    /// Plays `frames` (interleaved, in the card's own setup) from now, in place of whatever was playing.
-    pub(crate) fn play(&mut self, frames: &[u8]) -> io::Result<()> {
+    /// Stops whatever is playing and readies the card for what is written next.
+    pub(crate) fn restart(&mut self) -> io::Result<()> {
         // SAFETY: argument-less ioctls on a descriptor we own. Drop fails on a stream never started, which is fine.
         unsafe { libc::ioctl(self.file.as_raw_fd(), IOCTL_DROP) };
-        check(unsafe { libc::ioctl(self.file.as_raw_fd(), IOCTL_PREPARE) })?;
+        check(unsafe { libc::ioctl(self.file.as_raw_fd(), IOCTL_PREPARE) })
+    }
+
+    /// Hands the card `frames` (interleaved, in its own setup) to play after what it already has, waiting for room.
+    pub(crate) fn write(&mut self, frames: &[u8]) -> io::Result<()> {
         self.file.write_all(frames)
     }
 }

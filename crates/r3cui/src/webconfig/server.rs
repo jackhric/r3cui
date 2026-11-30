@@ -1,6 +1,7 @@
 //! The listener: plain HTTP/1.1, one request per connection. The page and its fonts, then a JSON API behind a sign-in
 //! with the configurator's key. What the API changes, the session does (`app::webconfig`); this only carries it there and back.
 
+use crate::hardware::audio;
 use crate::app::webconfig::{Answer, Call, InputPatch, NewInput, RoleName};
 use crate::app::UiAction;
 use crate::configurator::{cleared, local, locked, missed, same_key};
@@ -18,13 +19,15 @@ use tokio::sync::{mpsc, oneshot, watch, Mutex};
 const PAGE: &str = include_str!("page.html");
 /// Shaping the voice warm-up live on the remote: a tool for tuning, behind the same key.
 const TUNE_PAGE: &str = include_str!("tune.html");
+const SOUND_PAGE: &str = include_str!("sound.html");
 const FONTS: [(&str, &[u8]); 3] = [
     ("/fonts/Inter-400.ttf", include_bytes!("../../ui/assets/fonts/Inter-400.ttf")),
     ("/fonts/Inter-500.ttf", include_bytes!("../../ui/assets/fonts/Inter-500.ttf")),
     ("/fonts/JetBrainsMono-500.ttf", include_bytes!("../../ui/assets/fonts/JetBrainsMono-500.ttf")),
 ];
 const MAX_HEAD: usize = 16 << 10;
-const MAX_BODY: usize = 64 << 10;
+/// Room for a MIDI file, the largest thing a browser sends.
+const MAX_BODY: usize = 512 << 10;
 const READ_WITHIN: Duration = Duration::from_secs(10);
 /// Asking a driver for its targets or to start pairing goes out to the device.
 const DEVICE_WITHIN: Duration = Duration::from_secs(30);
@@ -178,8 +181,12 @@ async fn read(stream: &mut TcpStream) -> anyhow::Result<Option<Request>> {
 }
 
 async fn route(r: Request, sitting: &Shared, actions: &mpsc::UnboundedSender<UiAction>) -> Response {
-    if r.method == "GET" && (r.path == "/" || r.path == "/tune") {
-        let page = if r.path == "/" { PAGE } else { TUNE_PAGE };
+    if r.method == "GET" && ["/", "/tune", "/sound"].contains(&r.path.as_str()) {
+        let page = match r.path.as_str() {
+            "/" => PAGE,
+            "/tune" => TUNE_PAGE,
+            _ => SOUND_PAGE,
+        };
         return Response { status: 200, kind: "text/html; charset=utf-8", body: page.as_bytes().to_vec() };
     }
     if r.method == "GET" {
@@ -209,6 +216,20 @@ async fn route(r: Request, sitting: &Shared, actions: &mpsc::UnboundedSender<UiA
             Err(why) => Response::error(400, why),
         },
         ("GET", ["targets"]) => targets(&r.query, actions).await,
+        ("POST", ["midi"]) => {
+            let percent = r.query.split('&').filter_map(|p| p.split_once('=')).find(|(k, _)| *k == "volume").and_then(|(_, v)| v.parse::<u8>().ok()).unwrap_or(60);
+            let file = r.body.clone();
+            match tokio::task::spawn_blocking(move || audio::play_midi(&file, f32::from(percent.min(100)) / 100.0)).await {
+                Ok(Ok(played)) => Response::json(200, &played),
+                Ok(Err(why)) => Response::error(400, why),
+                Err(e) => Response::error(500, e.to_string()),
+            }
+        }
+        ("DELETE", ["midi"]) => match tokio::task::spawn_blocking(audio::stop).await {
+            Ok(Ok(())) => Response::json(200, &Value::Null),
+            Ok(Err(why)) => Response::error(500, why),
+            Err(e) => Response::error(500, e.to_string()),
+        },
         ("POST", ["integrations"]) => match body()["kind"].as_str() {
             Some(kind) => ask(actions, Call::Add(kind.to_string())).await,
             None => Response::error(400, "Say which kind to add"),

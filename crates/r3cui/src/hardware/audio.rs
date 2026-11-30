@@ -80,7 +80,7 @@ pub(crate) fn use_set(set: Set) {
     SET.store(Set::ALL.iter().position(|s| *s == set).unwrap_or(0), std::sync::atomic::Ordering::Relaxed);
 }
 
-use crate::hardware::alsa;
+use crate::hardware::{alsa, midi};
 use std::time::Duration;
 
 pub trait Backend: Send {
@@ -135,7 +135,7 @@ impl Backend for Aplay {
 
 /// A sound as samples: one channel, 16-bit.
 #[derive(Debug, PartialEq)]
-struct Clip {
+pub(crate) struct Clip {
     rate: u32,
     samples: Vec<i16>,
 }
@@ -209,53 +209,112 @@ fn open_card() -> Result<(String, alsa::Pcm), String> {
 /// How long the card stays open after a sound, ready for the next; then it is let go for whatever else wants it.
 const LINGER: Duration = Duration::from_secs(3);
 
-/// What to play: one of the cue sounds, or the climbing tone.
-#[derive(Clone, Copy, Debug)]
+/// What to play: one of the cue sounds, the climbing tone, or music.
+#[derive(Clone, Debug)]
 pub(crate) enum Source {
     Sound(Sound),
     Sweep(Duration),
+    Music(std::sync::Arc<Clip>),
 }
 
-/// One thing for the card to play, in place of whatever it is playing.
+enum Ask {
+    Play { source: Source, volume: f32, lead: Duration, cue: bool },
+    /// Silence, now.
+    Stop,
+}
+
+/// One thing asked of the card.
 struct Job {
-    source: Source,
-    volume: f32,
-    /// Silence first.
-    lead: Duration,
+    ask: Ask,
     /// Where to say how it went, for a caller that waits to hear.
     reply: Option<std::sync::mpsc::Sender<Result<serde_json::Value, String>>>,
 }
 
+/// What the card is being fed.
+struct Playing {
+    frames: Vec<u8>,
+    written: usize,
+}
+
+/// How much the card is handed at a time, so that something new is never kept waiting longer than this.
+const CHUNK: Duration = Duration::from_millis(100);
+
 /// The one thread that has the sound card: everything r3cui plays goes through it, so nothing of ours finds the
 /// card busy with something else of ours.
 fn player() -> &'static std::sync::mpsc::Sender<Job> {
+    use std::sync::mpsc::{RecvTimeoutError, TryRecvError};
+    use std::time::Instant;
     static PLAYER: std::sync::OnceLock<std::sync::mpsc::Sender<Job>> = std::sync::OnceLock::new();
     PLAYER.get_or_init(|| {
         let (tx, rx) = std::sync::mpsc::channel::<Job>();
         std::thread::spawn(move || {
             let mut card: Option<(String, alsa::Pcm)> = None;
+            let mut playing: Option<Playing> = None;
+            // When what the card has been handed will have been heard, and whether that is music.
+            let mut heard_at = Instant::now();
+            let mut music = false;
             let mut warned = false;
             loop {
-                let next = if card.is_some() { rx.recv_timeout(LINGER) } else { rx.recv().map_err(|_| std::sync::mpsc::RecvTimeoutError::Disconnected) };
-                let job = match next {
-                    Ok(job) => job,
-                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
-                        card = None;
+                let next = if playing.is_some() {
+                    match rx.try_recv() {
+                        Ok(job) => Some(job),
+                        Err(TryRecvError::Empty) => None,
+                        Err(TryRecvError::Disconnected) => return,
+                    }
+                } else if card.is_some() {
+                    match rx.recv_timeout((heard_at + LINGER).saturating_duration_since(Instant::now())) {
+                        Ok(job) => Some(job),
+                        Err(RecvTimeoutError::Timeout) => {
+                            card = None;
+                            continue;
+                        }
+                        Err(RecvTimeoutError::Disconnected) => return,
+                    }
+                } else {
+                    match rx.recv() {
+                        Ok(job) => Some(job),
+                        Err(_) => return,
+                    }
+                };
+                if let Some(Job { ask, reply }) = next {
+                    let result = match ask {
+                        Ask::Stop => {
+                            (playing, music, heard_at) = (None, false, Instant::now());
+                            card.as_mut().map_or(Ok(()), |(_, pcm)| pcm.restart().map_err(|e| e.to_string())).map(|()| serde_json::Value::Null)
+                        }
+                        // Music is not broken into by the sound of the key that was pressed while it played.
+                        Ask::Play { cue: true, .. } if music && Instant::now() < heard_at => Ok(serde_json::Value::Null),
+                        Ask::Play { source, volume, lead, .. } => begin(&mut card, &source, volume, lead).map(|(frames, length, told)| {
+                            music = matches!(source, Source::Music(_));
+                            heard_at = Instant::now() + length;
+                            playing = Some(Playing { frames, written: 0 });
+                            told
+                        }),
+                    };
+                    if let Err(e) = &result {
+                        // A cue has nobody to tell: say so once, not at every key.
+                        if reply.is_some() || !warned {
+                            tracing::warn!("audio: {e}");
+                        }
+                        warned = true;
+                        (card, playing) = (None, None);
+                    }
+                    if let Some(reply) = reply {
+                        let _ = reply.send(result);
+                    }
+                }
+                if let (Some(p), Some((_, pcm))) = (playing.as_mut(), card.as_mut()) {
+                    let chunk = (CHUNK.as_secs_f64() * f64::from(pcm.setup.rate)) as usize * frame_bytes(pcm.setup);
+                    let end = (p.written + chunk.max(1)).min(p.frames.len());
+                    if let Err(e) = pcm.write(&p.frames[p.written..end]) {
+                        tracing::warn!("audio: {e}");
+                        (card, playing) = (None, None);
                         continue;
                     }
-                    Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return,
-                };
-                let played = play(&mut card, &job);
-                if let Err(e) = &played {
-                    // A cue has nobody to tell: say so once, not at every key.
-                    if job.reply.is_some() || !warned {
-                        tracing::warn!(source = ?job.source, "audio: {e}");
+                    p.written = end;
+                    if end == p.frames.len() {
+                        playing = None;
                     }
-                    warned = true;
-                    card = None;
-                }
-                if let Some(reply) = job.reply {
-                    let _ = reply.send(played);
                 }
             }
         });
@@ -263,27 +322,39 @@ fn player() -> &'static std::sync::mpsc::Sender<Job> {
     })
 }
 
-/// Opens the card if it is not, and starts `job` playing; what it played in, for whoever asked.
-fn play(card: &mut Option<(String, alsa::Pcm)>, job: &Job) -> Result<serde_json::Value, String> {
+fn frame_bytes(setup: alsa::Setup) -> usize {
+    setup.channels as usize * if setup.format == alsa::Format::S16 { 2 } else { 4 }
+}
+
+/// Opens the card if it is not, silences it, and makes `source` into what it is to be fed: the frames, how long
+/// they last, and what to tell whoever asked.
+fn begin(card: &mut Option<(String, alsa::Pcm)>, source: &Source, volume: f32, lead: Duration) -> Result<(Vec<u8>, Duration, serde_json::Value), String> {
     if card.is_none() {
         let opened = open_card()?;
         tracing::debug!(node = opened.0, setup = ?opened.1.setup, "audio: card open");
         *card = Some(opened);
     }
     let Some((node, pcm)) = card.as_mut() else { return Err("no sound card".into()) };
-    let clip = match job.source {
-        Source::Sound(sound) => clip(sound.wav(set())).ok_or("the sound is not a WAV")?,
-        Source::Sweep(length) => sweep(length),
+    let made;
+    let clip = match source {
+        Source::Sound(sound) => {
+            made = clip(sound.wav(set())).ok_or("the sound is not a WAV")?;
+            &made
+        }
+        Source::Sweep(length) => {
+            made = sweep(*length);
+            &made
+        }
+        Source::Music(clip) => clip.as_ref(),
     };
-    let bytes = frames(&clip, job.volume, pcm.setup, job.lead);
-    let started = std::time::Instant::now();
-    pcm.play(&bytes).map_err(|e| format!("{node}: {e}"))?;
-    let frame = pcm.setup.channels as usize * if pcm.setup.format == alsa::Format::S16 { 2 } else { 4 };
-    let length = Duration::from_secs_f64((bytes.len() / frame.max(1)) as f64 / f64::from(pcm.setup.rate.max(1)));
-    Ok(serde_json::json!({
+    let bytes = frames(clip, volume, pcm.setup, lead);
+    pcm.restart().map_err(|e| format!("{node}: {e}"))?;
+    let length = Duration::from_secs_f64((bytes.len() / frame_bytes(pcm.setup).max(1)) as f64 / f64::from(pcm.setup.rate.max(1)));
+    let told = serde_json::json!({
         "node": node, "format": format!("{:?}", pcm.setup.format), "channels": pcm.setup.channels, "rate": pcm.setup.rate, "buffer": pcm.setup.buffer,
-        "bytes": bytes.len(), "write_ms": started.elapsed().as_secs_f64() * 1000.0, "length_ms": length.as_millis() as u64,
-    }))
+        "bytes": bytes.len(), "length_ms": length.as_millis() as u64,
+    });
+    Ok((bytes, length, told))
 }
 
 /// The silence a cue sound leads with unless the lab says otherwise: the card rasps for its first instant after
@@ -296,16 +367,48 @@ pub(crate) fn set_cue_lead(lead: Duration) {
     CUE_LEAD.store(lead.as_millis() as u32, std::sync::atomic::Ordering::Relaxed);
 }
 
+fn cue_lead() -> Duration {
+    Duration::from_millis(u64::from(CUE_LEAD.load(std::sync::atomic::Ordering::Relaxed)))
+}
+
 /// Plays `source` now, after `lead` of silence, whatever the sound setting says, and does not wait for it.
 pub(crate) fn start(source: Source, volume: f32, lead: Duration) {
-    let _ = player().send(Job { source, volume, lead, reply: None });
+    let _ = player().send(Job { ask: Ask::Play { source, volume, lead, cue: false }, reply: None });
+}
+
+fn ask(ask: Ask) -> Result<serde_json::Value, String> {
+    let (reply, heard) = std::sync::mpsc::channel();
+    player().send(Job { ask, reply: Some(reply) }).map_err(|_| "the sound thread has gone")?;
+    heard.recv().map_err(|_| "the sound thread has gone")?
 }
 
 /// The same, waiting to hear how it went: for the `sound` and `sweep` commands.
 pub(crate) fn try_play(source: Source, volume: f32, lead: Duration) -> Result<serde_json::Value, String> {
-    let (reply, heard) = std::sync::mpsc::channel();
-    player().send(Job { source, volume, lead, reply: Some(reply) }).map_err(|_| "the sound thread has gone")?;
-    heard.recv().map_err(|_| "the sound thread has gone")?
+    ask(Ask::Play { source, volume, lead, cue: false })
+}
+
+/// Silence, now.
+pub(crate) fn stop() -> Result<(), String> {
+    ask(Ask::Stop).map(|_| ())
+}
+
+/// The MIDI file last played, as samples: the lab plays it again.
+static SONG: std::sync::Mutex<Option<std::sync::Arc<Clip>>> = std::sync::Mutex::new(None);
+
+/// Plays a MIDI file, and keeps it to play again; how many notes it has and how long it is.
+pub(crate) fn play_midi(file: &[u8], volume: f32) -> Result<serde_json::Value, String> {
+    let song = midi::render(file, RATE)?;
+    let (notes, seconds) = (song.notes, song.length.as_secs());
+    let clip = std::sync::Arc::new(Clip { rate: RATE, samples: song.samples });
+    *SONG.lock().unwrap_or_else(|e| e.into_inner()) = Some(clip.clone());
+    try_play(Source::Music(clip), volume, cue_lead())?;
+    Ok(serde_json::json!({ "notes": notes, "seconds": seconds }))
+}
+
+/// Plays the MIDI file last sent again; `false` when there is none.
+pub(crate) fn replay(volume: f32) -> bool {
+    let song = SONG.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    song.inspect(|clip| start(Source::Music(clip.clone()), volume, cue_lead())).is_some()
 }
 
 /// The cue sounds through the sound card.
@@ -314,7 +417,7 @@ struct Card;
 impl Backend for Card {
     fn play(&mut self, sound: Sound, volume: f32) {
         if volume > 0.0 {
-            start(Source::Sound(sound), volume, Duration::from_millis(u64::from(CUE_LEAD.load(std::sync::atomic::Ordering::Relaxed))));
+            let _ = player().send(Job { ask: Ask::Play { source: Source::Sound(sound), volume, lead: cue_lead(), cue: true }, reply: None });
         }
     }
 }
