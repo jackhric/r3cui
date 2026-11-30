@@ -195,6 +195,7 @@ pub(crate) fn kick_if_changed(m: &Model) {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     (m.volume, m.muted, &m.input, &m.title, m.paused, m.awake, m.power_on, &m.warning, m.scanning, m.wifi.len(), &m.wifi_ssid, m.wifi_link.as_ref().map(|l| (l.rssi, &l.ip, &l.dns))).hash(&mut h);
     format!("{:?}", m.key_light).hash(&mut h);
+    m.charging.hash(&mut h);
     let now = h.finish();
     if LAST.with(|l| l.replace(now)) != now {
         frames::kick();

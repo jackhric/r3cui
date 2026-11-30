@@ -28,7 +28,7 @@ export component ChargeCard inherits Overlay {
         height: 104px;
         opacity: battery.value;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
-        transform-scale: 0.96 + 0.04 * battery.value;
+        transform-scale: 0.9 + 0.1 * battery.value;
         Rectangle {
             x: 0;
             width: 220px;
@@ -54,13 +54,13 @@ export component ChargeCard inherits Overlay {
         }
     }
     HorizontalLayout {
-        y: 436px + (1 - level.value) * Layout.gap-s;
-        height: Type.display * 1.2;
+        y: 428px + (1 - level.value) * Layout.gap-s;
+        height: Type.headline * 1.2;
         alignment: center;
         opacity: level.value;
         Text {
             text: Sys.battery + "% Charged";
-            font-size: Type.display;
+            font-size: Type.headline;
             font-weight: Type.label-weight;
             color: Theme.text;
             vertical-alignment: center;
