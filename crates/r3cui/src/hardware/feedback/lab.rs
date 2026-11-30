@@ -1,17 +1,22 @@
 use super::cue::{Cue, Strength};
 use super::worker::{play, play_at, raw, stop};
+use crate::hardware::audio::{self, Sound, Source};
+use std::time::Duration;
 
-/// State behind the Feedback lab: a main screen and two sub-screens.
+/// State behind the Feedback lab: a main screen and three sub-screens.
 pub(crate) struct Lab {
     screen: LabScreen,
     strength: Option<Strength>,
     buzzing: bool,
     raw: u8,
+    /// Places in `VOLUMES` and `LEADS`: how loud the Sounds screen plays, and after how much silence.
+    volume: usize,
+    lead: usize,
 }
 
 impl Default for Lab {
     fn default() -> Self {
-        Self { screen: LabScreen::Main, strength: None, buzzing: false, raw: 1 }
+        Self { screen: LabScreen::Main, strength: None, buzzing: false, raw: 1, volume: VOLUMES.len() - 1, lead: 0 }
     }
 }
 
@@ -21,6 +26,7 @@ enum LabScreen {
     Main,
     Patterns,
     Raw,
+    Sounds,
 }
 
 /// One lab row: label, second line, value on the right, and whether it opens a screen.
@@ -36,6 +42,36 @@ fn row(label: &str, detail: &str, value: &str, opens: bool) -> LabRow {
 }
 
 const ROM_EFFECTS: i32 = 123;
+
+/// The Sounds screen's rows after the sounds themselves.
+const SOUND_VOLUME_ROW: usize = Sound::ALL.len();
+const SOUND_LEAD_ROW: usize = SOUND_VOLUME_ROW + 1;
+const SOUND_SWEEP_ROW: usize = SOUND_LEAD_ROW + 1;
+/// What the volume row steps through, out of 100.
+const VOLUMES: [u8; 4] = [25, 50, 75, 100];
+/// What the silence row steps through, in milliseconds.
+const LEADS: [u64; 6] = [0, 20, 50, 100, 200, 400];
+const SWEEP: Duration = Duration::from_secs(4);
+/// A sweep is long and steady, so it is played no louder than this of the screen's volume.
+const SWEEP_LEVEL: f32 = 0.5;
+/// The main screen's row that opens the Sounds screen.
+const SOUNDS_ROW: usize = 4;
+
+impl Sound {
+    /// Where the remote uses this sound.
+    fn purpose(self) -> &'static str {
+        match self {
+            Self::Confirm => "OK, choosing a row",
+            Self::Success => "A hold completed",
+            Self::Error => "Something failed (not used yet)",
+        }
+    }
+}
+
+fn capitalised(name: &str) -> String {
+    let mut chars = name.chars();
+    chars.next().map_or_else(String::new, |c| c.to_uppercase().chain(chars).collect())
+}
 
 /// The cues the remote itself uses, in the order the Patterns screen lists them.
 const UI_CUES: [Cue; 11] =
@@ -69,6 +105,7 @@ impl Lab {
             LabScreen::Main => "Feedback lab",
             LabScreen::Patterns => "Patterns",
             LabScreen::Raw => "Raw effects",
+            LabScreen::Sounds => "Sounds",
         }
     }
 
@@ -80,6 +117,7 @@ impl Lab {
                 row("Strength", "Only on this page", strength, false),
                 row("Constant buzz", "Select to start or stop", if self.buzzing { "On" } else { "Off" }, false),
                 row("Raw effects", "Every motor effect, by number", "", true),
+                row("Sounds", "Play each sound, and a sweep", "", true),
             ],
             LabScreen::Patterns => UI_CUES
                 .iter()
@@ -98,7 +136,28 @@ impl Lab {
                 rows.extend(EXTRA_CUES.iter().map(|c| row(c.name(), "", "", false)));
                 rows
             }
+            LabScreen::Sounds => self.sound_rows(),
         }
+    }
+
+    fn sound_volume(&self) -> f32 {
+        f32::from(VOLUMES[self.volume]) / 100.0
+    }
+
+    fn sound_lead(&self) -> Duration {
+        Duration::from_millis(LEADS[self.lead])
+    }
+
+    fn sound_rows(&self) -> Vec<LabRow> {
+        let mut rows: Vec<LabRow> = Sound::ALL.iter().map(|s| row(&capitalised(s.name()), s.purpose(), "", false)).collect();
+        let lead = match LEADS[self.lead] {
+            0 => "None".to_string(),
+            ms => format!("{ms} ms"),
+        };
+        rows.push(row("Volume", "Only on this page", &format!("{}%", VOLUMES[self.volume]), false));
+        rows.push(row("Silence first", "Before every sound, until restart", &lead, false));
+        rows.push(row("Sweep", "300 Hz to 7 kHz, at half this volume", "", false));
+        rows
     }
 
     fn step(&self, by: i32) -> u8 {
@@ -112,6 +171,7 @@ impl Lab {
             LabScreen::Main => return None,
             LabScreen::Patterns => 0,
             LabScreen::Raw => 3,
+            LabScreen::Sounds => SOUNDS_ROW,
         };
         self.screen = LabScreen::Main;
         Some(focus)
@@ -148,6 +208,10 @@ impl Lab {
                     self.screen = LabScreen::Raw;
                     return true;
                 }
+                SOUNDS_ROW => {
+                    self.screen = LabScreen::Sounds;
+                    return true;
+                }
                 _ => {}
             },
             LabScreen::Patterns => {
@@ -155,6 +219,23 @@ impl Lab {
                     self.play(*cue);
                 }
             }
+            LabScreen::Sounds => match row {
+                SOUND_VOLUME_ROW => {
+                    self.volume = (self.volume + 1) % VOLUMES.len();
+                    audio::start(Source::Sound(Sound::Confirm), self.sound_volume(), self.sound_lead());
+                }
+                SOUND_LEAD_ROW => {
+                    self.lead = (self.lead + 1) % LEADS.len();
+                    audio::set_cue_lead(self.sound_lead());
+                    audio::start(Source::Sound(Sound::Confirm), self.sound_volume(), self.sound_lead());
+                }
+                SOUND_SWEEP_ROW => audio::start(Source::Sweep(SWEEP), self.sound_volume() * SWEEP_LEVEL, self.sound_lead()),
+                n => {
+                    if let Some(sound) = Sound::ALL.get(n) {
+                        audio::start(Source::Sound(*sound), self.sound_volume(), self.sound_lead());
+                    }
+                }
+            },
             LabScreen::Raw => match row {
                 0 => raw(self.raw),
                 1 => {
@@ -194,7 +275,7 @@ mod tests {
     #[test]
     fn lab_screens_open_and_go_back() {
         let mut lab = Lab::default();
-        assert_eq!(lab.rows().len(), 4);
+        assert_eq!(lab.rows().len(), 5);
         assert!(!lab.pick(1));
         assert_eq!(lab.rows()[1].value, "Soft");
         assert!(lab.pick(0));
@@ -207,6 +288,11 @@ mod tests {
         lab.pick(2);
         assert_eq!(lab.rows()[0].label, "Play effect 123");
         assert_eq!(lab.back(), Some(3));
+        assert!(lab.pick(SOUNDS_ROW));
+        let labels: Vec<String> = lab.rows().into_iter().map(|r| r.label).collect();
+        assert_eq!(labels, ["Confirm", "Success", "Error", "Volume", "Silence first", "Sweep"]);
+        assert_eq!((lab.rows()[SOUND_VOLUME_ROW].value.as_str(), lab.rows()[SOUND_LEAD_ROW].value.as_str()), ("100%", "None"));
+        assert_eq!(lab.back(), Some(SOUNDS_ROW));
         assert_eq!(lab.back(), None);
     }
 }
