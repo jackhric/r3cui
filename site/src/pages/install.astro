@@ -1,0 +1,375 @@
+---
+// The experimental web installer: the calls install.sh makes, from a page. The remote's API lets any site call it with
+// the PIN; a browser may still refuse to let an HTTPS page reach a local address, which is why this is experimental.
+import inter400 from '../../../crates/r3cui/ui/assets/fonts/Inter-400.ttf?url';
+import inter500 from '../../../crates/r3cui/ui/assets/fonts/Inter-500.ttf?url';
+import mono500 from '../../../crates/r3cui/ui/assets/fonts/JetBrainsMono-500.ttf?url';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fonts = `
+  @font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(${inter400}); }
+  @font-face { font-family: Inter; font-weight: 500 600; font-display: swap; src: url(${inter500}); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-display: swap; src: url(${mono500}); }`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>r3cui Web Installer</title>
+<meta name="description" content="Install r3cui on an Unfolded Circle Remote 3 from your browser. Experimental.">
+<meta name="robots" content="noindex">
+<link rel="icon" href={base + 'favicon.svg'}>
+<style set:html={fonts}></style>
+<style is:inline>
+  /* Layout: one narrow column over a full-page dithered field; the four steps sit in a rail above a single card. */
+  :root {
+    color-scheme: dark;
+    --ground: #08080a;
+    --card: #111114;
+    --line: #2a2a30;
+    --text: #f2f2f3;
+    --dim: #9d9da6;
+    --accent: #e8343a;
+    --on-accent: #ffffff;
+    --good: #3ddc84;
+    --field: 0.5;
+    --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { color-scheme: light; --ground: #f5f3f2; --card: #ffffff; --line: #dcd8d6; --text: #17151a; --dim: #66626b; --accent: #d12a30; --good: #16864a; --field: 0.26; }
+  }
+  :root[data-theme="light"] { color-scheme: light; --ground: #f5f3f2; --card: #ffffff; --line: #dcd8d6; --text: #17151a; --dim: #66626b; --accent: #d12a30; --good: #16864a; --field: 0.26; }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 15px/1.5 var(--font); }
+  #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .page { position: relative; z-index: 1; min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 28px;
+    padding-block: 40px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .wordmark { display: inline-block; height: 0.82em; width: auto; vertical-align: -0.04em; fill: currentColor; }
+
+  header { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  header .wordmark { height: 44px; }
+  header p { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; color: var(--dim); font-size: 16px; }
+  .chip { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 5px 9px; }
+
+  .practice { width: min(100%, 520px); margin: 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 12px; background: var(--card); color: var(--dim); font-size: 13px; }
+  .practice b { color: var(--text); font-weight: 600; }
+
+  .rail { list-style: none; margin: 0; padding: 0; width: min(100%, 520px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .rail li { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--dim); }
+  .rail li::before { content: ''; height: 3px; border-radius: 2px; background: var(--line); }
+  .rail li span { font: 500 11px/1 var(--mono); }
+  .rail li.done::before { background: var(--text); }
+  .rail li.done { color: var(--text); }
+  .rail li.now::before { background: var(--accent); }
+  .rail li.now { color: var(--text); font-weight: 500; }
+
+  .card { width: min(100%, 520px); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+  .card h1 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+  .card p { margin: 0; color: var(--dim); max-width: 60ch; }
+  .card p b { color: var(--text); font-weight: 500; }
+  .fields { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); }
+  label b { color: var(--text); font-weight: 600; }
+  input[type="text"], input[type="password"] { width: 100%; min-width: 0; font: 500 16px/1.2 var(--mono); color: var(--text); background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px; }
+  input::placeholder { color: var(--dim); opacity: 0.6; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: 500 15px/1.2 var(--font); border-radius: 10px; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  button.primary .wordmark { height: 0.8em; }
+  button.quiet { border-color: transparent; color: var(--dim); padding-inline: 8px; }
+  button.danger { color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .error { margin: 0; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; color: var(--text); font-size: 14px; }
+  .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+  .facts dt { color: var(--dim); font-size: 13px; padding-top: 2px; }
+  .facts dd { margin: 0; font: 500 14px/1.4 var(--mono); overflow-wrap: anywhere; }
+  .facts dd .wordmark { height: 0.85em; }
+  .warn { border: 1px solid var(--accent); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .warn strong { font-weight: 600; }
+  .warn p { color: var(--text); }
+  .more { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .more > span { font-size: 13px; color: var(--dim); }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s ease; }
+  .stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--dim); }
+  .stages li { display: flex; gap: 10px; align-items: center; }
+  .stages li::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--dim); }
+  .stages li.now { color: var(--text); }
+  .stages li.now::before { border-color: var(--accent); background: var(--accent); }
+  .stages li.done { color: var(--text); }
+  .stages li.done::before { border-color: var(--good); background: var(--good); }
+  .done-mark { font: 500 13px/1 var(--mono); color: var(--good); letter-spacing: 0.06em; text-transform: uppercase; }
+  footer { width: min(100%, 520px); text-align: center; color: var(--dim); font-size: 13px; }
+  footer a, .card a { color: var(--text); }
+  @media (max-width: 440px) { .fields { grid-template-columns: 1fr; } .card { padding: 22px; } .rail li { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="page">
+  <header>
+    <svg class="wordmark" viewBox="0 0 32.495018 11.46385" role="img" aria-label="r3cui"><g transform="translate(-72.428951,-124.36614)"> <path d="m 78.728138,127.41414 -0.287866,2.30293 h -2.201329 q -0.778931,0 -0.880531,0.76199 l -0.372533,3.06493 -0.270933,2.286 h -2.285995 l 0.270933,-2.286 q 0.101599,-0.77893 0.186266,-1.54093 0.1016,-0.762 0.186266,-1.524 0.08467,-0.62653 0.389466,-1.18533 0.321733,-0.5588 0.778932,-0.98213 0.474132,-0.42333 1.049865,-0.6604 0.592665,-0.23706 1.23613,-0.23706 z m 7.145854,0.38946 q -0.08467,0.64347 -0.389466,1.23613 -0.287866,0.57574 -0.778931,1.04987 0.372532,0.49106 0.524932,1.08373 0.1524,0.57573 0.06773,1.2192 -0.08467,0.7112 -0.440266,1.33773 -0.338666,0.62653 -0.863598,1.10066 -0.507999,0.4572 -1.168398,0.72813 -0.660398,0.27094 -1.371597,0.27094 h -3.047994 l 0.270933,-2.286 h 3.047994 q 0.474132,0 0.846665,-0.33866 0.372532,-0.33867 0.423332,-0.8128 0.06773,-0.49107 -0.220133,-0.8128 -0.287866,-0.33867 -0.761998,-0.33867 h -0.118533 -1.236131 l 0.270933,-2.28599 h 1.236131 0.118533 q 0.474132,0 0.846665,-0.33867 0.372532,-0.33867 0.440266,-0.8128 0.0508,-0.47413 -0.237067,-0.8128 -0.287866,-0.33866 -0.761998,-0.33866 h -3.047994 l 0.287866,-2.286 h 3.047994 q 0.711199,0 1.303864,0.27094 0.592666,0.27093 0.999065,0.74506 0.406399,0.4572 0.592665,1.08373 0.2032,0.62653 0.118533,1.33773 z m 6.163735,5.74039 -0.270932,2.286 h -2.150529 -0.372533 -0.389466 q -0.643465,0 -1.168398,-0.23707 -0.524932,-0.23707 -0.897465,-0.6604 -0.372532,-0.42333 -0.541865,-0.9652 -0.169333,-0.5588 -0.08467,-1.20226 l 0.270933,-2.286 q 0.08467,-0.62653 0.389466,-1.18533 0.321733,-0.5588 0.778932,-0.98213 0.474132,-0.42333 1.049864,-0.6604 0.592666,-0.23706 1.236131,-0.23706 h 0.761999 2.150529 l -0.287866,2.30293 h -2.150529 -0.761999 q -0.321732,0 -0.575732,0.22013 -0.253999,0.22013 -0.287866,0.54186 l -0.270933,2.286 q -0.03387,0.32173 0.1524,0.5588 0.186266,0.22013 0.507999,0.22013 h 0.761998 z m 8.652923,-3.06493 -0.27094,2.30293 q -0.0847,0.64347 -0.38946,1.20227 -0.304801,0.54186 -0.778934,0.96519 -0.457199,0.4064 -1.049864,0.64347 -0.575733,0.23707 -1.202265,0.23707 H 95.72919 q -0.626532,0 -1.151465,-0.23707 -0.524932,-0.23707 -0.897465,-0.64347 -0.372532,-0.42333 -0.541865,-0.96519 -0.169333,-0.5588 -0.08467,-1.20227 l 0.270933,-2.30293 0.372533,-3.04799 h 2.285995 l -0.372532,3.04799 -0.270933,2.30293 q -0.03387,0.32174 0.1524,0.54187 0.186266,0.22013 0.507999,0.22013 h 1.269997 q 0.321733,0 0.575732,-0.22013 0.254,-0.22013 0.287866,-0.54187 l 0.270933,-2.30293 0.1016,-0.76199 0.270933,-2.286 h 2.285999 z m 3.86078,-3.06492 -1.03293,8.41585 h -2.28599 l 1.03293,-8.41585 z m 0.37254,-3.048 -0.28787,2.286 h -2.28599 l 0.28786,-2.286 z" aria-label="r3cui" /> </g></svg>
+    <p>Web installer <span class="chip">Experimental</span></p>
+  </header>
+  <p class="practice" id="practice" hidden><b>Practice run.</b> No remote is contacted, so every step is simulated. Nothing is installed and nothing is sent.</p>
+  <ol class="rail" id="rail" aria-label="Steps">
+    <li><span>1</span>Connect</li><li><span>2</span>Check</li><li><span>3</span>Confirm</li><li><span>4</span>Install</li>
+  </ol>
+  <main class="card" id="card" aria-live="polite"></main>
+  <footer>Prefer a terminal? The <a href="https://github.com/jackhric/r3cui#getting-started">install script</a> does the same thing. r3cui isn’t made or supported by Unfolded Circle.</footer>
+</div>
+<script is:inline>
+(() => {
+  // The deploy puts the latest release beside this page: r3cui.tar.gz and release.json (its version). Without them
+  // (a local build), the page asks for the file. ?practice walks through the steps without a remote.
+  const CONFIG = { archive: null, version: '' };
+  const practice = location.search.includes('practice');
+  if (practice) CONFIG.version = '0.0.0';
+  const LOGO = '<svg class="wordmark" viewBox="0 0 32.495018 11.46385" role="img" aria-label="r3cui">' + document.querySelector('header .wordmark').innerHTML + '</svg>';
+  const USER = 'web-configurator';
+  const TIMEOUT = 8000;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const state = { step: 1, host: '', pin: '', status: null, file: null, error: '', busy: false, ask: '', progress: 0, stage: 0, finished: false };
+  $('practice').hidden = !practice;
+
+  // The remote: the same three calls the install and uninstall scripts make.
+  const fake = { installed: false, active: false, version: '' };
+  const base = () => 'http://' + state.host + '/api/system/install/ui';
+  const auth = () => ({ Authorization: 'Basic ' + btoa(USER + ':' + state.pin) });
+  class Refused extends Error {}
+  async function call(method, query = '', body) {
+    let res;
+    try { res = await fetch(base() + query, { method, headers: auth(), body, targetAddressSpace: 'local', signal: AbortSignal.timeout(TIMEOUT) }); }
+    catch {
+      // A refused PIN comes back without the headers a page needs to read it, so it looks like no answer at all.
+      // A request that asks to read nothing tells the two apart.
+      const there = await fetch('http://' + state.host + '/api/pub/version', { mode: 'no-cors', targetAddressSpace: 'local', signal: AbortSignal.timeout(TIMEOUT) }).then(() => true, () => false);
+      throw there ? new Refused() : new Error('unreachable');
+    }
+    if (res.status === 401) throw new Refused();
+    return res;
+  }
+  async function readStatus() {
+    if (practice) { await wait(700); return { ...fake }; }
+    const res = await call('GET');
+    if (res.status === 404) return { installed: false, active: false, version: '' };
+    if (!res.ok) throw new Error('The remote answered ' + res.status + '.');
+    const j = await res.json();
+    return { installed: !!j.installed, active: !!j.active, version: j.release?.version ?? '' };
+  }
+  function upload(blob, name, onProgress) {
+    if (practice) return (async () => { for (let p = 0; p <= 100; p += 4) { onProgress(p / 100); await wait(60); } })();
+    return new Promise((ok, fail) => {
+      const form = new FormData(); form.append('file', blob, name);
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', base() + '?void_warranty=yes');
+      xhr.setRequestHeader('Authorization', auth().Authorization);
+      xhr.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? ok() : fail(new Error(xhr.status === 401 ? 'The remote refused the PIN.' : 'The remote refused the install (' + xhr.status + ').')));
+      xhr.onerror = () => fail(new Error('The connection to the remote dropped during the upload.'));
+      xhr.send(form);
+    });
+  }
+  async function archive() {
+    if (practice) return { blob: new Blob(), name: 'r3cui-' + CONFIG.version + '.tar.gz' };
+    if (state.file) return { blob: state.file, name: state.file.name };
+    const res = await fetch(CONFIG.archive);
+    if (!res.ok) throw new Error('Could not download r3cui ' + CONFIG.version + ' from this site.');
+    return { blob: await res.blob(), name: 'r3cui-' + CONFIG.version + '.tar.gz' };
+  }
+  const target = () => (state.file ? (state.file.name.match(/r3cui-(.+)\.tar\.gz$/)?.[1] ?? 'from your file') : CONFIG.version);
+
+  const why = e => e instanceof Refused ? 'The remote refused that PIN. Check the web configurator PIN in Unfolded Circle’s UI settings and try again.'
+    : e.message === 'unreachable' ? 'No answer from ' + esc(state.host) + '. Check the address, and that this device is on the same Wi-Fi as the remote. If your browser asks to let this page reach devices on your local network, allow it. Chrome and Edge work best; Firefox and Safari may block the connection.'
+    : esc(e.message);
+
+  function installedLine(s) {
+    if (!s.installed) return 'The original UI. ' + 'No custom UI is installed.';
+    return LOGO + ' ' + esc(s.version) + (s.active ? ', active' : ', installed but switched off');
+  }
+
+  const views = {
+    1: () => `
+      <h1>Find your remote</h1>
+      <p>Your remote and this device must be on the same Wi-Fi. The address and the PIN are both in Unfolded Circle’s UI settings.</p>
+      <form id="connect" class="fields" novalidate>
+        <label>Remote's IP address<input id="host" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.50" value="${esc(state.host)}"></label>
+        <label>Web configurator PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="0000" value="${esc(state.pin)}"></label>
+      </form>
+      ${state.error ? `<p class="error" role="alert">${state.error}</p>` : ''}
+      <div class="actions"><button class="primary" form="connect" ${state.busy ? 'disabled' : ''}>${state.busy ? 'Connecting…' : 'Connect'}</button></div>
+      <p>The PIN goes from this page straight to your remote. It isn’t sent anywhere else and it isn’t saved.</p>`,
+    2: () => {
+      const s = state.status, same = s.installed && s.version === target();
+      const verb = !s.installed ? 'Install' : same ? 'Reinstall' : 'Update to';
+      const needFile = !practice && !CONFIG.archive;
+      return `
+      <h1>Here’s what’s on your remote</h1>
+      <dl class="facts">
+        <dt>Remote</dt><dd>${esc(state.host)}</dd>
+        <dt>Running now</dt><dd>${installedLine(s)}</dd>
+        <dt>This will install</dt><dd>${LOGO} ${esc(target())}</dd>
+      </dl>
+      ${needFile ? `<label>The r3cui archive you downloaded (r3cui-&lt;version&gt;.tar.gz)<input id="file" type="file" accept=".gz,.tgz,application/gzip"></label>` : ''}
+      ${state.error ? `<p class="error" role="alert">${state.error}</p>` : ''}
+      <div class="actions">
+        <button class="primary" id="next" ${needFile && !state.file ? 'disabled' : ''}>${verb} ${LOGO}${same || !s.installed ? '' : ' ' + esc(target())}</button>
+        <button class="quiet" id="back">Back</button>
+      </div>
+      ${s.installed ? `<div class="more"><span>Or take r3cui off this remote</span>
+        ${state.ask ? `<p><b>${state.ask === 'remove' ? 'Remove r3cui from this remote? Its settings are erased.' : 'Switch back to the original UI? r3cui stays installed.'}</b></p>
+          <div class="actions"><button class="danger" id="sure" ${state.busy ? 'disabled' : ''}>${state.busy ? 'Working…' : state.ask === 'remove' ? 'Remove' : 'Switch back'}</button><button class="quiet" id="cancel">Cancel</button></div>`
+        : `<div class="actions">${s.active ? '<button id="disable">Switch back to the original UI</button>' : ''}<button class="danger" id="remove">Remove ${LOGO}</button></div>`}
+      </div>` : ''}`;
+    },
+    3: () => `
+      <h1>This voids your warranty</h1>
+      <div class="warn">
+        <strong>Installing a custom UI voids your Remote 3 warranty.</strong>
+        <p>The remote keeps a permanent record that a custom UI was installed. That record stays even if you go back to the original UI later.</p>
+      </div>
+      <label><span>Type <b>yes</b> to go on</span><input id="yes" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yes"></label>
+      <div class="actions"><button class="primary" id="install" disabled>Install ${LOGO}</button><button class="quiet" id="back">Back</button></div>`,
+    4: () => state.finished ? `
+      <span class="done-mark">Installed</span>
+      <h1>${LOGO} ${esc(target())} is on your remote</h1>
+      <p>Look at the remote. It shows a short tour of the keys, then sends you to set up your integrations. If the screen hasn’t changed after a minute, restart the remote.</p>
+      <div class="actions"><a href="https://jackhric.github.io/r3cui/docs/guide/how-it-works/">How ${'r3cui'} works</a><a href="https://jackhric.github.io/r3cui/docs/guide/integrations/">Add your integrations</a></div>
+      <div class="actions"><button id="again">Start over</button></div>` : `
+      <h1>Installing ${LOGO} ${esc(target())}</h1>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(state.progress * 100)}"><i style="width:${Math.round(state.progress * 100)}%"></i></div>
+      <ol class="stages">${['Sending r3cui to the remote', 'The remote installs it', 'r3cui starts'].map((t, i) => `<li class="${i < state.stage ? 'done' : i === state.stage ? 'now' : ''}">${t}</li>`).join('')}</ol>
+      ${state.error ? `<p class="error" role="alert">${state.error}</p><div class="actions"><button id="retry" class="primary">Try again</button><button class="quiet" id="again">Start over</button></div>` : '<p>Keep this page open and the remote awake.</p>'}`,
+  };
+
+  function render() {
+    [...$('rail').children].forEach((li, i) => { li.className = i + 1 < state.step || state.finished ? 'done' : i + 1 === state.step ? 'now' : ''; li.toggleAttribute('aria-current', i + 1 === state.step); });
+    $('card').innerHTML = views[state.step]();
+    wire();
+  }
+  const go = (step, more = {}) => { Object.assign(state, { step, error: '', busy: false, ask: '' }, more); render(); };
+  const on = (id, event, fn) => $(id)?.addEventListener(event, fn);
+
+  async function connect(e) {
+    e.preventDefault();
+    state.host = $('host').value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    state.pin = $('pin').value.trim();
+    if (!state.host || !state.pin) { state.error = 'Enter the remote’s IP address and its web configurator PIN.'; return render(); }
+    state.error = ''; state.busy = true; render();
+    try { go(2, { status: await readStatus() }); } catch (err) { state.busy = false; state.error = why(err); render(); }
+  }
+  async function takeOff() {
+    state.busy = true; render();
+    try {
+      if (practice) { await wait(900); if (state.ask === 'remove') Object.assign(fake, { installed: false, active: false, version: '' }); else fake.active = false; }
+      else { const res = await (state.ask === 'remove' ? call('DELETE') : call('PUT', '?enable=false')); if (!res.ok) throw new Error('The remote answered ' + res.status + '.'); await wait(1500); }
+      go(2, { status: await readStatus() });
+    } catch (err) { state.busy = false; state.ask = ''; state.error = why(err); render(); }
+  }
+  async function install() {
+    go(4, { progress: 0, stage: 0, finished: false });
+    try {
+      const { blob, name } = await archive();
+      await upload(blob, name, p => { state.progress = p * 0.7; if (p >= 1) state.stage = 1; render(); });
+      state.stage = 1; state.progress = 0.75; render();
+      if (practice) { await wait(1400); Object.assign(fake, { installed: true, active: true, version: CONFIG.version }); }
+      state.stage = 2; state.progress = 0.9; render();
+      for (let i = 0; i < 30; i++) {
+        const s = await readStatus().catch(() => null);
+        if (s?.installed && s.active) { state.status = s; break; }
+        await wait(2000);
+      }
+      state.progress = 1; state.finished = true; render();
+    } catch (err) { state.error = why(err); render(); }
+  }
+  function wire() {
+    on('connect', 'submit', connect);
+    on('back', 'click', () => go(state.step - 1));
+    on('next', 'click', () => go(3));
+    on('file', 'change', e => { state.file = e.target.files[0] ?? null; render(); });
+    on('disable', 'click', () => { state.ask = 'disable'; render(); });
+    on('remove', 'click', () => { state.ask = 'remove'; render(); });
+    on('cancel', 'click', () => { state.ask = ''; render(); });
+    on('sure', 'click', takeOff);
+    on('yes', 'input', e => { $('install').disabled = e.target.value.trim().toLowerCase() !== 'yes'; });
+    on('yes', 'keydown', e => { if (e.key === 'Enter' && !$('install').disabled) install(); });
+    on('install', 'click', install);
+    on('retry', 'click', install);
+    on('again', 'click', () => go(1, { finished: false, pin: '' }));
+    if (state.step === 3) $('yes').focus();
+  }
+  fetch('release.json').then(r => (r.ok ? r.json() : null)).catch(() => null).then(release => {
+    if (release?.version) Object.assign(CONFIG, { archive: 'r3cui.tar.gz', version: release.version });
+    render();
+  });
+
+  // The field behind the page: drifting noise cut into dots by an ordered dither, like the lava on r3cui's home screen.
+  const canvas = $('field'), gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+  if (!gl) return;
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform vec2 res; uniform float time; uniform float cell; uniform vec3 ink; uniform float gain;
+    float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+    float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= .5; } return v; }
+    float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+    float b4(vec2 a){ return b2(.5 * a) * .25 + b2(a); }
+    void main(){
+      vec2 c = floor(gl_FragCoord.xy / cell), uv = c * cell / res.y, mid = vec2(res.x / res.y * .5, .5);
+      float n = fbm(uv * 2.1 + vec2(0., -time * .045) + fbm(uv * 1.2 + time * .025));
+      float edge = smoothstep(.3, 1., abs(uv.x - mid.x) / mid.x);
+      float lit = step(b4(c) + .02, (n * (.25 + edge) - .36) * 1.7);
+      vec2 in_cell = fract(gl_FragCoord.xy / cell);
+      float dot_ = step(.22, in_cell.x) * step(.22, in_cell.y);
+      float a = lit * dot_ * gain;
+      gl_FragColor = vec4(ink * a, a);
+    }`));
+  gl.linkProgram(program); gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(program, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  const u = name => gl.getUniformLocation(program, name);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ink() {
+    const css = getComputedStyle(document.documentElement);
+    const probe = document.createElement('span'); probe.style.color = css.getPropertyValue('--accent'); document.body.append(probe);
+    const [r, g, b] = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); probe.remove();
+    gl.uniform3f(u('ink'), r / 255, g / 255, b / 255);
+    gl.uniform1f(u('gain'), parseFloat(css.getPropertyValue('--field')) || 0.5);
+  }
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u('res'), canvas.width, canvas.height); gl.uniform1f(u('cell'), 6 * dpr);
+  }
+  let last = 0;
+  function frame(now) {
+    if (now - last > 33) { last = now; gl.uniform1f(u('time'), now / 1000); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    if (!still && !document.hidden) requestAnimationFrame(frame);
+  }
+  const redraw = () => { size(); ink(); last = 0; requestAnimationFrame(frame); };
+  addEventListener('resize', redraw);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(frame); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  redraw();
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,9 @@
 ---
-// Starlight's content wrapper, with "r3cui" in a heading wrapped so the wordmark is drawn over it
-// (`.r3cui-word` in styles/docs.css). Only text between tags is touched, never an id or a link.
+// Starlight's content wrapper, with every heading dressed (see titles.ts). Only text between tags is touched,
+// never an id or a link.
 import '@astrojs/starlight/style/markdown.css';
-const NAME = 'r3cui';
-const word = `<span class="r3cui-word">${NAME}</span>`;
+import { dress } from './titles';
 const html = (await Astro.slots.render('default')).replace(/<h([2-6])\b[^>]*>[\s\S]*?<\/h\1>/g, heading =>
-  heading.replace(/>[^<]+</g, text => text.replaceAll(NAME, word)));
+  heading.replace(/>[^<]+</g, text => dress(text)));
 ---
 <div class="sl-markdown-content"><Fragment set:html={html} /></div>

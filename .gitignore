@@ -23,3 +23,6 @@ config/modules.json
 config/prefs.json
 config/web-pin
 .playwright-mcp/
+
+# The web installer's copy of the latest release, fetched when the site deploys.
+site/public/install/release.json

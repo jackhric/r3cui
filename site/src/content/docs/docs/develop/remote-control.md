@@ -44,4 +44,4 @@ cargo run -p r3cui -- --demo --steps scripts/tour.steps --out shots/
 `scripts/tour.steps` visits every page. Run it before and after a change to the screens and compare the
 pictures.
 
-The full list of commands and the protocol are in [docs/configurator.md](https://github.com/jackhric/r3cui/blob/main/docs/configurator.md).
+`r3ctl help` lists every command.
