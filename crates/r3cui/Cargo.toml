@@ -12,6 +12,7 @@ path = "src/main.rs"
 tokio.workspace = true
 # The boot clock, for telling the remote turning on from the UI restarting.
 rustix = { version = "1", features = ["time"] }
+libc = "0.2"
 r3cui-sdk = { path = "../sdk" }
 # The integrations this build carries: each is listed once, in src/app/registry.rs.
 homeassistant = { path = "../homeassistant" }

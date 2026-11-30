@@ -3,6 +3,7 @@
 
 use super::{Command, Do};
 use crate::app::flags::Flag;
+use crate::hardware::audio;
 use crate::app::session::data_dir;
 use crate::app::UiAction;
 use crate::input::inject::dispatch;
@@ -218,6 +219,11 @@ pub(crate) async fn execute(command: Command, weak: &slint::Weak<AppWindow>, act
         Command::State => return Ok(Outcome::Data(serde_json::to_value(on_ui(weak, |app| state(&app)).await?)?)),
         Command::Screenshot => return Ok(Outcome::Screenshot(screenshot(weak).await?)),
         Command::Flag(change) => return Ok(Outcome::Data(flags(change)?)),
+        Command::Audio => return Ok(Outcome::Data(tokio::task::spawn_blocking(audio::report).await?)),
+        Command::Sound(sound, volume) => {
+            let played = tokio::task::spawn_blocking(move || audio::try_play(sound, volume)).await?;
+            return Ok(Outcome::Data(played.map_err(anyhow::Error::msg)?));
+        }
         _ => {}
     }
     let steps = command.timeline();

@@ -3721,6 +3721,7 @@ dependencies = [
  "homeassistant",
  "image",
  "kodi",
+ "libc",
  "qrcode",
  "r3ctl",
  "r3cui-bridge",

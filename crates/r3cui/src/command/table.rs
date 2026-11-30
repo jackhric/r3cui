@@ -3,6 +3,7 @@
 
 use super::{Command, Key, Kind, Point, DEFAULT_SWIPE};
 use crate::app::flags::Flag;
+use crate::hardware::audio::Sound;
 use crate::view::screen::{page_by_name, page_names};
 use crate::InputKind;
 use r3ctl::{HardKey, HelpEntry};
@@ -67,6 +68,18 @@ fn keyboards() -> Vec<String> {
 
 fn flags() -> Vec<String> {
     Flag::ALL.map(|f| f.name().to_owned()).into()
+}
+
+fn sounds() -> Vec<String> {
+    Sound::ALL.map(|s| s.name().to_owned()).into()
+}
+
+/// A sound, and how loud out of 100: full unless told.
+fn sound(rest: &str) -> Result<Command, String> {
+    let words = words(rest, 1..=2)?;
+    let sound = Sound::from_name(words[0]).ok_or_else(|| format!("no sound {:?}; sounds: {}", words[0], sounds().join(" ")))?;
+    let percent: u8 = words.get(1).map_or(Ok(100), |w| number(w, "volume"))?;
+    Ok(Command::Sound(sound, f32::from(percent.min(100)) / 100.0))
 }
 
 /// Nothing, or a flag and what to set it to.
@@ -344,6 +357,26 @@ const TABLE: &[Entry] = &[
         example: "flag onboarding-seen off",
         choices: flags,
         parse: flag,
+    },
+    Entry {
+        kind: Kind::Audio,
+        name: "audio",
+        args: "",
+        summary: "What the sound card is: its playback nodes, what each takes, and the setup r3cui plays in.",
+        scope: Scope::Network,
+        example: "audio",
+        choices: no_choices,
+        parse: |rest| none(rest, Command::Audio),
+    },
+    Entry {
+        kind: Kind::Sound,
+        name: "sound",
+        args: "<name> [volume]",
+        summary: "Play one of r3cui's sounds now, at a volume out of 100 (full unless told), whatever the sound setting says.",
+        scope: Scope::Network,
+        example: "sound confirm 50",
+        choices: sounds,
+        parse: sound,
     },
     Entry {
         kind: Kind::Snap,
