@@ -49,8 +49,6 @@
 This is beta software. Things may break, and things are 100% bound to change.
 
 r3cui works closely with [Kodi](https://kodi.tv) and [Home Assistant](https://www.home-assistant.io).
-It's not plug and play yet. You'll need to clone the project and modify it to suit your home
-theater configuration and setup.
 
 ## Warranty
 
@@ -60,16 +58,6 @@ These be treacherous waters. Ye be warned!
 screen was installed. That record stays even if you go back to the original UI.
 
 ## Getting started
-
-### Requirements
-
-- An [Unfolded Circle Remote 3](https://www.unfoldedcircle.com/) with firmware 2.8.4 or
-  newer
-- [Kodi](https://kodi.tv) and [Home Assistant](https://www.home-assistant.io), both already set up
-  on your remote
-- A receiver (amplifier) that Home Assistant can control
-- A computer on the same network as the remote
-- Your remote's IP address and web configurator PIN. You can find both in the remote's settings
 
 ### Install
 
