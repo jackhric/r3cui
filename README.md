@@ -22,7 +22,7 @@
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#getting-started">Getting started</a> ·
-  <a href="#go-back-to-the-normal-ui">Uninstall</a>
+  <a href="#go-back-to-the-original-ui">Uninstall</a>
 </p>
 
 <p align="center">
@@ -38,8 +38,6 @@
 - Deep [Kodi](https://kodi.tv) integration: now playing, your library as a wall of posters, audio tracks and subtitles
 - Easy input switching for receivers and TVs: hold Home and pick one
 - Global volume, power and voice controls from any screen
-- Its own integrations for Home Assistant, Kodi and Android TV, set up on the remote or from a browser
-- A name, icon and colour for every input
 - Reactive and dynamic button backlighting depending on input, currently playing media, etc.
 - Updates itself from the System menu
 - Focuses on simplicity and single purpose
@@ -59,6 +57,13 @@ screen was installed. That record stays even if you go back to the original UI.
 
 ## Getting started
 
+### Requirements
+
+- An [Unfolded Circle Remote 3](https://www.unfoldedcircle.com/) with firmware 2.8.4 or
+  newer
+- A computer on the same network as the remote
+- Your remote's IP address and web configurator PIN. You can find both in Unfolded Circle's UI settings
+
 ### Install
 
 On macOS or Linux, run this in a terminal and answer its questions:
@@ -70,8 +75,7 @@ curl -fsSLO https://github.com/jackhric/r3cui/releases/latest/download/install.s
 On Windows, download [`install.bat`](https://github.com/jackhric/r3cui/releases/latest/download/install.bat) and
 double-click it.
 
-The script asks for your remote's IP address and PIN, shows the warranty warning, then downloads the latest
-release and installs it. Wait for the remote to show the new screen. If it does not, restart the remote
+The script asks for your remote's IP address and PIN, then downloads the latest release and installs it. Wait for the remote to show the new screen. If it does not, restart the remote
 
 <details>
 <summary>Install by hand instead</summary>
@@ -89,7 +93,20 @@ curl -u 'web-configurator:<PIN>' \
 
 ## Go back to the original UI
 
-Run `uninstall.sh` (macOS or Linux) or `uninstall.bat` (Windows), from the same
+On the remote, hold Menu, open System, tap Uninstall, then hold OK. This removes r3cui and its settings, and the remote
+restarts into the original UI
+
+<p align="center">
+  <img alt="The menu, with System selected" src="docs/images/guide/s-menu-system.webp" width="24%">
+  <img alt="System, with Uninstall at the bottom" src="docs/images/guide/s-system.webp" width="24%">
+  <img alt="Uninstall r3cui: hold OK to uninstall" src="docs/images/guide/s-uninstall.webp" width="24%">
+</p>
+
+If r3cui fails to start many times in a row, the remote goes back to the original UI by itself
+
+### If you can't use the remote's screen
+
+As a last resort, run `uninstall.sh` (macOS or Linux) or `uninstall.bat` (Windows), from the same
 [release](https://github.com/jackhric/r3cui/releases/latest). It asks whether to switch back to the original UI, which
 keeps r3cui installed, or to remove r3cui completely:
 
@@ -106,13 +123,6 @@ curl -u 'web-configurator:<PIN>' -X DELETE 'http://<IP>/api/system/install/ui'  
 ```
 
 </details>
-
-### Uninstall from the remote
-
-Hold Menu, open System, tap Uninstall, then hold OK. This removes r3cui and its settings, and the remote restarts into
-the original UI
-
-If r3cui fails to start many times in a row, the remote goes back to the original UI by itself
 
 ## Credits
 
