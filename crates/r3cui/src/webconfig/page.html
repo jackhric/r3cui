@@ -524,8 +524,11 @@ function newInputCard() {
   const pick = (row) => { const v = row.querySelector("select").value; return v === NONE ? null : v; };
   const add = h("button", { class: "btn primary", type: "button", onclick: async () => {
     if (!name.value.trim()) { setErr("n:new", "Give the input a name."); name.focus(); return; }
-    const ok = await mutate("n:new", () => api("POST", "/api/inputs", { name: name.value, remote: pick(remote), ui: pick(ui) }), "Input added");
-    if (ok) clearDrafts(nameDk);
+    // Dropped first: the page is drawn again from the answer, and would put the name back in the empty form.
+    const made = { name: name.value, remote: pick(remote), ui: pick(ui) };
+    clearDrafts(nameDk);
+    const ok = await mutate("n:new", () => api("POST", "/api/inputs", made), "Input added");
+    if (!ok) drafts.set(nameDk, made.name);
   } }, "Add input");
   return h("section", { class: "card bind", "aria-labelledby": "h-in-new" },
     h("div", { class: "card-head" }, h("h2", { id: "h-in-new" }, "Add input")),
