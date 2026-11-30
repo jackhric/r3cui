@@ -1,6 +1,7 @@
 ---
 // The experimental web installer: the calls install.sh makes, from a page. The remote's API lets any site call it with
 // the PIN; a browser may still refuse to let an HTTPS page reach a local address, which is why this is experimental.
+// It is always dark, and it loads no statistics or session recording: this page is where a PIN is typed.
 import inter400 from '../../../crates/r3cui/ui/assets/fonts/Inter-400.ttf?url';
 import inter500 from '../../../crates/r3cui/ui/assets/fonts/Inter-500.ttf?url';
 import mono500 from '../../../crates/r3cui/ui/assets/fonts/JetBrainsMono-500.ttf?url';
@@ -15,40 +16,44 @@ const fonts = `
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>r3cui Web Installer</title>
 <meta name="description" content="Install r3cui on an Unfolded Circle Remote 3 from your browser. Experimental.">
 <meta name="robots" content="noindex">
 <link rel="icon" href={base + 'favicon.svg'}>
 <style set:html={fonts}></style>
 <style is:inline>
-  /* Layout: one narrow column over a full-page dithered field; the four steps sit in a rail above a single card. */
+  /* Always dark, whatever the viewer's theme: the installer wears the remote's own look.
+     Layout: one narrow column over a full-page dithered field; the four steps sit in a rail above a single card. */
   :root {
     color-scheme: dark;
     --ground: #08080a;
-    --card: #111114;
+    --column: #101014;
+    --card: #18181d;
     --line: #2a2a30;
     --text: #f2f2f3;
     --dim: #9d9da6;
     --accent: #e8343a;
     --on-accent: #ffffff;
     --good: #3ddc84;
-    --field: 0.5;
+    --field: 0.6;
     --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { color-scheme: light; --ground: #f5f3f2; --card: #ffffff; --line: #dcd8d6; --text: #17151a; --dim: #66626b; --accent: #d12a30; --good: #16864a; --field: 0.26; }
-  }
-  :root[data-theme="light"] { color-scheme: light; --ground: #f5f3f2; --card: #ffffff; --line: #dcd8d6; --text: #17151a; --dim: #66626b; --accent: #d12a30; --good: #16864a; --field: 0.26; }
 
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; background: var(--ground); color: var(--text); font: 400 15px/1.5 var(--font); }
-  #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; image-rendering: pixelated; }
   .page { position: relative; z-index: 1; min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 28px;
-    padding-block: 40px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    /* The stack starts at a set height, about where a middling card would sit centred, so the logo and the steps never
+       move when the card under them changes size. */
+    padding-block: max(40px, calc(50vh - 340px)) 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .wordmark { display: inline-block; height: 0.82em; width: auto; vertical-align: -0.04em; fill: currentColor; }
 
+  .home { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--column); color: var(--dim); font-size: 13px; text-decoration: none; }
+  .home:hover { color: var(--text); border-color: var(--dim); }
   header { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
   header .wordmark { height: 44px; }
   header p { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; color: var(--dim); font-size: 16px; }
@@ -66,7 +71,7 @@ const fonts = `
   .rail li.now::before { background: var(--accent); }
   .rail li.now { color: var(--text); font-weight: 500; }
 
-  .card { width: min(100%, 520px); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+  .card { width: min(100%, 520px); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 18px; overflow: clip; }
   .card h1 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
   .card p { margin: 0; color: var(--dim); max-width: 60ch; }
   .card p b { color: var(--text); font-weight: 500; }
@@ -76,11 +81,15 @@ const fonts = `
   input[type="text"], input[type="password"] { width: 100%; min-width: 0; font: 500 16px/1.2 var(--mono); color: var(--text); background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px; }
   input::placeholder { color: var(--dim); opacity: 0.6; }
   input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  /* A row of buttons fills its row. The main one takes four parts to the quiet one's one, and the quiet one sits first. */
+  .actions { display: flex; gap: 10px; align-items: stretch; }
+  .actions > button { flex: 4 1 0; min-width: 0; }
+  .actions > button.quiet { flex: 1 1 0; order: -1; }
+  .actions > a { flex: 1 1 0; text-align: center; padding: 12px 10px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }
   button { font: 500 15px/1.2 var(--font); border-radius: 10px; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   button.primary .wordmark { height: 0.8em; }
-  button.quiet { border-color: transparent; color: var(--dim); padding-inline: 8px; }
+  button.quiet { color: var(--dim); padding-inline: 8px; }
   button.danger { color: var(--accent); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
   .error { margin: 0; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; color: var(--text); font-size: 14px; }
@@ -105,13 +114,46 @@ const fonts = `
   .done-mark { font: 500 13px/1 var(--mono); color: var(--good); letter-spacing: 0.06em; text-transform: uppercase; }
   footer { width: min(100%, 520px); text-align: center; color: var(--dim); font-size: 13px; }
   footer a, .card a { color: var(--text); }
+  /* Motion. The page arrives in order from the top; each step's parts rise in turn; controls answer the hand. */
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes sheen { to { background-position: -200% 0; } }
+  @keyframes sweep { from { transform: scaleX(0); } }
+  .home, header .wordmark, header p, .practice, .rail, footer { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  header p { animation-delay: 0.08s; } .practice { animation-delay: 0.14s; } .rail { animation-delay: 0.2s; } footer { animation-delay: 0.36s; }
+  .card.enter > * { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .card.enter > :nth-child(2) { animation-delay: 0.05s; } .card.enter > :nth-child(3) { animation-delay: 0.1s; } .card.enter > :nth-child(4) { animation-delay: 0.15s; }
+  .card.enter > :nth-child(5) { animation-delay: 0.2s; } .card.enter > :nth-child(n + 6) { animation-delay: 0.25s; }
+  .card.enter > .done-mark { animation: pop 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both; transform-origin: left center; }
+  .rail li { transition: color 0.3s ease; }
+  .rail li::before { transition: background-color 0.4s ease; transform-origin: left; }
+  .rail li.now::before { animation: sweep 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  button, .actions > a, .home { transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease; }
+  button:hover:not(:disabled), .actions > a:hover { transform: translateY(-1px); border-color: var(--dim); }
+  button.primary:hover:not(:disabled) { filter: brightness(1.1); border-color: var(--accent); }
+  button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+  .home span { display: inline-block; transition: transform 0.2s ease; }
+  .home:hover span { transform: translateX(-3px); }
+  input[type="text"], input[type="password"] { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
+  .error { animation: shake 0.4s ease; }
+  .spin { display: inline-block; width: 0.9em; height: 0.9em; margin-inline-end: 0.55em; vertical-align: -0.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  .bar i { background-image: linear-gradient(90deg, transparent 0 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60% 100%); background-size: 200% 100%; animation: sheen 1.4s linear infinite; }
+  .stages li.now::before { box-shadow: 0 0 0 0 var(--accent); animation: pulse 1.3s ease-out infinite; }
+  .stages li { transition: color 0.3s ease; }
+  .stages li::before { transition: background-color 0.3s ease, border-color 0.3s ease; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 700px) { .home { position: static; align-self: flex-start; } }
   @media (max-width: 440px) { .fields { grid-template-columns: 1fr; } .card { padding: 22px; } .rail li { font-size: 12px; } }
-  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
 <div class="page">
+  <a class="home" href={base}><span aria-hidden="true">←</span> Back to Home</a>
   <header>
     <svg class="wordmark" viewBox="0 0 32.495018 11.46385" role="img" aria-label="r3cui"><g transform="translate(-72.428951,-124.36614)"> <path d="m 78.728138,127.41414 -0.287866,2.30293 h -2.201329 q -0.778931,0 -0.880531,0.76199 l -0.372533,3.06493 -0.270933,2.286 h -2.285995 l 0.270933,-2.286 q 0.101599,-0.77893 0.186266,-1.54093 0.1016,-0.762 0.186266,-1.524 0.08467,-0.62653 0.389466,-1.18533 0.321733,-0.5588 0.778932,-0.98213 0.474132,-0.42333 1.049865,-0.6604 0.592665,-0.23706 1.23613,-0.23706 z m 7.145854,0.38946 q -0.08467,0.64347 -0.389466,1.23613 -0.287866,0.57574 -0.778931,1.04987 0.372532,0.49106 0.524932,1.08373 0.1524,0.57573 0.06773,1.2192 -0.08467,0.7112 -0.440266,1.33773 -0.338666,0.62653 -0.863598,1.10066 -0.507999,0.4572 -1.168398,0.72813 -0.660398,0.27094 -1.371597,0.27094 h -3.047994 l 0.270933,-2.286 h 3.047994 q 0.474132,0 0.846665,-0.33866 0.372532,-0.33867 0.423332,-0.8128 0.06773,-0.49107 -0.220133,-0.8128 -0.287866,-0.33867 -0.761998,-0.33867 h -0.118533 -1.236131 l 0.270933,-2.28599 h 1.236131 0.118533 q 0.474132,0 0.846665,-0.33867 0.372532,-0.33867 0.440266,-0.8128 0.0508,-0.47413 -0.237067,-0.8128 -0.287866,-0.33866 -0.761998,-0.33866 h -3.047994 l 0.287866,-2.286 h 3.047994 q 0.711199,0 1.303864,0.27094 0.592666,0.27093 0.999065,0.74506 0.406399,0.4572 0.592665,1.08373 0.2032,0.62653 0.118533,1.33773 z m 6.163735,5.74039 -0.270932,2.286 h -2.150529 -0.372533 -0.389466 q -0.643465,0 -1.168398,-0.23707 -0.524932,-0.23707 -0.897465,-0.6604 -0.372532,-0.42333 -0.541865,-0.9652 -0.169333,-0.5588 -0.08467,-1.20226 l 0.270933,-2.286 q 0.08467,-0.62653 0.389466,-1.18533 0.321733,-0.5588 0.778932,-0.98213 0.474132,-0.42333 1.049864,-0.6604 0.592666,-0.23706 1.236131,-0.23706 h 0.761999 2.150529 l -0.287866,2.30293 h -2.150529 -0.761999 q -0.321732,0 -0.575732,0.22013 -0.253999,0.22013 -0.287866,0.54186 l -0.270933,2.286 q -0.03387,0.32173 0.1524,0.5588 0.186266,0.22013 0.507999,0.22013 h 0.761998 z m 8.652923,-3.06493 -0.27094,2.30293 q -0.0847,0.64347 -0.38946,1.20227 -0.304801,0.54186 -0.778934,0.96519 -0.457199,0.4064 -1.049864,0.64347 -0.575733,0.23707 -1.202265,0.23707 H 95.72919 q -0.626532,0 -1.151465,-0.23707 -0.524932,-0.23707 -0.897465,-0.64347 -0.372532,-0.42333 -0.541865,-0.96519 -0.169333,-0.5588 -0.08467,-1.20227 l 0.270933,-2.30293 0.372533,-3.04799 h 2.285995 l -0.372532,3.04799 -0.270933,2.30293 q -0.03387,0.32174 0.1524,0.54187 0.186266,0.22013 0.507999,0.22013 h 1.269997 q 0.321733,0 0.575732,-0.22013 0.254,-0.22013 0.287866,-0.54187 l 0.270933,-2.30293 0.1016,-0.76199 0.270933,-2.286 h 2.285999 z m 3.86078,-3.06492 -1.03293,8.41585 h -2.28599 l 1.03293,-8.41585 z m 0.37254,-3.048 -0.28787,2.286 h -2.28599 l 0.28786,-2.286 z" aria-label="r3cui" /> </g></svg>
     <p>Web installer <span class="chip">Experimental</span></p>
@@ -195,16 +237,142 @@ const fonts = `
     return LOGO + ' ' + esc(s.version) + (s.active ? ', active' : ', installed but switched off');
   }
 
+  // The field behind the page: the lava from r3cui's home screen (crates/r3cui/src/view/lava.rs), at a finer grain.
+  // Slow blobs of the accent in three colours, cut by a 4x4 ordered dither into hard pixels. It follows the page, fading
+  // from one state to the next: it runs faster while something is working, it brightens below a line that climbs with
+  // an install, an error flashes it, and a finished install turns it rainbow and throws confetti.
+  const field = (() => {
+    const canvas = $('field'), ctx = canvas.getContext('2d');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // A pixel of the field in CSS pixels, and how many of those make one pixel of confetti.
+    const CELL = 3, BLOCK = 2;
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+    // (x speed, y speed, x phase, y phase, radius, side): the remote's lava, with three blobs to each side of the
+    // page's column. On a side the three rise and sink a third of a turn apart, so there is always about as much lava
+    // there as on the other; they drift sideways at their own speeds, so the two sides never mirror each other.
+    const THIRD = Math.PI * 2 / 3;
+    const BLOBS = [[0.031, 0.023, 0, 0, 0.42, -1], [0.019, 0.023, 2.1, THIRD, 0.42, -1], [0.025, 0.023, 4.2, 2 * THIRD, 0.42, -1],
+      [0.027, 0.019, 1.1, 1, 0.42, 1], [0.016, 0.019, 3.3, 1 + THIRD, 0.42, 1], [0.022, 0.019, 5.4, 1 + 2 * THIRD, 0.42, 1]];
+    // The remote's lava turns once in minutes; a page is looked at for seconds.
+    const PACE = 7, DIM = 0.13, BRIGHT = 0.25;
+    const CONFETTI = ['#e8343a', '#ffd23f', '#3ddc84', '#3b82f6', '#a855f7', '#f2f2f3'];
+    const now = { context: 'idle', busy: false, progress: 0 };
+    let w = 0, h = 0, image = null, ink = {}, lava = 0, clock = 0, last = 0, flash = 0, running = false;
+    const bits = [], bursts = [];
+    // Where the field is on its way between states, so one fades into the next: 0..1 each.
+    const ease = { party: 0, install: 0, tide: 0, rate: 1 };
+
+    const party = () => now.context === 'done';
+    const css = c => `rgb(${c[0]} ${c[1]} ${c[2]})`;
+    const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * Math.min(1, k)));
+    function rainbow(turn) {
+      const f = n => { const k = (n + turn / 30) % 12; return Math.round(255 * (0.6 - 0.36 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+      return [f(0), f(8), f(4)];
+    }
+    function rgb(name) {
+      const probe = document.createElement('span'); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue(name); document.body.append(probe);
+      const c = getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number); probe.remove();
+      return c;
+    }
+    function colours() { ink = { ground: rgb('--ground'), accent: rgb('--accent'), column: rgb('--column') }; }
+    function size() {
+      w = Math.ceil(innerWidth / CELL); h = Math.ceil(innerHeight / CELL);
+      canvas.width = w; canvas.height = h;
+      image = ctx.createImageData(w, h);
+    }
+    // A row's three colours: the ground and two steps towards the accent. In a party each row has its own hue and the
+    // steps breathe; during an install the rows under the tide line are brighter and the rest are held back.
+    function palette(j) {
+      const accent = ease.party > 0.01 ? mix(ink.accent, rainbow((clock * 70 + j * 0.9) % 360), ease.party) : ink.accent;
+      const lift = 1 + flash * 1.4 + ease.party * (1.1 + 0.7 * Math.sin(clock * 2.4)) + ease.install * (j > h * (1 - ease.tide) ? 1 : -0.4);
+      return [ink.ground, mix(ink.ground, accent, DIM * lift), mix(ink.ground, accent, BRIGHT * lift)];
+    }
+    function lavaLamp() {
+      const t = lava * PACE, aspect = w / h, px = image.data;
+      // The lava parts around the page's column, which is one muted colour from top to bottom so the words stand
+      // clear. Its two edges wander, each its own way, and are dithered into the lava. On a phone the column would
+      // be the whole page, so there the lava thins instead.
+      const narrow = innerWidth < 700, half = (Math.min(520, innerWidth - 32) / 2 + 52) / CELL, band = 42 / CELL;
+      // Long, shallow bends: a few across the height of the page, a dozen pixels deep at most.
+      const wander = (j, side) => (9 * Math.sin(j * 0.013 + t * 0.2 + side) + 4 * Math.sin(j * 0.029 - t * 0.13 + side * 2.3)) / CELL;
+      // A blob wanders within its own side: the stretch between the page's edge and the column. On a phone there
+      // are no sides, so they roam the whole page.
+      const side = aspect / 2 - half / h;
+      const centres = BLOBS.map(([sx, sy, px, py, r, at]) => [
+        narrow ? aspect * (0.5 + 0.6 * Math.sin(t * sx + px)) : aspect / 2 + at * (half / h + side * (0.5 + 0.45 * Math.sin(t * sx + px))),
+        0.5 + 0.5 * Math.sin(t * sy + py), r * r]);
+      for (let j = 0, o = 0; j < h; j++) {
+        const v = j / h, colour = palette(j), left = half + wander(j, 0), right = half + wander(j, 1.9);
+        for (let i = 0; i < w; i++, o += 4) {
+          const u = i / h;
+          // A gentle wobble of the sample point keeps the edges from looking like plain circles.
+          const wu = u + 0.025 * Math.sin(v * 9 + t * 0.6), wv = v + 0.02 * Math.cos(u * 7 - t * 0.5);
+          let f = 0;
+          for (const [x, y, r2] of centres) { const dx = wu - x, dy = wv - y; f += r2 / (dx * dx + dy * dy + 1e-4); }
+          const level = Math.max(0, Math.min(2, (f - 1.6) * 0.9)) * (narrow ? 0.3 : 1), whole = Math.floor(level), threshold = BAYER[(j & 3) * 4 + (i & 3)];
+          // How far outside the column this pixel is, as a share of the band the edge is dithered over.
+          const off = i - w / 2, out = narrow ? 1 : (off < 0 ? -off - left : off - right) / band;
+          const c = out > threshold ? colour[Math.min(2, whole + (level - whole > threshold ? 1 : 0))] : ink.column;
+          px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+    }
+    function confetti(dt) {
+      while (bursts.length && bursts[0] <= clock) {
+        bursts.shift();
+        for (const side of [0.12, 0.88]) for (let n = 0; n < 46; n++) {
+          bits.push({ x: w * side, y: h + BLOCK, vx: (side < 0.5 ? 1 : -1) * (14 + Math.random() * 140), vy: -(175 + Math.random() * 205), c: CONFETTI[n % CONFETTI.length], wide: 1 + (n % 2) });
+        }
+      }
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i];
+        b.vy += 315 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.y > h + 14) { bits.splice(i, 1); continue; }
+        ctx.fillStyle = b.c;
+        ctx.fillRect(Math.round(b.x / BLOCK) * BLOCK, Math.round(b.y / BLOCK) * BLOCK, BLOCK * b.wide, BLOCK);
+      }
+    }
+    function draw(dt) {
+      // With motion reduced there is one still frame, so it shows where things stand at once.
+      const k = still ? 1 : 1 - Math.exp(-dt * 2.2), to = (key, target, by = k) => { ease[key] += (target - ease[key]) * by; };
+      to('party', party() ? 1 : 0); to('install', now.context === 'install' ? 1 : 0); to('rate', now.busy ? 1.8 : party() ? 1.5 : 1);
+      to('tide', now.progress, still ? 1 : 1 - Math.exp(-dt * 6));
+      lava += dt * ease.rate; clock += dt;
+      flash = Math.max(0, flash - dt * 1.6);
+      lavaLamp(); confetti(dt);
+    }
+    function frame(time) {
+      if (time - last > 45) { draw(Math.min(0.1, (time - last) / 1000)); last = time; }
+      if (!still && !document.hidden) requestAnimationFrame(frame); else running = false;
+    }
+    const wake = () => { if (still) { draw(0); return; } if (!running) { running = true; last = performance.now() - 46; requestAnimationFrame(frame); } };
+    const redraw = () => { size(); colours(); wake(); };
+    addEventListener('resize', redraw);
+    document.addEventListener('visibilitychange', wake);
+    redraw();
+
+    return {
+      set(next) {
+        const was = now.context;
+        Object.assign(now, next);
+        if (party() && was !== 'done' && !still) bursts.push(clock, clock + 0.45, clock + 1.0, clock + 1.8);
+        wake();
+      },
+      jolt() { flash = 1; wake(); },
+    };
+  })();
+
   const views = {
     1: () => `
       <h1>Find your remote</h1>
       <p>Your remote and this device must be on the same Wi-Fi. The address and the PIN are both in Unfolded Circle’s UI settings.</p>
-      <form id="connect" class="fields" novalidate>
+      <form id="connect" class="fields" novalidate data-keep>
         <label>Remote's IP address<input id="host" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.50" value="${esc(state.host)}"></label>
         <label>Web configurator PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="0000" value="${esc(state.pin)}"></label>
       </form>
-      ${state.error ? `<p class="error" role="alert">${state.error}</p>` : ''}
-      <div class="actions"><button class="primary" form="connect" ${state.busy ? 'disabled' : ''}>${state.busy ? 'Connecting…' : 'Connect'}</button></div>
+      ${state.error ? `<p class="error" role="alert" data-k="error">${state.error}</p>` : ''}
+      <div class="actions"><button class="primary" form="connect" ${state.busy ? 'disabled' : ''}>${state.busy ? '<span class="spin"></span>Connecting' : 'Connect'}</button></div>
       <p>The PIN goes from this page straight to your remote. It isn’t sent anywhere else and it isn’t saved.</p>`,
     2: () => {
       const s = state.status, same = s.installed && s.version === target();
@@ -218,7 +386,7 @@ const fonts = `
         <dt>This will install</dt><dd>${LOGO} ${esc(target())}</dd>
       </dl>
       ${needFile ? `<label>The r3cui archive you downloaded (r3cui-&lt;version&gt;.tar.gz)<input id="file" type="file" accept=".gz,.tgz,application/gzip"></label>` : ''}
-      ${state.error ? `<p class="error" role="alert">${state.error}</p>` : ''}
+      ${state.error ? `<p class="error" role="alert" data-k="error">${state.error}</p>` : ''}
       <div class="actions">
         <button class="primary" id="next" ${needFile && !state.file ? 'disabled' : ''}>${verb} ${LOGO}${same || !s.installed ? '' : ' ' + esc(target())}</button>
         <button class="quiet" id="back">Back</button>
@@ -244,18 +412,48 @@ const fonts = `
       <div class="actions"><a href="https://jackhric.github.io/r3cui/docs/guide/how-it-works/">How ${'r3cui'} works</a><a href="https://jackhric.github.io/r3cui/docs/guide/integrations/">Add your integrations</a></div>
       <div class="actions"><button id="again">Start over</button></div>` : `
       <h1>Installing ${LOGO} ${esc(target())}</h1>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(state.progress * 100)}"><i style="width:${Math.round(state.progress * 100)}%"></i></div>
-      <ol class="stages">${['Sending r3cui to the remote', 'The remote installs it', 'r3cui starts'].map((t, i) => `<li class="${i < state.stage ? 'done' : i === state.stage ? 'now' : ''}">${t}</li>`).join('')}</ol>
-      ${state.error ? `<p class="error" role="alert">${state.error}</p><div class="actions"><button id="retry" class="primary">Try again</button><button class="quiet" id="again">Start over</button></div>` : '<p>Keep this page open and the remote awake.</p>'}`,
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(state.progress * 100)}"><i style="width:${Math.round(state.progress * 100)}%"></i></div>
+      <ol class="stages" id="stages">${['Sending r3cui to the remote', 'The remote installs it', 'r3cui starts'].map((t, i) => `<li class="${i < state.stage ? 'done' : i === state.stage ? 'now' : ''}">${t}</li>`).join('')}</ol>
+      ${state.error ? `<p class="error" role="alert" data-k="error">${state.error}</p><div class="actions"><button id="retry" class="primary">Try again</button><button class="quiet" id="again">Start over</button></div>` : '<p>Keep this page open and the remote awake.</p>'}`,
   };
 
+  let jolted = '', shown = '', entered = 0;
   function render() {
     [...$('rail').children].forEach((li, i) => { li.className = i + 1 < state.step || state.finished ? 'done' : i + 1 === state.step ? 'now' : ''; li.toggleAttribute('aria-current', i + 1 === state.step); });
-    $('card').innerHTML = views[state.step]();
-    wire();
+    // An install only moves its bar and its stages, so their animations run on; anything else redraws the card.
+    const view = state.step + '/' + state.finished;
+    if (view === shown && state.step === 4 && !state.finished && !state.error && $('bar')) {
+      const done = Math.round(state.progress * 100);
+      $('bar').setAttribute('aria-valuenow', done); $('bar').firstElementChild.style.width = done + '%';
+      [...$('stages').children].forEach((li, i) => { li.className = i < state.stage ? 'done' : i === state.stage ? 'now' : ''; });
+    } else {
+      const card = $('card'), before = card.offsetHeight;
+      if (view !== shown) {
+        // A new step: its parts rise in one after another.
+        card.innerHTML = views[state.step]();
+        card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
+        clearTimeout(entered); entered = setTimeout(() => card.classList.remove('enter'), 900);
+      } else {
+        // The same step with something changed (a button working, an error): only the parts that differ are swapped.
+        const next = document.createElement('div'); next.innerHTML = views[state.step]();
+        const keyed = list => { const seen = {}; return [...list].map(el => { const k = el.dataset.k || el.tagName + '.' + el.className; seen[k] = (seen[k] ?? 0) + 1; return [k + '#' + seen[k], el]; }); };
+        const old = new Map(keyed(card.children));
+        card.replaceChildren(...keyed(next.children).map(([k, el]) => { const was = old.get(k); return was && (was.hasAttribute('data-keep') || was.outerHTML === el.outerHTML) ? was : el; }));
+      }
+      wire();
+      // The card grows or shrinks to its new height instead of jumping, and what is above it stays where it was.
+      const after = card.offsetHeight;
+      if (shown && before !== after && !matchMedia('(prefers-reduced-motion: reduce)').matches) card.animate([{ height: before + 'px' }, { height: after + 'px' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+    }
+    shown = view;
+    field.set({ context: state.finished ? 'done' : state.step === 4 ? 'install' : state.step === 3 ? 'warn' : state.step === 2 ? 'found' : 'idle',
+      busy: state.busy || (state.step === 4 && !state.finished && !state.error), progress: state.progress });
+    if (state.error && state.error !== jolted) field.jolt();
+    jolted = state.error;
   }
   const go = (step, more = {}) => { Object.assign(state, { step, error: '', busy: false, ask: '' }, more); render(); };
-  const on = (id, event, fn) => $(id)?.addEventListener(event, fn);
+  // A part of the card that outlives a redraw keeps the listeners it has.
+  const on = (id, event, fn) => { const el = $(id); if (!el || el.wired?.has(event)) return; (el.wired ??= new Set()).add(event); el.addEventListener(event, fn); };
 
   async function connect(e) {
     e.preventDefault();
@@ -309,66 +507,6 @@ const fonts = `
     if (release?.version) Object.assign(CONFIG, { archive: 'r3cui.tar.gz', version: release.version });
     render();
   });
-
-  // The field behind the page: drifting noise cut into dots by an ordered dither, like the lava on r3cui's home screen.
-  const canvas = $('field'), gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
-  if (!gl) return;
-  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const program = gl.createProgram();
-  gl.attachShader(program, shader(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'));
-  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
-    #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-    #else
-    precision mediump float;
-    #endif
-    uniform vec2 res; uniform float time; uniform float cell; uniform vec3 ink; uniform float gain;
-    float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-      return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
-    float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= .5; } return v; }
-    float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
-    float b4(vec2 a){ return b2(.5 * a) * .25 + b2(a); }
-    void main(){
-      vec2 c = floor(gl_FragCoord.xy / cell), uv = c * cell / res.y, mid = vec2(res.x / res.y * .5, .5);
-      float n = fbm(uv * 2.1 + vec2(0., -time * .045) + fbm(uv * 1.2 + time * .025));
-      float edge = smoothstep(.3, 1., abs(uv.x - mid.x) / mid.x);
-      float lit = step(b4(c) + .02, (n * (.25 + edge) - .36) * 1.7);
-      vec2 in_cell = fract(gl_FragCoord.xy / cell);
-      float dot_ = step(.22, in_cell.x) * step(.22, in_cell.y);
-      float a = lit * dot_ * gain;
-      gl_FragColor = vec4(ink * a, a);
-    }`));
-  gl.linkProgram(program); gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(program, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const u = name => gl.getUniformLocation(program, name);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function ink() {
-    const css = getComputedStyle(document.documentElement);
-    const probe = document.createElement('span'); probe.style.color = css.getPropertyValue('--accent'); document.body.append(probe);
-    const [r, g, b] = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); probe.remove();
-    gl.uniform3f(u('ink'), r / 255, g / 255, b / 255);
-    gl.uniform1f(u('gain'), parseFloat(css.getPropertyValue('--field')) || 0.5);
-  }
-  function size() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(u('res'), canvas.width, canvas.height); gl.uniform1f(u('cell'), 6 * dpr);
-  }
-  let last = 0;
-  function frame(now) {
-    if (now - last > 33) { last = now; gl.uniform1f(u('time'), now / 1000); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-    if (!still && !document.hidden) requestAnimationFrame(frame);
-  }
-  const redraw = () => { size(); ink(); last = 0; requestAnimationFrame(frame); };
-  addEventListener('resize', redraw);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(frame); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
-  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  redraw();
 })();
 </script>
 </body>

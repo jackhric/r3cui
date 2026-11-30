@@ -53,7 +53,8 @@
 .sl-markdown-content a.my-ha { display: block; width: fit-content; margin-block: 0.9rem 0.4rem; line-height: 0; }
 .sl-markdown-content a.my-ha img { display: block; height: 2.5rem; width: auto; }
 
-/* Unfolded Circle's mark, before its name in a title. */
-.uc-mark { display: inline-block; width: 0.78em; height: 0.78em; margin-inline-end: 0.28em; vertical-align: -0.04em; background: currentColor;
-  --uc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 22 212 212'%3E%3Cpath d='M22 128h142a71 71 0 0 1-142 0zM234 57v142a71 71 0 0 1 0-142z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--uc) center / contain no-repeat; mask: var(--uc) center / contain no-repeat; }
+/* Unfolded Circle's mark, before its name in a title: as tall as a capital letter and standing on the baseline.
+   The drawing is cropped to the mark itself, so the box is the mark and nothing else. */
+.uc-mark { display: inline-block; height: 0.72em; width: 1.075em; margin-inline-end: 0.16em; vertical-align: baseline; background: currentColor;
+  --uc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 57 212 142'%3E%3Cpath d='M22 128h142a71 71 0 0 1-142 0zM234 57v142a71 71 0 0 1 0-142z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--uc) center / 100% 100% no-repeat; mask: var(--uc) center / 100% 100% no-repeat; }
