@@ -1,5 +1,5 @@
 import { Onboard } from "../../globals/onboard.slint";
-import { Logo } from "../../marks/icons.slint";
+import { Glyph, Icons, Logo } from "../../marks/icons.slint";
 import { UcMark } from "../../marks/brand.slint";
 import { Layout, Motion, Theme, Type } from "../../theme.slint";
 import { TourHeading } from "heading.slint";
@@ -23,20 +23,30 @@ component Floater inherits Rectangle {
     }
 }
 
-// One integration as a chip in a two-column grid: its mark and its name.
+// One integration as a chip in a two-column grid: its mark and its name. A wide one spans the row.
 component Chip inherits Rectangle {
     in property <string> icon;
     in property <string> name;
     in property <bool> uc-mark;
+    // An `Icons` path in the mark's place, for a chip that is no integration.
+    in property <string> glyph;
+    in property <bool> wide;
     in property <int> slot;
     in property <length> top;
     x: Layout.margin + mod(root.slot, 2) * (Layout.content-w + Layout.gap-m) / 2;
     y: root.top + floor(root.slot / 2) * (Layout.row-compact + Layout.gap-s);
-    width: (Layout.content-w - Layout.gap-m) / 2;
+    width: root.wide ? Layout.content-w : (Layout.content-w - Layout.gap-m) / 2;
     height: Layout.row-compact;
     border-radius: Layout.card-radius;
     background: Theme.raised;
-    if !root.uc-mark: Logo {
+    if root.glyph != "": Glyph {
+        x: Layout.gap-m;
+        y: (parent.height - self.height) / 2;
+        size: Layout.glyph;
+        commands: root.glyph;
+        tint: Theme.t2;
+    }
+    if !root.uc-mark && root.glyph == "": Logo {
         x: Layout.gap-m;
         y: (parent.height - self.height) / 2;
         size: Layout.glyph;
@@ -54,7 +64,7 @@ component Chip inherits Rectangle {
         text: root.name;
         font-size: Type.small;
         font-weight: 500;
-        color: Theme.text;
+        color: root.glyph != "" ? Theme.t2 : Theme.text;
         vertical-alignment: center;
         overflow: elide;
     }
@@ -90,27 +100,12 @@ export component Integrations inherits Rectangle {
         name: "r3cui bridge";
         uc-mark: true;
     }
-    // More are coming: a quiet outline that a faint light passes along.
-    Rectangle {
-        x: Layout.margin;
-        y: root.chips-top + floor((root.count + 2) / 2) * (Layout.row-compact + Layout.gap-s);
-        width: Layout.content-w;
-        height: Layout.row-compact - Layout.gap-m;
-        border-radius: self.height / 2;
-        border-width: Layout.hairline;
-        border-color: Theme.t2-muted;
-        clip: true;
-        Rectangle {
-            x: (mod(animation-tick() / Motion.float-trip * 6, 1.0) * 2 - 1) * parent.width;
-            width: parent.width / 2;
-            background: @linear-gradient(90deg, Theme.text.with-alpha(0) 0%, Theme.text.with-alpha(0.07) 50%, Theme.text.with-alpha(0) 100%);
-        }
-        Text {
-            text: "+ More on the way…";
-            font-size: Type.small;
-            color: Theme.t2;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
+    // More are coming: a chip like the rest, across the row under them.
+    Chip {
+        top: root.chips-top;
+        slot: floor((root.count + 2) / 2) * 2;
+        wide: true;
+        glyph: Icons.add;
+        name: "More on the way";
     }
 }
