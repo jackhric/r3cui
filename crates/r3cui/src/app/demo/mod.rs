@@ -28,6 +28,7 @@ pub(crate) fn apply_demo_settings(app: &AppWindow) {
     // Artwork for the demo's film, from local files, so previews show the real layout.
     let art = |var: &str| image::open(std::env::var_os(var)?).map_err(|e| tracing::warn!("{var}: {e}")).ok();
     let poster = art("UC_DEMO_POSTER");
+    app.global::<Playback>().set_demo_poster(poster.is_none());
     if let Some(p) = &poster {
         app.global::<Playback>().set_poster(slint::Image::from_rgba8(poster_pixels(p)));
         set_poster_accent(app, vibrant::accent(p));
@@ -135,5 +136,23 @@ pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::Unbou
     let (_core_events, events) = mpsc::channel(1);
     if let Err(e) = serve(weak, actions, front, Link::Demo(net), events, System::demo(), wifi).await {
         tracing::error!("demo session failed: {e:#}");
+    }
+}
+
+#[cfg(test)]
+mod placeholder_tests {
+    const PLAYBACK: &str = include_str!("../../../ui/globals/playback.slint");
+    const SCREEN: &str = include_str!("../../../ui/stage/playing-screen.slint");
+    const STAND_IN: &str = include_str!("../../../ui/stage/poster-stand-in.slint");
+
+    // A real remote waiting for a film's artwork must not draw anyone's film: the sample poster is the demo's alone.
+    #[test]
+    fn no_film_is_drawn_unless_the_demo_asks() {
+        for source in [PLAYBACK, SCREEN] {
+            assert!(source.contains("<bool> demo-poster;"), "the demo poster has no default, so it is off");
+        }
+        assert!(!PLAYBACK.contains("title:") && !PLAYBACK.contains("sub:"), "no sample text in the playback's defaults");
+        assert!(!STAND_IN.contains("gradient") && !STAND_IN.contains("title"), "the stand-in draws no film");
+        assert!(SCREEN.contains("root.poster.width == 0 && root.demo-poster"));
     }
 }

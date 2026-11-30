@@ -3,6 +3,7 @@ import { Theme, Layout, Type } from "../theme.slint";
 import { FormatMark } from "../types.slint";
 import { Bar } from "../widgets/bar.slint";
 import { FormatBadge } from "format-badge.slint";
+import { DemoPoster } from "demo-poster.slint";
 import { PosterStandIn } from "poster-stand-in.slint";
 import { SkipButton } from "skip-button.slint";
 import { TrackButton } from "track-button.slint";
@@ -15,6 +16,8 @@ export component PlayingScreen inherits Rectangle {
     in property <string> title;
     in property <string> sub;
     in property <image> poster;
+    // Draws the demo film's poster while there is none; only the demo sets it.
+    in property <bool> demo-poster;
     in property <image> backdrop;
     in property <image> grain;
     in property <float> progress;
@@ -70,9 +73,10 @@ export component PlayingScreen inherits Rectangle {
         Rectangle {
             border-radius: 0;
             clip: true;
-            if root.poster.width == 0: PosterStandIn {
+            if root.poster.width == 0 && root.demo-poster: DemoPoster {
                 title: root.title;
             }
+            if root.poster.width == 0 && !root.demo-poster: PosterStandIn { }
             if root.poster.width > 0: Image {
                 source: root.poster;
                 width: 100%;
