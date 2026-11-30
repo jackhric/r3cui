@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Install r3cui on your Unfolded Circle Remote 3, set it up, and go back to the Normal UI.
+description: Install r3cui on your Unfolded Circle Remote 3, set it up, and go back to the original UI.
 ---
 
 import Shots from '../../../components/docs/Shots.astro';
@@ -8,7 +8,7 @@ import Shot from '../../../components/docs/Shot.astro';
 
 :::danger[This voids your warranty]
 Installing r3cui voids your Remote 3 warranty. The remote keeps a permanent record that a custom UI was installed.
-That record stays even if you go back to the Normal UI.
+That record stays even if you go back to the original UI.
 :::
 
 ## What you need
@@ -56,10 +56,10 @@ Do these in order. Each has its own page.
 Typing on a remote is slow. The [r3cui configurator](../guide/configurator/) lets you do all of this from a
 browser.
 
-## Go back to the Normal UI
+## Go back to the original UI
 
 Run `uninstall.sh` (macOS or Linux) or `uninstall.bat` (Windows) from the same
-[release](https://github.com/jackhric/r3cui/releases/latest). It asks whether to switch back to the Normal UI, which
+[release](https://github.com/jackhric/r3cui/releases/latest). It asks whether to switch back to the original UI, which
 keeps r3cui installed, or to remove r3cui completely.
 
 ```sh
@@ -68,7 +68,7 @@ curl -fsSLO https://github.com/jackhric/r3cui/releases/latest/download/uninstall
 
 You can also do this on the remote: hold **Menu**, pick **System**, then **Uninstall**.
 
-If r3cui fails to start many times in a row, the remote goes back to the Normal UI by itself.
+If r3cui fails to start many times in a row, the remote goes back to the original UI by itself.
 
 ## Install by hand
 
@@ -78,7 +78,7 @@ a terminal in the folder with the file and run these. Put your PIN and IP addres
 ```sh
 # Install
 curl -u 'web-configurator:<PIN>' 'http://<IP>/api/system/install/ui?void_warranty=yes' --form 'file=@r3cui-<version>.tar.gz'
-# Go back to the Normal UI
+# Go back to the original UI
 curl -u 'web-configurator:<PIN>' -X PUT 'http://<IP>/api/system/install/ui?enable=false'
 # Remove r3cui
 curl -u 'web-configurator:<PIN>' -X DELETE 'http://<IP>/api/system/install/ui'

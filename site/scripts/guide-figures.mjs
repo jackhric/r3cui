@@ -1,5 +1,5 @@
 // Draws the guide's pictures on a clear background, so they sit on a light or a dark page: the Remote 3 photo with one of
-// r3cui's screens in it (`r-*`, and `keys`), and the screens alone with rounded corners (`s-*`). The words beside them are
+// r3cui's screens in it (`r-*` with keys ringed, `v-*` without, and `keys`), and the screens alone with rounded corners (`s-*`). The words beside them are
 // the page's own. Each picture is a small HTML page, shot with headless Chrome and trimmed.
 // Usage: node scripts/guide-figures.mjs [name...]   (CHROME=path/to/chrome to override the browser; needs ImageMagick)
 // Stills come from docs/images/guide/screens (screens from `remote-ui --demo --steps`); see scripts/dev.md.
@@ -85,6 +85,11 @@ const remotes = {
   'r-playing': { screen: 'playing', rings: ['transport'] },
   'r-library': { screen: 'library', rings: ['dpad'] },
   'r-audio': { screen: 'audio' },
+  // The remote alone, nothing pointed out (`v-*`).
+  'v-playing': { screen: 'playing' },
+  'v-library': { screen: 'library' },
+  'v-home': { screen: 'home-kodi' },
+  'v-voice': { screen: 'voice-listening' },
 };
 
 const figures = Object.fromEntries(Object.entries(remotes).map(([name, r]) => [name, () => remote(r)]));
