@@ -219,6 +219,13 @@ pub(crate) async fn execute(command: Command, weak: &slint::Weak<AppWindow>, act
         Command::State => return Ok(Outcome::Data(serde_json::to_value(on_ui(weak, |app| state(&app)).await?)?)),
         Command::Screenshot => return Ok(Outcome::Screenshot(screenshot(weak).await?)),
         Command::Flag(change) => return Ok(Outcome::Data(flags(change)?)),
+        Command::Pin(pin) => {
+            let dir = crate::app::session::data_dir();
+            if let Some(pin) = &pin {
+                crate::app::software::keep_pin(&dir, pin).map_err(anyhow::Error::msg)?;
+            }
+            return Ok(Outcome::Data(serde_json::json!({ "pin": crate::app::software::kept_pin(&dir) })));
+        }
         Command::Audio => return Ok(Outcome::Data(tokio::task::spawn_blocking(audio::report).await?)),
         Command::Sound(sound, volume, lead) => {
             let played = tokio::task::spawn_blocking(move || audio::try_play(audio::Source::Sound(sound), volume, lead)).await?;

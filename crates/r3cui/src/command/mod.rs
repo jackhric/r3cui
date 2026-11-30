@@ -112,6 +112,8 @@ pub(crate) enum Command {
     Screenshot,
     /// Every flag as it stands, after setting one if asked.
     Flag(Option<(Flag, bool)>),
+    /// The web configurator's kept PIN, after setting it if asked.
+    Pin(Option<String>),
     /// What the sound card is and takes.
     Audio,
     /// One of r3cui's sounds, played now at this volume (0 to 1) after this much silence, whatever the sound setting
@@ -136,7 +138,7 @@ macro_rules! kinds {
     };
 }
 
-kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, Charger, State, Screenshot, Flag, Audio, Sound, Sweep, Snap, Quit);
+kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, Charger, State, Screenshot, Flag, Pin, Audio, Sound, Sweep, Snap, Quit);
 
 /// One thing done to the window, after waiting `Duration`.
 pub(crate) type Step = (Duration, Do);
@@ -192,6 +194,7 @@ impl Command {
             Self::State => Kind::State,
             Self::Screenshot => Kind::Screenshot,
             Self::Flag(_) => Kind::Flag,
+            Self::Pin(_) => Kind::Pin,
             Self::Audio => Kind::Audio,
             Self::Sound(..) => Kind::Sound,
             Self::Sweep(..) => Kind::Sweep,
@@ -227,7 +230,7 @@ impl Command {
             Self::Charger(on) => vec![(now, Do::Charger(*on))],
             Self::Snap(name) => vec![(now, Do::Snap(name.clone()))],
             Self::Quit => vec![(now, Do::Quit)],
-            Self::State | Self::Screenshot | Self::Flag(_) | Self::Audio | Self::Sound(..) | Self::Sweep(..) => Vec::new(),
+            Self::State | Self::Screenshot | Self::Flag(_) | Self::Pin(_) | Self::Audio | Self::Sound(..) | Self::Sweep(..) => Vec::new(),
         }
     }
 }

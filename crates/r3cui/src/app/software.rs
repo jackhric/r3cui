@@ -639,6 +639,34 @@ pub(crate) struct View {
     pub(crate) web_qr_text: String,
 }
 
+const PIN_FILE: &str = "web-pin";
+
+fn is_pin(pin: &str) -> bool {
+    pin.len() == 4 && pin.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// The web configurator's PIN: made once and kept in `dir`, so it is the same every time the configurator is
+/// switched on and after every restart, and whoever wrote it down can go on using it.
+pub(crate) fn kept_pin(dir: &std::path::Path) -> String {
+    let path = dir.join(PIN_FILE);
+    if let Some(pin) = std::fs::read_to_string(&path).ok().map(|p| p.trim().to_string()).filter(|p| is_pin(p)) {
+        return pin;
+    }
+    let pin = random_pin();
+    if let Err(e) = keep_pin(dir, &pin) {
+        tracing::warn!("{}: {e}", path.display());
+    }
+    pin
+}
+
+/// Makes `pin` the one kept: the configurator has it from the next time it is switched on.
+pub(crate) fn keep_pin(dir: &std::path::Path, pin: &str) -> Result<(), String> {
+    if !is_pin(pin) {
+        return Err(format!("{pin:?} is not four digits"));
+    }
+    std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(PIN_FILE), pin)).map_err(|e| e.to_string())
+}
+
 /// A fresh four-digit PIN. Not secret-grade randomness: the PIN guards a LAN-only page and is replaced at will.
 pub(crate) fn random_pin() -> String {
     use std::hash::{BuildHasher, Hasher};
@@ -919,5 +947,18 @@ mod tests {
         let mut other = software();
         let start = SoftwareUpdate { event_type: UpdateEventType::Start, update_id: "u1".into(), progress: None };
         assert_eq!(other.on_event(Event::FirmwareUpdate(start), now), [Command::Go(PageId::FwInstalling)]);
+    }
+
+    #[test]
+    fn the_pin_is_made_once_and_kept() {
+        let dir = std::env::temp_dir().join(format!("r3cui-pin-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let first = kept_pin(&dir);
+        assert!(is_pin(&first));
+        assert_eq!(kept_pin(&dir), first, "the same again");
+        assert!(keep_pin(&dir, "12a4").is_err() && keep_pin(&dir, "123").is_err());
+        keep_pin(&dir, "7350").unwrap();
+        assert_eq!(kept_pin(&dir), "7350");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
