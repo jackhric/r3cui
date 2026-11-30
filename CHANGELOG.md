@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/jackhric/r3cui/compare/v0.2.0...v0.3.0) (2026-11-30)
+
+
+### Features
+
+* **site:** an experimental web installer at /install/, and Unfolded Circle's mark in titles ([f071f3b](https://github.com/jackhric/r3cui/commit/f071f3b2465188b27d56c7b1cecfed63fdd50617))
+* **site:** the web installer is in the home page's navbar, its install card and its footer ([70e4864](https://github.com/jackhric/r3cui/commit/70e486458f4683e126425a93fa3e25427a453000))
+* **site:** the web installer wears the remote's lava, and Unfolded Circle's mark stands as tall as its name ([3dc0588](https://github.com/jackhric/r3cui/commit/3dc0588c1a9e5cce6046664f00285a23e3737571))
+
+
+### Bug Fixes
+
+* **install:** the scripts say original UI ([6a043a5](https://github.com/jackhric/r3cui/commit/6a043a5cff94bb7685c9bc75542a83af832a54d7))
+* **site:** the home page logo follows the window's width, and every feature card outlines red on hover ([d42ae38](https://github.com/jackhric/r3cui/commit/d42ae38d8af2980886a635eecb57cdad833114c4))
+* **site:** the remote pictures no longer have a black backing showing past their edges ([009b2bd](https://github.com/jackhric/r3cui/commit/009b2bd4a36b5dba720b60e291ff644ec4303101))
+* **site:** three of the backlit remote stills lose the black corners baked into them ([499399e](https://github.com/jackhric/r3cui/commit/499399ed8c186727ee045668c2735fb48d1609e7))
+
 ## [0.2.0](https://github.com/jackhric/r3cui/compare/v0.1.0...v0.2.0) (2026-11-30)
 
 
