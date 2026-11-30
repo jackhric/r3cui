@@ -14,7 +14,7 @@ import Arrow from '../../../../components/docs/flow/Arrow.astro';
 An integration connects r3cui to one program or device. This page shows the smallest one that works.
 
 :::note
-An integration is compiled into r3cui. r3cui cannot load one at run time yet, so to use your own you build r3cui
+An integration is compiled into r3cui. r3cui can't load one at run time yet, so to use your own you build r3cui
 yourself. See [Build and run](../).
 :::
 
@@ -28,9 +28,9 @@ An integration says which jobs it can do. r3cui gives the user the choice of whe
 | Power alone | `power` | Turns a device on and off |
 | Voice | `voice` | Takes the microphone's audio and gives back an answer |
 | An input's keys | `remote` | Receives key presses |
-| An input's screen | `ui` | Says what is playing, or gives a library to show |
+| An input's screen | `ui` | Says what's playing, or gives a library to show |
 
-Global control goes to one place, whatever input you are on:
+Global control goes to one place, whatever input you're on:
 
 <Flow label="Global control: the same on every input">
   <Row>
@@ -45,7 +45,7 @@ Global control goes to one place, whatever input you are on:
 
 Each input has its own keys and its own screen:
 
-<Flow label="Each input: its own keys and screen" note="Volume, inputs, power and voice always go to the same place. Every other key, and the screen, follow the input you are on.">
+<Flow label="Each input: its own keys and screen" note="Volume, inputs, power and voice always go to the same place. Every other key, and the screen, follow the input you're on.">
   <Row>
     <Node title="KODI" sub="input" />
     <Stack>
@@ -117,7 +117,7 @@ pub static SPEC: Spec = Spec {
 ```
 
 A field's `kind` is `Text`, `Url`, `Email`, `Port`, `Secret`, `Toggle` or `Target`. It picks the
-keyboard the remote shows. A `Secret` is never shown back once it is set.
+keyboard the remote shows. A `Secret` is never shown back once it's set.
 
 ## 3. Write the driver
 
@@ -163,7 +163,7 @@ impl Driver for MyBox {
 ```
 
 - `status` is the dot the user sees beside your integration: `Connecting`, `Up`, `Down`, `NotSetUp` or
-  `NotPaired`. Add a few words when you can say what is wrong.
+  `NotPaired`. Add a few words when you can say what's wrong.
 - `RemoteKey` is one of `Up`, `Down`, `Left`, `Right`, `Select`, `Back`, `Menu`, `ChannelUp`,
   `ChannelDown`, `Previous`, `PlayPause`, `Next`, `Stop` and `Record`. Volume, mute, power, Home and
   voice never reach an integration.
@@ -206,10 +206,10 @@ user asked for.
 | `volume` | The level, the maximum, muted or not | Up, down, set, mute |
 | `source` | The input list and the current input | Select an input |
 | `power` | On or off | Turn on, turn off |
-| `ui` | A `Stage`: what is playing, a library, or the app in front | Play or pause, seek, pick audio or subtitles |
+| `ui` | A `Stage`: what's playing, a library, or the app in front | Play or pause, seek, pick audio or subtitles |
 | `voice` | What was heard and the answer | Start, audio, end or cancel |
 
-Return `None` for a job you do not do. That is the default.
+Return `None` for a job you don't do. That's the default.
 
 Other things the contract has:
 
