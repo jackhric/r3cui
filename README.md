@@ -22,8 +22,7 @@
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#getting-started">Getting started</a> ·
-  <a href="#go-back-to-the-normal-ui">Uninstall</a> ·
-  <a href="https://jackhric.github.io/r3cui/docs/">Docs</a>
+  <a href="#go-back-to-the-normal-ui">Uninstall</a>
 </p>
 
 <p align="center">
@@ -119,6 +118,11 @@ curl -u 'web-configurator:<PIN>' -X DELETE 'http://<IP>/api/system/install/ui'  
 ```
 
 </details>
+
+### Uninstall from the remote
+
+Hold Menu, open System, tap Uninstall, then hold OK. This removes r3cui and its settings, and the remote restarts into
+the original UI
 
 If r3cui fails to start many times in a row, the remote goes back to the original UI by itself
 
