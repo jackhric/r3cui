@@ -114,8 +114,11 @@ pub(crate) enum Command {
     Flag(Option<(Flag, bool)>),
     /// What the sound card is and takes.
     Audio,
-    /// One of r3cui's sounds, played now at this volume (0 to 1) whatever the sound setting says.
-    Sound(Sound, f32),
+    /// One of r3cui's sounds, played now at this volume (0 to 1) after this much silence, whatever the sound setting
+    /// says.
+    Sound(Sound, f32, Duration),
+    /// A climbing tone at this volume, this long.
+    Sweep(f32, Duration),
     Snap(String),
     Quit,
 }
@@ -133,7 +136,7 @@ macro_rules! kinds {
     };
 }
 
-kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, Charger, State, Screenshot, Flag, Audio, Sound, Snap, Quit);
+kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, Charger, State, Screenshot, Flag, Audio, Sound, Sweep, Snap, Quit);
 
 /// One thing done to the window, after waiting `Duration`.
 pub(crate) type Step = (Duration, Do);
@@ -191,6 +194,7 @@ impl Command {
             Self::Flag(_) => Kind::Flag,
             Self::Audio => Kind::Audio,
             Self::Sound(..) => Kind::Sound,
+            Self::Sweep(..) => Kind::Sweep,
             Self::Snap(_) => Kind::Snap,
             Self::Quit => Kind::Quit,
         }
@@ -223,7 +227,7 @@ impl Command {
             Self::Charger(on) => vec![(now, Do::Charger(*on))],
             Self::Snap(name) => vec![(now, Do::Snap(name.clone()))],
             Self::Quit => vec![(now, Do::Quit)],
-            Self::State | Self::Screenshot | Self::Flag(_) | Self::Audio | Self::Sound(..) => Vec::new(),
+            Self::State | Self::Screenshot | Self::Flag(_) | Self::Audio | Self::Sound(..) | Self::Sweep(..) => Vec::new(),
         }
     }
 }

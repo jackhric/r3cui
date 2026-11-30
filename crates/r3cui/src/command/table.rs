@@ -76,10 +76,23 @@ fn sounds() -> Vec<String> {
 
 /// A sound, and how loud out of 100: full unless told.
 fn sound(rest: &str) -> Result<Command, String> {
-    let words = words(rest, 1..=2)?;
+    let words = words(rest, 1..=3)?;
     let sound = Sound::from_name(words[0]).ok_or_else(|| format!("no sound {:?}; sounds: {}", words[0], sounds().join(" ")))?;
-    let percent: u8 = words.get(1).map_or(Ok(100), |w| number(w, "volume"))?;
-    Ok(Command::Sound(sound, f32::from(percent.min(100)) / 100.0))
+    let lead = words.get(2).map_or(Ok(Duration::ZERO), |w| millis(w))?;
+    Ok(Command::Sound(sound, percent(words.get(1).copied(), 100)?, lead))
+}
+
+/// A volume out of 100 as 0 to 1; `unless` when none is given.
+fn percent(word: Option<&str>, unless: u8) -> Result<f32, String> {
+    let percent: u8 = word.map_or(Ok(unless), |w| number(w, "volume"))?;
+    Ok(f32::from(percent.min(100)) / 100.0)
+}
+
+/// The climbing tone: quiet and four seconds unless told, and never longer than ten.
+fn sweep(rest: &str) -> Result<Command, String> {
+    let words = words(rest, 0..=2)?;
+    let length = words.get(1).map_or(Ok(Duration::from_secs(4)), |w| millis(w))?;
+    Ok(Command::Sweep(percent(words.first().copied(), 25)?, length.min(Duration::from_secs(10))))
 }
 
 /// Nothing, or a flag and what to set it to.
@@ -371,12 +384,22 @@ const TABLE: &[Entry] = &[
     Entry {
         kind: Kind::Sound,
         name: "sound",
-        args: "<name> [volume]",
-        summary: "Play one of r3cui's sounds now, at a volume out of 100 (full unless told), whatever the sound setting says.",
+        args: "<name> [volume] [ms]",
+        summary: "Play one of r3cui's sounds now, at a volume out of 100 (full unless told), after this much silence (none unless told), whatever the sound setting says.",
         scope: Scope::Network,
         example: "sound confirm 50",
         choices: sounds,
         parse: sound,
+    },
+    Entry {
+        kind: Kind::Sweep,
+        name: "sweep",
+        args: "[volume] [ms]",
+        summary: "Play a tone climbing from 300 Hz to 7 kHz, at a volume out of 100 (25 unless told), over this long (4 s unless told).",
+        scope: Scope::Network,
+        example: "sweep 25 4000",
+        choices: no_choices,
+        parse: sweep,
     },
     Entry {
         kind: Kind::Snap,
