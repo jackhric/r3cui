@@ -1,11 +1,11 @@
 ---
 // A flow diagram drawn in the page, in the site's own colours, so it follows the light and dark themes.
 // Rows turn into columns on a narrow screen unless marked `keep`.
+// `label` names the diagram for a screen reader; it is not shown.
 interface Props { label?: string; note?: string }
 const { label, note } = Astro.props;
 ---
 <figure class="flow not-content" role="group" aria-label={label}>
-  {label && <figcaption class="flow-label">{label}</figcaption>}
   <slot />
   {note && <p class="flow-note">{note}</p>}
 </figure>
@@ -14,7 +14,6 @@ const { label, note } = Astro.props;
   .flow { --flow-line: var(--sl-color-gray-4); container-type: inline-size; display: flex; flex-direction: column; gap: 1rem; margin: 1.5rem 0; padding: 1.25rem;
     border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; background: var(--sl-color-gray-6); }
   :root[data-theme='light'] .flow { background: var(--sl-color-gray-7); }
-  .flow-label { font-size: var(--sl-text-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-3); }
   .flow-note { margin: 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
   .flow-row { display: flex; align-items: center; gap: 0.6rem; }
   .flow-stack { display: flex; flex-direction: column; gap: 0.6rem; flex: 2.5; min-width: 0; }
