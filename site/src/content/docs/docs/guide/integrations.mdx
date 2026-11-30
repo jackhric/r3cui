@@ -3,6 +3,7 @@ title: Integrations
 description: The integrations r3cui has today, what each one does and how to add one.
 ---
 
+import Mark from '../../../../components/docs/Mark.astro';
 import Shots from '../../../../components/docs/Shots.astro';
 import Shot from '../../../../components/docs/Shot.astro';
 
@@ -13,9 +14,9 @@ control, or the keys and screen of an input.
 
 | Integration | Volume, inputs, power | Voice | Keys | Screen |
 |---|---|---|---|---|
-| **Home Assistant** | Yes | Yes | No | No |
-| **Kodi** | No | No | Yes | Now playing, library wall |
-| **Android TV** | Power only | No | Yes | The app in front |
+| <Mark name="home-assistant" /> **Home Assistant** | Yes | Yes | No | No |
+| <Mark name="kodi" /> **Kodi** | No | No | Yes | Now playing, library wall |
+| <Mark name="android-tv" /> **Android TV** | Power only | No | Yes | The app in front |
 
 More are on the way. If you write code, you can [write your own](../../develop/integrations/).
 
@@ -40,7 +41,7 @@ Long text, such as a Home Assistant token, is easier to paste from a computer. U
 [r3cui configurator](../configurator/).
 :::
 
-## Home Assistant
+## <Mark name="home-assistant" /> Home Assistant
 
 Home Assistant gives r3cui your receiver or TV. It is the only integration that can be global control today.
 
@@ -48,12 +49,14 @@ You need:
 
 - **Address**: for example `http://homeassistant.local:8123`.
 - **Access token**: a long-lived access token. In Home Assistant, open your profile, then **Security**, then
-  **Long-lived access tokens**.
+  **Long-lived access tokens**. This button opens that page in your own Home Assistant:
+
+  <a class="my-ha" href="https://my.home-assistant.io/redirect/profile_security/" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/profile_security.svg" alt="Open your Home Assistant instance and show your user's security options" height="40" /></a>
 - **Allow self-signed certificate**: turn this on only if your Home Assistant uses its own HTTPS certificate.
 
 Your receiver or TV must be a media player in Home Assistant. r3cui uses its volume, its input list and its power.
 
-## Kodi
+## <Mark name="kodi" /> Kodi
 
 Kodi gives an input its keys and its screen: what is playing, and the library as a wall of posters.
 
@@ -66,13 +69,8 @@ You need:
 - **WebSocket port** and **Web server port**: leave these alone unless you changed them in Kodi (9090 and 8080).
 - **Username** and **Password**: only if you set them for Kodi's web server.
 
-## Android TV
+## <Mark name="android-tv" /> Android TV
 
 Android TV gives an input its keys and shows the app in front. It can also be the Power of global control.
 
 You need only the **Address** of the box. The TV then shows a code. Type the code on the remote to pair.
-
-## r3cui bridge
-
-The bridge is not in this list. It is a small helper for the microphone, installed from **System**. See
-[Voice and the r3cui bridge](../voice/).
