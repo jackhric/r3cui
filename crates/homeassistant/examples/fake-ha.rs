@@ -19,7 +19,6 @@ async fn main() {
             "source": "KODI", "volume_level": 0.56, "is_volume_muted": false,
         }),
     );
-    fake.set_entity("sensor.theater_receiver_volume_limit", "72", json!({ "friendly_name": "Receiver Volume Limit" }));
     fake.set_entity("light.theater_remote_keys", "off", json!({ "friendly_name": "Remote Keys" }));
     println!("FakeHa on {} (token {token:?})", fake.config().url);
     tokio::signal::ctrl_c().await.ok();
