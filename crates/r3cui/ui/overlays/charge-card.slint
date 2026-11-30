@@ -57,20 +57,12 @@ export component ChargeCard inherits Overlay {
         y: 436px + (1 - level.value) * Layout.gap-s;
         height: Type.display * 1.2;
         alignment: center;
-        spacing: Layout.gap-m;
         opacity: level.value;
         Text {
-            text: Sys.battery + "%";
+            text: Sys.battery + "% Charged";
             font-size: Type.display;
-            font-weight: Type.display-weight;
+            font-weight: Type.label-weight;
             color: Theme.text;
-            vertical-alignment: center;
-        }
-        Text {
-            text: "Charged";
-            font-size: Type.display;
-            font-weight: Type.display-weight;
-            color: Theme.t2;
             vertical-alignment: center;
         }
     }
