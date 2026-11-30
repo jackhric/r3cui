@@ -28,6 +28,10 @@ pub(crate) struct Section {
 /// The picker's sections, in its order.
 pub(crate) const SECTIONS: [Section; 5] = [general::SECTION, consoles::SECTION, pc::SECTION, linux::SECTION, media::SECTION];
 
+pub(crate) use consoles::{PLAYSTATION, XBOX};
+pub(crate) use general::TV;
+pub(crate) use media::KODI;
+
 /// The mark for an input nothing else is known about.
 pub(crate) const GENERIC: &Mark = &general::GENERIC;
 

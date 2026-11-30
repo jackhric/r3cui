@@ -54,6 +54,20 @@ thread_local! {
     static BASE_ACCENT: std::cell::OnceCell<slint::Color> = const { std::cell::OnceCell::new() };
 }
 
+thread_local! {
+    /// The accent the screen behind the tour has: the current input's, a film's, or the one r3cui started with.
+    static OWN_ACCENT: std::cell::Cell<Option<slint::Color>> = const { std::cell::Cell::new(None) };
+}
+
+/// Puts the accent on screen: r3cui's own red while the first-run tour is up, whatever the input's is.
+pub(crate) fn show_accent(app: &AppWindow) {
+    let theme = app.global::<Theme>();
+    let accent = if crate::app::onboarding::on_screen() { Some(theme.get_brand()) } else { OWN_ACCENT.get() };
+    if let Some(accent) = accent {
+        theme.set_accent(accent);
+    }
+}
+
 /// An input's colour: the one the user gave it, or else the one `settings.json` has for its id.
 fn input_accent(input: Option<&crate::app::model::InputEntry>, id: &str) -> Option<slint::Color> {
     let given = input.and_then(|s| s.colour).map(|c| slint::Color::from_rgb_u8(c.rgb.0, c.rgb.1, c.rgb.2));
@@ -231,7 +245,8 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
         let film_on_screen = m.power_on && m.staged && !m.title.is_empty() && app.global::<Playback>().get_poster_tinted();
         let base = BASE_ACCENT.with(|b| *b.get_or_init(|| app.global::<Theme>().get_accent()));
         let accent = if film_on_screen { app.global::<Playback>().get_poster_accent() } else { input_accent(m.inputs.iter().find(|s| s.id == m.input), &m.input).unwrap_or(base) };
-        set_accent(app, accent);
+        OWN_ACCENT.set(Some(accent));
+        show_accent(app);
     }
     app.global::<Sys>().set_awake(m.awake);
     app.global::<Control>().set_power_on(m.power_on);

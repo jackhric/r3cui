@@ -465,7 +465,7 @@ impl Session<'_> {
         self.front.poster_url = url.clone();
         let weak = weak.clone();
         tokio::task::spawn_blocking(move || {
-            let fetch = |u: &str| (!u.is_empty()).then(|| fetch_image(u).map_err(|e| tracing::warn!("artwork {u}: {e:#}")).ok()).flatten();
+            let fetch = |u: &str| (!u.is_empty()).then(|| fetch_image(u).map_err(|e| tracing::warn!("artwork {}: {e:#}", crate::art::shown(u))).ok()).flatten();
             let (poster, fanart) = (fetch(&url), fetch(&fanart));
             let backdrop = fanart.as_ref().or(poster.as_ref()).map(backdrop_pixels);
             let tint = poster.as_ref().and_then(vibrant::accent);
