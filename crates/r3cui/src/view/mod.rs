@@ -313,9 +313,19 @@ fn named(role: Role) -> (&'static str, &'static str) {
     }
 }
 
-fn set_up_in(what: &str, place: &str) -> String {
-    format!("Set up {what} in\nMenu › Integrations › {place}")
+/// Where in the menu to go, and what to do there.
+fn go_in(task: &str, place: &str) -> String {
+    format!("{task} in\nMenu › Integrations › {place}")
 }
+
+fn set_up_in(what: &str, place: &str) -> String {
+    go_in(&format!("Set up {what}"), place)
+}
+
+/// Where the menu keeps the inputs, and the row that makes one.
+pub(crate) const INPUTS_PLACE: &str = "Inputs";
+pub(crate) const ADD_INPUT: &str = "Add input";
+const SHOW_INPUTS_ROW: &str = "Show inputs";
 
 /// Why the integration something relies on cannot serve it, and its status dot.
 fn trouble(source: &Source) -> (String, Dot) {
@@ -345,14 +355,12 @@ fn notice(role: Role, reach: &Reach) -> Notice {
 
 /// The empty Inputs page: why there is nothing to pick, and the row that leads to the fix.
 fn no_inputs(why: &NoInputs) -> NoInputsView {
-    let (headline, what) = named(Role::Source);
+    let headline = named(Role::Source).0;
+    let notice = |message: String| Notice { shown: true, headline: headline.into(), message: message.into(), ..Default::default() };
     match why {
         NoInputs::No => NoInputsView::default(),
-        NoInputs::SetUp { global } => {
-            let place = if *global { "Global control" } else { "Inputs" };
-            let notice = Notice { shown: true, headline: headline.into(), message: set_up_in(what, place).into(), ..Default::default() };
-            NoInputsView { notice, row: "Set up inputs".into(), ..Default::default() }
-        }
+        NoInputs::Nothing => NoInputsView { notice: notice(go_in("Add an input", INPUTS_PLACE)), row: ADD_INPUT.into(), ..Default::default() },
+        NoInputs::Hidden => NoInputsView { notice: notice(go_in("Show an input", INPUTS_PLACE)), row: SHOW_INPUTS_ROW.into(), ..Default::default() },
         NoInputs::Source(source) => {
             NoInputsView { notice: source_notice(Role::Source, source), row: source.name.as_str().into(), value: source.status.word().into() }
         }

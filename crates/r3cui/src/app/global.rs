@@ -1,7 +1,7 @@
 //! Global control as the screen shows it: the volume and input the host reports, with what was asked here shown
 //! until the device confirms it (it can take seconds, and a minute to come on), and the volume scale.
 
-use crate::app::model::{Reach, Source};
+use crate::app::model::{NoInputs, Reach, Source};
 use crate::app::optimistic::Optimistic;
 use r3cui_sdk::api::{Health, PowerIntent, SourceIntent, Sources, Status, Volume, VolumeIntent};
 use crate::host::{Host, Role};
@@ -18,6 +18,8 @@ const POWER_TIMEOUT: Duration = Duration::from_secs(120);
 pub(crate) struct Global {
     volume: Optimistic<i32>,
     input: Optimistic<String>,
+    /// The input the device last reported, to tell when it moves on its own.
+    seen: Option<String>,
     power: Optimistic<bool>,
     /// So a second double tap undoes the first even before the device reports.
     mute: Optimistic<bool>,
@@ -41,6 +43,7 @@ impl Default for Global {
         Self {
             volume: Optimistic::new(SLIDER_HOLD, SLIDER_SETTLE),
             input: Optimistic::new(Duration::ZERO, SWITCH_TIMEOUT),
+            seen: None,
             power: Optimistic::new(Duration::ZERO, POWER_TIMEOUT),
             mute: Optimistic::new(Duration::ZERO, SLIDER_SETTLE),
         }
@@ -52,16 +55,24 @@ impl Global {
         let v = host.volume().unwrap_or(Volume { level: 0, max: MAX_VOLUME, muted: false });
         let s: Option<Sources> = host.sources();
         let reported = s.as_ref().map(|s| s.current.clone()).unwrap_or_default();
+        let chosen = host.chosen();
         View {
             volume: self.volume.resolve(v.level),
             volume_max: v.max,
             muted: self.mute.resolve(v.muted),
-            switching: self.input.pending(&reported),
-            input: self.input.resolve(reported),
+            switching: chosen.is_none() && self.input.pending(&reported),
+            input: chosen.unwrap_or_else(|| self.input.resolve(reported)),
             // The device is the source of truth: anything short of on is off. With no power binding there is nothing to
             // switch off.
             on: self.power.resolve(host.power().is_none_or(|p| p.on)),
         }
+    }
+
+    /// Whether the device has moved to another input since it was last asked, as when someone uses its own remote.
+    /// The first report is only noted.
+    pub(crate) fn device_moved(&mut self, host: &Host) -> bool {
+        let Some(now) = host.sources().map(|s| s.current) else { return false };
+        self.seen.replace(now.clone()).is_some_and(|before| before != now)
     }
 
     pub(crate) fn select_input(&mut self, host: &Host, id: String) {
@@ -84,6 +95,17 @@ impl Global {
     pub(crate) fn toggle_mute(&mut self, host: &Host, muted: bool) {
         self.mute.ask(!muted);
         host.send_volume(VolumeIntent::Mute(!muted));
+    }
+}
+
+/// Why there is nothing to pick from, if there is not.
+pub(crate) fn no_inputs(host: &Host, links_down: bool) -> NoInputs {
+    let all = host.inputs();
+    match host.modules().global.source.as_ref() {
+        _ if all.iter().any(|i| !i.hidden) => NoInputs::No,
+        _ if !all.is_empty() => NoInputs::Hidden,
+        Some(b) => NoInputs::Source(source(host, links_down, &b.driver)),
+        None => NoInputs::Nothing,
     }
 }
 
@@ -189,6 +211,39 @@ mod tests {
         fake.set_status(Status::new(Health::Down));
         assert!(matches!(reach_of(&host, false, Role::Volume), Reach::Source(s) if s.name == FAKE_GLOBAL.name && s.status.health == Health::Down));
         assert_eq!(reach_of(&host, false, Role::Voice), Reach::NotSetUp, "unbound stays not set up while the driver is down");
+    }
+
+    #[tokio::test]
+    async fn an_empty_list_says_why_and_the_device_moving_is_noticed() {
+        use crate::host::testing::{Fakes, FAKE_GLOBAL};
+        use crate::host::{Binding, Modules};
+        let fakes = Fakes::default();
+        let mut m = Modules::default();
+        m.add_driver(FAKE_GLOBAL.id, Default::default());
+        let mut host = Host::new(fakes.registry(), m.clone());
+        assert_eq!(no_inputs(&host, false), NoInputs::Nothing);
+        let id = m.add_input("Shield", None, None).unwrap();
+        m.set_hidden(&id, true);
+        host.apply(m.clone());
+        assert_eq!(no_inputs(&host, false), NoInputs::Hidden);
+        m.set_hidden(&id, false);
+        host.apply(m.clone());
+        assert_eq!(no_inputs(&host, false), NoInputs::No);
+
+        m.remove_input(&id);
+        m.bind(Role::Source, Some(Binding { driver: FAKE_GLOBAL.id.into(), target: "receiver".into() }));
+        host.apply(m);
+        assert!(matches!(no_inputs(&host, false), NoInputs::Source(s) if s.name == FAKE_GLOBAL.name), "the device has listed none: it is named");
+
+        let mut global = Global::default();
+        let set = |current: &str| fakes.get(FAKE_GLOBAL.id).set_sources(Sources { current: current.into(), list: vec!["A".into(), "B".into()] });
+        assert!(!global.device_moved(&host), "nothing reported yet");
+        set("A");
+        assert!(!global.device_moved(&host), "the first report is only noted");
+        assert!(!global.device_moved(&host));
+        set("B");
+        assert!(global.device_moved(&host));
+        assert!(!global.device_moved(&host));
     }
 
     #[test]

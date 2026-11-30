@@ -16,7 +16,15 @@ pub struct Modules {
     pub global: Global,
     /// The user's order; sources not listed follow in the order the source reports them.
     pub inputs: Vec<InputEntry>,
+    /// The hand-made input r3cui is on. Unset, r3cui is on the Inputs device's current input.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current: Option<String>,
 }
+
+/// What an input made by hand is called in `modules.json` before its own name: `custom-1`, `custom-2`, ...
+const CUSTOM_ID: &str = "custom-";
+/// The one input older versions made up when there was no Inputs device.
+const LEGACY_DEFAULT: &str = "Default";
 
 pub use r3cui_sdk::DriverEntry;
 
@@ -43,8 +51,12 @@ pub struct Binding {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct InputEntry {
-    /// The source's name as it reports it: Home Assistant gives inputs no other id.
+    /// The source's name as it reports it (Home Assistant gives inputs no other id), or what `Modules::add_input` made
+    /// for one made by hand.
     pub id: String,
+    /// Made by hand: no Inputs device lists it, so it can be deleted, and picking it sends nothing to the device.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub custom: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -60,7 +72,7 @@ pub struct InputEntry {
 
 impl InputEntry {
     fn is_empty(&self) -> bool {
-        self.name.is_none() && !self.hidden && self.remote.is_none() && self.ui.is_none() && !self.placed
+        !self.custom && self.name.is_none() && !self.hidden && self.remote.is_none() && self.ui.is_none() && !self.placed
     }
 }
 
@@ -80,7 +92,21 @@ pub enum Role {
 
 impl Modules {
     pub fn parse(text: &str) -> Result<Self, String> {
-        serde_json::from_str(text).map_err(|e| e.to_string())
+        let mut m: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        m.migrate();
+        Ok(m)
+    }
+
+    /// The implicit Default input older versions kept: with slots it is an ordinary hand-made input (its name, hidden
+    /// and place carry over), without any it is dropped.
+    fn migrate(&mut self) {
+        self.inputs.retain_mut(|e| {
+            if e.custom || e.id != LEGACY_DEFAULT {
+                return true;
+            }
+            e.custom = e.remote.is_some() || e.ui.is_some();
+            e.custom
+        });
     }
 
     pub fn to_json(&self) -> String {
@@ -176,9 +202,37 @@ impl Modules {
         self.tidy();
     }
 
-    /// An empty name, or the source's own, removes the rename.
+    /// Makes an input by hand and returns its id. A blank name makes nothing.
+    pub fn add_input(&mut self, name: &str, remote: Option<String>, ui: Option<String>) -> Option<String> {
+        let name = name.trim();
+        if name.is_empty() {
+            return None;
+        }
+        let id = (1..).map(|n| format!("{CUSTOM_ID}{n}")).find(|id| self.input(id).is_none()).expect("ids run out last");
+        self.inputs.push(InputEntry { id: id.clone(), custom: true, name: Some(name.to_string()), remote, ui, ..Default::default() });
+        Some(id)
+    }
+
+    /// Deletes an input made by hand; one an Inputs device lists is only hidden. Whether it was deleted.
+    pub fn remove_input(&mut self, id: &str) -> bool {
+        let Some(at) = self.inputs.iter().position(|e| e.id == id && e.custom) else { return false };
+        self.inputs.remove(at);
+        if self.current.as_deref() == Some(id) {
+            self.current = None;
+        }
+        true
+    }
+
+    /// An empty name, or the source's own, removes the rename. An input made by hand always has one: an empty name
+    /// leaves it as it was.
     pub fn rename(&mut self, input: &str, name: &str) {
         let name = name.trim();
+        if self.input(input).is_some_and(|e| e.custom) {
+            if !name.is_empty() {
+                self.input_mut(input).name = Some(name.to_string());
+            }
+            return;
+        }
         self.input_mut(input).name = (!name.is_empty() && name != input).then(|| name.to_string());
         self.tidy();
     }
@@ -210,10 +264,14 @@ impl Modules {
         self.tidy();
     }
 
-    /// Back to how the source reports it: its own name, shown, in its own place. The slots stay.
+    /// Back to how the source reports it: its own name, shown, in its own place. The slots stay. An input made by
+    /// hand keeps its name, which is all it has.
     pub fn reset_input(&mut self, input: &str) {
         let entry = self.input_mut(input);
-        (entry.name, entry.hidden, entry.placed) = (None, false, false);
+        if !entry.custom {
+            entry.name = None;
+        }
+        (entry.hidden, entry.placed) = (false, false);
         self.tidy();
     }
 }
@@ -353,6 +411,51 @@ mod tests {
         assert_eq!(m.inputs.len(), 3, "can't move past the top");
         m.reset_input("A");
         assert_eq!(m.input("A"), None);
+    }
+
+    #[test]
+    fn inputs_made_by_hand_are_added_renamed_hidden_and_deleted() {
+        let mut m = sample();
+        assert_eq!(m.add_input("  ", None, None), None);
+        let a = m.add_input("Shield", Some("kodi".into()), None).unwrap();
+        let b = m.add_input("Shield", None, Some("kodi".into())).unwrap();
+        assert_ne!(a, b, "the same name twice is two inputs");
+        assert!(m.input(&a).unwrap().custom);
+        m.rename(&a, "Nvidia Shield");
+        m.rename(&a, "  ");
+        assert_eq!(m.input(&a).unwrap().name.as_deref(), Some("Nvidia Shield"), "a blank name leaves it as it was");
+        m.set_hidden(&a, true);
+        m.reset_input(&a);
+        assert_eq!((m.input(&a).unwrap().name.as_deref(), m.input(&a).unwrap().hidden), (Some("Nvidia Shield"), false));
+        m.remove_driver("kodi");
+        assert!(m.input(&a).is_some() && m.input(&a).unwrap().remote.is_none(), "removing a driver empties its slots, not the input");
+
+        m.current = Some(a.clone());
+        assert_eq!(Modules::parse(&m.to_json()).unwrap(), m, "the current input is kept in the file");
+        assert!(!m.remove_input("NET"), "a device's input is never deleted");
+        assert!(m.input("NET").is_some());
+        assert!(m.remove_input(&a));
+        assert_eq!((m.input(&a), m.current.clone()), (None, None), "and it is not the current one any more");
+        assert!(!Modules::default().to_json().contains("current"));
+    }
+
+    #[test]
+    fn the_old_default_input_becomes_an_input_made_by_hand_or_goes() {
+        let m = Modules::parse(
+            r#"{ "inputs": [
+                 { "id": "Default", "name": "Living room", "hidden": true, "placed": true, "remote": "kodi", "ui": "kodi" },
+                 { "id": "KODI", "ui": "kodi" } ] }"#,
+        )
+        .unwrap();
+        let d = m.input("Default").unwrap();
+        assert_eq!((d.custom, d.name.as_deref(), d.hidden, d.placed, d.remote.as_deref()), (true, Some("Living room"), true, true, Some("kodi")));
+        assert!(!m.input("KODI").unwrap().custom, "only Default was ever made up");
+        assert_eq!(Modules::parse(&m.to_json()).unwrap(), m, "settled once, then left alone");
+
+        let empty = Modules::parse(r#"{ "inputs": [ { "id": "Default" }, { "id": "Default", "hidden": true } ] }"#).unwrap();
+        assert!(empty.inputs.is_empty(), "with no slots there is nothing to keep");
+        let m = Modules::parse(r#"{ "inputs": [ { "id": "Default", "ui": "kodi" } ] }"#).unwrap();
+        assert_eq!(m.input("Default").map(|e| (e.custom, e.name.clone())), Some((true, None)), "shown under its old name");
     }
 
     #[test]

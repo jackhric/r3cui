@@ -10,7 +10,7 @@ use crate::Kb;
 use crate::AppWindow;
 use crate::app::global::{self, slide, Global};
 use crate::app::integrations::{Effect, Integrations};
-use crate::app::model::{InputEntry, Model, NoInputs};
+use crate::app::model::{InputEntry, Model};
 use crate::app::software::{self, Software};
 use crate::app::voice::{self as voice_key, VoiceKey};
 use crate::app::webconfig;
@@ -30,7 +30,7 @@ use crate::view::software::show as show_software;
 use crate::view::{finish_join, flash_volume, render, set_poster_accent, set_status, show_settings, show_tracks, ui};
 use crate::coreapi::{CoreEvent, SystemCommand};
 use r3cui_sdk::api::{Health, Media, PairError, Pairer, Stage, Status, UiIntent, VolumeIntent};
-use crate::host::{Host, Input, KnownTargets, Modules, Role, Store, DEFAULT_INPUT};
+use crate::host::{Host, Input, KnownTargets, Modules, Role, Store};
 
 use std::sync::atomic::AtomicU64;
 use std::sync::Arc;
@@ -131,6 +131,29 @@ impl Frontend {
             }
         }
         self.host.apply(modules);
+    }
+
+    /// An input picked on the screen. A hand-made one is only remembered here; the device is told nothing. Any other
+    /// goes to the device, and r3cui follows it again.
+    fn select(&mut self, id: String) {
+        let own = self.host.inputs().iter().any(|i| i.custom && i.id == id);
+        let mut modules = self.host.modules().clone();
+        modules.current = own.then(|| id.clone());
+        if modules != *self.host.modules() {
+            self.apply(modules);
+        }
+        if !own {
+            self.global.select_input(&self.host, id);
+        }
+    }
+
+    /// The device went to another input by itself: r3cui goes with it, off a hand-made one.
+    fn follow_device(&mut self) {
+        if self.global.device_moved(&self.host) && self.host.modules().current.is_some() {
+            let mut modules = self.host.modules().clone();
+            modules.current = None;
+            self.apply(modules);
+        }
     }
 
     fn current(&self) -> Option<Input> {
@@ -389,19 +412,8 @@ impl Session<'_> {
             .map(|(id, name, status)| health::Link { in_use: host.in_use(&id, current), name, status: if self.links_down { Status::new(Health::Down) } else { status } })
             .collect();
         let warning = health::warning(&self.wifi.ssid, &links);
-        // Without a source, the one Default input is only worth listing when something fills its slots.
-        let inputs: Vec<InputEntry> = host
-            .inputs()
-            .into_iter()
-            .filter(|i| !i.hidden && !(i.id == DEFAULT_INPUT && i.remote.is_none() && i.ui.is_none()))
-            .map(|i| InputEntry { icon: host.icon(&i), id: i.id, name: i.name })
-            .collect();
-        let source = host.modules().global.source.as_ref();
-        let no_inputs = match source {
-            _ if !inputs.is_empty() => NoInputs::No,
-            Some(b) if host.inputs().is_empty() => NoInputs::Source(global::source(host, self.links_down, &b.driver)),
-            _ => NoInputs::SetUp { global: source.is_none() },
-        };
+        let inputs: Vec<InputEntry> = host.inputs().into_iter().filter(|i| !i.hidden).map(|i| InputEntry { icon: host.icon(&i), id: i.id, name: i.name }).collect();
+        let no_inputs = global::no_inputs(host, self.links_down);
         let reach = |role| global::reach_of(host, self.links_down, role);
         let now = Instant::now();
         let media = stage.media.as_ref();
@@ -551,6 +563,7 @@ pub(crate) async fn serve(
                 session.show(weak);
             }
             Ok(()) = changes.changed() => {
+                session.front.follow_device();
                 let level = session.front.host.volume().map(|v| v.level);
                 if level != reported_volume {
                     reported_volume = level;
@@ -703,7 +716,7 @@ pub(crate) async fn serve(
                         };
                         front.host.send_ui(front.current().as_ref(), intent);
                     }
-                    UiAction::SelectInput(id) => front.global.select_input(&front.host, id),
+                    UiAction::SelectInput(id) => front.select(id),
                     UiAction::Power(what) => link.system_command(match what {
                         PowerAction::Restart => SystemCommand::Reboot,
                         PowerAction::PowerOff => SystemCommand::PowerOff,

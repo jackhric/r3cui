@@ -1,7 +1,7 @@
 //! What `settings.json` held before drivers were set up in `modules.json`, and the first `modules.json` made from it.
 //! The one place that knows Kodi's old settings, so it lives with the app, which lists Kodi anyway.
 
-use crate::host::{Modules, Slot, DEFAULT_INPUT};
+use crate::host::Modules;
 use kodi::driver::{field, SPEC as KODI};
 
 /// The old hardwired input Kodi was tied to, before inputs were configurable.
@@ -16,8 +16,8 @@ pub(crate) struct Legacy {
 }
 
 impl Legacy {
-    /// Kodi in the remote and UI slots of its input (and of Default, for a setup with no source yet), and the hidden
-    /// inputs. `None` when the old settings held neither.
+    /// Kodi's own input, made by hand with Kodi in its remote and UI slots, and the hidden inputs. `None` when the old
+    /// settings held neither.
     pub(crate) fn modules(&self) -> Option<Modules> {
         if self.kodi_host.is_none() && self.hidden_inputs.is_empty() {
             return None;
@@ -31,10 +31,7 @@ impl Legacy {
                     m.set_field(&id, f, &value);
                 }
             }
-            for input in [KODI_INPUT, DEFAULT_INPUT] {
-                m.set_slot(input, Slot::Remote, Some(id.clone()));
-                m.set_slot(input, Slot::Ui, Some(id.clone()));
-            }
+            m.add_input(KODI_INPUT, Some(id.clone()), Some(id));
         }
         for h in &self.hidden_inputs {
             m.set_hidden(h, true);
@@ -56,8 +53,9 @@ mod tests {
         assert_eq!(kodi.text(field::HOST).as_deref(), Some("theater"));
         assert_eq!(kodi.fields[field::WS_PORT], Value::from(9091), "ports are numbers");
         assert_eq!(kodi.text(field::HTTP_PORT), None);
-        assert_eq!(m.input(KODI_INPUT).unwrap().ui.as_deref(), Some(KODI.id));
-        assert_eq!(m.input(DEFAULT_INPUT).unwrap().remote.as_deref(), Some(KODI.id));
+        let own: Vec<_> = m.inputs.iter().filter(|e| e.custom).collect();
+        assert_eq!(own.len(), 1, "Kodi's input, and nothing else made up");
+        assert_eq!((own[0].name.as_deref(), own[0].remote.as_deref(), own[0].ui.as_deref()), (Some(KODI_INPUT), Some(KODI.id), Some(KODI.id)));
         assert!(m.input("NET").unwrap().hidden);
         assert_eq!(Legacy::default().modules(), None);
     }

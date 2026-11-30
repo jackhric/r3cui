@@ -76,7 +76,7 @@ export component MiniScreen inherits Rectangle {
         show-title: false;
         rows: Control.input-choices;
         focused-row: Onboard.mini-focus;
-        empty: "No inputs yet";
+        empty: Control.no-inputs.notice.headline;
         pick(i) => {
             Onboard.touched = true;
             Onboard.pick-input(i);
