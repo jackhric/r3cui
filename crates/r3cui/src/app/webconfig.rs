@@ -20,6 +20,8 @@ pub(crate) enum Call {
     Remove(String),
     Bind(RoleName, Option<String>, String),
     Input(String, InputPatch),
+    AddInput(NewInput),
+    RemoveInput(String),
     Paired(String, Paired),
     /// The driver itself, to ask for its targets or to pair, which take a while.
     Driver(String),
@@ -42,6 +44,8 @@ pub(crate) fn change(host: &Host, call: &Call) -> Option<Result<Modules, String>
         Call::Remove(id) => remove(host, id),
         Call::Bind(role, driver, target) => bind(host, *role, driver.clone(), target.clone()),
         Call::Input(id, patch) => input(host, id, patch),
+        Call::AddInput(new) => add_input(host, new),
+        Call::RemoveInput(id) => remove_input(host, id),
         Call::Paired(id, fields) => paired(host, id, fields.clone()),
         Call::Config | Call::Driver(_) | Call::Targets { .. } => return None,
     })
@@ -54,6 +58,14 @@ pub(crate) struct Config {
     addable: Vec<Kind>,
     global: Global,
     inputs: Vec<InputView>,
+    /// What an input about to be made can have in its slots; the ones made have their own lists.
+    new_input: NewInputChoices,
+}
+
+#[derive(Debug, Serialize)]
+struct NewInputChoices {
+    remote_choices: Vec<Choice>,
+    ui_choices: Vec<Choice>,
 }
 
 #[derive(Debug, Serialize)]
@@ -139,6 +151,8 @@ struct InputView {
     id: String,
     name: String,
     hidden: bool,
+    /// Made by hand: it can be deleted, which an input the Inputs device lists cannot.
+    custom: bool,
     remote: Option<String>,
     ui: Option<String>,
     remote_choices: Vec<Choice>,
@@ -188,6 +202,16 @@ pub(crate) struct InputPatch {
     remote: Option<Option<String>>,
     #[serde(default, deserialize_with = "some")]
     ui: Option<Option<String>>,
+}
+
+/// An input to make by hand.
+#[derive(Debug, Default, Deserialize)]
+pub(crate) struct NewInput {
+    name: String,
+    #[serde(default)]
+    remote: Option<String>,
+    #[serde(default)]
+    ui: Option<String>,
 }
 
 /// Tells a field given as `null` (clear it) from one left out (leave it).
@@ -290,7 +314,7 @@ pub(crate) fn config(host: &Host, known: &KnownTargets, version: &str) -> Config
     let inputs = host
         .inputs()
         .into_iter()
-        .map(|i| InputView { id: i.id, name: i.name, hidden: i.hidden, remote: i.remote, ui: i.ui, remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) })
+        .map(|i| InputView { id: i.id, name: i.name, hidden: i.hidden, custom: i.custom, remote: i.remote, ui: i.ui, remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) })
         .collect();
     Config {
         remote: Remote { version: version.to_string() },
@@ -298,6 +322,7 @@ pub(crate) fn config(host: &Host, known: &KnownTargets, version: &str) -> Config
         addable: addable(host).map(|s| Kind { kind: s.id, name: s.name, icon: s.icon }).collect(),
         global: Global { driver: global_id, roles },
         inputs,
+        new_input: NewInputChoices { remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) },
     }
 }
 
@@ -362,13 +387,37 @@ pub(crate) fn input(host: &Host, id: &str, patch: &InputPatch) -> Result<Modules
     }
     for (slot, wanted) in [(Slot::Remote, &patch.remote), (Slot::Ui, &patch.ui)] {
         if let Some(driver) = wanted {
-            if let Some(d) = driver.as_deref().filter(|d| !slot_drivers(host, slot).iter().any(|s| s == d)) {
-                return Err(format!("{} cannot fill that slot", name_of(host, d)));
-            }
+            can_fill(host, slot, driver.as_deref())?;
             m.set_slot(id, slot, driver.clone());
         }
     }
     Ok(m)
+}
+
+fn can_fill(host: &Host, slot: Slot, driver: Option<&str>) -> Result<(), String> {
+    match driver.filter(|d| !slot_drivers(host, slot).iter().any(|s| s == d)) {
+        Some(d) => Err(format!("{} cannot fill that slot", name_of(host, d))),
+        None => Ok(()),
+    }
+}
+
+pub(crate) fn add_input(host: &Host, new: &NewInput) -> Result<Modules, String> {
+    can_fill(host, Slot::Remote, new.remote.as_deref())?;
+    can_fill(host, Slot::Ui, new.ui.as_deref())?;
+    let mut m = host.modules().clone();
+    m.add_input(&new.name, new.remote.clone(), new.ui.clone()).ok_or("Give the input a name")?;
+    Ok(m)
+}
+
+pub(crate) fn remove_input(host: &Host, id: &str) -> Result<Modules, String> {
+    let mut m = host.modules().clone();
+    if m.remove_input(id) {
+        return Ok(m);
+    }
+    match host.inputs().into_iter().find(|i| i.id == id) {
+        Some(i) => Err(format!("{} comes from the Inputs device: hide it instead", i.name)),
+        None => Err(format!("There is no input {id}")),
+    }
 }
 
 /// Stores what a pairing wrote.
@@ -450,6 +499,35 @@ mod tests {
         assert!(json_of(&host)["addable"].as_array().unwrap().is_empty());
         host.apply(remove(&host, "fake-player").unwrap());
         assert!(!host.modules().drivers.contains_key("fake-player"));
+    }
+
+    #[tokio::test]
+    async fn inputs_are_made_by_hand_and_deleted_but_a_devices_are_only_hidden() {
+        let (mut host, fakes) = host();
+        host.apply(add(&host, "fake-player").unwrap());
+        assert_eq!(json_of(&host)["inputs"], json!([]), "nothing made up");
+        assert_eq!(json_of(&host)["new_input"]["remote_choices"], json!([{ "driver": "fake-pairable", "name": "Pairable" }, { "driver": "fake-player", "name": "Fake" }]), "what a new input's slots can hold");
+        let new = |v: Value| serde_json::from_value::<NewInput>(v).unwrap();
+        assert!(add_input(&host, &new(json!({ "name": "  " }))).is_err());
+        assert!(add_input(&host, &new(json!({ "name": "Shield", "remote": "fake-global" }))).is_err(), "not a driver for that slot");
+        host.apply(add_input(&host, &new(json!({ "name": " Shield ", "remote": "fake-player", "ui": null }))).unwrap());
+        let inputs = json_of(&host)["inputs"].clone();
+        let id = inputs[0]["id"].as_str().unwrap().to_string();
+        assert_eq!((&inputs[0]["name"], &inputs[0]["custom"], &inputs[0]["remote"], &inputs[0]["ui"]), (&json!("Shield"), &json!(true), &json!("fake-player"), &json!(null)));
+
+        let patch: InputPatch = serde_json::from_value(json!({ "name": "Shield TV", "hidden": true })).unwrap();
+        host.apply(input(&host, &id, &patch).unwrap());
+        assert_eq!(json_of(&host)["inputs"][0]["name"], "Shield TV");
+        host.apply(remove_input(&host, &id).unwrap());
+        assert_eq!(json_of(&host)["inputs"], json!([]));
+        assert!(remove_input(&host, &id).is_err());
+
+        let mut m = host.modules().clone();
+        m.bind(Role::Source, Some(Binding { driver: "fake-global".into(), target: "receiver".into() }));
+        host.apply(m);
+        fakes.get("fake-global").set_sources(r3cui_sdk::api::Sources { current: "TV".into(), list: vec!["TV".into()] });
+        assert_eq!(json_of(&host)["inputs"][0]["custom"], false);
+        assert!(remove_input(&host, "TV").is_err_and(|e| e.contains("hide it")), "only hidden, never deleted");
     }
 
     #[test]
