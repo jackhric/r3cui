@@ -1,0 +1,5 @@
+---
+interface Props { title: string; sub?: string; kind?: 'accent' | 'empty' | 'good' | 'bad' }
+const { title, sub, kind } = Astro.props;
+---
+<div class:list={['flow-node', kind]}><b>{title}</b>{sub && <span>{sub}</span>}</div>

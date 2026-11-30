@@ -1,0 +1,5 @@
+---
+interface Props { label?: string }
+const { label } = Astro.props;
+---
+<div class="flow-arrow" aria-hidden={label ? undefined : 'true'}>{label && <span>{label}</span>}<i></i></div>

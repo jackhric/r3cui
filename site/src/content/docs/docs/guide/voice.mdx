@@ -3,6 +3,14 @@ title: Voice and the r3cui bridge
 description: Hold the voice key and talk to Home Assistant. Why r3cui needs a small bridge to do it.
 ---
 
+import Flow from '../../../../components/docs/flow/Flow.astro';
+import Row from '../../../../components/docs/flow/Row.astro';
+import Stack from '../../../../components/docs/flow/Stack.astro';
+import Cols from '../../../../components/docs/flow/Cols.astro';
+import Node from '../../../../components/docs/flow/Node.astro';
+import Arrow from '../../../../components/docs/flow/Arrow.astro';
+
+
 Hold the voice key and talk. Let go when you are done. r3cui shows what was heard, then the answer.
 
 ![Hold the voice key and talk, then let go](../../../../../../docs/images/guide/voice.webp)
@@ -21,7 +29,19 @@ integration, so it cannot get the audio directly.
 The **r3cui bridge** solves this. It is a small integration that r3cui installs into Unfolded Circle's software.
 It does one thing: it receives the audio and hands it to r3cui.
 
-![Voice key, the remote's core, r3cui bridge, r3cui, Home Assistant](../../../../../../docs/images/guide/voice-path.webp)
+<Flow label="Where your voice goes">
+  <Row down>
+    <Node title="Voice key" sub="hold and talk" kind="accent" />
+    <Arrow />
+    <Node title="The remote's core" sub="owns the microphone" />
+    <Arrow />
+    <Node title="r3cui bridge" sub="passes the audio on" />
+    <Arrow />
+    <Node title="r3cui" />
+    <Arrow label="Wi-Fi" />
+    <Node title="Home Assistant" sub="Assist" />
+  </Row>
+</Flow>
 
 - The bridge has no settings.
 - It is the only place where r3cui uses Unfolded Circle's integrations.

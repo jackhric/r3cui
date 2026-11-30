@@ -1,0 +1,5 @@
+---
+interface Props { keep?: boolean; down?: boolean }
+const { keep, down } = Astro.props;
+---
+<div class:list={['flow-row', { keep, down }]}><slot /></div>

@@ -1,4 +1,4 @@
-// Draws the guide's pictures: the Remote 3 photo with r3cui's screens in it, rows of screens, and the diagrams.
+// Draws the guide's pictures: the Remote 3 photo with r3cui's screens in it, and rows of screens.
 // Each figure is a small HTML page, shot with headless Chrome and trimmed to its panel.
 // Usage: node scripts/guide-figures.mjs [name...]   (CHROME=path/to/chrome to override the browser; needs ImageMagick)
 // Stills come from docs/images/guide/screens (480×800 screens from `remote-ui --demo --steps`); see scripts/dev.md.
@@ -61,33 +61,11 @@ body { font: 400 15px/1.35 Inter, sans-serif; color: #f2f2f3; padding: 20px; }
 .n { flex: none; width: 26px; height: 26px; border-radius: 50%; font: 500 14px/26px Inter; text-align: center; }
 .line b { font-weight: 500; font-size: 17px; }
 .line span { color: #a0a0a8; }
-.diagram { flex-direction: column; gap: 22px; align-items: stretch; }
-.diagram h2 { font: 500 13px Inter; letter-spacing: .08em; text-transform: uppercase; color: #a0a0a8; }
-.flow { display: flex; align-items: center; gap: 12px; }
-.box { border: 1px solid #2a2a2f; background: #151518; border-radius: 14px; padding: 14px 18px; min-width: 150px; }
-.box b { display: block; font-weight: 500; font-size: 17px; }
-.box span { display: block; color: #a0a0a8; font-size: 14px; margin-top: 2px; }
-.box.wide { width: 200px; }
-.box.mid { width: 170px; }
-.box.dev { width: 290px; }
-.box.red { border-color: #E8343A; background: #E8343A1f; }
-.box.dim { border-style: dashed; background: transparent; }
-.arrow { color: #a0a0a8; font-size: 13px; text-align: center; min-width: 64px; }
-.arrow::after { content: ''; display: block; height: 0; border-top: 2px solid #55555c; margin-top: 4px; position: relative; }
-.arrow::before { content: ''; float: right; margin-top: 18px; border: 5px solid transparent; border-left-color: #55555c; margin-right: -8px; }
-.stack { display: flex; flex-direction: column; gap: 10px; }
-.cols { display: flex; gap: 26px; }
-.col { flex: 1; display: flex; flex-direction: column; gap: 10px; }
-.note { color: #a0a0a8; font-size: 14px; max-width: 760px; }
-.verdict { font-weight: 500; font-size: 16px; }
-.verdict.good { color: #3ddc84; }
-.verdict.bad { color: #E8343A; }
 `;
 
 function remote({ screen, rings = [], badges = [], from = 0, to = KEYS_END, scale = 0.36 }) {
   const px = v => `${(v * scale).toFixed(1)}px`;
-  const box = k => `left:${px(k.x)};top:${px(k.y)};width:${px(k.w)};height:${px(k.h)};border-radius:${px(k.r)}`;
-  const s = PHOTO.screen;
+    const s = PHOTO.screen;
   return `<div class="remote" style="width:${px(PHOTO.w)};height:${px(to - from)}"><div style="top:${px(-from)};width:${px(PHOTO.w)};height:${px(PHOTO.h)}">
     <div style="left:${px(s.x)};top:${px(s.y)};width:${px(s.w)};height:${px(s.h)};background:#000"></div>
     ${screen ? `<img src="${still(screen)}" style="left:${px(s.x)};top:${px(s.y)};width:${px(s.w)};height:${px(s.h)}">` : ''}
@@ -103,9 +81,6 @@ const screenItem = ({ screen, title, sub, width = 216, image }) =>
   `<div class="item" style="width:${width}px"><img class="screen" src="${image ?? still(screen)}" style="width:${width}px">${cap(title, sub)}</div>`;
 const remoteItem = ({ title, sub, ...r }) => `<div class="item" style="width:${(PHOTO.w * (r.scale ?? 0.36)).toFixed(1)}px">${remote(r)}${cap(title, sub)}</div>`;
 const panel = (items, cls = '') => `<div class="panel ${cls}">${items.join('')}</div>`;
-const box = (title, sub, cls = '') => `<div class="box ${cls}"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
-const arrow = (label = '') => `<div class="arrow">${label || '&nbsp;'}</div>`;
-const flow = (...parts) => `<div class="flow">${parts.join('')}</div>`;
 
 const keyLines = (heading, lines) => `<h3>${heading}</h3>` + lines.map(([n, colour, title, sub]) =>
   `<div class="line"><div class="n ${colour}">${n}</div><div><b>${title}</b><br><span>${sub}</span></div></div>`).join('');
@@ -199,40 +174,6 @@ const figures = {
     screenItem({ screen: 'reset', title: 'Reset', sub: 'Hold OK to start over.' }),
   ]),
 
-  'how-it-works': () => panel([
-    '<h2>r3cui talks to your devices itself, over Wi-Fi</h2>',
-    `<div class="flow">${box('Remote 3', 'running r3cui', 'red')}${arrow('Wi-Fi')}<div class="stack">
-      ${flow(box('Home Assistant', 'integration', 'wide'), arrow(), box('Receiver, TV', 'volume, inputs, power', 'dev'))}
-      ${flow(box('Kodi', 'integration', 'wide'), arrow(), box('Kodi', 'playback and library', 'dev'))}
-      ${flow(box('Android TV', 'integration', 'wide'), arrow(), box('Android TV box', 'keys, the app in front, power', 'dev'))}
-    </div></div>`,
-    '<div class="note">An integration is r3cui’s own connection to one program or device. Unfolded Circle’s software still runs the remote itself: battery, Wi-Fi, the screen and the microphone.</div>',
-  ], 'diagram'),
-
-  model: () => panel([
-    '<h2>Global control: the same on every input</h2>',
-    flow(`<div class="stack">${flow(box('Volume', '', 'red'), box('Inputs', '', 'red'), box('Power', '', 'red'), box('Voice', '', 'red'))}</div>`, arrow(), box('Home Assistant', 'your receiver or TV')),
-    '<h2 style="margin-top:14px">Each input: its own keys and screen</h2>',
-    `<div class="stack">
-      ${flow(box('KODI', 'input', 'wide'), arrow('keys'), box('Kodi', '', 'mid'), arrow('screen'), box('Now playing, library', '', 'wide'))}
-      ${flow(box('ANDROID TV', 'input', 'wide'), arrow('keys'), box('Android TV', '', 'mid'), arrow('screen'), box('The app in front', '', 'wide'))}
-      ${flow(box('PLAYSTATION 5', 'input', 'wide'), arrow('keys'), box('Nothing', '', 'dim mid'), arrow('screen'), box('Its icon', '', 'dim wide'))}
-    </div>`,
-    '<div class="note">Volume, inputs, power and voice always go to the same place. Every other key, and the screen, follow the input you are on.</div>',
-  ], 'diagram'),
-
-  'voice-path': () => panel([
-    '<h2>Where your voice goes</h2>',
-    flow(box('Voice key', 'hold and talk', 'red'), arrow(), box('The remote’s core', 'owns the microphone'), arrow(), box('r3cui bridge', 'passes the audio on'), arrow(), box('r3cui', ''), arrow('Wi-Fi'), box('Home Assistant', 'Assist')),
-    '<div class="note">The remote gives microphone audio to integrations only, never to the screen software. The bridge is a small integration that r3cui installs to receive that audio and hand it over. It has no settings.</div>',
-  ], 'diagram'),
-
-  'hand-made': () => panel([
-    `<div class="cols">
-      <div class="col"><h2>An input from your receiver</h2>${box('You pick PLAYSTATION 5', 'in the input list')}${box('The receiver switches', 'r3cui tells it to')}<div class="verdict good">The remote and the room agree</div></div>
-      <div class="col"><h2>A hand-made input</h2>${box('You pick PLAYSTATION 5', 'in the input list')}${box('Nothing is sent', 'r3cui only changes its own keys and screen', 'dim')}<div class="verdict bad">You switch the receiver or TV yourself</div></div>
-    </div>`,
-  ], 'diagram'),
 };
 
 const chrome = process.env.CHROME ?? ['google-chrome', 'chromium', 'chromium-browser'].find(c => spawnSync('which', [c]).status === 0);
