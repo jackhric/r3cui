@@ -233,8 +233,20 @@ pub(crate) fn report() -> serde_json::Value {
             Err(e) => json!({ "node": node, "error": e.to_string() }),
         })
         .collect();
+    let mixers: Vec<_> = std::fs::read_dir("/dev/snd")
+        .map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.starts_with("control")).collect::<Vec<_>>())
+        .unwrap_or_default()
+        .into_iter()
+        .map(|node| match alsa::controls(&node) {
+            Ok(controls) => {
+                let controls: Vec<_> = controls.iter().map(|c| json!({ "name": c.name, "values": c.values, "range": c.range.map(|(lo, hi)| [lo, hi]), "items": c.items })).collect();
+                json!({ "node": node, "controls": controls })
+            }
+            Err(e) => json!({ "node": node, "error": e.to_string() }),
+        })
+        .collect();
     let all: Vec<String> = std::fs::read_dir("/dev/snd").map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
-    json!({ "dev_snd": all, "playback": cards, "proc_cards": read("/proc/asound/cards").unwrap_or_else(|e| e), "proc_pcm": read("/proc/asound/pcm").unwrap_or_else(|e| e) })
+    json!({ "dev_snd": all, "playback": cards, "mixers": mixers, "proc_cards": read("/proc/asound/cards").unwrap_or_else(|e| e), "proc_pcm": read("/proc/asound/pcm").unwrap_or_else(|e| e) })
 }
 
 /// Plays `sound` now through the card, whatever the sound setting says, and tells how it went: for the `sound`
