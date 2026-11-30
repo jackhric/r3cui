@@ -158,56 +158,109 @@ fn open_card() -> Result<(String, alsa::Pcm), String> {
 /// How long the card stays open after a sound, ready for the next; then it is let go for whatever else wants it.
 const LINGER: Duration = Duration::from_secs(3);
 
-/// Plays through the sound card from its own thread; `play` only hands the sound over.
-struct Card {
-    tx: std::sync::mpsc::Sender<(Sound, f32)>,
+/// What to play: one of the cue sounds, or the climbing tone.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Source {
+    Sound(Sound),
+    Sweep(Duration),
 }
 
-impl Card {
-    fn start() -> Self {
-        let (tx, rx) = std::sync::mpsc::channel::<(Sound, f32)>();
+/// One thing for the card to play, in place of whatever it is playing.
+struct Job {
+    source: Source,
+    volume: f32,
+    /// Silence first.
+    lead: Duration,
+    /// Where to say how it went, for a caller that waits to hear.
+    reply: Option<std::sync::mpsc::Sender<Result<serde_json::Value, String>>>,
+}
+
+/// The one thread that has the sound card: everything r3cui plays goes through it, so nothing of ours finds the
+/// card busy with something else of ours.
+fn player() -> &'static std::sync::mpsc::Sender<Job> {
+    static PLAYER: std::sync::OnceLock<std::sync::mpsc::Sender<Job>> = std::sync::OnceLock::new();
+    PLAYER.get_or_init(|| {
+        let (tx, rx) = std::sync::mpsc::channel::<Job>();
         std::thread::spawn(move || {
-            let mut card: Option<alsa::Pcm> = None;
-            let mut failed = false;
+            let mut card: Option<(String, alsa::Pcm)> = None;
+            let mut warned = false;
             loop {
                 let next = if card.is_some() { rx.recv_timeout(LINGER) } else { rx.recv().map_err(|_| std::sync::mpsc::RecvTimeoutError::Disconnected) };
-                let (sound, volume) = match next {
-                    // Of several asked for at once, the last is the one heard.
-                    Ok(first) => rx.try_iter().last().unwrap_or(first),
+                let job = match next {
+                    Ok(job) => job,
                     Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
                         card = None;
                         continue;
                     }
                     Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return,
                 };
-                if card.is_none() {
-                    match open_card() {
-                        Ok((node, pcm)) => {
-                            tracing::debug!(node, setup = ?pcm.setup, "audio: card open");
-                            card = Some(pcm);
-                        }
-                        Err(e) if !failed => {
-                            tracing::warn!("audio: no sound card, cue sounds are off: {e}");
-                            failed = true;
-                        }
-                        Err(_) => {}
+                let played = play(&mut card, &job);
+                if let Err(e) = &played {
+                    // A cue has nobody to tell: say so once, not at every key.
+                    if job.reply.is_some() || !warned {
+                        tracing::warn!(source = ?job.source, "audio: {e}");
                     }
-                }
-                let (Some(pcm), Some(clip)) = (card.as_mut(), clip(sound.wav())) else { continue };
-                if let Err(e) = pcm.play(&frames(&clip, volume, pcm.setup, Duration::ZERO)) {
-                    tracing::warn!(?sound, "audio: {e}");
+                    warned = true;
                     card = None;
+                }
+                if let Some(reply) = job.reply {
+                    let _ = reply.send(played);
                 }
             }
         });
-        Self { tx }
-    }
+        tx
+    })
 }
+
+/// Opens the card if it is not, and starts `job` playing; what it played in, for whoever asked.
+fn play(card: &mut Option<(String, alsa::Pcm)>, job: &Job) -> Result<serde_json::Value, String> {
+    if card.is_none() {
+        let opened = open_card()?;
+        tracing::debug!(node = opened.0, setup = ?opened.1.setup, "audio: card open");
+        *card = Some(opened);
+    }
+    let Some((node, pcm)) = card.as_mut() else { return Err("no sound card".into()) };
+    let clip = match job.source {
+        Source::Sound(sound) => clip(sound.wav()).ok_or("the sound is not a WAV")?,
+        Source::Sweep(length) => sweep(length),
+    };
+    let bytes = frames(&clip, job.volume, pcm.setup, job.lead);
+    let started = std::time::Instant::now();
+    pcm.play(&bytes).map_err(|e| format!("{node}: {e}"))?;
+    let frame = pcm.setup.channels as usize * if pcm.setup.format == alsa::Format::S16 { 2 } else { 4 };
+    let length = Duration::from_secs_f64((bytes.len() / frame.max(1)) as f64 / f64::from(pcm.setup.rate.max(1)));
+    Ok(serde_json::json!({
+        "node": node, "format": format!("{:?}", pcm.setup.format), "channels": pcm.setup.channels, "rate": pcm.setup.rate, "buffer": pcm.setup.buffer,
+        "bytes": bytes.len(), "write_ms": started.elapsed().as_secs_f64() * 1000.0, "length_ms": length.as_millis() as u64,
+    }))
+}
+
+/// The silence the cue sounds lead with, in milliseconds: the lab sets it, to hear what the card needs.
+static CUE_LEAD: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+pub(crate) fn set_cue_lead(lead: Duration) {
+    CUE_LEAD.store(lead.as_millis() as u32, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Plays `source` now, after `lead` of silence, whatever the sound setting says, and does not wait for it.
+pub(crate) fn start(source: Source, volume: f32, lead: Duration) {
+    let _ = player().send(Job { source, volume, lead, reply: None });
+}
+
+/// The same, waiting to hear how it went: for the `sound` and `sweep` commands.
+pub(crate) fn try_play(source: Source, volume: f32, lead: Duration) -> Result<serde_json::Value, String> {
+    let (reply, heard) = std::sync::mpsc::channel();
+    player().send(Job { source, volume, lead, reply: Some(reply) }).map_err(|_| "the sound thread has gone")?;
+    heard.recv().map_err(|_| "the sound thread has gone")?
+}
+
+/// The cue sounds through the sound card.
+struct Card;
 
 impl Backend for Card {
     fn play(&mut self, sound: Sound, volume: f32) {
         if volume > 0.0 {
-            let _ = self.tx.send((sound, volume));
+            start(Source::Sound(sound), volume, Duration::from_millis(u64::from(CUE_LEAD.load(std::sync::atomic::Ordering::Relaxed))));
         }
     }
 }
@@ -273,42 +326,15 @@ fn sweep(length: Duration) -> Clip {
     Clip { rate: RATE, samples }
 }
 
-/// Plays `sound` now through the card, after `lead` of silence, whatever the sound setting says, and tells how it
-/// went: for the `sound` command.
-pub(crate) fn try_play(sound: Sound, volume: f32, lead: Duration) -> Result<serde_json::Value, String> {
-    try_clip(&clip(sound.wav()).ok_or("the sound is not a WAV")?, volume, lead)
-}
-
-/// The same for the climbing tone of the `sweep` command.
-pub(crate) fn try_sweep(volume: f32, length: Duration, lead: Duration) -> Result<serde_json::Value, String> {
-    try_clip(&sweep(length), volume, lead)
-}
-
-fn try_clip(clip: &Clip, volume: f32, lead: Duration) -> Result<serde_json::Value, String> {
-    let (node, mut pcm) = open_card()?;
-    let bytes = frames(clip, volume, pcm.setup, lead);
-    let started = std::time::Instant::now();
-    pcm.play(&bytes).map_err(|e| format!("{node}: {e}"))?;
-    let wrote = started.elapsed();
-    let frame = pcm.setup.channels as usize * if pcm.setup.format == alsa::Format::S16 { 2 } else { 4 };
-    let length = Duration::from_secs_f64((bytes.len() / frame.max(1)) as f64 / f64::from(pcm.setup.rate.max(1)));
-    // The card is let go when this returns: wait until it has played.
-    std::thread::sleep(length);
-    Ok(serde_json::json!({
-        "node": node, "format": format!("{:?}", pcm.setup.format), "channels": pcm.setup.channels, "rate": pcm.setup.rate, "buffer": pcm.setup.buffer,
-        "bytes": bytes.len(), "write_ms": wrote.as_secs_f64() * 1000.0, "length_ms": length.as_millis() as u64,
-    }))
-}
-
 pub fn backend() -> Box<dyn Backend> {
     #[cfg(feature = "device")]
     {
-        Box::new(Card::start())
+        Box::new(Card)
     }
     #[cfg(not(feature = "device"))]
     {
         if std::env::var_os("R3CUI_ALSA").is_some() {
-            return Box::new(Card::start());
+            return Box::new(Card);
         }
         Box::new(Aplay { missing: false })
     }
