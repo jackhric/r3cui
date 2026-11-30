@@ -1,0 +1,139 @@
+import { Fx } from "../globals/fx.slint";
+import { Nav } from "../globals/nav.slint";
+import { Glyph, Icons } from "../marks/icons.slint";
+import { Theme, Layout, Type } from "../theme.slint";
+import { Haptic } from "../types.slint";
+import { Layer } from "./layer.slint";
+import { PageBody, Gap, Spring, Inset } from "./page-body.slint";
+import { PageHeader } from "./page-header.slint";
+import { Ring } from "./ring.slint";
+
+// A destructive action confirmed by holding OK, or the ring, for 1.5 s: Uninstall and Reset are this page with their
+// own words. The window routes OK to `press` and `release`.
+export component HoldPage inherits Layer {
+    in property <string> title;
+    in property <string> glyph: Icons.trash;
+    in property <string> hold-prompt;
+    in property <string> working-prompt;
+    in property <string> idle-hint: "Back cancels";
+    in property <string> working-hint: "Keep the remote powered.";
+    in property <[string]> notes;
+    in property <string> error;
+    in property <bool> working;
+    callback confirmed();
+    property <bool> holding;
+    property <duration> started;
+    property <float> linear: root.working ? 1 : root.holding ? clamp((animation-tick() - root.started) / 1500ms, 0, 1) : 0;
+
+    // OK held, from the window's key handling or a touch on the ring.
+    public function press() {
+        if (!root.working) {
+            root.started = animation-tick();
+            root.holding = true;
+            Fx.haptic(Haptic.power-hold);
+        }
+    }
+    public function release() {
+        if (root.holding) {
+            root.holding = false;
+            Fx.haptic(Haptic.hold-cancel);
+        }
+    }
+
+    Timer {
+        interval: 1500ms;
+        running: root.holding;
+        triggered => {
+            root.holding = false;
+            Fx.haptic(Haptic.power-complete);
+            root.confirmed();
+        }
+    }
+
+    PageHeader {
+        title: root.title;
+        back => { Nav.back(); }
+    }
+    PageBody {
+        Gap { size: Layout.gap-l; }
+        HorizontalLayout {
+            alignment: center;
+            Ring {
+                width: 200px;
+                height: 200px;
+                inset: 12px;
+                tint: Theme.off;
+                progress: root.linear * root.linear * (3 - 2 * root.linear);
+                HorizontalLayout {
+                    alignment: center;
+                    VerticalLayout {
+                        alignment: center;
+                        Glyph {
+                            size: 56px;
+                            commands: root.glyph;
+                            tint: Theme.off;
+                        }
+                    }
+                }
+                TouchArea {
+                    mouse-cursor: Theme.cursor;
+                    pointer-event(e) => {
+                        if (e.kind == PointerEventKind.down) {
+                            root.press();
+                        } else if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                            root.release();
+                        }
+                    }
+                }
+            }
+        }
+        Gap { size: Layout.gap-l; }
+        Text {
+            horizontal-alignment: center;
+            text: root.working ? root.working-prompt : root.hold-prompt;
+            font-size: Type.headline;
+            font-weight: Type.value-weight;
+            color: Theme.text;
+        }
+        Gap { size: Layout.gap-s; }
+        Inset {
+            Text {
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                text: root.error != "" ? root.error : root.working ? root.working-hint : root.idle-hint;
+                font-size: Type.body;
+                color: root.error != "" ? Theme.off : Theme.t2;
+            }
+        }
+        Gap { size: Layout.gap-l; }
+        Inset {
+            VerticalLayout {
+                spacing: Layout.gap-m;
+                alignment: start;
+                for line in root.notes: HorizontalLayout {
+                    spacing: Layout.gap-m;
+                    Rectangle {
+                        width: 6px;
+                        VerticalLayout {
+                            padding-top: 9px;
+                            alignment: start;
+                            Rectangle {
+                                width: 6px;
+                                height: 6px;
+                                border-radius: 3px;
+                                background: Theme.t2;
+                            }
+                        }
+                    }
+                    Text {
+                        text: line;
+                        wrap: word-wrap;
+                        font-size: Type.body;
+                        color: Theme.text-dim;
+                    }
+                }
+            }
+        }
+        Spring { }
+    }
+}
