@@ -1,0 +1,11 @@
+---
+interface Props { name: string; title: string; sub?: string; step?: number | string; wide?: boolean }
+const { name, title, sub, step, wide } = Astro.props;
+const images = import.meta.glob<{ default: ImageMetadata }>('../../../../docs/images/guide/*.webp', { eager: true });
+const image = images[`../../../../docs/images/guide/${name}.webp`]?.default;
+if (!image) throw new Error(`no guide picture named ${name}`);
+---
+<figure class:list={['shot', { wide, screen: name.startsWith('s-') }]}>
+  <img src={image.src} width={image.width} height={image.height} alt={sub ? `${title}: ${sub}` : title} loading="lazy" decoding="async" />
+  <figcaption><b>{step && <i>{step}</i>}{title}</b>{sub && <span>{sub}</span>}</figcaption>
+</figure>

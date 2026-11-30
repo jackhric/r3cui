@@ -3,6 +3,8 @@ title: Voice and the r3cui bridge
 description: Hold the voice key and talk to Home Assistant. Why r3cui needs a small bridge to do it.
 ---
 
+import Shots from '../../../../components/docs/Shots.astro';
+import Shot from '../../../../components/docs/Shot.astro';
 import Flow from '../../../../components/docs/flow/Flow.astro';
 import Row from '../../../../components/docs/flow/Row.astro';
 import Stack from '../../../../components/docs/flow/Stack.astro';
@@ -13,7 +15,10 @@ import Arrow from '../../../../components/docs/flow/Arrow.astro';
 
 Hold the voice key and talk. Let go when you are done. r3cui shows what was heard, then the answer.
 
-![Hold the voice key and talk, then let go](../../../../../../docs/images/guide/voice.webp)
+<Shots>
+  <Shot name="r-voice" title="Hold and talk" sub="The light follows your voice." />
+  <Shot name="r-voice-answer" title="Let go" sub="What was heard, then the answer." />
+</Shots>
 
 Your voice goes to a voice assistant in Home Assistant (Assist). The answer is shown as text. It is not spoken.
 

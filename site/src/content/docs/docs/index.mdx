@@ -3,13 +3,20 @@ title: Overview
 description: What r3cui is and where to start.
 ---
 
+import Shots from '../../../components/docs/Shots.astro';
+import Shot from '../../../components/docs/Shot.astro';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 r3cui replaces the touchscreen UI on the [Unfolded Circle Remote 3](https://www.unfoldedcircle.com/) with a simple,
 single-purpose remote for a home theater. It shows what is playing in Kodi, your library as a wall of posters, your
 receiver's inputs and the volume, and it lights the keys to match the input you are on.
 
-![Volume, inputs, power and voice, each with its key](../../../../../docs/images/guide/global-control.webp)
+<Shots>
+  <Shot name="r-volume" title="Volume" sub="The + and − keys, the touch strip, and mute." />
+  <Shot name="r-inputs" title="Inputs" sub="Hold Home, then pick one." />
+  <Shot name="r-power" title="Power" sub="Hold Power until the ring is full." />
+  <Shot name="r-voice" title="Voice" sub="Hold the voice key and talk." />
+</Shots>
 
 r3cui runs on the remote through the custom UI slot that Unfolded Circle provides for this. It talks to your devices
 itself, through its own integrations: Home Assistant, Kodi and Android TV today. It is written in Rust with
