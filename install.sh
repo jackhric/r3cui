@@ -42,7 +42,7 @@ cat <<'EOF'
 
   Installing r3cui voids your Remote 3 warranty. The remote keeps a
   permanent record that a custom UI was installed. That record stays
-  even if you go back to the Normal UI later.
+  even if you go back to the original UI later.
 
 EOF
 printf 'Type "yes" to install r3cui: '
@@ -73,4 +73,4 @@ case $code in
   000) echo "Lost the connection to the remote during the install." >&2; exit 1 ;;
   *) echo "The remote answered with HTTP $code; nothing may have been installed." >&2; exit 1 ;;
 esac
-echo "To go back to the Normal UI, run ./uninstall.sh."
+echo "To go back to the original UI, run ./uninstall.sh."
