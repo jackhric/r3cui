@@ -5,7 +5,8 @@
 use crate::art::vibrant;
 use crate::view::format::{codec_badge, codec_logo, playback_times};
 use crate::view::library::item;
-use crate::{AppWindow, Sample};
+use crate::marks::{self, Mark};
+use crate::{AppWindow, Choice, Sample};
 use kodi::methods::library::FileItem;
 use slint::{ComponentHandle, ModelRc, VecModel};
 
@@ -27,6 +28,8 @@ const MATRIX_FORMAT: &str = "TrueHD 7.1";
 const MATRIX_POSITION: f64 = 54.0 * 60.0 + 34.0;
 const MATRIX_DURATION: f64 = 2.0 * 3600.0 + 16.0 * 60.0 + 20.0;
 const VOLUME: i32 = 53;
+/// The inputs the tour's small screen lists on a remote that has none yet.
+const INPUTS: [(&str, &Mark); 4] = [("KODI", &marks::KODI), ("PLAYSTATION 5", &marks::PLAYSTATION), ("APPLE TV", &marks::TV), ("XBOX", &marks::XBOX)];
 
 #[derive(serde::Deserialize)]
 struct Shelf {
@@ -84,6 +87,8 @@ pub(crate) fn load(app: &AppWindow) {
     sample.set_format(codec_logo(app, logo));
     sample.set_format_label(label.into());
     sample.set_volume(VOLUME);
+    let inputs: Vec<Choice> = INPUTS.iter().map(|(name, mark)| Choice { label: (*name).into(), icon: mark.path.into(), ..Default::default() }).collect();
+    sample.set_inputs(ModelRc::new(VecModel::from(inputs)));
 }
 
 #[cfg(test)]

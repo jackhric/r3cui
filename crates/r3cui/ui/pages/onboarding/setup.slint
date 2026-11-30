@@ -1,4 +1,3 @@
-import { Icons } from "../../marks/icons.slint";
 import { Layout, Motion } from "../../theme.slint";
 import { Row } from "../../widgets/row.slint";
 import { TourHeading } from "heading.slint";
@@ -11,13 +10,13 @@ export component Setup inherits Rectangle {
         body: "Nothing is connected yet. Add your devices once, then pick them for each key.";
     }
     for step[i] in [
-        { label: "Hold Menu", detail: "Half a second opens r3cui's menu.", glyph: Icons.menu },
-        { label: "Integrations", detail: "It is in the menu.", glyph: Icons.right },
-        { label: "Add integration", detail: "Home Assistant, Kodi or Android TV.", glyph: Icons.add },
+        "Hold Menu",
+        "Integrations",
+        "Add integration",
     ]: Row {
-        y: heading.rows-y + i * Layout.row-detail;
-        choice: { label: step.label, detail: step.detail };
-        glyph: step.glyph;
+        y: heading.rows-y + i * Layout.row-compact;
+        height: Layout.row-compact;
+        choice: { label: (i + 1) + ". " + step };
         focused: i == root.walking;
         bottom-line: true;
     }

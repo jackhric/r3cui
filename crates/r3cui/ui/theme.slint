@@ -1,7 +1,9 @@
 // `accent` is the one interface colour. It is in-out so Rust can change it at runtime:
 // `app.global::<Theme>().set_accent(color)`.
 export global Theme {
-    in-out property <color> accent: #E8343A;
+    // r3cui's own red: the accent until something gives another, and always the first-run tour's.
+    out property <color> brand: #E8343A;
+    in-out property <color> accent: self.brand;
     // Set on the remote, which has no mouse: the display backend would otherwise draw an arrow
     // under every touch.
     in-out property <bool> touch-only: false;

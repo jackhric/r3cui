@@ -125,7 +125,9 @@ fn main() -> anyhow::Result<()> {
         let weak = app.as_weak();
         onboard.on_flag(move |on| {
             onboarding::set_on_screen(on);
-            if let Some(app) = weak.upgrade().filter(|_| on) {
+            let Some(app) = weak.upgrade() else { return };
+            view::show_accent(&app);
+            if on {
                 app::sample::load(&app);
             }
         });

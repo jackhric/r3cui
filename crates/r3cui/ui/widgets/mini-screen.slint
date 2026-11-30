@@ -54,7 +54,10 @@ export component MiniScreen inherits Rectangle {
         ? clamp((animation-tick() - Onboard.held-since) / Motion.hold-power, 0, 1)
         : clamp((animation-tick() - Onboard.held-since - Motion.hold-key-lag) / (Motion.hold-key - Motion.hold-key-lag), 0, 1);
     property <float> eased: root.linear * root.linear * (3 - 2 * root.linear);
-    property <string> mark: Control.inputs.length > 0 ? Control.inputs[Onboard.mini-input].icon : Control.input-icon;
+    // With no inputs of its own yet, the remote shows the tour's.
+    property <bool> sampled: Control.inputs.length == 0 && Sample.inputs.length > 0;
+    property <string> mark: root.sampled ? Sample.inputs[min(Onboard.mini-input, Sample.inputs.length - 1)].icon
+        : Control.inputs.length > 0 ? Control.inputs[Onboard.mini-input].icon : Control.input-icon;
 
     width: Layout.screen-w;
     height: Layout.screen-h;
@@ -74,7 +77,7 @@ export component MiniScreen inherits Rectangle {
     }
     if Onboard.mini == MiniView.inputs: ChoiceList {
         show-title: false;
-        rows: Control.input-choices;
+        rows: root.sampled ? Sample.inputs : Control.input-choices;
         focused-row: Onboard.mini-focus;
         empty: Control.no-inputs.notice.headline;
         pick(i) => {

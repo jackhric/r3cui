@@ -1,8 +1,10 @@
-import { FormatMark, LibItem } from "../types.slint";
+import { Choice, FormatMark, LibItem } from "../types.slint";
 
-// The little the first-run tour shows of a remote that has nothing yet: a baked library, a film playing, the aurora.
+// The little the first-run tour shows of a remote that has nothing yet: a baked library, a film playing, the aurora,
+// and a few inputs for its small screen when the remote has none.
 // Rust fills it (`app/sample.rs`) only when the tour opens; the real library and playback are never touched.
 export global Sample {
+    in property <[Choice]> inputs;
     in property <[LibItem]> items;
     in property <int> focus;
     in property <string> title;
