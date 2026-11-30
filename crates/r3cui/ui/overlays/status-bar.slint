@@ -1,4 +1,4 @@
-import { Glyph, Icons, Marks } from "../marks/icons.slint";
+import { Glyph, Icons } from "../marks/icons.slint";
 import { Theme, Layout, Type } from "../theme.slint";
 import { Sys } from "../globals/sys.slint";
 
@@ -52,18 +52,6 @@ export component StatusBar inherits Rectangle {
                 background: root.charging ? Theme.good : root.battery < Sys.battery-low ? Theme.off : Theme.t2;
             }
         }
-    }
-    if root.charging: Path {
-        x: cell.x + 9px;
-        y: (Layout.navbar-h - self.height) / 2;
-        width: 16px;
-        height: 22px;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        commands: Marks.bolt;
-        fill: Theme.text;
-        stroke: Theme.bg;
-        stroke-width: 1.5px;
     }
     Rectangle {
         x: cell.x + 36px;
