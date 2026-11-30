@@ -1,0 +1,12 @@
+---
+// Starlight's page title, with "r3cui" drawn as the wordmark (`.r3cui-word` in styles/docs.css).
+const NAME = 'r3cui';
+const parts = Astro.locals.starlightRoute.entry.data.title.split(NAME);
+---
+<h1 id="_top">{parts.map((part, i) => <>{i > 0 && <span class="r3cui-word">{NAME}</span>}{part}</>)}</h1>
+
+<style>
+  @layer starlight.core {
+    h1 { margin-top: 1rem; font-size: var(--sl-text-h1); line-height: var(--sl-line-height-headings); font-weight: 600; color: var(--sl-color-white); }
+  }
+</style>
