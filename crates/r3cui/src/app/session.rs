@@ -111,7 +111,7 @@ impl Frontend {
             Some(Ok(modules)) => self.apply(modules),
             None => {}
         }
-        Answer::Config(webconfig::config(&self.host, self.settings.known(), &crate::remote::selfupdate::current_version().to_string()))
+        Answer::Config(Box::new(webconfig::config(&self.host, self.settings.known(), &crate::remote::selfupdate::current_version().to_string())))
     }
 
     fn save_known(&self) {
