@@ -6,6 +6,10 @@ description: How r3cui follows Kodi's library and playback, and controls audio t
 r3cui ties deep into Kodi. It uses Kodi's own library data to give you a second screen that follows library
 navigation and media playback.
 
+![Now playing, the library wall and the audio picker](../../../../../../docs/images/guide/kodi.webp)
+
+To set it up, see [Integrations](../../guide/integrations/#kodi).
+
 ## Library wall
 
 When Kodi shows its Movies or TV list, the remote mirrors it as a wall of posters, in the same order as Kodi. Move
