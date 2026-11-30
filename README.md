@@ -57,16 +57,35 @@ r3cui has three ideas. The [user guide](https://jackhric.github.io/r3cui/docs/gu
 **1. Integrations.** r3cui talks to your devices itself, over Wi-Fi. Today it has Home Assistant, Kodi and Android TV.
 It does not use the integrations set up in Unfolded Circle's own software.
 
-<p align="center"><img alt="The remote talks to Home Assistant, Kodi and Android TV, and they control your devices" src="docs/images/guide/how-it-works.webp" width="760"></p>
+```mermaid
+flowchart LR
+  R["<b>Remote 3</b><br>running r3cui"]
+  R -- Wi-Fi --> HA["<b>Home Assistant</b><br>integration"] --> RX["<b>Receiver, TV</b><br>volume, inputs, power"]
+  R -- Wi-Fi --> K["<b>Kodi</b><br>integration"] --> KB["<b>Kodi</b><br>playback and library"]
+  R -- Wi-Fi --> A["<b>Android TV</b><br>integration"] --> AB["<b>Android TV box</b><br>keys, the app in front, power"]
+```
 
 **2. Global control.** Volume, inputs, power and voice work the same on every screen. You point them at the device
 that runs your room, usually a receiver or a TV.
+
+```mermaid
+flowchart LR
+  V([Volume]) & I([Inputs]) & P([Power]) & T([Voice]) --> HA["<b>Home Assistant</b><br>your receiver or TV"]
+```
 
 <p align="center"><img alt="Volume, inputs, power and voice, each with its key" src="docs/images/guide/global-control.webp" width="760"></p>
 
 **3. Inputs.** Each input has its own keys and its own screen. Every other key follows the input you are on.
 
-<p align="center"><img alt="Global control goes to one place. Each input has its own keys and screen" src="docs/images/guide/model.webp" width="760"></p>
+```mermaid
+flowchart LR
+    KODI["<b>KODI</b>"] -- keys --> K1[Kodi]
+    KODI -- screen --> K2["Kodi<br>now playing, library"]
+    ATV["<b>ANDROID TV</b>"] -- keys --> A1[Android TV]
+    ATV -- screen --> A2["Android TV<br>the app in front"]
+    PS["<b>PLAYSTATION 5</b>"] -. keys .-> N1[Nothing]
+    PS -. screen .-> N2["Nothing<br>shows its icon"]
+```
 
 ## The keys
 

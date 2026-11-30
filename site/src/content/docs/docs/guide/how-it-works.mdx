@@ -1,0 +1,97 @@
+---
+title: How r3cui works
+description: The three ideas behind r3cui, in pictures. Integrations, global control and inputs.
+---
+
+import Flow from '../../../../components/docs/flow/Flow.astro';
+import Row from '../../../../components/docs/flow/Row.astro';
+import Stack from '../../../../components/docs/flow/Stack.astro';
+import Cols from '../../../../components/docs/flow/Cols.astro';
+import Node from '../../../../components/docs/flow/Node.astro';
+import Arrow from '../../../../components/docs/flow/Arrow.astro';
+
+
+r3cui is a new screen for the Remote 3. It has three ideas. Learn these and the rest follows.
+
+## 1. Integrations
+
+An **integration** is r3cui's own connection to one program or device. r3cui talks to your devices itself, over
+Wi-Fi.
+
+<Flow label="r3cui talks to your devices itself, over Wi-Fi" note="Unfolded Circle's software still runs the remote itself: battery, Wi-Fi, the screen and the microphone.">
+  <Row>
+    <Node title="Remote 3" sub="running r3cui" kind="accent" />
+    <Arrow label="Wi-Fi" />
+    <Stack>
+      <Row keep><Node title="Home Assistant" sub="integration" /><Arrow /><Node title="Receiver, TV" sub="volume, inputs, power" /></Row>
+      <Row keep><Node title="Kodi" sub="integration" /><Arrow /><Node title="Kodi" sub="playback and library" /></Row>
+      <Row keep><Node title="Android TV" sub="integration" /><Arrow /><Node title="Android TV box" sub="keys, the app in front, power" /></Row>
+    </Stack>
+  </Row>
+</Flow>
+
+r3cui does not use the integrations from Unfolded Circle's own software. Anything you set up there is not seen by
+r3cui. You set up r3cui's integrations in r3cui. See [Integrations](../integrations/).
+
+## 2. Global control
+
+Four things work the same way on every screen: **volume**, **inputs**, **power** and **voice**. Together they are
+called **global control**. You point them at the device that runs your room, usually a receiver or a TV.
+
+![Volume, inputs, power and voice, each with its key](../../../../../../docs/images/guide/global-control.webp)
+
+See [Global control](../global-control/).
+
+## 3. Inputs
+
+An **input** is one thing you watch or play: Kodi, a console, a TV box. The list of inputs comes from your receiver
+or TV.
+
+Each input has two slots:
+
+- **Remote**: where the other keys go while you are on that input.
+- **Screen**: what the remote shows while you are on that input.
+
+<Flow label="Global control: the same on every input">
+  <Row>
+    <Stack>
+      <Row keep><Node title="Volume" kind="accent" /><Node title="Inputs" kind="accent" /></Row>
+      <Row keep><Node title="Power" kind="accent" /><Node title="Voice" kind="accent" /></Row>
+    </Stack>
+    <Arrow />
+    <Node title="Home Assistant" sub="your receiver or TV" />
+  </Row>
+</Flow>
+
+<Flow label="Each input: its own keys and screen" note="Volume, inputs, power and voice always go to the same place. Every other key, and the screen, follow the input you are on.">
+  <Row>
+    <Node title="KODI" sub="input" />
+    <Stack>
+      <Row keep><Arrow label="keys" /><Node title="Kodi" /></Row>
+      <Row keep><Arrow label="screen" /><Node title="Kodi" sub="now playing, library" /></Row>
+    </Stack>
+  </Row>
+  <Row>
+    <Node title="ANDROID TV" sub="input" />
+    <Stack>
+      <Row keep><Arrow label="keys" /><Node title="Android TV" /></Row>
+      <Row keep><Arrow label="screen" /><Node title="Android TV" sub="the app in front" /></Row>
+    </Stack>
+  </Row>
+  <Row>
+    <Node title="PLAYSTATION 5" sub="input" />
+    <Stack>
+      <Row keep><Arrow label="keys" /><Node title="Nothing" kind="empty" /></Row>
+      <Row keep><Arrow label="screen" /><Node title="Nothing" sub="shows its icon" kind="empty" /></Row>
+    </Stack>
+  </Row>
+</Flow>
+
+A slot can be empty. A game console has nothing to connect to, so its keys do nothing and the screen shows its
+icon. Volume, inputs, power and voice still work. See [Inputs](../inputs/).
+
+## What stays with Unfolded Circle
+
+Unfolded Circle's software still runs the remote itself: the battery, Wi-Fi, the screen, the microphone and
+firmware updates. r3cui replaces only what you see and how the keys behave. You can
+[go back](../../getting-started/#go-back-to-the-normal-ui) at any time.
