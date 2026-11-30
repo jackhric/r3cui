@@ -1,5 +1,5 @@
 #!/bin/sh
-# Take r3cui off an Unfolded Circle Remote 3: switch back to the Normal UI, or remove r3cui completely.
+# Take r3cui off an Unfolded Circle Remote 3: switch back to the original UI, or remove r3cui completely.
 #
 #   ./uninstall.sh                       asks for everything
 #   ./uninstall.sh <IP> [PIN] [disable|remove]
@@ -31,7 +31,7 @@ remote() {
 if [ -z "$how" ]; then
   cat <<'EOF'
 
-  1) Switch back to the Normal UI (r3cui stays installed, so it is easy to turn back on)
+  1) Switch back to the original UI (r3cui stays installed, so it is easy to turn back on)
   2) Remove r3cui completely
 
 EOF
@@ -47,7 +47,7 @@ case $how in
 esac
 
 case $code in
-  2??) if [ "$how" = remove ]; then echo "r3cui is removed. The remote is back on the Normal UI."; else echo "The remote is back on the Normal UI. r3cui is still installed."; fi ;;
+  2??) if [ "$how" = remove ]; then echo "r3cui is removed. The remote is back on the original UI."; else echo "The remote is back on the original UI. r3cui is still installed."; fi ;;
   000) echo "Can't reach a remote at $ip. Check the address and that this computer is on the same network." >&2; exit 1 ;;
   401) echo "The remote rejected the PIN. Check the web configurator PIN in the remote's settings." >&2; exit 1 ;;
   404) echo "There is no custom UI installed on this remote." >&2; exit 1 ;;

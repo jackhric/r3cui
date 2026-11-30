@@ -34,7 +34,7 @@ if "%CODE%"=="401" (echo The remote rejected the PIN. Check the web configurator
 echo.
 echo   Installing r3cui voids your Remote 3 warranty. The remote keeps a
 echo   permanent record that a custom UI was installed. That record stays
-echo   even if you go back to the Normal UI later.
+echo   even if you go back to the original UI later.
 echo.
 set "ANSWER="
 set /p "ANSWER=Type yes to install r3cui: "
@@ -57,7 +57,7 @@ set "CODE=000"
 for /f %%c in ('curl.exe -sS -K "%CFG%" -o nul -w "%%{http_code}" "http://%IP%/api/system/install/ui?void_warranty=yes" --form "file=@%FILE%" 2^>nul') do set "CODE=%%c"
 if "%CODE:~0,1%"=="2" (
   echo Installed. The remote switches to r3cui on its own; if it doesn't, restart the remote.
-  echo To go back to the Normal UI, run uninstall.bat.
+  echo To go back to the original UI, run uninstall.bat.
   del "%CFG%" >nul 2>nul
   goto done0
 )
