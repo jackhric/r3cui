@@ -77,6 +77,8 @@ double-click it.
 
 The script asks for your remote's IP address and PIN, then downloads the latest release and installs it. Wait for the remote to show the new screen. If it does not, restart the remote
 
+Or skip the terminal and use the [web installer](https://jackhric.github.io/r3cui/install/) (experimental, works best in Chrome and Edge)
+
 <details>
 <summary>Install by hand instead</summary>
 
