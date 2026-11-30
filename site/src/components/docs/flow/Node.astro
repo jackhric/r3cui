@@ -1,5 +1,9 @@
 ---
-interface Props { title: string; sub?: string; kind?: 'accent' | 'empty' | 'good' | 'bad' }
-const { title, sub, kind } = Astro.props;
+import { logos } from './logos';
+interface Props { title: string; sub?: string; kind?: 'accent' | 'empty' | 'good' | 'bad'; logo?: keyof typeof logos }
+const { title, sub, kind, logo } = Astro.props;
 ---
-<div class:list={['flow-node', kind]}><b>{title}</b>{sub && <span>{sub}</span>}</div>
+<div class:list={['flow-node', kind, { logo }]}>
+  {logo && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logos[logo]} /></svg>}
+  <div><b>{title}</b>{sub && <span>{sub}</span>}</div>
+</div>
