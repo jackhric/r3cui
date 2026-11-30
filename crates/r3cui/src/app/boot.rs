@@ -6,7 +6,7 @@ use slint::ComponentHandle;
 use std::path::Path;
 
 /// When the remote last turned on as r3cui saw it at a launch, in seconds since 1970, kept in its data folder.
-const LAST_BOOT: &str = "last-boot";
+pub(crate) const LAST_BOOT: &str = "last-boot";
 /// Two launches whose boot moments are this close are in the same boot: the clock is set a little after it starts.
 const SAME_BOOT: u64 = 10;
 

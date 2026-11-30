@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 /// What r3cui's data folder holds once the tour has been left, by either way out or by Skip.
-const SEEN: &str = "onboarding-seen";
+pub(crate) const SEEN: &str = "onboarding-seen";
 
 /// The demo's own integration: made up, so the tour does not show it.
 #[cfg(feature = "demo")]

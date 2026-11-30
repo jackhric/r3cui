@@ -291,6 +291,9 @@ snap 39b-configurator
 page uninstall
 wait 900
 snap 40-uninstall
+page reset
+wait 900
+snap 40b-reset
 wait 1500
 onboarding
 wait 2500

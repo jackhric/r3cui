@@ -67,23 +67,20 @@ impl Frontend {
     /// The saved setup, or a first one from the old settings, or none. Within a tokio runtime.
     pub(crate) fn start(weak: slint::Weak<AppWindow>) -> Self {
         let store = store();
-        let modules = match store.load() {
-            Ok(Some(m)) => m,
-            Ok(None) => {
-                let first = settings::get().legacy_modules().unwrap_or_default();
-                if first != Modules::default() {
-                    let _ = store.save(&first).map_err(|e| tracing::warn!("{}: {e}", store.path.display()));
-                }
-                first
-            }
-            Err(e) => {
-                tracing::error!("{e}: starting with no drivers");
-                Modules::default()
-            }
-        };
+        let modules = first_modules(&store);
         tracing::info!(drivers = ?modules.drivers.keys().collect::<Vec<_>>(), "modules from {}", store.path.display());
         let known = KnownTargets::load(&store.known_path());
         Self { host: Host::new(crate::app::registry::registry(), modules), store: Some(store), global: Global::default(), wall: Wall::new(weak), settings: Integrations::with_known(known), pairer: None, poster_url: String::new(), software: Software::new(crate::remote::selfupdate::current_version(), move || software::kept_pin(&data_dir())) }
+    }
+
+    /// Back to a first run after the data folder was wiped: the drivers are stopped and set up again as a first launch
+    /// would, and what they last offered is forgotten. Within a tokio runtime.
+    pub(crate) fn reset(&mut self) {
+        let Some(store) = &self.store else { return };
+        let modules = first_modules(store);
+        self.settings = Integrations::with_known(KnownTargets::load(&store.known_path()));
+        self.pairer = None;
+        self.host.apply(modules);
     }
 
     /// The demo's drivers, set up in memory. Within a tokio runtime.
@@ -179,6 +176,24 @@ fn store() -> Store {
     match std::env::var_os("UC_DATA_HOME") {
         Some(data) => Store::new(std::path::Path::new(&data), Some(&config)),
         None => Store::new(&config, None),
+    }
+}
+
+/// The saved setup, or a first one from the old settings, or none.
+fn first_modules(store: &Store) -> Modules {
+    match store.load() {
+        Ok(Some(m)) => m,
+        Ok(None) => {
+            let first = settings::get().legacy_modules().unwrap_or_default();
+            if first != Modules::default() {
+                let _ = store.save(&first).map_err(|e| tracing::warn!("{}: {e}", store.path.display()));
+            }
+            first
+        }
+        Err(e) => {
+            tracing::error!("{e}: starting with no drivers");
+            Modules::default()
+        }
     }
 }
 
@@ -799,6 +814,7 @@ pub(crate) async fn serve(
                         }
                     }
                     UiAction::Integrations(action) => session.settings(weak, action, &later_tx),
+                    UiAction::Reset => front.reset(),
                     UiAction::Software(action) => software::run(front.software.act(action, Instant::now()), &link, &later_tx, weak),
                     UiAction::Web(call, reply) => {
                         let _ = reply.send(front.web(call));

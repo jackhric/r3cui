@@ -1,0 +1,19 @@
+import { Software } from "../../globals/software.slint";
+import { Icons } from "../../marks/icons.slint";
+import { PageId } from "../../types.slint";
+import { HoldPage } from "../../widgets/hold-page.slint";
+
+export component ResetPage inherits HoldPage {
+    page: PageId.reset;
+    title: "Reset r3cui";
+    glyph: Icons.restart;
+    hold-prompt: "Hold OK to reset";
+    working-prompt: "Resetting…";
+    notes: [
+        "Integrations, inputs, the sound and haptics switches and the configurator key are erased.",
+        "r3cui starts over with the first-run tour.",
+        "The remote's own settings, Wi-Fi and activities stay as they are.",
+    ];
+    error: Software.reset-error;
+    confirmed => { Software.reset(); }
+}

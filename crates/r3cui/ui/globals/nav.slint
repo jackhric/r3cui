@@ -24,7 +24,7 @@ export global Nav {
             : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound ? 3
             : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing ? 4
             : p == PageId.join-failed || p == PageId.wifi-forget ? 5
-            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.configurator ? 3
+            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.configurator ? 3
             : 2
     }
     pure public function shows-menu(p: PageId) -> bool {
@@ -113,6 +113,9 @@ export global Nav {
         if (p == PageId.uninstall) {
             return { page: PageId.system, focus: Software.uninstall-row };
         }
+        if (p == PageId.reset) {
+            return { page: PageId.system, focus: Software.reset-row };
+        }
         return { page: PageId.home, focus: 0 };
     }
 
@@ -195,6 +198,8 @@ export global Nav {
             Nav.focus = Nav.focus + d * Nav.columns() < 0 ? Nav.focus : min(Nav.focus + d * Nav.columns(), Nav.tiles());
         } else if (Nav.focus == Nav.tiles() && d < 0 && Nav.tiles() > 0) {
             Nav.focus = Nav.tiles() - Nav.columns();
+        } else if (Nav.page == PageId.system && Nav.focus >= Software.reset-row) {
+            Nav.focus = d < 0 ? Software.voice-row : Nav.focus;
         } else {
             Nav.focus = max(Nav.first-row(), min(Nav.rows() - 1, Nav.focus + d));
         }
@@ -204,6 +209,10 @@ export global Nav {
     public function sideways(d: int) -> bool {
         if (Nav.in-grid()) {
             Nav.focus = d < 0 ? Cfg.tiles[Nav.focus].left : Cfg.tiles[Nav.focus].right;
+            return true;
+        }
+        if (Nav.page == PageId.system && Nav.focus >= Software.reset-row) {
+            Nav.focus = d < 0 ? Software.reset-row : Software.uninstall-row;
             return true;
         }
         if (Nav.focus >= Nav.tiles()) {
@@ -250,6 +259,8 @@ export global Nav {
             Nav.go(PageId.web-config, 0);
         } else if (i == Software.voice-row) {
             Software.install-voice();
+        } else if (i == Software.reset-row) {
+            Nav.go(PageId.reset, 0);
         } else if (i == Software.uninstall-row) {
             Nav.go(PageId.uninstall, 0);
         }

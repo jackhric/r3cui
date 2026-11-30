@@ -6,7 +6,7 @@ use crate::app::settings::Settings;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-const FILE: &str = "prefs.json";
+pub(crate) const FILE: &str = "prefs.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Prefs {

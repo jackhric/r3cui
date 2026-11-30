@@ -1,5 +1,5 @@
 # The System pages in the demo: Menu → System → Update r3cui → installing → back → Firmware → installing → Web
-# configurator → Uninstall. Waits are long enough to see each page change and the made-up installs advance.
+# configurator → Reset and Uninstall. Waits are long enough to see each page change and the made-up installs advance.
 #   cargo run -p r3cui -- --demo --steps scripts/system.steps --out <dir>
 #   cargo run -p r3cui -- --record <dir>/system.mp4 --frame docs/design/device/remote3.png --script steps:scripts/system.steps
 awake
@@ -7,15 +7,7 @@ wait 1500
 page menu
 wait 1200
 snap 00-menu
-key down
-key down
-key down
-key down
-key down
-key down
-wait 800
-snap 01-menu-system
-key ok
+page system
 wait 1500
 snap 02-system
 key ok
@@ -52,17 +44,38 @@ snap 11-web-config
 key ok
 wait 1200
 snap 12-web-new-pin
-key back
-wait 900
+page system
+wait 1200
 key down
 key down
+key down
+wait 400
+snap 13-system-reset-focus
+key right
+wait 600
+snap 14-system-uninstall-focus
 key ok
 wait 1200
-snap 13-uninstall
+snap 15-uninstall
 press ok
 wait 1100
-snap 14-uninstall-hold
+snap 16-uninstall-hold
 release ok
 wait 900
-snap 15-uninstall-cancelled
+snap 17-uninstall-cancelled
+key back
+wait 900
+key left
+key ok
+wait 1200
+snap 18-reset
+press ok
+wait 1100
+snap 19-reset-hold
+release ok
+wait 900
+snap 20-reset-cancelled
+press ok
+wait 4500
+snap 21-reset-tour
 quit

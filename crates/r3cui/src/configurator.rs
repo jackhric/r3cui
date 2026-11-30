@@ -14,9 +14,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, watch};
 
-const FILE: &str = "configurator.json";
+pub(crate) const FILE: &str = "configurator.json";
 /// What the switch and key were kept in before the two servers shared one.
-const LEGACY_FILE: &str = "remote-control.json";
+pub(crate) const LEGACY_FILE: &str = "remote-control.json";
 /// Set to a key to switch the configurator on with it, for a test install that a tool must reach at once.
 const KEY_ENV: &str = "R3CUI_CONFIGURATOR_KEY";
 /// Easy to read off the screen and type: no 0/O, 1/I/L.
@@ -93,6 +93,16 @@ impl Switch {
         })
     }
 
+    /// Off, with no key, as on a first run. Nothing is saved: the files are gone, and a key from the environment stays.
+    fn reset(&self) -> Config {
+        let mut c = self.config.lock().unwrap();
+        if !self.from_env {
+            *c = Config::default();
+            self.serving.send_replace(None);
+        }
+        c.clone()
+    }
+
     fn new_key(&self) -> Config {
         self.change(|c| c.key = random_key())
     }
@@ -118,6 +128,10 @@ pub(crate) struct Handle {
 impl Handle {
     pub(crate) fn toggle(&self) {
         show(&self.weak, &self.switch.toggle());
+    }
+
+    pub(crate) fn reset(&self) {
+        show(&self.weak, &self.switch.reset());
     }
 
     pub(crate) fn new_key(&self) {

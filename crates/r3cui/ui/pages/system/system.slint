@@ -109,12 +109,21 @@ export component SystemPage inherits Layer {
             }
         }
         Spring { }
-        Pill {
-            label: "Uninstall r3cui";
-            glyph: Icons.trash;
-            danger: true;
-            focused: Nav.focus == Software.uninstall-row;
-            tapped => { Nav.activate(Software.uninstall-row); }
+        Inset {
+            HorizontalLayout {
+                spacing: Layout.gap-m;
+                for item in [
+                    { label: "Reset", glyph: Icons.restart, row: Software.reset-row },
+                    { label: "Uninstall", glyph: Icons.trash, row: Software.uninstall-row },
+                ]: Pill {
+                    label: item.label;
+                    glyph: item.glyph;
+                    danger: true;
+                    width: (Layout.content-w - Layout.gap-m) / 2;
+                    focused: Nav.focus == item.row;
+                    tapped => { Nav.activate(item.row); }
+                }
+            }
         }
         Gap { size: Layout.bottom-inset; }
     }
