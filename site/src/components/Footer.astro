@@ -59,6 +59,12 @@ const commands = [
           </li>
         </ol>
 
+        <div class="web">
+          <span class="or">Or skip the terminal</span>
+          <Button href={`${base}/install/`} variant="outline" size="sm">Open the web installer</Button>
+          <span class="hint">Experimental. It installs from your browser, and works best in Chrome and Edge.</span>
+        </div>
+
         <p class="warn"><b>Installing r3cui voids your Remote 3 warranty.</b> The remote keeps
           a permanent record that a custom UI was installed, even after you go back to the original UI.</p>
       </div>
@@ -74,6 +80,7 @@ const commands = [
   <nav aria-label="Project links">
     <a href={`${base}/docs/`}>Docs</a>
     <a href={`${base}/docs/faq/`}>FAQ</a>
+    <a href={`${base}/install/`}>Web installer</a>
     <a href={repo} target="_blank" rel="noopener"><Icon name="github" class="inline size-4 -mt-0.5 mr-1" />GitHub</a>
     <a href={`${repo}/releases`} target="_blank" rel="noopener">Releases</a>
     <a href={`${repo}/blob/main/LICENSE`} target="_blank" rel="noopener">GPL-3.0 License</a>
@@ -105,6 +112,8 @@ const commands = [
   .hint { font-size: 0.82rem; color: var(--muted-foreground); }
   .hint.alt { margin-top: 2px; }
   .hint a { color: var(--foreground); }
+  .web { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .or { flex: 1 1 100%; font-size: 0.9rem; font-weight: 700; }
   .cmd-panel { display: grid; gap: 8px; }
   .cmd-panel[hidden] { display: none; }
   .os { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--muted); border: 1px solid var(--border); width: fit-content; }
