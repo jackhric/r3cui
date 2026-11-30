@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/jackhric/r3cui/compare/v0.3.0...v0.3.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* release 0.3.1 ([bad9536](https://github.com/jackhric/r3cui/commit/bad9536a4e35994004131c33a534d62c3229361e))
+
 ## [0.3.0](https://github.com/jackhric/r3cui/compare/v0.2.0...v0.3.0) (2026-11-30)
 
 
