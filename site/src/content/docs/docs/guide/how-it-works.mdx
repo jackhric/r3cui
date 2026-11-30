@@ -10,6 +10,7 @@ import Row from '../../../../components/docs/flow/Row.astro';
 import Stack from '../../../../components/docs/flow/Stack.astro';
 import Cols from '../../../../components/docs/flow/Cols.astro';
 import Node from '../../../../components/docs/flow/Node.astro';
+import Fan from '../../../../components/docs/flow/Fan.astro';
 import Arrow from '../../../../components/docs/flow/Arrow.astro';
 
 
@@ -22,9 +23,9 @@ Wi-Fi.
 
 <Flow label="r3cui talks to your devices itself, over Wi-Fi" note="Unfolded Circle's software still runs the remote itself: battery, Wi-Fi, the screen and the microphone.">
   <Row>
-    <Node title="Remote 3" sub="running r3cui" kind="accent" />
-    <Arrow label="Wi-Fi" />
-    <Stack>
+    <Node wordmark title="r3cui" sub="on the Remote 3" kind="accent" />
+    <Fan count={3} />
+    <Stack even>
       <Row keep><Node logo="home-assistant" title="Home Assistant" sub="integration" /><Arrow /><Node title="Receiver, TV" sub="volume, inputs, power" /></Row>
       <Row keep><Node logo="kodi" title="Kodi" sub="integration" /><Arrow /><Node logo="kodi" title="Kodi" sub="playback and library" /></Row>
       <Row keep><Node logo="android-tv" title="Android TV" sub="integration" /><Arrow /><Node title="Android TV box" sub="keys, the app in front, power" /></Row>

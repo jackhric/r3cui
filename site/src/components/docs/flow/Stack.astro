@@ -1,1 +1,6 @@
-<div class="flow-stack"><slot /></div>
+---
+// `even`: rows of one height with no gap between them, so a Fan's lines meet their middles.
+interface Props { even?: boolean }
+const { even } = Astro.props;
+---
+<div class:list={['flow-stack', { even }]}><slot /></div>

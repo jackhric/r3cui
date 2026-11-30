@@ -33,12 +33,26 @@ const { label, note } = Astro.props;
   .flow-arrow { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 2.75rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
   .flow-arrow i { position: relative; display: block; width: 100%; height: 2px; background: var(--flow-line); }
   .flow-arrow i::after { content: ''; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--flow-line); border-right: 0; }
+  .flow-node .flow-wordmark { display: block; width: auto; height: 1.05rem; margin: 0.15rem 0 0.3rem; fill: none; color: var(--sl-color-white); }
+  .flow-stack.even { gap: 0; display: grid; grid-auto-rows: 1fr; }
+  .flow-stack.even > .flow-row { padding-block: 0.3rem; }
+  .flow-fan { position: relative; flex: none; align-self: stretch; width: 5rem; margin-inline: -0.15rem 0.1rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+  .flow-fan svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .flow-fan path { fill: none; stroke: var(--flow-line); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .flow-fan b { position: absolute; right: -2px; margin-top: -5px; border: 5px solid transparent; border-left: 7px solid var(--flow-line); border-right: 0; }
+  .flow-fan span { position: absolute; left: 0.1rem; top: 50%; transform: translateY(-140%); }
+  .flow-fan i { display: none; }
   .flow-row.down { flex-direction: column; align-items: stretch; }
   .flow-row.down > .flow-node { flex: none; }
   .flow-row.down > .flow-arrow { flex-direction: row; justify-content: center; min-width: 0; gap: 0.5rem; }
   .flow-row.down > .flow-arrow i { width: 2px; height: 1.4rem; }
   .flow-row.down > .flow-arrow i::after { right: auto; left: -4px; top: auto; bottom: -1px; border: 5px solid transparent; border-top: 7px solid var(--flow-line); border-bottom: 0; }
   @container (max-width: 34rem) {
+    .flow-fan { width: auto; height: auto; margin: 0; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
+    .flow-fan svg, .flow-fan b { display: none; }
+    .flow-fan span { position: static; transform: none; }
+    .flow-fan i { position: relative; display: block; width: 2px; height: 1.4rem; background: var(--flow-line); }
+    .flow-fan i::after { content: ''; position: absolute; left: -4px; bottom: -1px; border: 5px solid transparent; border-top: 7px solid var(--flow-line); border-bottom: 0; }
     .flow-row:not(.keep) { flex-direction: column; align-items: stretch; }
     .flow-row:not(.keep) > .flow-node { flex: none; }
     .flow-row:not(.keep) > .flow-arrow { flex-direction: row; justify-content: center; min-width: 0; gap: 0.5rem; }
