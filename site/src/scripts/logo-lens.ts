@@ -118,7 +118,8 @@ export function mountLogoLens(root: HTMLElement) {
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
-  new ResizeObserver(() => build()).observe(holder);
+  // The SVG itself is watched: its holder is an inline span, whose size changes a ResizeObserver never reports.
+  new ResizeObserver(() => build()).observe(svg);
   root.addEventListener('pointermove', onMove);
   root.addEventListener('pointerleave', () => (hovering = false));
 }
