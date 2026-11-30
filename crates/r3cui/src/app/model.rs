@@ -1,5 +1,6 @@
 //! Everything the screen shows, independent of where it came from.
 
+use crate::app::swatch::Swatch;
 use r3cui_sdk::api::{KeyLight, Status};
 use crate::remote::wifi;
 
@@ -60,8 +61,11 @@ pub(crate) struct Model {
 pub(crate) struct InputEntry {
     pub id: String,
     pub name: String,
-    /// The mark of the driver in its slots; without one, a brand mark is found from the name.
-    pub icon: Option<&'static str>,
+    /// Its mark, as SVG path data: the one the user gave it, or the mark of the driver in its slots, or one found
+    /// from its name.
+    pub icon: &'static str,
+    /// The colour the user gave it.
+    pub colour: Option<&'static Swatch>,
 }
 
 /// Why there are no inputs to choose from.

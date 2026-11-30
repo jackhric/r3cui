@@ -15,6 +15,8 @@ export component PageHeader inherits Rectangle {
     in property <bool> action-focused;
     // The button's work is going on: a spinner turns where its glyph was.
     in property <bool> action-busy;
+    // Said across from the title: the name of what a picker of marks has in focus.
+    in property <string> value;
     callback back();
     callback act();
 
@@ -46,6 +48,12 @@ export component PageHeader inherits Rectangle {
         y: (root.height - self.height) / 2;
         wide: Layout.wordmark-mark;
         tint: Theme.t2;
+    }
+    if root.value != "": Text {
+        x: root.width - Layout.margin - self.width;
+        text: root.value;
+        font-size: Type.value-compact;
+        color: Theme.t2;
     }
     TouchArea {
         mouse-cursor: Theme.cursor;

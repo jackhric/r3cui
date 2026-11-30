@@ -412,7 +412,7 @@ impl Session<'_> {
             .map(|(id, name, status)| health::Link { in_use: host.in_use(&id, current), name, status: if self.links_down { Status::new(Health::Down) } else { status } })
             .collect();
         let warning = health::warning(&self.wifi.ssid, &links);
-        let inputs: Vec<InputEntry> = host.inputs().into_iter().filter(|i| !i.hidden).map(|i| InputEntry { icon: host.icon(&i), id: i.id, name: i.name }).collect();
+        let inputs: Vec<InputEntry> = host.inputs().into_iter().filter(|i| !i.hidden).map(|i| global::entry(host, i)).collect();
         let no_inputs = global::no_inputs(host, self.links_down);
         let reach = |role| global::reach_of(host, self.links_down, role);
         let now = Instant::now();

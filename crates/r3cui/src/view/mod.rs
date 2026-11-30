@@ -3,6 +3,7 @@
 pub(crate) mod aurora;
 pub(crate) mod ease;
 pub(crate) mod format;
+pub(crate) mod grid;
 pub(crate) mod idle;
 pub(crate) mod keyboard;
 pub(crate) mod lava;
@@ -26,15 +27,16 @@ use crate::{Kb, Wifi};
 use crate::view::screen::Screen;
 use crate::PageId;
 use crate::remote::wifi::Outcome;
-use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, Logos, InputRow, NoInputs as NoInputsView, Notice, Theme, WifiRow};
+use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, InputRow, NoInputs as NoInputsView, Notice, Theme, WifiRow};
 
 use crate::app::settings;
+use crate::marks;
 use crate::app::model::{Model, NoInputs, Reach, Source};
 use crate::host::Role;
 use r3cui_sdk::api::Health as DriverHealth;
 use crate::hardware::backlight;
 use crate::app::global::{volume_db, volume_percent};
-use crate::view::format::{address_label, band_label, codec_badge, codec_logo, input_logo, playback_times};
+use crate::view::format::{address_label, band_label, codec_badge, codec_logo, playback_times};
 use crate::view::idle::poke;
 use crate::view::stage::stage_change;
 #[cfg(feature = "device")]
@@ -46,6 +48,18 @@ use std::sync::Arc;
 use std::time::Duration;
 
 pub(crate) const VOLUME_OVERLAY: Duration = Duration::from_millis(1800);
+
+thread_local! {
+    /// The accent the interface started with: what an input with no colour of its own goes back to.
+    static BASE_ACCENT: std::cell::OnceCell<slint::Color> = const { std::cell::OnceCell::new() };
+}
+
+/// An input's colour: the one the user gave it, or else the one `settings.json` has for its id.
+fn input_accent(input: Option<&crate::app::model::InputEntry>, id: &str) -> Option<slint::Color> {
+    let given = input.and_then(|s| s.colour).map(|c| slint::Color::from_rgb_u8(c.rgb.0, c.rgb.1, c.rgb.2));
+    given.or_else(|| settings::get().accent_for(id).and_then(parse_color))
+}
+
 /// The interface colour. Callable at any time from the UI thread.
 pub(crate) fn set_accent(app: &AppWindow, color: slint::Color) {
     app.global::<Theme>().set_accent(color);
@@ -121,12 +135,15 @@ pub(crate) fn show_settings(weak: &slint::Weak<AppWindow>, page: crate::app::int
         if moved && here && was_here {
             app.global::<Nav>().invoke_inner(page.depth > was_depth);
         }
+        let tiles = grid::tiles(&page.grid);
         let new_screen = moved || app.global::<Cfg>().get_title() != page.title.as_str();
-        if !new_screen && app.global::<Cfg>().get_rows().iter().eq(rows.iter().cloned()) {
+        if !new_screen && app.global::<Cfg>().get_rows().iter().eq(rows.iter().cloned()) && app.global::<Cfg>().get_tiles().iter().eq(tiles.iter().cloned()) {
             return;
         }
         app.global::<Cfg>().set_title(page.title.as_str().into());
         app.global::<Cfg>().set_rows(ModelRc::new(VecModel::from(rows)));
+        app.global::<Cfg>().set_columns(grid::COLUMNS as i32);
+        app.global::<Cfg>().set_tiles(ModelRc::new(VecModel::from(tiles)));
         if new_screen && app.on_page(PageId::Integrations) {
             app.global::<Nav>().set_focus(page.focus as i32);
         }
@@ -209,15 +226,12 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     #[cfg(feature = "device")]
     kick_if_changed(m);
     let now = chrono::Local::now();
-    let logos = app.global::<Logos>();
-
     app.global::<Sys>().set_clock(now.format("%H:%M").to_string().into());
     if std::env::var_os("UC_ACCENT").is_none() {
         let film_on_screen = m.power_on && m.staged && !m.title.is_empty() && app.global::<Playback>().get_poster_tinted();
-        let accent = if film_on_screen { Some(app.global::<Playback>().get_poster_accent()) } else { settings::get().accent_for(&m.input).and_then(parse_color) };
-        if let Some(accent) = accent {
-            set_accent(app, accent);
-        }
+        let base = BASE_ACCENT.with(|b| *b.get_or_init(|| app.global::<Theme>().get_accent()));
+        let accent = if film_on_screen { app.global::<Playback>().get_poster_accent() } else { input_accent(m.inputs.iter().find(|s| s.id == m.input), &m.input).unwrap_or(base) };
+        set_accent(app, accent);
     }
     app.global::<Sys>().set_awake(m.awake);
     app.global::<Control>().set_power_on(m.power_on);
@@ -237,13 +251,12 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     app.global::<Control>().set_input(name.into());
     app.global::<Control>().set_switching(m.switching);
     app.global::<Control>().set_app(m.app.as_str().into());
-    let mark = |s: &crate::app::model::InputEntry| s.icon.map_or_else(|| input_logo(&logos, &s.id), SharedString::from);
-    let icon = m.inputs.iter().find(|s| s.id == m.input).map_or_else(|| input_logo(&logos, &m.input), mark);
-    app.global::<Control>().set_input_generic(icon == logos.get_generic());
-    app.global::<Control>().set_input_icon(icon);
+    let icon = m.inputs.iter().find(|s| s.id == m.input).map_or_else(|| marks::guess(&m.input).path, |s| s.icon);
+    app.global::<Control>().set_input_generic(icon == marks::GENERIC.path);
+    app.global::<Control>().set_input_icon(icon.into());
     let current = m.inputs.iter().position(|s| s.id == m.input).map_or(-1, |i| i as i32);
     let rows: Vec<InputRow> =
-        m.inputs.iter().map(|s| InputRow { id: (&s.id).into(), name: (&s.name).into(), icon: mark(s) }).collect();
+        m.inputs.iter().map(|s| InputRow { id: (&s.id).into(), name: (&s.name).into(), icon: s.icon.into() }).collect();
     if app.global::<Control>().get_inputs().iter().ne(rows.iter().cloned()) {
         app.global::<Control>().set_inputs(ModelRc::new(VecModel::from(rows)));
     }
@@ -252,12 +265,12 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
         .inputs
         .iter()
         .enumerate()
-        .map(|(i, s)| Choice { label: (&s.name).into(), icon: mark(s), checked: i as i32 == current, ..Default::default() })
+        .map(|(i, s)| Choice { label: (&s.name).into(), icon: s.icon.into(), checked: i as i32 == current, ..Default::default() })
         .collect();
     if app.global::<Control>().get_input_choices().iter().ne(inputs.iter().cloned()) {
         app.global::<Control>().set_input_choices(ModelRc::new(VecModel::from(inputs)));
     }
-    let accents: Vec<slint::Color> = m.inputs.iter().map(|s| settings::get().accent_for(&s.id).and_then(parse_color).unwrap_or(slint::Color::from_argb_u8(0, 0, 0, 0))).collect();
+    let accents: Vec<slint::Color> = m.inputs.iter().map(|s| input_accent(Some(s), &s.id).unwrap_or(slint::Color::from_argb_u8(0, 0, 0, 0))).collect();
     if app.global::<Onboard>().get_input_accents().iter().ne(accents.iter().copied()) {
         app.global::<Onboard>().set_input_accents(ModelRc::new(VecModel::from(accents)));
     }

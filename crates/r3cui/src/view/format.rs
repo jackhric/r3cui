@@ -166,25 +166,6 @@ pub(crate) fn codec_logo(app: &AppWindow, id: &str) -> FormatMark {
         _ => lockup(SharedString::new(), 24.0),
     }
 }
-/// A brand mark found from an input's name, for inputs with no driver to give one.
-pub(crate) fn input_logo(logos: &Logos, name: &str) -> SharedString {
-    let n = name.to_lowercase();
-    let has = |words: &[&str]| words.iter().any(|w| n.contains(w));
-    if has(&["playstation", "ps4", "ps5"]) {
-        logos.get_playstation()
-    } else if has(&["xbox"]) {
-        logos.get_xbox()
-    } else if has(&["android", "shield", "google"]) {
-        logos.get_android()
-    } else if has(&["bluetooth"]) {
-        logos.get_bluetooth()
-    } else if has(&["heos", "music", "tuner", "phono", "cd"]) {
-        logos.get_music()
-    } else {
-        logos.get_generic()
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

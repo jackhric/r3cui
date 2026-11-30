@@ -1,9 +1,12 @@
-import { Choice } from "../types.slint";
+import { Choice, GridTile } from "../types.slint";
 
 export global Cfg {
     // Integrations: Rust draws each of its screens into one list, and decides where a pick or back leads.
     in property <string> title: "Integrations";
     in property <[Choice]> rows;
+    // A picker that is a grid (an input's icon, its colour) has tiles instead of rows.
+    in property <[GridTile]> tiles;
+    in property <int> columns: 1;
     // The row to come back to from the keyboard.
     in property <int> focus;
     callback open();

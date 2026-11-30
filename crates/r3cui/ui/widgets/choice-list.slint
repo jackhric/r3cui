@@ -4,6 +4,7 @@ import { PageHeader } from "page-header.slint";
 import { Icons } from "../marks/icons.slint";
 import { Caption } from "caption.slint";
 import { Row } from "row.slint";
+import { ScrollEdges } from "scroll-edges.slint";
 
 // The one primitive for every option layer (inputs, menu, settings, tracks): a header with a
 // way back, then rows that share their look, focus mark and spacing. Rows shrink to fit.
@@ -89,27 +90,10 @@ export component ChoiceList inherits Rectangle {
         }
     }
 
-    // More above or below: the list fades out at that edge, and a thin bar shows where you are.
-    if root.scrolls: Rectangle {
+    if root.scrolls: ScrollEdges {
         y: root.top;
-        height: 40px;
-        background: @linear-gradient(180deg, Theme.bg 0%, #00000000 100%);
-        opacity: list.content-y < 0 ? 1 : 0;
-        animate opacity { duration: 150ms; }
-    }
-    if root.scrolls: Rectangle {
-        y: root.top + root.room - 56px;
-        height: 56px;
-        background: @linear-gradient(180deg, #00000000 0%, Theme.bg 100%);
-        opacity: list.content-y > root.room - root.list-h ? 1 : 0;
-        animate opacity { duration: 150ms; }
-    }
-    if root.scrolls: Rectangle {
-        x: 472px;
-        y: root.top + 8px + (root.room - 16px - self.height) * (-list.content-y / max(1px, root.list-h - root.room));
-        width: 3px;
-        height: max(32px, (root.room - 16px) * root.room / root.list-h);
-        border-radius: 1.5px;
-        background: Theme.track;
+        height: root.room;
+        content-h: root.list-h;
+        content-y: list.content-y;
     }
 }

@@ -1,0 +1,32 @@
+import { Theme, Layout } from "../theme.slint";
+
+// Over a scrolling list or grid: it fades out at an edge that has more beyond it, and a thin bar shows where you are.
+// Give it the scroller's place and height.
+export component ScrollEdges inherits Rectangle {
+    in property <length> content-h;
+    in property <length> content-y;
+    width: Layout.screen-w;
+
+    Rectangle {
+        y: 0;
+        height: 40px;
+        background: @linear-gradient(180deg, Theme.bg 0%, #00000000 100%);
+        opacity: root.content-y < 0 ? 1 : 0;
+        animate opacity { duration: 150ms; }
+    }
+    Rectangle {
+        y: root.height - self.height;
+        height: 56px;
+        background: @linear-gradient(180deg, #00000000 0%, Theme.bg 100%);
+        opacity: root.content-y > root.height - root.content-h ? 1 : 0;
+        animate opacity { duration: 150ms; }
+    }
+    Rectangle {
+        x: 472px;
+        y: 8px + (root.height - 16px - self.height) * (-root.content-y / max(1px, root.content-h - root.height));
+        width: 3px;
+        height: max(32px, (root.height - 16px) * root.height / root.content-h);
+        border-radius: 1.5px;
+        background: Theme.track;
+    }
+}
