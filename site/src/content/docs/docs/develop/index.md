@@ -3,7 +3,7 @@ title: Build and run
 description: Run r3cui on your desktop with made-up data, run the tests, and build it for the remote.
 ---
 
-r3cui is written in Rust with [Slint](https://slint.rs). You do not need a remote to work on it: the whole app runs
+r3cui is written in Rust with [Slint](https://slint.rs). You don't need a remote to work on it: the whole app runs
 in a window on your desktop.
 
 ## Run it

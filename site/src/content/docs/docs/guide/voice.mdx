@@ -13,25 +13,25 @@ import Node from '../../../../components/docs/flow/Node.astro';
 import Arrow from '../../../../components/docs/flow/Arrow.astro';
 
 
-Hold the voice key and talk. Let go when you are done. r3cui shows what was heard, then the answer.
+Hold the voice key and talk. Let go when you're done. r3cui shows what was heard, then the answer.
 
 <Shots>
   <Shot name="r-voice" title="Hold and talk" sub="The light follows your voice." />
   <Shot name="r-voice-answer" title="Let go" sub="What was heard, then the answer." />
 </Shots>
 
-Your voice goes to a voice assistant in Home Assistant (Assist). The answer is shown as text. It is not spoken.
+Your voice goes to a voice assistant in Home Assistant (Assist). The answer is shown as text. It isn't spoken.
 
 :::note
 Voice is the newest part of r3cui and the least tested.
 :::
 
-## Why there is a bridge
+## Why there's a bridge
 
 The remote gives microphone audio only to integrations of Unfolded Circle's software. r3cui is the screen, not an
-integration, so it cannot get the audio directly.
+integration, so it can't get the audio directly.
 
-The **r3cui bridge** solves this. It is a small integration that r3cui installs into Unfolded Circle's software.
+The **r3cui bridge** solves this. It's a small integration that r3cui installs into Unfolded Circle's software.
 It does one thing: it receives the audio and hands it to r3cui.
 
 <Flow label="Where your voice goes">
@@ -47,8 +47,8 @@ It does one thing: it receives the audio and hands it to r3cui.
 </Flow>
 
 - The bridge has no settings.
-- It is the only place where r3cui uses Unfolded Circle's integrations.
-- Installing the bridge does not change your warranty. Installing r3cui already did.
+- It's the only place where r3cui uses Unfolded Circle's integrations.
+- Installing the bridge doesn't change your warranty. Installing r3cui already did.
 
 ## Set it up
 

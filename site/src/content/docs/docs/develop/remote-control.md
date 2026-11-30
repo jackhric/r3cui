@@ -31,7 +31,7 @@ r3> screenshot shot.png   save a picture of the screen
 r3> help                  every command
 ```
 
-There is no power key over the network. Switching the remote off stays physical.
+There's no power key over the network. Switching the remote off stays physical.
 
 ## Steps files
 
