@@ -410,10 +410,10 @@ const features: Feature[] = [
     .card:not(.lights-card):hover .remote { translate: 0 0; box-shadow: 0 16px 36px rgb(0 0 0 / 0.28); transition-duration: 0.5s; }
     .card.wide.cinema:hover .remote { translate: 0 0; }
   }
-  /* The backlighting row responds to the pointer itself (below); only it gets hover styles. */
+  /* Every card takes the red outline on hover; the backlighting row's remotes also respond to the pointer (below). */
   @media (hover: hover) {
     .lights-card { --rest: 34px; }
-    .lights-card:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); box-shadow: 0 18px 40px -18px var(--feature-hover-shadow); }
+    .card:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); box-shadow: 0 18px 40px -18px var(--feature-hover-shadow); }
     .lights-card:hover .remote { box-shadow: 0 16px 36px rgb(0 0 0 / 0.28); }
   }
   .remote img, .remote video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
