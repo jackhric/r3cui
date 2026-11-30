@@ -110,3 +110,15 @@ jobs:
             if [ -n "$prev" ]; then args+=(--notes-start-tag "$prev"); fi
             gh release create "$tag" release/* "${args[@]}"
           fi
+
+  # The site carries the latest release for its web installer, so it's built again from dev.
+  site:
+    name: Redeploy site
+    needs: release
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref dev

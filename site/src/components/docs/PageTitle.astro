@@ -1,9 +1,9 @@
 ---
-// Starlight's page title, with "r3cui" drawn as the wordmark (`.r3cui-word` in styles/docs.css).
-const NAME = 'r3cui';
-const parts = Astro.locals.starlightRoute.entry.data.title.split(NAME);
+// Starlight's page title, dressed (see titles.ts).
+import { dress, escape } from './titles';
+const title = dress(escape(Astro.locals.starlightRoute.entry.data.title));
 ---
-<h1 id="_top">{parts.map((part, i) => <>{i > 0 && <span class="r3cui-word">{NAME}</span>}{part}</>)}</h1>
+<h1 id="_top" set:html={title} />
 
 <style>
   @layer starlight.core {

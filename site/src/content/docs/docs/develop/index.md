@@ -38,11 +38,8 @@ Your keyboard stands in for the remote's keys:
 | `crates/r3cui` | The app. `src/` is Rust, `ui/` is Slint |
 | `crates/bridge` | The r3cui bridge, for the microphone |
 | `crates/r3ctl` | Remote control of r3cui from a computer |
-| `docs/` | Design notes for each part |
 
-The design notes go deeper than this guide:
-[drivers](https://github.com/jackhric/r3cui/blob/main/docs/drivers.md), [conventions](https://github.com/jackhric/r3cui/blob/main/docs/conventions.md),
-[the device contract](https://github.com/jackhric/r3cui/blob/main/docs/device-contract.md), [voice](https://github.com/jackhric/r3cui/blob/main/docs/voice.md) and
+Running against the core simulator and the stand-in devices is covered in
 [the dev loop](https://github.com/jackhric/r3cui/blob/main/scripts/dev.md).
 
 ## Test
