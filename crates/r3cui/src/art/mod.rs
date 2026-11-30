@@ -11,13 +11,50 @@ const WALL_POSTER_SIZE: (u32, u32) = (136, 204);
 const BACKDROP_SIZE: (u32, u32) = (120, 200);
 const GRAIN_SIZE: (u32, u32) = (480, 800);
 
+/// An address without the login it may carry (`http://name:password@host/...`), and that login as the header that
+/// sends it. The login never goes out in the address, and never into a log.
+fn login(url: &str) -> (String, Option<String>) {
+    use base64::Engine;
+    let Some((scheme, rest)) = url.split_once("://") else { return (url.to_string(), None) };
+    let host_ends = rest.find('/').unwrap_or(rest.len());
+    let Some(at) = rest[..host_ends].rfind('@') else { return (url.to_string(), None) };
+    let plain = |part: &str| String::from_utf8_lossy(&unescape(part)).into_owned();
+    let (name, password) = rest[..at].split_once(':').unwrap_or((&rest[..at], ""));
+    let basic = base64::engine::general_purpose::STANDARD.encode(format!("{}:{}", plain(name), plain(password)));
+    (format!("{scheme}://{}", &rest[at + 1..]), Some(format!("Basic {basic}")))
+}
+
+/// `%xx` escapes undone.
+fn unescape(s: &str) -> Vec<u8> {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = (bytes[i] == b'%').then(|| s.get(i + 1..i + 3).and_then(|h| u8::from_str_radix(h, 16).ok())).flatten();
+        out.push(hex.unwrap_or(bytes[i]));
+        i += if hex.is_some() { 3 } else { 1 };
+    }
+    out
+}
+
+/// The address as a log may show it: without its login.
+pub(crate) fn shown(url: &str) -> String {
+    login(url).0
+}
+
 /// Plain HTTP only: Kodi serves its artwork from its own web server on the LAN.
 pub(crate) fn fetch_image(url: &str) -> anyhow::Result<image::DynamicImage> {
     use std::io::Read;
+    let (url, login) = login(url);
+    let mut request = ureq::get(&url).timeout(FETCH_TIMEOUT);
+    if let Some(login) = &login {
+        request = request.set("Authorization", login);
+    }
     let mut bytes = Vec::new();
-    ureq::get(url).timeout(FETCH_TIMEOUT).call()?.into_reader().take(MAX_IMAGE_BYTES).read_to_end(&mut bytes)?;
+    request.call()?.into_reader().take(MAX_IMAGE_BYTES).read_to_end(&mut bytes)?;
     Ok(image::load_from_memory(&bytes)?)
 }
+
 pub(crate) type Pixels = slint::SharedPixelBuffer<slint::Rgba8Pixel>;
 pub(crate) fn pixels(img: image::RgbaImage) -> Pixels {
     Pixels::clone_from_slice(img.as_raw(), img.width(), img.height())
@@ -60,4 +97,19 @@ pub(crate) fn backdrop_pixels(img: &image::DynamicImage) -> Pixels {
         p.0 = [mix(r), mix(g), mix(b), 255];
     }
     pixels(soft)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_login_in_an_address_becomes_a_header_and_leaves_the_address() {
+        let (url, header) = login("http://kodi:p%40ss%3aword@10.0.0.5:8080/image/image%3a%2f%2fa%40b");
+        assert_eq!(url, "http://10.0.0.5:8080/image/image%3a%2f%2fa%40b", "an @ further on is the picture's own");
+        // kodi:p@ss:word
+        assert_eq!(header.as_deref(), Some("Basic a29kaTpwQHNzOndvcmQ="));
+        assert_eq!(login("http://10.0.0.5:8080/image/x"), ("http://10.0.0.5:8080/image/x".to_string(), None));
+        assert_eq!(shown("http://kodi:secret@host/x"), "http://host/x");
+    }
 }
