@@ -3,8 +3,8 @@ import { Theme, Layout, Motion, Type } from "../theme.slint";
 import { Overlay } from "../widgets/overlay.slint";
 import { Phase } from "../widgets/phase.slint";
 
-// The remote went on its charger: the battery at full size, its fill green for charging, then the level and what it is
-// doing. No bolt: the colour says it, as it does in the status bar.
+// The remote went on its charger: the battery at full size, its fill green for charging, then how far it is charged, on
+// one line. No bolt: the colour says it, as it does in the status bar.
 export component ChargeCard inherits Overlay {
     shown: Sys.charge-card && Sys.lit;
 
@@ -17,12 +17,6 @@ export component ChargeCard inherits Overlay {
     level := Phase {
         go: root.shown;
         at: Motion.charge-level-at;
-        time: Motion.charge-in;
-        curve: Theme.page-easing;
-    }
-    caption := Phase {
-        go: root.shown;
-        at: Motion.charge-caption-at;
         time: Motion.charge-in;
         curve: Theme.page-easing;
     }
@@ -59,24 +53,26 @@ export component ChargeCard inherits Overlay {
             background: #FFFFFF59;
         }
     }
-    Text {
+    HorizontalLayout {
         y: 436px + (1 - level.value) * Layout.gap-s;
-        width: Layout.screen-w;
-        horizontal-alignment: center;
-        text: Sys.battery + "%";
-        font-size: 64px;
-        font-weight: Type.display-weight;
-        color: Theme.text;
+        height: Type.display * 1.2;
+        alignment: center;
+        spacing: Layout.gap-m;
         opacity: level.value;
-    }
-    Text {
-        y: 520px;
-        width: Layout.screen-w;
-        horizontal-alignment: center;
-        text: Sys.battery >= 100 ? "Charged" : "Charging";
-        font-size: 22px;
-        color: Theme.t2;
-        opacity: caption.value;
+        Text {
+            text: Sys.battery + "%";
+            font-size: Type.display;
+            font-weight: Type.display-weight;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+        Text {
+            text: "Charged";
+            font-size: Type.display;
+            font-weight: Type.display-weight;
+            color: Theme.t2;
+            vertical-alignment: center;
+        }
     }
     TouchArea {
         mouse-cursor: Theme.cursor;
