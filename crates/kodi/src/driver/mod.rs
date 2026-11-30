@@ -13,7 +13,7 @@ use r3cui_sdk::run::follow;
 use crate::ids::{AudioStreamIndex, SubtitleIndex};
 use crate::labels::{audio_format, audio_label, subtitle_label};
 use crate::methods::input::InputAction;
-use crate::{KodiConfig, KodiHandle, KodiService, KodiState, Link, Nav, SubtitleChoice};
+use crate::{Credentials, KodiConfig, KodiHandle, KodiService, KodiState, Link, Nav, SubtitleChoice};
 use library::Wall;
 use std::time::Instant;
 use tokio::sync::{mpsc, watch};
@@ -22,6 +22,8 @@ pub mod field {
     pub const HOST: &str = "host";
     pub const WS_PORT: &str = "ws_port";
     pub const HTTP_PORT: &str = "http_port";
+    pub const USERNAME: &str = "username";
+    pub const PASSWORD: &str = "password";
 }
 
 pub static SPEC: Spec = Spec {
@@ -33,6 +35,8 @@ pub static SPEC: Spec = Spec {
         Field { key: field::HOST, label: "Address", kind: FieldKind::Text, required: true, default: None },
         Field { key: field::WS_PORT, label: "WebSocket port", kind: FieldKind::Port, required: false, default: Some("9090") },
         Field { key: field::HTTP_PORT, label: "Web server port", kind: FieldKind::Port, required: false, default: Some("8080") },
+        Field { key: field::USERNAME, label: "Username", kind: FieldKind::Text, required: false, default: None },
+        Field { key: field::PASSWORD, label: "Password", kind: FieldKind::Secret, required: false, default: None },
     ],
     provides: Provides { global: false, remote: true, ui: true, power: false, voice: false },
     address: Some(field::HOST),
@@ -63,6 +67,8 @@ impl Kodi {
         if let Some(p) = port(field::HTTP_PORT) {
             cfg.http_port = p;
         }
+        // Kodi asks for these on its web server only (artwork); a password alone is no login.
+        cfg.credentials = entry.text(field::USERNAME).map(|username| Credentials { username, password: entry.text(field::PASSWORD).unwrap_or_default() });
         let kodi = KodiService::start(cfg);
 
         let (status_tx, status) = watch::channel(Status::new(Health::Connecting));

@@ -42,12 +42,27 @@ impl KodiConfig {
         format!("ws://{}:{}/jsonrpc", self.host, self.ws_port)
     }
 
+    /// The web server, with its login in the address when it has one: whoever fetches from it sends that along.
     pub fn http_base(&self) -> String {
-        format!("http://{}:{}", self.host, self.http_port)
+        let login = self.credentials.as_ref().map(|c| format!("{}:{}@", encode(&c.username), encode(&c.password))).unwrap_or_default();
+        format!("http://{login}{}:{}", self.host, self.http_port)
     }
 
     /// Where Kodi serves an artwork reference (from its cache, fetching it first if need be).
     pub fn image_url(&self, art: &ArtRef) -> String {
         format!("{}/image/{}", self.http_base(), encode(&art.0))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_login_rides_in_the_web_servers_address() {
+        let mut cfg = KodiConfig::new("10.0.0.5");
+        assert_eq!(cfg.http_base(), "http://10.0.0.5:8080");
+        cfg.credentials = Some(Credentials { username: "kodi".into(), password: "p@ss:word".into() });
+        assert_eq!(cfg.http_base(), "http://kodi:p%40ss%3aword@10.0.0.5:8080");
     }
 }

@@ -74,7 +74,7 @@ impl Wall {
                 let img = match crate::art::fetch_image(url) {
                     Ok(img) => crate::art::wall_poster_pixels(&img),
                     Err(e) => {
-                        tracing::debug!("library poster {url}: {e:#}");
+                        tracing::debug!("library poster {}: {e:#}", crate::art::shown(url));
                         continue;
                     }
                 };
