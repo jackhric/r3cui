@@ -1,10 +1,10 @@
-//! The Home Assistant driver, on r3cui's own client: a media player as global volume and source, and the helper
-//! entities that steer the key backlight and cap the volume.
+//! The Home Assistant driver, on r3cui's own client: a media player as global volume, source and power, and Assist
+//! as the voice.
 
 use r3cui_sdk::api::*;
 use r3cui_sdk::DriverEntry;
 use r3cui_sdk::run::{follow, in_order};
-use crate::{AssistEvent, EndStage, EntityId, EntityState, HaConfig, HaHandle, HaService, HaState, Light, Link, MediaPlayer, VoiceError, VoiceRun};
+use crate::{AssistEvent, EndStage, EntityId, EntityState, HaConfig, HaHandle, HaService, HaState, Link, MediaPlayer, VoiceError, VoiceRun};
 use std::time::Duration;
 use std::collections::BTreeSet;
 use std::sync::Mutex;
@@ -14,9 +14,6 @@ pub mod field {
     pub const URL: &str = "url";
     pub const TOKEN: &str = "token";
     pub const SELF_SIGNED: &str = "self_signed";
-    pub const VOLUME_LIMIT: &str = "volume_limit";
-    pub const KEYS_LIGHT: &str = "keys_light";
-    pub const KEYS_MODE: &str = "keys_mode";
 }
 
 pub static SPEC: Spec = Spec {
@@ -28,9 +25,6 @@ pub static SPEC: Spec = Spec {
         Field { key: field::URL, label: "Address", kind: FieldKind::Url, required: true, default: Some("http://homeassistant.local:8123") },
         Field { key: field::TOKEN, label: "Access token", kind: FieldKind::Secret, required: true, default: None },
         Field { key: field::SELF_SIGNED, label: "Allow self-signed certificate", kind: FieldKind::Toggle, required: false, default: None },
-        Field { key: field::VOLUME_LIMIT, label: "Volume limit", kind: FieldKind::Target(TargetKind::Sensor), required: false, default: None },
-        Field { key: field::KEYS_LIGHT, label: "Key light", kind: FieldKind::Target(TargetKind::Light), required: false, default: None },
-        Field { key: field::KEYS_MODE, label: "Key light mode", kind: FieldKind::Target(TargetKind::Select), required: false, default: None },
     ],
     provides: Provides { global: true, remote: false, ui: false, power: false, voice: true },
     address: Some(field::URL),
@@ -40,7 +34,7 @@ pub static SPEC: Spec = Spec {
 /// What the app lists to carry this integration.
 pub const INTEGRATION: r3cui_sdk::Integration = r3cui_sdk::Integration { spec: &SPEC, start: |e| std::sync::Arc::new(HomeAssistant::start(e)) };
 
-/// Full scale when there is no volume-limit sensor.
+/// The top of a media player's volume.
 const FULL: i32 = 100;
 /// How long Home Assistant may take to hear and answer once the audio starts.
 const VOICE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -48,28 +42,19 @@ const VOICE_TIMEOUT: Duration = Duration::from_secs(30);
 pub struct HomeAssistant {
     ha: HaHandle,
     status: watch::Receiver<Status>,
-    key_light: Option<watch::Receiver<Option<KeyLight>>>,
-    limit: Option<EntityId>,
     /// Every entity some port reads, so one subscription covers them all.
     watched: Mutex<BTreeSet<EntityId>>,
 }
 
 impl HomeAssistant {
     pub fn start(entry: &DriverEntry) -> Self {
-        let id = |key| entry.text(key).map(EntityId::new);
-        let (limit, light, mode) = (id(field::VOLUME_LIMIT), id(field::KEYS_LIGHT), id(field::KEYS_MODE));
-        let watched: BTreeSet<EntityId> = [&limit, &light, &mode].into_iter().flatten().cloned().collect();
+        let watched: BTreeSet<EntityId> = BTreeSet::new();
         let cfg = HaConfig::new(entry.text(field::URL).unwrap_or_default(), entry.text(field::TOKEN).unwrap_or_default()).self_signed(entry.flag(field::SELF_SIGNED));
         let ha = HaService::start(cfg, watched.iter().cloned().collect());
 
         let (status_tx, status) = watch::channel(Status::new(Health::Connecting));
         follow(ha.state(), status_tx, |s: &HaState| status_of(&s.link));
-        let key_light = (light.is_some() || mode.is_some()).then(|| {
-            let (tx, rx) = watch::channel(None);
-            follow(ha.state(), tx, move |s: &HaState| key_light(s, light.as_ref(), mode.as_ref()));
-            rx
-        });
-        Self { ha, status, key_light, limit, watched: Mutex::new(watched) }
+        Self { ha, status, watched: Mutex::new(watched) }
     }
 
     fn watch(&self, id: &EntityId) {
@@ -103,10 +88,9 @@ fn status_of(link: &Link) -> Status {
     }
 }
 
-fn volume_of(s: &HaState, target: &EntityId, limit: Option<&EntityId>) -> Option<Volume> {
+fn volume_of(s: &HaState, target: &EntityId) -> Option<Volume> {
     let player = MediaPlayer(s.entities.get(target)?);
-    let max = limit.and_then(|l| s.entities.get(l)?.number()).map_or(FULL, |v| (v.round() as i32).clamp(1, FULL));
-    Some(Volume { level: (player.volume_level()? * 100.0).round() as i32, max, muted: player.muted().unwrap_or(false) })
+    Some(Volume { level: (player.volume_level()? * 100.0).round() as i32, max: FULL, muted: player.muted().unwrap_or(false) })
 }
 
 fn power_of(s: &HaState, target: &EntityId) -> Option<Power> {
@@ -119,31 +103,6 @@ fn sources_of(s: &HaState, target: &EntityId) -> Option<Sources> {
         current: player.source().unwrap_or_default().to_string(),
         list: player.source_list().into_iter().map(String::from).collect(),
     })
-}
-
-/// Without the mode helper the light alone decides: on means its colour, off means follow the remote.
-fn key_light(s: &HaState, light: Option<&EntityId>, mode: Option<&EntityId>) -> Option<KeyLight> {
-    let colour = light.and_then(|l| s.entities.get(l)).map(Light).filter(Light::is_on).map(|l| {
-        let (h, sat) = l.hs_color().unwrap_or((0.0, 0.0));
-        hsv(h, sat / 100.0, f64::from(l.brightness().unwrap_or(255)) / 255.0)
-    });
-    let option = mode.and_then(|m| s.entities.get(m)).map(|e| e.state.to_lowercase()).unwrap_or_default();
-    let mode = match option.as_str() {
-        "off" => KeyMode::Off,
-        "custom" => KeyMode::Custom,
-        "" if colour.is_some() => KeyMode::Custom,
-        _ => KeyMode::Follow,
-    };
-    Some(KeyLight { mode, colour })
-}
-
-/// Hue in degrees; saturation and value 0 to 1.
-fn hsv(h: f64, s: f64, v: f64) -> (u8, u8, u8) {
-    let f = |n: f64| {
-        let k = (n + h / 60.0) % 6.0;
-        ((v - v * s * k.min(4.0 - k).clamp(0.0, 1.0)) * 255.0).round() as u8
-    };
-    (f(5.0), f(3.0), f(1.0))
 }
 
 fn current(session: u32, run: &Option<(u32, VoiceRun)>) -> Option<&VoiceRun> {
@@ -239,12 +198,11 @@ impl Driver for HomeAssistant {
     fn volume(&self, target: &str) -> Option<VolumePort> {
         let target = EntityId::from(target);
         self.watch(&target);
-        let limit = self.limit.clone();
         // Filled from what is known now, so a new binding shows at once.
-        let (view, mut intents, port) = port(volume_of(&self.ha.state().borrow(), &target, limit.as_ref()));
+        let (view, mut intents, port) = port(volume_of(&self.ha.state().borrow(), &target));
         follow(self.ha.state(), view, {
             let target = target.clone();
-            move |s: &HaState| volume_of(s, &target, limit.as_ref())
+            move |s: &HaState| volume_of(s, &target)
         });
         let ha = self.ha.clone();
         tokio::spawn(async move {
@@ -303,10 +261,6 @@ impl Driver for HomeAssistant {
             }
         });
         Some(port)
-    }
-
-    fn key_light(&self) -> Option<watch::Receiver<Option<KeyLight>>> {
-        self.key_light.clone()
     }
 
     /// `target` is an Assist pipeline's id; empty is Home Assistant's preferred one.
@@ -371,7 +325,7 @@ mod tests {
 
     async fn driver(fake: &FakeHa) -> HomeAssistant {
         let cfg = fake.config();
-        let fields = [(field::URL, cfg.url.as_str()), (field::TOKEN, cfg.token.as_str()), (field::VOLUME_LIMIT, "sensor.limit"), (field::KEYS_LIGHT, "light.keys")];
+        let fields = [(field::URL, cfg.url.as_str()), (field::TOKEN, cfg.token.as_str())];
         HomeAssistant::start(&entry(&SPEC, &fields))
     }
 
@@ -379,14 +333,13 @@ mod tests {
     async fn the_receiver_as_volume_and_source() {
         let fake = FakeHa::start("token").await;
         fake.set_entity("media_player.receiver", "on", receiver());
-        fake.set_entity("sensor.limit", "72", json!({}));
         let ha = driver(&fake).await;
         let mut status = ha.status();
         until(&mut status, |s| s.health == Health::Up).await;
 
         let volume = ha.volume("media_player.receiver").unwrap();
         let v = until(&mut volume.view.clone(), Option::is_some).await.unwrap();
-        assert_eq!((v.level, v.max, v.muted), (56, 72, false));
+        assert_eq!((v.level, v.max, v.muted), (56, FULL, false));
         let source = ha.source("media_player.receiver").unwrap();
         let s = until(&mut source.view.clone(), Option::is_some).await.unwrap();
         assert_eq!((s.current.as_str(), s.list.len()), ("KODI", 3));
@@ -452,19 +405,6 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_key_light_follows_its_helpers() {
-        let fake = FakeHa::start("token").await;
-        fake.set_entity("light.keys", "on", json!({ "hs_color": [240.0, 100.0], "brightness": 255 }));
-        let ha = driver(&fake).await;
-        let mut keys = ha.key_light().unwrap();
-        let k = until(&mut keys, |k| k.is_some_and(|k| k.colour.is_some())).await.unwrap();
-        assert_eq!((k.mode, k.colour), (KeyMode::Custom, Some((0, 0, 255))));
-        fake.set_entity("light.keys", "off", json!({}));
-        let k = until(&mut keys, |k| k.is_some_and(|k| k.colour.is_none())).await.unwrap();
-        assert_eq!(k.mode, KeyMode::Follow);
-    }
-
-    #[tokio::test]
     async fn pickers_list_entities_by_kind() {
         let fake = FakeHa::start("token").await;
         fake.set_entity("media_player.receiver", "on", json!({ "friendly_name": "Theater Receiver" }));
@@ -473,13 +413,5 @@ mod tests {
         until(&mut ha.status(), |s| s.health == Health::Up).await;
         let players = ha.targets(TargetKind::MediaPlayer).await;
         assert_eq!(players, [Target { id: "media_player.receiver".into(), name: "Theater Receiver".into() }]);
-    }
-
-    #[test]
-    fn hsv_to_rgb() {
-        assert_eq!(hsv(0.0, 1.0, 1.0), (255, 0, 0));
-        assert_eq!(hsv(120.0, 1.0, 1.0), (0, 255, 0));
-        assert_eq!(hsv(240.0, 1.0, 0.5), (0, 0, 128));
-        assert_eq!(hsv(0.0, 0.0, 1.0), (255, 255, 255));
     }
 }
