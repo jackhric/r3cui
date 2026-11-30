@@ -27,6 +27,16 @@ jobs:
           node-version: 26
           cache: pnpm
           cache-dependency-path: site/pnpm-lock.yaml
+      # The web installer (/install/) sends the remote the latest release, which a page can't download from GitHub's
+      # release files, so it's published beside the page.
+      - name: Latest release for the web installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/public/install
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'r3cui-*.tar.gz' --output site/public/install/r3cui.tar.gz
+          printf '{"version":"%s"}\n' "${tag#v}" > site/public/install/release.json
       - name: Build site
         working-directory: site
         run: |
