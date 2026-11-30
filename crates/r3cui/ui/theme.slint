@@ -208,10 +208,9 @@ export global Motion {
     out property <duration> intro-total: Motion.intro-sides-at + Motion.intro-remote-step + Motion.intro-remote;
     // The step a counted delay goes by.
     out property <duration> tick: 50ms;
-    // Going on the charger: the battery fades in as the screen recedes, then its level, then what it is doing.
+    // Going on the charger: the battery fades in as the screen recedes, then its level.
     out property <duration> charge-battery-at: 60ms;
     out property <duration> charge-level-at: 220ms;
-    out property <duration> charge-caption-at: 280ms;
     out property <duration> charge-in: 260ms;
     // One turn of a spinner.
     out property <duration> spin: 1100ms;
