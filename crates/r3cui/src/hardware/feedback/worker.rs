@@ -10,7 +10,7 @@ use std::time::Instant;
 
 const WORKER_THREAD: &str = "feedback";
 const FULL_VOLUME: u8 = 100;
-const DEFAULT_SOUND_VOLUME: f32 = 0.5;
+const DEFAULT_SOUND_VOLUME: f32 = 0.8;
 
 enum Msg {
     Play(Cue, Option<Strength>),

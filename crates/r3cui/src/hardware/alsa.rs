@@ -206,3 +206,125 @@ impl Pcm {
         self.file.write_all(frames)
     }
 }
+
+/// `struct snd_ctl_elem_id`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ElemId {
+    numid: u32,
+    iface: i32,
+    device: u32,
+    subdevice: u32,
+    name: [u8; 44],
+    index: u32,
+}
+
+/// `struct snd_ctl_elem_list`.
+#[repr(C)]
+struct ElemList {
+    offset: u32,
+    space: u32,
+    used: u32,
+    count: u32,
+    pids: *mut ElemId,
+    reserved: [u8; 50],
+}
+
+/// `struct snd_ctl_elem_info`, its value union as the words the kinds read here keep in it.
+#[repr(C)]
+struct ElemInfo {
+    id: ElemId,
+    kind: i32,
+    access: u32,
+    count: u32,
+    owner: i32,
+    /// An integer's min, max and step; or an enumeration's item count and item (two `u32` in the first), then the
+    /// item's name from the second on.
+    value: [i64; 16],
+    reserved: [u8; 64],
+}
+
+/// `struct snd_ctl_elem_value`.
+#[repr(C)]
+struct ElemValue {
+    id: ElemId,
+    indirect: u32,
+    /// `long` for a switch or an integer; an enumeration's are `u32` packed into them.
+    value: [i64; 128],
+    reserved: [u8; 128],
+}
+
+const _: () = assert!(size_of::<ElemId>() == 64 && size_of::<ElemList>() == 80 && size_of::<ElemInfo>() == 272 && size_of::<ElemValue>() == 1224);
+
+const fn ctl(nr: c_ulong, size: usize) -> c_ulong {
+    (READ_WRITE << 30) | ((size as c_ulong) << 16) | ((b'U' as c_ulong) << 8) | nr
+}
+const IOCTL_ELEM_LIST: c_ulong = ctl(0x10, size_of::<ElemList>());
+const IOCTL_ELEM_INFO: c_ulong = ctl(0x11, size_of::<ElemInfo>());
+const IOCTL_ELEM_READ: c_ulong = ctl(0x12, size_of::<ElemValue>());
+
+const KIND_BOOLEAN: i32 = 1;
+const KIND_INTEGER: i32 = 2;
+const KIND_ENUMERATED: i32 = 3;
+
+/// One of a card's mixer controls, as it stands.
+#[derive(Debug)]
+pub(crate) struct Control {
+    pub name: String,
+    /// A value per channel: a level, a switch as 0 or 1, or an item's place in `items`.
+    pub values: Vec<i64>,
+    /// A level's least and most.
+    pub range: Option<(i64, i64)>,
+    /// What an enumeration's values name.
+    pub items: Vec<String>,
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes.split(|b| *b == 0).next().unwrap_or_default()).into_owned()
+}
+
+/// Every switch, level and choice of the mixer at `/dev/snd/<node>` (`controlC0`). Read only.
+pub(crate) fn controls(node: &str) -> io::Result<Vec<Control>> {
+    let file = File::open(format!("/dev/snd/{node}"))?;
+    let fd = file.as_raw_fd();
+    // SAFETY, for every block here: all zeroes is a value for these structs, and each ioctl gets the struct its
+    // number was built from; `pids` points at `space` ids that outlive the call.
+    let mut list: ElemList = unsafe { std::mem::zeroed() };
+    check(unsafe { libc::ioctl(fd, IOCTL_ELEM_LIST, &mut list) })?;
+    let mut ids: Vec<ElemId> = vec![unsafe { std::mem::zeroed() }; list.count as usize];
+    (list.space, list.pids) = (list.count, ids.as_mut_ptr());
+    check(unsafe { libc::ioctl(fd, IOCTL_ELEM_LIST, &mut list) })?;
+    ids.truncate(list.used as usize);
+
+    let mut controls = Vec::new();
+    for id in ids {
+        let mut info: ElemInfo = unsafe { std::mem::zeroed() };
+        info.id = id;
+        if check(unsafe { libc::ioctl(fd, IOCTL_ELEM_INFO, &mut info) }).is_err() || ![KIND_BOOLEAN, KIND_INTEGER, KIND_ENUMERATED].contains(&info.kind) {
+            continue;
+        }
+        let mut value: ElemValue = unsafe { std::mem::zeroed() };
+        value.id = id;
+        if check(unsafe { libc::ioctl(fd, IOCTL_ELEM_READ, &mut value) }).is_err() {
+            continue;
+        }
+        let count = (info.count as usize).min(8);
+        let enumerated = info.kind == KIND_ENUMERATED;
+        // An enumeration's values are `u32`, two to each `long` here.
+        let values = (0..count).map(|i| if enumerated { (value.value[i / 2] >> (32 * (i % 2))) & 0xFFFF_FFFF } else { value.value[i] }).collect();
+        let mut items = Vec::new();
+        if enumerated {
+            for item in 0..(info.value[0] & 0xFFFF_FFFF).min(64) {
+                let mut one: ElemInfo = unsafe { std::mem::zeroed() };
+                one.id = id;
+                one.value[0] = item << 32;
+                if check(unsafe { libc::ioctl(fd, IOCTL_ELEM_INFO, &mut one) }).is_ok() {
+                    let name: Vec<u8> = one.value[1..9].iter().flat_map(|w| w.to_le_bytes()).collect();
+                    items.push(text(&name));
+                }
+            }
+        }
+        controls.push(Control { name: text(&id.name), values, range: (info.kind == KIND_INTEGER).then_some((info.value[0], info.value[1])), items });
+    }
+    Ok(controls)
+}
