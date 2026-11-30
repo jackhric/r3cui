@@ -110,12 +110,13 @@ fn clip(wav: &[u8]) -> Option<Clip> {
 const TAIL: Duration = Duration::from_millis(30);
 
 /// A clip as the frames a card set up as `setup` takes: at its rate (a straight line between samples), in each of
-/// its channels, at `volume`, with a short silence after.
-fn frames(clip: &Clip, volume: f32, setup: alsa::Setup) -> Vec<u8> {
+/// its channels, at `volume`, after `lead` of silence and with a short silence after.
+fn frames(clip: &Clip, volume: f32, setup: alsa::Setup, lead: Duration) -> Vec<u8> {
     let volume = volume.clamp(0.0, 1.0);
     let step = f64::from(clip.rate) / f64::from(setup.rate.max(1));
     let count = (clip.samples.len() as f64 / step) as usize;
     let tail = (TAIL.as_secs_f64() * f64::from(setup.rate)) as usize;
+    let lead = (lead.as_secs_f64() * f64::from(setup.rate)) as usize;
     let at = |i: usize| f32::from(clip.samples.get(i).copied().unwrap_or(0));
     let sample = |n: usize| {
         let place = n as f64 * step;
@@ -123,8 +124,8 @@ fn frames(clip: &Clip, volume: f32, setup: alsa::Setup) -> Vec<u8> {
         ((at(i) * (1.0 - t) + at(i + 1) * t) * volume) as i16
     };
     let mut out = Vec::new();
-    for n in 0..count + tail {
-        let s = if n < count { sample(n) } else { 0 };
+    for n in 0..lead + count + tail {
+        let s = if (lead..lead + count).contains(&n) { sample(n - lead) } else { 0 };
         for _ in 0..setup.channels {
             match setup.format {
                 alsa::Format::S16 => out.extend_from_slice(&s.to_le_bytes()),
@@ -193,7 +194,7 @@ impl Card {
                     }
                 }
                 let (Some(pcm), Some(clip)) = (card.as_mut(), clip(sound.wav())) else { continue };
-                if let Err(e) = pcm.play(&frames(&clip, volume, pcm.setup)) {
+                if let Err(e) = pcm.play(&frames(&clip, volume, pcm.setup, Duration::ZERO)) {
                     tracing::warn!(?sound, "audio: {e}");
                     card = None;
                 }
@@ -249,12 +250,43 @@ pub(crate) fn report() -> serde_json::Value {
     json!({ "dev_snd": all, "playback": cards, "mixers": mixers, "proc_cards": read("/proc/asound/cards").unwrap_or_else(|e| e), "proc_pcm": read("/proc/asound/pcm").unwrap_or_else(|e| e) })
 }
 
-/// Plays `sound` now through the card, whatever the sound setting says, and tells how it went: for the `sound`
-/// command.
-pub(crate) fn try_play(sound: Sound, volume: f32) -> Result<serde_json::Value, String> {
+/// The silence before a sweep, so what the card does as it starts is heard apart from the tone.
+pub(crate) const SWEEP_LEAD: Duration = Duration::from_millis(400);
+
+/// A tone that climbs from 300 Hz to 7 kHz, each octave given the same time, for hearing what the speaker does
+/// across its range. It comes up and dies away gently.
+fn sweep(length: Duration) -> Clip {
+    const RATE: u32 = 16_000;
+    const FROM: f64 = 300.0;
+    const TO: f64 = 7000.0;
+    let count = (length.as_secs_f64() * f64::from(RATE)) as usize;
+    let edge = (RATE / 20) as usize;
+    let mut phase = 0.0_f64;
+    let samples = (0..count)
+        .map(|n| {
+            let freq = FROM * (TO / FROM).powf(n as f64 / count.max(1) as f64);
+            phase += std::f64::consts::TAU * freq / f64::from(RATE);
+            let fade = (n.min(count - n) as f64 / edge as f64).min(1.0);
+            (phase.sin() * fade * f64::from(i16::MAX)) as i16
+        })
+        .collect();
+    Clip { rate: RATE, samples }
+}
+
+/// Plays `sound` now through the card, after `lead` of silence, whatever the sound setting says, and tells how it
+/// went: for the `sound` command.
+pub(crate) fn try_play(sound: Sound, volume: f32, lead: Duration) -> Result<serde_json::Value, String> {
+    try_clip(&clip(sound.wav()).ok_or("the sound is not a WAV")?, volume, lead)
+}
+
+/// The same for the climbing tone of the `sweep` command.
+pub(crate) fn try_sweep(volume: f32, length: Duration, lead: Duration) -> Result<serde_json::Value, String> {
+    try_clip(&sweep(length), volume, lead)
+}
+
+fn try_clip(clip: &Clip, volume: f32, lead: Duration) -> Result<serde_json::Value, String> {
     let (node, mut pcm) = open_card()?;
-    let clip = clip(sound.wav()).ok_or("the sound is not a WAV")?;
-    let bytes = frames(&clip, volume, pcm.setup);
+    let bytes = frames(clip, volume, pcm.setup, lead);
     let started = std::time::Instant::now();
     pcm.play(&bytes).map_err(|e| format!("{node}: {e}"))?;
     let wrote = started.elapsed();
@@ -301,14 +333,14 @@ mod tests {
     fn frames_are_at_the_cards_rate_in_each_channel_with_a_silent_tail() {
         let clip = Clip { rate: 16_000, samples: vec![1000; 160] };
         let setup = alsa::Setup { format: alsa::Format::S16, channels: 2, rate: 48_000, buffer: 0 };
-        let out = frames(&clip, 0.5, setup);
+        let out = frames(&clip, 0.5, setup, Duration::ZERO);
         let tail = 48_000 * 30 / 1000;
         assert_eq!(out.len(), (480 + tail) * 2 * 2, "three times the samples, twice over, then the tail");
         let at = |n: usize| i16::from_le_bytes([out[n * 2], out[n * 2 + 1]]);
         assert_eq!((at(0), at(1), at(200)), (500, 500, 500), "half the volume, both channels the same");
         assert_eq!(at(480 * 2 + 10), 0);
-        let wide = frames(&clip, 1.0, alsa::Setup { format: alsa::Format::S32, channels: 1, rate: 16_000, buffer: 0 });
-        assert_eq!(i32::from_le_bytes(wide[..4].try_into().unwrap()), 1000 << 16);
+        let wide = frames(&clip, 1.0, alsa::Setup { format: alsa::Format::S32, channels: 1, rate: 16_000, buffer: 0 }, Duration::from_millis(10));
+        assert_eq!((i32::from_le_bytes(wide[..4].try_into().unwrap()), i32::from_le_bytes(wide[640..644].try_into().unwrap())), (0, 1000 << 16), "silence leads");
     }
 
     #[cfg(not(feature = "device"))]

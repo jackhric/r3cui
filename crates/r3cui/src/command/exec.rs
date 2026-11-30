@@ -220,8 +220,12 @@ pub(crate) async fn execute(command: Command, weak: &slint::Weak<AppWindow>, act
         Command::Screenshot => return Ok(Outcome::Screenshot(screenshot(weak).await?)),
         Command::Flag(change) => return Ok(Outcome::Data(flags(change)?)),
         Command::Audio => return Ok(Outcome::Data(tokio::task::spawn_blocking(audio::report).await?)),
-        Command::Sound(sound, volume) => {
-            let played = tokio::task::spawn_blocking(move || audio::try_play(sound, volume)).await?;
+        Command::Sound(sound, volume, lead) => {
+            let played = tokio::task::spawn_blocking(move || audio::try_play(sound, volume, lead)).await?;
+            return Ok(Outcome::Data(played.map_err(anyhow::Error::msg)?));
+        }
+        Command::Sweep(volume, length) => {
+            let played = tokio::task::spawn_blocking(move || audio::try_sweep(volume, length, audio::SWEEP_LEAD)).await?;
             return Ok(Outcome::Data(played.map_err(anyhow::Error::msg)?));
         }
         _ => {}
