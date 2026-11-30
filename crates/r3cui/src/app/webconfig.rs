@@ -2,6 +2,9 @@
 //! `Spec`, global control and the inputs, as JSON; and the changes a browser asks for, as a new `Modules`. Pure: the
 //! session answers the server with these.
 
+use crate::app::global::own_mark;
+use crate::app::swatch::{self, SWATCHES};
+use crate::marks;
 use crate::app::integrations::{addable, global_driver, name_of, power_providers, role_kind, set_field, short, slot_drivers, spec_of, GLOBAL_ROLES};
 use crate::host::config::{Binding, Modules, Role, Slot};
 use crate::host::known::KnownTargets;
@@ -30,7 +33,7 @@ pub(crate) enum Call {
 }
 
 pub(crate) enum Answer {
-    Config(Config),
+    Config(Box<Config>),
     Driver(Arc<dyn Driver>),
     Done,
     Failed(String),
@@ -60,6 +63,30 @@ pub(crate) struct Config {
     inputs: Vec<InputView>,
     /// What an input about to be made can have in its slots; the ones made have their own lists.
     new_input: NewInputChoices,
+    /// The marks and colours an input can be given, as the remote's own pickers offer them.
+    marks: Vec<MarkSection>,
+    swatches: Vec<SwatchView>,
+}
+
+#[derive(Debug, Serialize)]
+struct MarkSection {
+    name: &'static str,
+    marks: Vec<MarkView>,
+}
+
+#[derive(Debug, Serialize)]
+struct MarkView {
+    id: &'static str,
+    name: &'static str,
+    path: &'static str,
+}
+
+#[derive(Debug, Serialize)]
+struct SwatchView {
+    id: &'static str,
+    name: &'static str,
+    /// `#RRGGBB`.
+    hex: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -155,6 +182,11 @@ struct InputView {
     custom: bool,
     remote: Option<String>,
     ui: Option<String>,
+    /// The ids of the mark and colour it was given; `null` for the ones it has by itself.
+    icon: Option<String>,
+    colour: Option<String>,
+    /// The mark it has when given none, as SVG path data.
+    own_mark: &'static str,
     remote_choices: Vec<Choice>,
     ui_choices: Vec<Choice>,
 }
@@ -202,6 +234,10 @@ pub(crate) struct InputPatch {
     remote: Option<Option<String>>,
     #[serde(default, deserialize_with = "some")]
     ui: Option<Option<String>>,
+    #[serde(default, deserialize_with = "some")]
+    icon: Option<Option<String>>,
+    #[serde(default, deserialize_with = "some")]
+    colour: Option<Option<String>>,
 }
 
 /// An input to make by hand.
@@ -314,7 +350,7 @@ pub(crate) fn config(host: &Host, known: &KnownTargets, version: &str) -> Config
     let inputs = host
         .inputs()
         .into_iter()
-        .map(|i| InputView { id: i.id, name: i.name, hidden: i.hidden, custom: i.custom, remote: i.remote, ui: i.ui, remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) })
+        .map(|i| InputView { own_mark: own_mark(host, &i), id: i.id, name: i.name, hidden: i.hidden, custom: i.custom, remote: i.remote, ui: i.ui, icon: i.icon, colour: i.colour, remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) })
         .collect();
     Config {
         remote: Remote { version: version.to_string() },
@@ -323,6 +359,8 @@ pub(crate) fn config(host: &Host, known: &KnownTargets, version: &str) -> Config
         global: Global { driver: global_id, roles },
         inputs,
         new_input: NewInputChoices { remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) },
+        marks: marks::SECTIONS.iter().map(|s| MarkSection { name: s.name, marks: s.marks.iter().map(|m| MarkView { id: m.id, name: m.name, path: m.path }).collect() }).collect(),
+        swatches: SWATCHES.iter().map(|s| SwatchView { id: s.id, name: s.name, hex: format!("#{:02X}{:02X}{:02X}", s.rgb.0, s.rgb.1, s.rgb.2) }).collect(),
     }
 }
 
@@ -390,6 +428,18 @@ pub(crate) fn input(host: &Host, id: &str, patch: &InputPatch) -> Result<Modules
             can_fill(host, slot, driver.as_deref())?;
             m.set_slot(id, slot, driver.clone());
         }
+    }
+    if let Some(icon) = &patch.icon {
+        if icon.as_deref().is_some_and(|i| marks::by_id(i).is_none()) {
+            return Err("There is no such icon".into());
+        }
+        m.set_icon(id, icon.clone());
+    }
+    if let Some(colour) = &patch.colour {
+        if colour.as_deref().is_some_and(|c| swatch::by_id(c).is_none()) {
+            return Err("There is no such colour".into());
+        }
+        m.set_colour(id, colour.clone());
     }
     Ok(m)
 }
@@ -528,6 +578,26 @@ mod tests {
         fakes.get("fake-global").set_sources(r3cui_sdk::api::Sources { current: "TV".into(), list: vec!["TV".into()] });
         assert_eq!(json_of(&host)["inputs"][0]["custom"], false);
         assert!(remove_input(&host, "TV").is_err_and(|e| e.contains("hide it")), "only hidden, never deleted");
+    }
+
+    #[tokio::test]
+    async fn an_input_is_given_a_mark_and_a_colour_the_remote_knows() {
+        let (mut host, _fakes) = host();
+        let mut m = host.modules().clone();
+        let id = m.add_input("TV", None, None).unwrap();
+        host.apply(m);
+        let patch = |v: Value| serde_json::from_value::<InputPatch>(v).unwrap();
+        let shown = |host: &Host| json_of(host)["inputs"][0].clone();
+        assert!(json_of(&host)["marks"][0]["marks"][0]["path"].as_str().is_some_and(|p| !p.is_empty()));
+        assert_eq!(json_of(&host)["swatches"][0], json!({ "id": "red", "name": "Red", "hex": "#E8343A" }));
+        assert_eq!((&shown(&host)["icon"], shown(&host)["own_mark"].as_str()), (&Value::Null, Some(marks::GENERIC.path)));
+        assert!(input(&host, &id, &patch(json!({ "icon": "no-such" }))).is_err());
+        assert!(input(&host, &id, &patch(json!({ "colour": "#123456" }))).is_err(), "a colour is one of the swatches");
+        host.apply(input(&host, &id, &patch(json!({ "icon": "kodi", "colour": "green" }))).unwrap());
+        assert_eq!((&shown(&host)["icon"], &shown(&host)["colour"]), (&json!("kodi"), &json!("green")));
+        host.apply(input(&host, &id, &patch(json!({ "icon": null, "name": "Telly" }))).unwrap());
+        let tv = shown(&host);
+        assert_eq!((&tv["icon"], &tv["colour"], &tv["name"]), (&Value::Null, &json!("green"), &json!("Telly")), "null takes it away; left out stays");
     }
 
     #[test]

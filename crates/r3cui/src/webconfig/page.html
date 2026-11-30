@@ -64,6 +64,19 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .btn:disabled { opacity: .55; cursor: default; }
 .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .btn.danger { color: var(--off); border-color: color-mix(in srgb, var(--off) 45%, transparent); }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.sw { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--c); display: grid; place-items: center; color: var(--t2); }
+.sw.auto { background: none; border: 1px dashed var(--track); font: 500 11px var(--sans); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--raised), 0 0 0 4px var(--text); }
+.pickbtn { justify-self: start; display: inline-flex; align-items: center; gap: 10px; }
+.pickbtn svg.brand, .mark svg.brand { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.marks { padding: 4px 20px 18px; border-top: 1px solid var(--hair); }
+.marks h3 { font: 500 12.5px var(--sans); color: var(--t2); margin: 14px 0 8px; }
+.marks .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.mark { aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent; background: var(--bg); color: var(--t2); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.mark svg.brand { width: 26px; height: 26px; }
+.mark:hover { color: var(--text); }
+.mark[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
 .foot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--hair); }
 .foot .ask { margin-right: auto; color: var(--t2); font-size: 14px; }
 .note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 20px; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--t2); }
@@ -128,6 +141,8 @@ const targetCache = new Map();
 const errors = new Map();
 const pairState = new Map();
 const confirmRemove = new Set();
+/* the inputs whose icon picker is open */
+const pickingIcon = new Set();
 const revealed = new Set();
 const busy = new Set();
 
@@ -486,9 +501,26 @@ function inputCard(inp) {
     if (sel.value !== (inp[field] ?? NONE)) { sel.append(h("option", { value: inp[field] }, inp[field])); sel.value = inp[field]; }
     return h("div", { class: "row" }, h("label", { for: id }, label), sel);
   };
+  const allMarks = cfg.marks.flatMap((s) => s.marks);
+  const given = allMarks.find((m) => m.id === inp.icon);
+  const open = pickingIcon.has(inp.id);
+  const iconBtn = h("button", { class: "btn pickbtn", id: "in-" + inp.id + "-icon", type: "button", "aria-expanded": String(open),
+    onclick: () => { open ? pickingIcon.delete(inp.id) : pickingIcon.add(inp.id); renderPanel("inputs"); } },
+    svgIcon(given ? given.path : inp.own_mark), given ? given.name : "Automatic");
+  const setIcon = (id) => { pickingIcon.delete(inp.id); if (id === inp.icon) renderPanel("inputs"); else put({ icon: id }); };
+  const markBtn = (id, name, path) => h("button", { class: "mark", type: "button", title: name, "aria-label": name, "aria-pressed": String(id === inp.icon), onclick: () => setIcon(id) }, svgIcon(path));
+  const marks = !open ? null : h("div", { class: "marks" },
+    h("div", { class: "grid", style: "margin-top:14px" }, markBtn(null, "Automatic", inp.own_mark)),
+    cfg.marks.flatMap((s) => [h("h3", {}, s.name), h("div", { class: "grid" }, s.marks.map((m) => markBtn(m.id, m.name, m.path)))]));
+  const swatch = (id, name, hex) => h("button", { class: "sw" + (id ? "" : " auto"), type: "button", title: name, "aria-label": name, "aria-pressed": String(id === inp.colour),
+    style: hex ? "--c:" + hex : null, onclick: () => { if (id !== inp.colour) put({ colour: id }); } }, id ? null : "A");
+  const colours = h("div", { class: "swatches", role: "group", "aria-labelledby": "l-in-" + inp.id + "-colour" }, swatch(null, "Automatic"), cfg.swatches.map((s) => swatch(s.id, s.name, s.hex)));
   return h("section", { class: "card bind", "aria-labelledby": "h-in-" + inp.id },
     h("div", { class: "card-head" }, h("h2", { id: "h-in-" + inp.id }, inp.custom ? inp.name : inp.id), h("span", { class: "state" }, inp.hidden ? "Hidden" : "Shown")),
     h("div", { class: "row" }, h("label", { for: name.id }, "Name"), name),
+    h("div", { class: "row" }, h("label", { for: iconBtn.id }, "Icon"), iconBtn),
+    marks,
+    h("div", { class: "row" }, h("span", { class: "label", id: "l-in-" + inp.id + "-colour" }, "Colour"), colours),
     h("div", { class: "row" }, h("label", { for: vis.id }, "Show in the list"), vis),
     choice("remote", "Remote keys", inp.remote_choices),
     choice("ui", "Screen", inp.ui_choices),

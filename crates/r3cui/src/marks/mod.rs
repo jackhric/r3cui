@@ -1,7 +1,7 @@
 //! The marks an input can wear: one file per section of the picker, each mark named once. All are 24x24 filled SVG
 //! path data, drawn by `Logo`. Most are from the simple-icons set (CC0); Bazzite's is its own (Apache-2.0); the
-//! Nintendo 64, Dreamcast, Steam Machine, Plex, HDMI, TV and controller marks are r3cui's drawings. Trademarks belong
-//! to their owners.
+//! Nintendo 64 and Dreamcast marks are traced from their logos; the Plex, HDMI, TV and controller marks are r3cui's
+//! drawings. Trademarks belong to their owners.
 //!
 //! A new mark is a `const` in its section's file, added to that file's `SECTION`. A new section is a file and a line
 //! in `SECTIONS`. Ids are kept in `modules.json`, so one in use is never renamed.
