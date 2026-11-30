@@ -93,6 +93,16 @@ impl Modules {
         self.global.power.as_ref().or(self.global.source.as_ref())
     }
 
+    /// What `role` is bound to, power as `power_binding` has it.
+    pub fn binding(&self, role: Role) -> Option<&Binding> {
+        match role {
+            Role::Volume => self.global.volume.as_ref(),
+            Role::Source => self.global.source.as_ref(),
+            Role::Power => self.power_binding(),
+            Role::Voice => self.global.voice.as_ref(),
+        }
+    }
+
     pub fn input(&self, id: &str) -> Option<&InputEntry> {
         self.inputs.iter().find(|i| i.id == id)
     }

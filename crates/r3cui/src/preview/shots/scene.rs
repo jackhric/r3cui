@@ -1,6 +1,6 @@
 //! The model the stills start from: the demo's data, as the session would show it.
 
-use crate::app::model::{InputEntry, Model};
+use crate::app::model::{InputEntry, Model, Reach, Source};
 use crate::remote::health::{self, Link};
 use crate::app::demo::demo_saved;
 use crate::remote::wifi::{demo_found, LinkInfo};
@@ -69,6 +69,12 @@ impl Scene {
         let mut m = self.model.clone();
         m.staged = m.input.eq_ignore_ascii_case(KODI);
         m.warning = health::warning(&m.wifi_ssid, &links);
+        let reach = if self.links_down {
+            Reach::Source(Source { name: LINKS[0].into(), icon: homeassistant::driver::SPEC.icon, address: None, status: Status::new(Health::Down) })
+        } else {
+            Reach::Ready
+        };
+        (m.volume_reach, m.power_reach, m.voice_reach) = (reach.clone(), reach.clone(), reach);
         m
     }
 }

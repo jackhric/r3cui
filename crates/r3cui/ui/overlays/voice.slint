@@ -1,29 +1,68 @@
+import { Control } from "../globals/control.slint";
 import { Voice } from "../globals/voice.slint";
+import { Icons } from "../marks/icons.slint";
 import { Motion, Theme } from "../theme.slint";
 import { VoiceStage } from "../types.slint";
+import { NoticeScreen } from "../widgets/notice.slint";
 import { Overlay } from "../widgets/overlay.slint";
 import { VoiceScreen } from "voice-screen.slint";
 
 // Hold the voice key: light rises round the edges and moves with the voice; let go, a spinner while the answer is
-// worked out; then the answer, and everything fades.
+// worked out; then the answer, and everything fades. With voice not set up or unreachable, the key says why instead.
 export component VoiceOverlay inherits Overlay {
-    shown: Voice.stage != VoiceStage.off;
-    driven: Voice.depth;
-    fade-out: Voice.cut-short ? Motion.lift : Motion.voice-fade;
+    property <bool> noticing;
+    property <bool> notice-down;
+    // Kept through the fade-out, until a session starts.
+    property <bool> notice-look;
+    property <VoiceStage> stage: Voice.stage;
+    changed stage => {
+        if (self.stage != VoiceStage.off) {
+            root.notice-look = false;
+        }
+    }
+
+    public function press-notice() {
+        root.notice-look = true;
+        root.noticing = true;
+        root.notice-down = true;
+    }
+    public function release-notice() {
+        root.notice-down = false;
+    }
+
+    shown: Voice.stage != VoiceStage.off || root.noticing;
+    driven: root.notice-look ? -1 : Voice.depth;
+    fade-out: Voice.cut-short || root.notice-look ? Motion.lift : Motion.voice-fade;
     screen := VoiceScreen {
+        visible: !root.notice-look;
         stage: Voice.stage;
         heard: Voice.heard;
         answer: Voice.answer;
         aurora: Voice.aurora;
     }
+    if root.notice-look: NoticeScreen {
+        notice: Control.voice-notice;
+        glyph: Icons.mic;
+    }
     TouchArea {
-        enabled: screen.done;
+        enabled: screen.done || root.noticing;
         mouse-cursor: Theme.cursor;
-        clicked => { Voice.dismiss(); }
+        clicked => {
+            if (root.noticing) {
+                root.noticing = false;
+            } else {
+                Voice.dismiss();
+            }
+        }
     }
     Timer {
         interval: Motion.voice-linger;
         running: root.shown && screen.done;
         triggered => { Voice.dismiss(); }
+    }
+    Timer {
+        interval: Motion.notice-linger;
+        running: root.noticing && !root.notice-down;
+        triggered => { root.noticing = false; }
     }
 }

@@ -26,10 +26,11 @@ use crate::{Kb, Wifi};
 use crate::view::screen::Screen;
 use crate::PageId;
 use crate::remote::wifi::Outcome;
-use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, Logos, InputRow, NoInputs as NoInputsView, Theme, WifiRow};
+use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, Logos, InputRow, NoInputs as NoInputsView, Notice, Theme, WifiRow};
 
 use crate::app::settings;
-use crate::app::model::{Model, NoInputs};
+use crate::app::model::{Model, NoInputs, Reach, Source};
+use crate::host::Role;
 use r3cui_sdk::api::Health as DriverHealth;
 use crate::hardware::backlight;
 use crate::app::global::{volume_db, volume_percent};
@@ -227,6 +228,9 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     app.global::<Control>().set_volume_db(volume_db(m.volume).into());
     app.global::<Control>().set_muted(m.muted);
     app.global::<Control>().set_has_volume(m.has_volume);
+    app.global::<Control>().set_volume_notice(notice(Role::Volume, &m.volume_reach));
+    app.global::<Control>().set_power_notice(notice(Role::Power, &m.power_reach));
+    app.global::<Control>().set_voice_notice(notice(Role::Voice, &m.voice_reach));
 
     let name = m.inputs.iter().find(|s| s.id == m.input).map_or(m.input.as_str(), |s| s.name.as_str());
     app.global::<Control>().set_input(name.into());
@@ -298,22 +302,58 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     app.global::<Playback>().set_format_label(label.into());
 }
 
+/// What a notice about a global control role says it is missing, and what to set up.
+fn named(role: Role) -> (&'static str, &'static str) {
+    match role {
+        Role::Volume => ("No volume control", "volume"),
+        Role::Source => ("No inputs found", "your inputs"),
+        Role::Power => ("No power control", "power"),
+        Role::Voice => ("No voice assistant", "voice"),
+    }
+}
+
+fn set_up_in(what: &str, place: &str) -> String {
+    format!("Set up {what} in\nMenu › Integrations › {place}")
+}
+
+/// Why the integration something relies on cannot serve it, and its status dot.
+fn trouble(source: &Source) -> (String, Dot) {
+    let Source { name, address, status, .. } = source;
+    let place = address.as_deref().map_or_else(|| name.clone(), address_label);
+    match status.health {
+        DriverHealth::Down => (format!("Can't connect to {place},\nis it online?"), Dot::Down),
+        DriverHealth::Connecting | DriverHealth::Up => (format!("Connecting to {place}…"), Dot::Unknown),
+        DriverHealth::NotSetUp | DriverHealth::NotPaired => (format!("Finish setting up {name}"), Dot::Unknown),
+    }
+}
+
+fn source_notice(role: Role, source: &Source) -> Notice {
+    let (message, dot) = trouble(source);
+    Notice { shown: true, headline: named(role).0.into(), message: message.into(), icon: source.icon.into(), dot }
+}
+
+/// A volume, power or voice key's notice: shown, in place of what the key does, while the role cannot be used.
+fn notice(role: Role, reach: &Reach) -> Notice {
+    let (headline, what) = named(role);
+    match reach {
+        Reach::Ready => Notice::default(),
+        Reach::NotSetUp => Notice { shown: true, headline: headline.into(), message: set_up_in(what, "Global control").into(), ..Default::default() },
+        Reach::Source(source) => source_notice(role, source),
+    }
+}
+
 /// The empty Inputs page: why there is nothing to pick, and the row that leads to the fix.
 fn no_inputs(why: &NoInputs) -> NoInputsView {
+    let (headline, what) = named(Role::Source);
     match why {
         NoInputs::No => NoInputsView::default(),
         NoInputs::SetUp { global } => {
             let place = if *global { "Global control" } else { "Inputs" };
-            NoInputsView { message: format!("Set up your inputs in\nMenu › Integrations › {place}").into(), row: "Set up inputs".into(), ..Default::default() }
+            let notice = Notice { shown: true, headline: headline.into(), message: set_up_in(what, place).into(), ..Default::default() };
+            NoInputsView { notice, row: "Set up inputs".into(), ..Default::default() }
         }
-        NoInputs::Source { name, icon, address, status } => {
-            let place = address.as_deref().map_or_else(|| name.clone(), address_label);
-            let (message, dot) = match status.health {
-                DriverHealth::Down => (format!("Can't connect to {place},\nis it online?"), Dot::Down),
-                DriverHealth::Connecting | DriverHealth::Up => (format!("Connecting to {place}…"), Dot::Unknown),
-                DriverHealth::NotSetUp | DriverHealth::NotPaired => (format!("Finish setting up {name}"), Dot::Unknown),
-            };
-            NoInputsView { message: message.into(), icon: (*icon).into(), dot, row: name.into(), value: status.word().into() }
+        NoInputs::Source(source) => {
+            NoInputsView { notice: source_notice(Role::Source, source), row: source.name.as_str().into(), value: source.status.word().into() }
         }
     }
 }

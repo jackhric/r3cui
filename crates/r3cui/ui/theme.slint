@@ -139,6 +139,8 @@ export global Layout {
     out property <length> fade-w: 32px;
     // The mark a page or an overlay is about when it has nothing else to show: a spinner, a failure's glyph.
     out property <length> status-mark: 72px;
+    // An integration's mark in that place, with its status dot.
+    out property <length> status-logo: 80px;
 }
 
 // Font sizes and weights shared across pages.
@@ -186,6 +188,8 @@ export global Motion {
     // How long the voice overlay stays once it has the answer, and how slowly it then goes.
     out property <duration> voice-linger: 4s;
     out property <duration> voice-fade: 1000ms;
+    // How long a notice (a key whose role is not set up) stays once the key is let go.
+    out property <duration> notice-linger: 2s;
     // The boot logo: black while the panel comes up, the wordmark uncovered from the left, a look at it, swept away,
     // then the black clears off the screen behind.
     out property <duration> boot-delay: 300ms;

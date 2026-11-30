@@ -2,24 +2,29 @@ import { Layout } from "../theme.slint";
 import { Control } from "../globals/control.slint";
 import { Glyph, Icons } from "../marks/icons.slint";
 import { VolumeReadout } from "volume-readout.slint";
+import { NoticeScreen } from "../widgets/notice.slint";
 import { Overlay } from "../widgets/overlay.slint";
 
 export component VolumeOverlay inherits Overlay {
-    shown: Control.volume-overlay && Control.power-on;
+    shown: Control.volume-overlay && (Control.power-on || Control.volume-notice.shown);
 
-    Glyph {
+    if !Control.volume-notice.shown: Glyph {
         y: 198px;
         size: 52px;
         commands: Icons.muted;
         opacity: Control.muted ? 1 : 0;
         animate opacity { duration: 160ms; }
     }
-    VolumeReadout {
+    if !Control.volume-notice.shown: VolumeReadout {
         y: 0;
         height: Layout.screen-h;
         top: 270px;
         volume: Control.volume;
         volume-db: Control.volume-db;
         muted: Control.muted;
+    }
+    if Control.volume-notice.shown: NoticeScreen {
+        notice: Control.volume-notice;
+        glyph: Icons.speaker;
     }
 }

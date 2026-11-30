@@ -156,9 +156,12 @@ export component AppWindow inherits Window {
                 }
                 return accept;
             }
-            // The voice key: held, it talks, when something takes voice. The inputs are Home's, held.
+            // The voice key: held, it talks, when something takes voice, and otherwise says why not. The inputs are
+            // Home's, held.
             if (event.text.to-lowercase() == KeyChars.input) {
-                if (!event.repeat && Control.has-voice) {
+                if (!event.repeat && Control.voice-notice.shown) {
+                    voice.press-notice();
+                } else if (!event.repeat && Control.has-voice) {
                     Voice.press();
                 }
                 return accept;
@@ -256,8 +259,11 @@ export component AppWindow inherits Window {
             if (event.text.to-lowercase() == KeyChars.power) {
                 hold.release-power();
             }
-            if (event.text.to-lowercase() == KeyChars.input && Control.has-voice) {
-                Voice.release();
+            if (event.text.to-lowercase() == KeyChars.input) {
+                voice.release-notice();
+                if (Control.has-voice) {
+                    Voice.release();
+                }
             }
             return accept;
         }

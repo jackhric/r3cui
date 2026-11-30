@@ -43,6 +43,13 @@ fn details_info(m: &Scene) -> i32 {
     crate::view::wifi::details(m.wifi_link.as_ref(), true).1
 }
 
+/// A hard key pressed and let go through real key events.
+fn tap_key(app: &AppWindow, key: &str) {
+    use slint::platform::WindowEvent;
+    app.window().dispatch_event(WindowEvent::KeyPressed { text: key.into() });
+    app.window().dispatch_event(WindowEvent::KeyReleased { text: key.into() });
+}
+
 /// The saved network that is out of range.
 const OFFICE: &str = "Office";
 
@@ -171,6 +178,13 @@ pub(super) const STEPS: &[Step] = &[
         m.links_down = true;
     }),
     ("20-home-warning", |app, _| app.go_to(PageId::Home, 0)),
+    // Global control's keys while the integration behind them is unreachable: each says so instead of acting.
+    ("20b-volume-unreachable", |app, _| app.global::<Control>().set_volume_overlay(true)),
+    ("20c-power-unreachable", |app, _| {
+        app.global::<Control>().set_volume_overlay(false);
+        tap_key(app, crate::input::keys::POWER);
+    }),
+    ("20d-voice-unreachable", |app, _| tap_key(app, crate::input::keys::INPUT)),
     ("21-charging", |_, m| {
         m.links_down = false;
         m.charging = true;
