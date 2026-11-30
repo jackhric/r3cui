@@ -35,7 +35,6 @@ pub(crate) fn apply_demo_settings(app: &AppWindow) {
     if let Some(b) = art("UC_DEMO_FANART").or(poster) {
         app.global::<Playback>().set_backdrop(slint::Image::from_rgba8(backdrop_pixels(&b)));
     }
-    app.global::<Prefs>().set_haptics("On".into());
     app.global::<Prefs>().set_screen_off_after("60 s".into());
 }
 

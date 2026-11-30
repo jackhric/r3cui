@@ -20,4 +20,5 @@ CLAUDE.md
 
 # Local driver setup: it holds tokens.
 config/modules.json
+config/prefs.json
 .playwright-mcp/

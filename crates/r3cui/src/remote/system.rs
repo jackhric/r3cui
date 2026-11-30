@@ -81,7 +81,8 @@ pub(crate) async fn load_settings(weak: &slint::Weak<AppWindow>, core: &crate::c
     let secs = |v: &Option<Value>, key: &str| v.as_ref().and_then(|v| v.get(key)).and_then(Value::as_i64).map(duration_label);
     let brightness = display.as_ref().and_then(|v| v.get("brightness")).and_then(Value::as_i64);
     let auto = display.as_ref().and_then(|v| v.get("auto_brightness")).and_then(Value::as_bool);
-    let haptics = haptic.as_ref().and_then(|v| v.get("enabled")).and_then(Value::as_bool);
+    let off = |cfg: &Option<Value>| cfg.as_ref().and_then(|v| v.get("enabled")).and_then(Value::as_bool) == Some(false);
+    let (haptics_off, sound_off) = (off(&haptic), off(&sound));
     let screen_off = secs(&power, "display_off_sec");
     ui(weak, move |app| {
         if let Some(b) = brightness {
@@ -90,7 +91,8 @@ pub(crate) async fn load_settings(weak: &slint::Weak<AppWindow>, core: &crate::c
         if let Some(a) = auto {
             app.global::<Prefs>().set_auto_brightness(a);
         }
-        app.global::<Prefs>().set_haptics(haptics.map_or("", |on| if on { "On" } else { "Off" }).into());
+        app.global::<Prefs>().set_haptics_blocked(haptics_off);
+        app.global::<Prefs>().set_sound_blocked(sound_off);
         app.global::<Prefs>().set_screen_off_after(screen_off.unwrap_or_default().into());
     });
 }

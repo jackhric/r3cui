@@ -16,7 +16,7 @@ use crate::Haptic;
 use cue::{cue_for, Cue};
 
 pub(crate) use lab::Lab;
-pub(crate) use worker::{play, set_core_config, stop};
+pub(crate) use worker::{play, set_core_config, set_user, stop};
 
 pub(crate) const SLIDER_MUTE: Cue = Cue::Select;
 /// Every volume change, from the keys or the slider.

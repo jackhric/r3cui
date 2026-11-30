@@ -381,6 +381,15 @@ export global Nav {
                 Nav.focus = 0;
                 Nav.inner(true);
             }
+        } else if (Nav.page == PageId.sound) {
+            if (i == Prefs.sound-row) {
+                Prefs.sound-on = !Prefs.sound-on;
+            } else {
+                Prefs.haptics-on = !Prefs.haptics-on;
+            }
+            // The switch first, so its own press is felt and heard as it now stands.
+            Prefs.toggled();
+            Fx.haptic(Haptic.select);
         } else {
             // Opening a page gets the page's own haptic; a pick that stays on one gets this.
             Fx.haptic(Haptic.select);

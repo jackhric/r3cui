@@ -314,6 +314,22 @@ fn main() -> anyhow::Result<()> {
             }
         }
     });
+    {
+        use crate::app::prefs::Prefs as Saved;
+        let saved = Saved::load(&app::session::data_dir(), Saved::first(app::settings::get()));
+        hardware::feedback::set_user(saved.sound, saved.haptics);
+        app.global::<Prefs>().set_sound_on(saved.sound);
+        app.global::<Prefs>().set_haptics_on(saved.haptics);
+        let weak = app.as_weak();
+        app.global::<Prefs>().on_toggled(move || {
+            let Some(app) = weak.upgrade() else { return };
+            let now = Saved { sound: app.global::<Prefs>().get_sound_on(), haptics: app.global::<Prefs>().get_haptics_on() };
+            hardware::feedback::set_user(now.sound, now.haptics);
+            if let Err(e) = now.save(&app::session::data_dir()) {
+                tracing::warn!("the sound and haptics switches were not saved: {e}");
+            }
+        });
+    }
     app.global::<Control>().on_power_held({
         let tx = act_tx.clone();
         move || {

@@ -12,6 +12,7 @@ pub(crate) mod meter;
 pub(crate) mod model;
 pub(crate) mod onboarding;
 pub(crate) mod optimistic;
+pub(crate) mod prefs;
 pub(crate) mod registry;
 pub(crate) mod sample;
 pub(crate) mod session;
