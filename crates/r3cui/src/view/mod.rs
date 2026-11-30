@@ -322,6 +322,7 @@ fn set_up_in(what: &str, place: &str) -> String {
     go_in(&format!("Set up {what}"), place)
 }
 
+const GLOBAL_PLACE: &str = "Global control";
 /// Where the menu keeps the inputs, and the row that makes one.
 pub(crate) const INPUTS_PLACE: &str = "Inputs";
 pub(crate) const ADD_INPUT: &str = "Add input";
@@ -348,7 +349,7 @@ fn notice(role: Role, reach: &Reach) -> Notice {
     let (headline, what) = named(role);
     match reach {
         Reach::Ready => Notice::default(),
-        Reach::NotSetUp => Notice { shown: true, headline: headline.into(), message: set_up_in(what, "Global control").into(), ..Default::default() },
+        Reach::NotSetUp => Notice { shown: true, headline: headline.into(), message: set_up_in(what, GLOBAL_PLACE).into(), ..Default::default() },
         Reach::Source(source) => source_notice(role, source),
     }
 }
@@ -359,7 +360,11 @@ fn no_inputs(why: &NoInputs) -> NoInputsView {
     let notice = |message: String| Notice { shown: true, headline: headline.into(), message: message.into(), ..Default::default() };
     match why {
         NoInputs::No => NoInputsView::default(),
-        NoInputs::Nothing => NoInputsView { notice: notice(go_in("Add an input", INPUTS_PLACE)), row: ADD_INPUT.into(), ..Default::default() },
+        NoInputs::Nothing => {
+            let assign = go_in("Assign a source, like an AV receiver,", GLOBAL_PLACE);
+            let make = go_in("Or make a basic input by hand", INPUTS_PLACE);
+            NoInputsView { notice: notice(format!("{assign}\n\n{make}\n(not recommended)")), row: ADD_INPUT.into(), ..Default::default() }
+        }
         NoInputs::Hidden => NoInputsView { notice: notice(go_in("Show an input", INPUTS_PLACE)), row: SHOW_INPUTS_ROW.into(), ..Default::default() },
         NoInputs::Source(source) => {
             NoInputsView { notice: source_notice(Role::Source, source), row: source.name.as_str().into(), value: source.status.word().into() }
