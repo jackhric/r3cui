@@ -60,7 +60,7 @@ function remote({ screen, rings = [], badges = [], from = 0, to = KEYS_END, scal
   const top = from > 0 ? `transparent, #000 ${FADE * scale}px` : '#000';
   const fade = `-webkit-mask-image:linear-gradient(${top}, #000 ${(height - FADE * scale).toFixed(1)}px, transparent)`;
   return `<div class="remote" style="width:${px(PHOTO.w)};height:${height.toFixed(1)}px;${fade}"><div style="top:${px(-from)};width:${px(PHOTO.w)};height:${px(PHOTO.h)}">
-    <div style="left:${px(s.x)};top:${px(s.y)};width:${px(s.w)};height:${px(s.h)};background:#000"></div>
+    <div style="position:absolute;left:${px(s.x)};top:${px(s.y)};width:${px(s.w)};height:${px(s.h)};background:#000"></div>
     ${screen ? `<img src="${still(screen)}" style="left:${px(s.x)};top:${px(s.y)};width:${px(s.w)};height:${px(s.h)}">` : ''}
     <img src="${url('docs/design/device/remote3-full-screen-cut.png')}" style="left:0;top:0;width:${px(PHOTO.w)}">
     <div class="glyphs" style="top:0;width:${px(PHOTO.w)};height:${px(PHOTO.h)};-webkit-mask-image:url(${url('crates/r3cui/ui/assets/remote/glyphs.png')})"></div>
