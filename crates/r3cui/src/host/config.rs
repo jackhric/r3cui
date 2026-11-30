@@ -68,11 +68,17 @@ pub struct InputEntry {
     /// Placed by the user rather than left in the source's order.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub placed: bool,
+    /// The mark the user gave it, by its id; the app knows the marks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
+    /// The colour the user gave it, by its id.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub colour: Option<String>,
 }
 
 impl InputEntry {
     fn is_empty(&self) -> bool {
-        !self.custom && self.name.is_none() && !self.hidden && self.remote.is_none() && self.ui.is_none() && !self.placed
+        !self.custom && self.name.is_none() && !self.hidden && self.remote.is_none() && self.ui.is_none() && !self.placed && self.icon.is_none() && self.colour.is_none()
     }
 }
 
@@ -234,6 +240,16 @@ impl Modules {
             return;
         }
         self.input_mut(input).name = (!name.is_empty() && name != input).then(|| name.to_string());
+        self.tidy();
+    }
+
+    pub fn set_icon(&mut self, input: &str, icon: Option<String>) {
+        self.input_mut(input).icon = icon;
+        self.tidy();
+    }
+
+    pub fn set_colour(&mut self, input: &str, colour: Option<String>) {
+        self.input_mut(input).colour = colour;
         self.tidy();
     }
 

@@ -251,6 +251,26 @@ export enum Picker {
     subtitles,
 }
 
+// One tile of a grid picker: a mark or a colour. Rust says where it stands and where each key goes from it.
+export struct GridTile {
+    name: string,
+    // A brand mark's path data; a colour's tile has `swatch` instead.
+    mark: string,
+    swatch: bool,
+    colour: color,
+    checked: bool,
+    // A caption over this tile, which starts a section of the grid.
+    head: string,
+    // How many sections have started by this tile, its own included: each takes a caption's height.
+    section: int,
+    row: int,
+    col: int,
+    up: int,
+    down: int,
+    left: int,
+    right: int,
+}
+
 export struct InputRow {
     // What the source calls it; picking a row sends this.
     id: string,

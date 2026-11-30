@@ -15,6 +15,9 @@ pub struct Input {
     pub changed: bool,
     /// Made by hand rather than listed by the Inputs device.
     pub custom: bool,
+    /// The ids of the mark and the colour the user gave it.
+    pub icon: Option<String>,
+    pub colour: Option<String>,
 }
 
 /// Every input, hidden ones included: the ones the user placed first, in their order, then the rest as the source
@@ -39,6 +42,8 @@ fn input(id: &str, m: &Modules) -> Input {
         ui: entry.and_then(|e| e.ui.clone()),
         changed: !custom && entry.is_some_and(|e| e.name.is_some() || e.hidden || e.placed),
         custom,
+        icon: entry.and_then(|e| e.icon.clone()),
+        colour: entry.and_then(|e| e.colour.clone()),
     }
 }
 

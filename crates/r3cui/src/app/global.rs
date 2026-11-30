@@ -1,10 +1,12 @@
 //! Global control as the screen shows it: the volume and input the host reports, with what was asked here shown
 //! until the device confirms it (it can take seconds, and a minute to come on), and the volume scale.
 
-use crate::app::model::{NoInputs, Reach, Source};
+use crate::app::model::{InputEntry, NoInputs, Reach, Source};
+use crate::app::swatch;
+use crate::marks;
 use crate::app::optimistic::Optimistic;
 use r3cui_sdk::api::{Health, PowerIntent, SourceIntent, Sources, Status, Volume, VolumeIntent};
-use crate::host::{Host, Role};
+use crate::host::{Host, Input, Role};
 use std::time::Duration;
 
 /// How long the slider's level wins outright, and the longest it is shown while the device hasn't reported it.
@@ -99,6 +101,21 @@ impl Global {
 }
 
 /// Why there is nothing to pick from, if there is not.
+/// The mark an input has when the user gave it none: that of the driver in its slots, or else one found from what
+/// the device calls it, or from the name the user gave it.
+pub(crate) fn own_mark(host: &Host, input: &Input) -> &'static str {
+    let guessed = || [&input.id, &input.name].into_iter().map(|n| marks::guess(n)).find(|m| *m != marks::GENERIC).unwrap_or(marks::GENERIC);
+    host.icon(input).unwrap_or_else(|| guessed().path)
+}
+
+/// An input as the screen shows it: with the mark and colour the user gave it, or else the mark of the driver in its
+/// slots, or else one found from its name.
+pub(crate) fn entry(host: &Host, input: Input) -> InputEntry {
+    let icon = input.icon.as_deref().and_then(marks::by_id).map_or_else(|| own_mark(host, &input), |m| m.path);
+    let colour = input.colour.as_deref().and_then(swatch::by_id);
+    InputEntry { id: input.id, name: input.name, icon, colour }
+}
+
 pub(crate) fn no_inputs(host: &Host, links_down: bool) -> NoInputs {
     let all = host.inputs();
     match host.modules().global.source.as_ref() {

@@ -17,6 +17,7 @@ pub(crate) mod sample;
 pub(crate) mod session;
 pub(crate) mod settings;
 pub(crate) mod software;
+pub(crate) mod swatch;
 pub(crate) mod voice;
 pub(crate) mod webconfig;
 

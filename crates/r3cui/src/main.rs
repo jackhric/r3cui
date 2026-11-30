@@ -11,6 +11,7 @@ mod hardware;
 mod configurator;
 mod host;
 mod input;
+mod marks;
 #[cfg(feature = "preview")]
 mod preview;
 mod remote;

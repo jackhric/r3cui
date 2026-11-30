@@ -1,12 +1,12 @@
 import { Theme, Layout, Type, Motion } from "../theme.slint";
-import { Glyph } from "../marks/icons.slint";
+import { Glyph, Icons, Logo } from "../marks/icons.slint";
 import { R3Wordmark, UcMark } from "../marks/brand.slint";
 import { Dot } from "../types.slint";
 import { StatusDot } from "status-dot.slint";
 
 // One action in a grid of them: what it is at the top, how it stands at the bottom, its mark in the corner. Lay tiles
 // out in a GridLayout; the page says which is focused. A wide tile spans its row on one line: the title, then how it
-// stands and the mark at the end.
+// stands and the mark at the end. A picker's tile (`logo` or `swatch`) shows that alone, ticked when it is the choice.
 export component Tile inherits Rectangle {
     in property <string> title;
     in property <string> value;
@@ -21,6 +21,12 @@ export component Tile inherits Rectangle {
     in property <bool> accent;
     in property <bool> focused;
     in property <bool> wide;
+    // A brand mark's path data, alone in the middle.
+    in property <string> logo;
+    // A colour alone in the middle.
+    in property <bool> swatch;
+    in property <color> swatch-colour;
+    in property <bool> checked;
     callback tapped();
 
     property <float> lift: root.focused || ta.has-hover ? Motion.lift-scale : 1;
@@ -55,6 +61,23 @@ export component Tile inherits Rectangle {
         y: root.mark-top + (Layout.glyph - self.height) / 2;
         wide: Layout.wordmark-mark;
         tint: root.accent ? Theme.accent : Theme.t2;
+    }
+    if root.logo != "": Logo {
+        size: Layout.tile-mark;
+        commands: root.logo;
+        tint: root.focused ? Theme.text : Theme.t2;
+    }
+    if root.swatch: Rectangle {
+        width: Layout.tile-mark;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: root.swatch-colour;
+    }
+    if root.checked: Glyph {
+        x: parent.width - Layout.gap-s - self.width;
+        y: Layout.gap-s;
+        commands: Icons.check;
+        tint: Theme.accent;
     }
     if !root.wide: VerticalLayout {
         padding: Layout.gap-m;

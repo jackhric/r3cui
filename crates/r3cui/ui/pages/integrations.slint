@@ -3,10 +3,19 @@ import { Nav } from "../globals/nav.slint";
 import { PageId } from "../types.slint";
 import { ChoiceList } from "../widgets/choice-list.slint";
 import { Layer } from "../widgets/layer.slint";
+import { TileGrid } from "../widgets/tile-grid.slint";
 
 export component IntegrationsPage inherits Layer {
     page: PageId.integrations;
-    ChoiceList {
+    if Cfg.tiles.length > 0: TileGrid {
+        title: Cfg.title;
+        tiles: Cfg.tiles;
+        columns: Cfg.columns;
+        focused-tile: Nav.focus;
+        pick(i) => { Nav.activate(i); }
+        back => { Nav.back(); }
+    }
+    if Cfg.tiles.length == 0: ChoiceList {
         title: Cfg.title;
         rows: Cfg.rows;
         focused-row: Nav.focus;

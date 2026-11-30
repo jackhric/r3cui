@@ -153,7 +153,7 @@ export global Nav {
 
     pure function rows() -> int {
         Nav.page == PageId.inputs ? max(Control.inputs.length, 1)
-            : Nav.page == PageId.integrations ? Cfg.rows.length
+            : Nav.page == PageId.integrations ? (Nav.in-grid() ? Cfg.tiles.length : Cfg.rows.length)
             : Nav.page == PageId.menu ? Menu.rows.length
             : Nav.page == PageId.hardware ? Hardware.rows.length
             : Nav.page == PageId.display ? Prefs.display-rows
@@ -180,9 +180,16 @@ export global Nav {
         Nav.page == PageId.system ? Software.system-columns : 1
     }
 
+    // A picker of tiles, which says itself where each key goes from a tile.
+    pure function in-grid() -> bool {
+        Nav.page == PageId.integrations && Cfg.tiles.length > 0
+    }
+
     // Up and down: through a list a row at a time; in a grid, a row of tiles at a time, then on to what is under it.
     public function move(d: int) {
-        if (Nav.has-header-action() && (Nav.focus == Nav.header-action || (Nav.focus == 0 && d < 0))) {
+        if (Nav.in-grid()) {
+            Nav.focus = d < 0 ? Cfg.tiles[Nav.focus].up : Cfg.tiles[Nav.focus].down;
+        } else if (Nav.has-header-action() && (Nav.focus == Nav.header-action || (Nav.focus == 0 && d < 0))) {
             Nav.focus = d < 0 ? Nav.header-action : 0;
         } else if (Nav.focus < Nav.tiles()) {
             Nav.focus = Nav.focus + d * Nav.columns() < 0 ? Nav.focus : min(Nav.focus + d * Nav.columns(), Nav.tiles());
@@ -195,6 +202,10 @@ export global Nav {
 
     // Left and right across a grid's row; `false` where there is nothing to that side, for the page to decide.
     public function sideways(d: int) -> bool {
+        if (Nav.in-grid()) {
+            Nav.focus = d < 0 ? Cfg.tiles[Nav.focus].left : Cfg.tiles[Nav.focus].right;
+            return true;
+        }
         if (Nav.focus >= Nav.tiles()) {
             return false;
         }

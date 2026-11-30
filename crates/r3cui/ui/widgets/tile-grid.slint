@@ -1,0 +1,80 @@
+import { Theme, Layout, Motion } from "../theme.slint";
+import { GridTile } from "../types.slint";
+import { Caption } from "caption.slint";
+import { PageHeader } from "page-header.slint";
+import { ScrollEdges } from "scroll-edges.slint";
+import { Tile } from "tile.slint";
+
+// The one primitive for a picker of marks or colours: a header with a way back that names the tile in focus, then
+// tiles in rows under their sections' captions, scrolling as far as they go.
+export component TileGrid inherits Rectangle {
+    in property <string> title;
+    in property <[GridTile]> tiles;
+    in property <int> columns: 1;
+    in property <int> focused-tile: -1;
+    callback pick(int);
+    callback back();
+
+    property <length> top: Layout.list-top;
+    property <length> room: Layout.screen-h - Layout.bottom-inset - root.top;
+    property <length> gap: Layout.gap-m;
+    property <length> tile-w: (Layout.content-w - (root.columns - 1) * root.gap) / root.columns;
+    property <length> step: Layout.tile-h + root.gap;
+    property <length> grid-h: root.tiles.length > 0 ? root.top-of(root.tiles[root.tiles.length - 1]) + root.step : 0;
+    property <bool> scrolls: root.grid-h > root.room;
+
+    pure function top-of(tile: GridTile) -> length {
+        tile.row * root.step + tile.section * Layout.section-h
+    }
+
+    // Keep the focus in view, with its caption over it and a row of context under it where there is one.
+    function reveal() {
+        if root.focused-tile < 0 || root.focused-tile >= root.tiles.length || !root.scrolls { return; }
+        let tile-top = root.top-of(root.tiles[root.focused-tile]);
+        if tile-top + list.content-y < Layout.section-h {
+            list.content-y = min(0px, Layout.section-h - tile-top);
+        } else if tile-top + Layout.tile-h + list.content-y > root.room - root.step {
+            list.content-y = max(root.room - root.grid-h, root.room - root.step - tile-top - Layout.tile-h);
+        }
+    }
+    changed focused-tile => { root.reveal(); }
+    init => { root.reveal(); }
+
+    PageHeader {
+        title: root.title;
+        value: root.focused-tile >= 0 && root.focused-tile < root.tiles.length ? root.tiles[root.focused-tile].name : "";
+        back => { root.back(); }
+    }
+    list := Flickable {
+        y: root.top;
+        width: Layout.screen-w;
+        height: root.room;
+        content-height: root.grid-h;
+        interactive: root.scrolls;
+        animate content-y { duration: Motion.list-scroll; easing: ease-out; }
+        for tile[i] in root.tiles: Tile {
+            x: Layout.margin + tile.col * (root.tile-w + root.gap);
+            y: root.top-of(tile);
+            width: root.tile-w;
+            logo: tile.mark;
+            swatch: tile.swatch;
+            swatch-colour: tile.colour;
+            checked: tile.checked;
+            focused: i == root.focused-tile;
+            tapped => { root.pick(i); }
+            if tile.head != "": Caption {
+                x: 0;
+                y: -Layout.section-h;
+                height: Layout.section-h - Layout.gap-s;
+                vertical-alignment: bottom;
+                text: tile.head;
+            }
+        }
+    }
+    if root.scrolls: ScrollEdges {
+        y: root.top;
+        height: root.room;
+        content-h: root.grid-h;
+        content-y: list.content-y;
+    }
+}

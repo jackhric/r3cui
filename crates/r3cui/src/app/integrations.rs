@@ -6,6 +6,9 @@ use crate::{Dot, InputKind, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
 use crate::host::{Binding, Host, Input, KnownTargets, Modules, Role, Slot};
 use crate::view::{ADD_INPUT, INPUTS_PLACE};
+use crate::app::global::own_mark;
+use crate::app::swatch::{self, SWATCHES};
+use crate::marks;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Screen {
@@ -21,6 +24,8 @@ enum Screen {
     Input(String),
     AddInput,
     DeleteInput(String),
+    PickIcon(String),
+    PickColour(String),
     PickSlot { input: Slotted, slot: Slot },
     Pairing(String),
 }
@@ -54,10 +59,24 @@ pub(crate) struct Row {
     pub dot: Dot,
 }
 
+/// One tile of a picker that is a grid: a mark, or a colour.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct GridItem {
+    /// The caption of the section it is in; empty for none.
+    pub section: &'static str,
+    pub name: &'static str,
+    /// SVG path data; a colour's tile has none.
+    pub mark: &'static str,
+    pub colour: Option<(u8, u8, u8)>,
+    pub checked: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Page {
     pub title: String,
     pub rows: Vec<Row>,
+    /// The screen is a grid of these instead of rows.
+    pub grid: Vec<GridItem>,
     pub focus: usize,
     /// How many screens deep: the page slides as this changes.
     pub depth: usize,
@@ -141,6 +160,10 @@ const MANAGE_ROW: &str = "Manage integrations";
 const DELETE_INPUT: &str = "Delete input";
 const WAITING_ROW: &str = "Waiting for the source's inputs";
 const NO_INPUTS_SHOWN: &str = "None";
+const ICON_ROW: &str = "Icon";
+const COLOUR_ROW: &str = "Colour";
+/// A grid picker's first tile, and the value of its row: the input keeps the mark or colour it would have anyway.
+const AUTOMATIC: &str = "Automatic";
 /// Manage integrations lists one row per driver, then Add and the web row.
 const ADD_ROW: &str = "Add integration";
 const WEB_ROW: &str = "Set up from a computer";
@@ -273,6 +296,7 @@ impl Integrations {
     pub(crate) fn page(&self, host: &Host) -> Page {
         let m = host.modules();
         let focus = self.stack.last().map_or(0, |(_, f)| *f);
+        let grid = self.grid(host);
         let (title, rows) = match self.top() {
             Screen::Root => {
                 let rows = vec![
@@ -416,6 +440,8 @@ impl Integrations {
                     let renamed = !i.custom && i.name != i.id;
                     let mut rows = vec![
                         Row { value: i.name.clone(), chevron: true, dot: if renamed { Dot::Changed } else { Dot::None }, ..row("Name") },
+                        Row { icon: i.icon.as_deref().and_then(marks::by_id).map_or_else(|| own_mark(host, &i), |m| m.path), value: i.icon.as_deref().and_then(marks::by_id).map_or(AUTOMATIC, |m| m.name).into(), chevron: true, ..row(ICON_ROW) },
+                        Row { value: i.colour.as_deref().and_then(swatch::by_id).map_or(AUTOMATIC, |s| s.name).into(), chevron: true, ..row(COLOUR_ROW) },
                         Row { checked: !i.hidden, ..row("Show in the list") },
                         row("Move up"),
                         row("Move down"),
@@ -446,6 +472,8 @@ impl Integrations {
                 let name = input_of(host, id).map_or_else(|| id.clone(), |i| i.name);
                 (format!("Delete {name}?"), vec![row(DELETE_INPUT), row("Cancel")])
             }
+            Screen::PickIcon(_) => (ICON_ROW.to_string(), Vec::new()),
+            Screen::PickColour(_) => (COLOUR_ROW.to_string(), Vec::new()),
             Screen::PickSlot { input, slot } => {
                 let current = match input {
                     Slotted::Input(id) => input_of(host, id).and_then(|i| if *slot == Slot::Remote { i.remote } else { i.ui }),
@@ -458,8 +486,37 @@ impl Integrations {
                 (if *slot == Slot::Remote { "Remote" } else { "Screen" }.to_string(), rows)
             }
         };
-        let focus = focus.min(rows.len().saturating_sub(1));
-        Page { title, rows, focus, depth: self.stack.len() }
+        let focus = focus.min(rows.len().max(grid.len()).saturating_sub(1));
+        Page { title, rows, grid, focus, depth: self.stack.len() }
+    }
+
+    /// The tiles of the open picker, when it is a grid: Automatic first, then every mark by section, or every colour.
+    fn grid(&self, host: &Host) -> Vec<GridItem> {
+        match self.top() {
+            Screen::PickIcon(id) => {
+                let Some(input) = input_of(host, id) else { return Vec::new() };
+                let auto = GridItem { name: AUTOMATIC, mark: own_mark(host, &input), checked: input.icon.is_none(), ..Default::default() };
+                let marks = marks::SECTIONS.iter().flat_map(|s| s.marks.iter().map(move |m| (s.name, m)));
+                let marks = marks.map(|(section, m)| GridItem { section, name: m.name, mark: m.path, checked: input.icon.as_deref() == Some(m.id), ..Default::default() });
+                std::iter::once(auto).chain(marks).collect()
+            }
+            Screen::PickColour(id) => {
+                let current = input_of(host, id).and_then(|i| i.colour);
+                let auto = GridItem { name: AUTOMATIC, mark: marks::GENERIC.path, checked: current.is_none(), ..Default::default() };
+                let colours = SWATCHES.iter().map(|s| GridItem { name: s.name, colour: Some(s.rgb), checked: current.as_deref() == Some(s.id), ..Default::default() });
+                std::iter::once(auto).chain(colours).collect()
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// Opens a grid picker on the tile that is ticked.
+    fn push_grid(&mut self, screen: Screen, host: &Host) {
+        self.push(screen);
+        let ticked = self.grid(host).iter().position(|t| t.checked).unwrap_or(0);
+        if let Some((_, focus)) = self.stack.last_mut() {
+            *focus = ticked;
+        }
     }
 
     /// "None" (ticked when `none_checked`), then what the picker offers, the current one ticked.
@@ -649,9 +706,17 @@ impl Integrations {
                         let title = if input.custom { input.name.clone() } else { input.id.clone() };
                         return Effect::Text { title, caption: NAME_CAPTION.into(), text: input.name, kind: InputKind::Text };
                     }
-                    1 => m.set_hidden(&id, !input.hidden),
-                    2 | 3 => {
-                        let by = if at == 2 { -1 } else { 1 };
+                    1 => {
+                        self.push_grid(Screen::PickIcon(id), host);
+                        return Effect::Stay;
+                    }
+                    2 => {
+                        self.push_grid(Screen::PickColour(id), host);
+                        return Effect::Stay;
+                    }
+                    3 => m.set_hidden(&id, !input.hidden),
+                    4 | 5 => {
+                        let by = if at == 4 { -1 } else { 1 };
                         m.move_input(&order, &id, by);
                         // The list behind keeps its focus on the input that moved.
                         if let Some(at) = order.iter().position(|i| *i == id) {
@@ -661,11 +726,11 @@ impl Integrations {
                             }
                         }
                     }
-                    4 => {
+                    6 => {
                         self.push(Screen::PickSlot { input: Slotted::Input(id), slot: Slot::Remote });
                         return Effect::Stay;
                     }
-                    5 => {
+                    7 => {
                         self.push(Screen::PickSlot { input: Slotted::Input(id), slot: Slot::Ui });
                         return Effect::Stay;
                     }
@@ -675,6 +740,17 @@ impl Integrations {
                     }
                     _ => m.reset_input(&id),
                 }
+                Effect::Apply(m)
+            }
+            Screen::PickIcon(id) => {
+                // The first tile is Automatic: no mark of its own.
+                m.set_icon(&id, at.checked_sub(1).and_then(|i| marks::all().nth(i)).map(|mark| mark.id.to_string()));
+                self.pop();
+                Effect::Apply(m)
+            }
+            Screen::PickColour(id) => {
+                m.set_colour(&id, at.checked_sub(1).and_then(|i| SWATCHES.get(i)).map(|s| s.id.to_string()));
+                self.pop();
                 Effect::Apply(m)
             }
             Screen::Pairing(id) => match self.phase.clone() {
@@ -863,6 +939,12 @@ mod tests {
         effect
     }
 
+    /// Picks a grid picker's tile, applying what it changes.
+    fn pick_tile(ui: &mut Integrations, host: &mut Host, at: usize) {
+        let Effect::Apply(m) = ui.pick(at, host) else { panic!("picking tile {at} changed nothing") };
+        host.apply(m);
+    }
+
     /// The keyboard's Done, applying what it changes.
     fn type_text(ui: &mut Integrations, host: &mut Host, text: &str) -> Effect {
         let effect = ui.text_entered(text, host);
@@ -901,8 +983,8 @@ mod tests {
         assert_eq!(labels(&ui.page(&host)), ["Nothing", "Fake"]);
         tap(&mut ui, &mut host, "Fake");
         assert_eq!(host.current("KODI").unwrap().ui.as_deref(), Some("fake-player"));
-        assert_eq!(ui.page(&host).rows[5].value, "Fake", "back on the input, its screen slot filled");
-        assert_eq!(ui.page(&host).focus, 5, "on the row it left from");
+        assert_eq!(ui.page(&host).rows[7].value, "Fake", "back on the input, its screen slot filled");
+        assert_eq!(ui.page(&host).focus, 7, "on the row it left from");
     }
 
     #[tokio::test]
@@ -1045,7 +1127,7 @@ mod tests {
         tap(&mut ui, &mut host, "Inputs");
         tap(&mut ui, &mut host, "Shield");
         let rows = ui.page(&host);
-        assert_eq!(labels(&rows), ["Name", "Show in the list", "Move up", "Move down", "Remote", "Screen", DELETE_INPUT]);
+        assert_eq!(labels(&rows), ["Name", ICON_ROW, COLOUR_ROW, "Show in the list", "Move up", "Move down", "Remote", "Screen", DELETE_INPUT]);
         assert_eq!(rows.rows[0].dot, Dot::None, "its name is not a change from anything");
         assert!(matches!(tap(&mut ui, &mut host, "Name"), Effect::Text { title, .. } if title == "Shield"));
         type_text(&mut ui, &mut host, "Nvidia Shield");
@@ -1069,6 +1151,39 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn an_input_is_given_a_mark_and_a_colour_from_grids_that_open_on_the_choice() {
+        let (mut host, _fakes, mut ui) = without_a_source();
+        let mut m = host.modules().clone();
+        let id = m.add_input("Shield", None, None).unwrap();
+        host.apply(m);
+        tap(&mut ui, &mut host, "Inputs");
+        tap(&mut ui, &mut host, "Shield");
+        assert_eq!(ui.page(&host).rows[1].value, AUTOMATIC);
+
+        tap(&mut ui, &mut host, ICON_ROW);
+        let page = ui.page(&host);
+        assert!(page.rows.is_empty() && page.grid.len() == 1 + marks::all().count());
+        assert_eq!((page.grid[0].name, page.grid[0].checked, page.focus), (AUTOMATIC, true, 0));
+        assert_eq!(page.grid[0].mark, marks::guess("Shield").path, "Automatic shows the mark it would have");
+        assert_eq!(page.grid[1].section, marks::SECTIONS[0].name);
+        let nvidia = page.grid.iter().position(|t| t.name == "Nvidia").unwrap();
+        pick_tile(&mut ui, &mut host, nvidia);
+        assert_eq!(host.current(&id).unwrap().icon.as_deref(), Some("nvidia"));
+        assert_eq!((ui.page(&host).title.as_str(), ui.page(&host).rows[1].value.as_str()), ("Shield", "Nvidia"));
+        tap(&mut ui, &mut host, ICON_ROW);
+        assert_eq!(ui.page(&host).focus, nvidia, "opens on the one it has");
+        ui.back();
+
+        tap(&mut ui, &mut host, COLOUR_ROW);
+        let green = ui.page(&host).grid.iter().position(|t| t.name == "Green").unwrap();
+        pick_tile(&mut ui, &mut host, green);
+        assert_eq!((host.current(&id).unwrap().colour.as_deref(), ui.page(&host).rows[2].value.as_str()), (Some("green"), "Green"));
+        tap(&mut ui, &mut host, COLOUR_ROW);
+        pick_tile(&mut ui, &mut host, 0);
+        assert_eq!(host.current(&id).unwrap().colour, None, "Automatic takes it away");
+    }
+
+    #[tokio::test]
     async fn a_devices_inputs_can_be_hidden_but_not_deleted_and_hand_made_ones_join_them() {
         let (mut host, _fakes, mut ui) = setup();
         let mut m = host.modules().clone();
@@ -1077,7 +1192,7 @@ mod tests {
         tap(&mut ui, &mut host, "Inputs");
         assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", "Shield", ADD_INPUT]);
         tap(&mut ui, &mut host, "KODI");
-        assert_eq!(labels(&ui.page(&host)), ["Name", "Show in the list", "Move up", "Move down", "Remote", "Screen"]);
+        assert_eq!(labels(&ui.page(&host)), ["Name", ICON_ROW, COLOUR_ROW, "Show in the list", "Move up", "Move down", "Remote", "Screen"]);
         tap(&mut ui, &mut host, "Move down");
         ui.back();
         assert_eq!(labels(&ui.page(&host)), ["TV", "Shield", "KODI", ADD_INPUT], "moved past the hand-made one: one list");
