@@ -48,3 +48,7 @@
 /* "r3cui" in a title: the word stays in the page for readers and search, and the wordmark is drawn over it. */
 .r3cui-word { display: inline-block; width: 2.3em; height: 0.81em; vertical-align: -0.03em; overflow: hidden; white-space: nowrap; -webkit-text-fill-color: transparent;
   background: currentColor; -webkit-mask: url('../../../docs/images/logo-dark.svg') center / contain no-repeat; mask: url('../../../docs/images/logo-dark.svg') center / contain no-repeat; }
+
+/* The "My Home Assistant" button: a block of its own, not part of the sentence above it. */
+.sl-markdown-content a.my-ha { display: block; width: fit-content; margin-block: 0.9rem 0.4rem; line-height: 0; }
+.sl-markdown-content a.my-ha img { display: block; height: 2.5rem; width: auto; }

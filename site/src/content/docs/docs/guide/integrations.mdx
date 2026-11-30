@@ -48,13 +48,20 @@ Home Assistant gives r3cui your receiver or TV. It is the only integration that 
 You need:
 
 - **Address**: for example `http://homeassistant.local:8123`.
-- **Access token**: a long-lived access token. In Home Assistant, open your profile, then **Security**, then
-  **Long-lived access tokens**. This button opens that page in your own Home Assistant:
-
-  <a class="my-ha" href="https://my.home-assistant.io/redirect/profile_security/" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/profile_security.svg" alt="Open your Home Assistant instance and show your user's security options" height="40" /></a>
+- **Access token**: a long-lived access token. The steps are below.
 - **Allow self-signed certificate**: turn this on only if your Home Assistant uses its own HTTPS certificate.
 
 Your receiver or TV must be a media player in Home Assistant. r3cui uses its volume, its input list and its power.
+
+### Make an access token
+
+1. Open the security page of your Home Assistant profile. This button takes you there:
+
+   <a class="my-ha" href="https://my.home-assistant.io/redirect/profile_security/" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/profile_security.svg" alt="Open your Home Assistant instance and show your user's security options" height="40" /></a>
+
+2. Under **Long-lived access tokens**, pick **Create token** and give it a name, such as r3cui.
+3. Copy the token. Home Assistant shows it only once.
+4. Paste it into r3cui with the [r3cui configurator](../configurator/).
 
 ## <Mark name="kodi" /> Kodi
 
