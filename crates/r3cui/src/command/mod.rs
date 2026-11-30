@@ -12,6 +12,7 @@ pub(crate) use exec::{open_keyboard, perform, Ctx, Flow};
 pub(crate) use table::{help, parse, Place};
 
 use crate::app::flags::Flag;
+use crate::hardware::audio::Sound;
 use crate::input::{keys, Button};
 use crate::{InputKind, PageId};
 use r3ctl::HardKey;
@@ -111,6 +112,10 @@ pub(crate) enum Command {
     Screenshot,
     /// Every flag as it stands, after setting one if asked.
     Flag(Option<(Flag, bool)>),
+    /// What the sound card is and takes.
+    Audio,
+    /// One of r3cui's sounds, played now at this volume (0 to 1) whatever the sound setting says.
+    Sound(Sound, f32),
     Snap(String),
     Quit,
 }
@@ -128,7 +133,7 @@ macro_rules! kinds {
     };
 }
 
-kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, Charger, State, Screenshot, Flag, Snap, Quit);
+kinds!(Wait, Tap, Hold, Press, Release, Touch, Swipe, Slide, Type, KbTap, TypeFile, Page, Keyboard, Onboarding, Boot, Awake, Charger, State, Screenshot, Flag, Audio, Sound, Snap, Quit);
 
 /// One thing done to the window, after waiting `Duration`.
 pub(crate) type Step = (Duration, Do);
@@ -184,6 +189,8 @@ impl Command {
             Self::State => Kind::State,
             Self::Screenshot => Kind::Screenshot,
             Self::Flag(_) => Kind::Flag,
+            Self::Audio => Kind::Audio,
+            Self::Sound(..) => Kind::Sound,
             Self::Snap(_) => Kind::Snap,
             Self::Quit => Kind::Quit,
         }
@@ -216,7 +223,7 @@ impl Command {
             Self::Charger(on) => vec![(now, Do::Charger(*on))],
             Self::Snap(name) => vec![(now, Do::Snap(name.clone()))],
             Self::Quit => vec![(now, Do::Quit)],
-            Self::State | Self::Screenshot | Self::Flag(_) => Vec::new(),
+            Self::State | Self::Screenshot | Self::Flag(_) | Self::Audio | Self::Sound(..) => Vec::new(),
         }
     }
 }
