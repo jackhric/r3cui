@@ -37,6 +37,7 @@ import { R3InstallingPage } from "pages/system/r3-installing.slint";
 import { R3UpdatePage } from "pages/system/r3-update.slint";
 import { SystemPage } from "pages/system/system.slint";
 import { UninstallPage } from "pages/system/uninstall.slint";
+import { ResetPage } from "pages/system/reset.slint";
 import { ConfiguratorPage } from "pages/system/configurator.slint";
 import { WebConfigPage } from "pages/system/web-config.slint";
 import { SoundPage } from "pages/sound.slint";
@@ -189,9 +190,9 @@ export component AppWindow inherits Window {
                 }
                 return accept;
             }
-            if (Nav.page == PageId.uninstall && event.text == Key.Return) {
+            if ((Nav.page == PageId.uninstall || Nav.page == PageId.reset) && event.text == Key.Return) {
                 if (!event.repeat) {
-                    uninstall.press();
+                    Nav.page == PageId.reset ? reset.press() : uninstall.press();
                 }
                 return accept;
             }
@@ -249,6 +250,7 @@ export component AppWindow inherits Window {
             }
             if (event.text == Key.Return) {
                 uninstall.release();
+                reset.release();
             }
             if (event.text.to-lowercase() == KeyChars.home) {
                 hold.release-home();
@@ -315,6 +317,7 @@ export component AppWindow inherits Window {
                 R3UpdatePage { }
                 R3InstallingPage { }
                 uninstall := UninstallPage { }
+                reset := ResetPage { }
                 FwUpdatePage { }
                 FwInstallingPage { }
                 WebConfigPage { }

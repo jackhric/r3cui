@@ -18,7 +18,7 @@ const RESTART_WAIT: Duration = Duration::from_secs(90);
 /// Left in the data folder while the web configurator is on only for an install, so that a UI that starts afterwards
 /// can switch it off again if this one did not get to.
 const RESTORE_MARKER: &str = "web-configurator-was-off";
-const UPDATE_FOLDER: &str = "update";
+pub(crate) const UPDATE_FOLDER: &str = "update";
 const CONFIG_HOME_ENV: &str = "UC_CONFIG_HOME";
 const DATA_HOME_ENV: &str = "UC_DATA_HOME";
 

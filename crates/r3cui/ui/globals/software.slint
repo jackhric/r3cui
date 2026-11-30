@@ -4,14 +4,15 @@ import { InstallPhase, UninstallState, UpdateState, VoiceSetup } from "../types.
 // property; the callbacks are what the System pages ask of it.
 export global Software {
     // The System page's items: a grid of tiles, read left to right, the voice tile across the grid's width, then the
-    // uninstall pill.
+    // reset and uninstall pills side by side.
     out property <int> action-row: 0;
     out property <int> control-row: 1;
     out property <int> firmware-row: 2;
     out property <int> web-row: 3;
     out property <int> voice-row: 4;
-    out property <int> uninstall-row: 5;
-    out property <int> system-rows: 6;
+    out property <int> reset-row: 5;
+    out property <int> uninstall-row: 6;
+    out property <int> system-rows: 7;
     out property <int> system-tiles: 4;
     out property <int> system-columns: 2;
 
@@ -41,6 +42,7 @@ export global Software {
 
     in property <UninstallState> uninstall-state: UninstallState.idle;
     in property <string> uninstall-error;
+    in property <string> reset-error;
 
     in property <string> fw-installed;
     in property <UpdateState> fw-state: UpdateState.unchecked;
@@ -80,6 +82,8 @@ export global Software {
     callback new-pin();
     callback web-off();
     callback uninstall();
+    // Wipe everything r3cui keeps and start over with the first-run tour.
+    callback reset();
     // Install r3cui's voice integration, or bring it up to date, and make it the remote's voice assistant.
     callback install-voice();
 }

@@ -292,7 +292,8 @@ impl Modules {
     }
 }
 
-const KNOWN_FILE: &str = "targets.json";
+pub(crate) const KNOWN_FILE: &str = "targets.json";
+pub(crate) const MODULES_FILE: &str = "modules.json";
 
 /// Where `modules.json` lives: read and written in `dir`, with `seed` the copy shipped in the archive. Whichever was
 /// written last wins: a new archive (with a token pasted into its copy) takes over, and changes made on the remote
@@ -305,7 +306,7 @@ pub struct Store {
 
 impl Store {
     pub fn new(dir: &Path, seed_dir: Option<&Path>) -> Self {
-        Self { path: dir.join("modules.json"), seed: seed_dir.map(|d| d.join("modules.json")).filter(|s| *s != dir.join("modules.json")) }
+        Self { path: dir.join(MODULES_FILE), seed: seed_dir.map(|d| d.join(MODULES_FILE)).filter(|s| *s != dir.join(MODULES_FILE)) }
     }
 
     /// Where the drivers' last target lists are kept (`KnownTargets`), beside the modules.

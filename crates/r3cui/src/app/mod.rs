@@ -14,6 +14,7 @@ pub(crate) mod onboarding;
 pub(crate) mod optimistic;
 pub(crate) mod prefs;
 pub(crate) mod registry;
+pub(crate) mod reset;
 pub(crate) mod sample;
 pub(crate) mod session;
 pub(crate) mod settings;
@@ -65,6 +66,8 @@ pub(crate) enum UiAction {
     VoiceKey { down: bool },
     VoiceDismiss,
     Software(software::Action),
+    /// r3cui's data has been wiped: start over from what is left.
+    Reset,
     /// A browser's request to the web configurator, answered on `reply`.
     Web(webconfig::Call, tokio::sync::oneshot::Sender<webconfig::Answer>),
 }

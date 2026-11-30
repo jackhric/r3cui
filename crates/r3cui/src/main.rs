@@ -424,6 +424,27 @@ fn main() -> anyhow::Result<()> {
         let configurator = configurator.clone();
         move || configurator.toggle()
     });
+    {
+        use crate::app::prefs::Prefs as Saved;
+        let (weak, tx, configurator) = (app.as_weak(), act_tx.clone(), configurator.clone());
+        app.global::<Software>().on_reset(move || {
+            let Some(app) = weak.upgrade() else { return };
+            let software = app.global::<Software>();
+            software.set_reset_error("".into());
+            if let Err(e) = app::reset::wipe(&app::session::data_dir()) {
+                tracing::warn!("reset: {e}");
+                software.set_reset_error(format!("Could not erase everything: {e}").into());
+                return;
+            }
+            let first = Saved::first(app::settings::get());
+            hardware::feedback::set_user(first.sound, first.haptics);
+            app.global::<Prefs>().set_sound_on(first.sound);
+            app.global::<Prefs>().set_haptics_on(first.haptics);
+            configurator.reset();
+            let _ = tx.send(UiAction::Reset);
+            app.global::<Onboard>().invoke_begin();
+        });
+    }
     app.global::<Configurator>().on_new_key(move || configurator.new_key());
     #[cfg(feature = "preview")]
     let _recording = match record {
