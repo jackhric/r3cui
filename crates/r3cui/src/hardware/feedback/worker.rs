@@ -18,6 +18,15 @@ enum Msg {
     Raw(u8),
 }
 
+/// The user's own switches (`app::prefs`), as they stand now.
+static USER_HAPTICS: AtomicBool = AtomicBool::new(true);
+static USER_SOUND: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn set_user(sound: bool, haptics: bool) {
+    USER_SOUND.store(sound, Ordering::Relaxed);
+    USER_HAPTICS.store(haptics, Ordering::Relaxed);
+}
+
 static CORE_HAPTICS: AtomicBool = AtomicBool::new(true);
 static CORE_SOUND: AtomicBool = AtomicBool::new(true);
 static CORE_VOLUME: AtomicU8 = AtomicU8::new(FULL_VOLUME);
@@ -83,13 +92,13 @@ fn worker(rx: Receiver<Msg>) {
         };
         // Everything queued up while a pattern played is handled in one go.
         for msg in msg.into_iter().chain(rx.try_iter()) {
-            player.enabled = cfg.haptics_enabled.unwrap_or(true) && CORE_HAPTICS.load(Ordering::Relaxed);
+            player.enabled = USER_HAPTICS.load(Ordering::Relaxed) && CORE_HAPTICS.load(Ordering::Relaxed);
             player.intensity = cfg.haptics_intensity.unwrap_or(1.0);
             match msg {
                 Msg::Play(cue, strength) => {
                     let started = player.start(cue, strength, Instant::now());
                     tracing::debug!(?cue, ?started, "feedback");
-                    let sound_on = cfg.sound_enabled.unwrap_or(true) && CORE_SOUND.load(Ordering::Relaxed);
+                    let sound_on = USER_SOUND.load(Ordering::Relaxed) && CORE_SOUND.load(Ordering::Relaxed);
                     if started != Start::Dropped && sound_on {
                         if let Some(sound) = cue.spec().sound {
                             let volume = cfg.sound_volume.unwrap_or(DEFAULT_SOUND_VOLUME) * f32::from(CORE_VOLUME.load(Ordering::Relaxed)) / f32::from(FULL_VOLUME);

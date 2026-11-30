@@ -9,6 +9,7 @@ import { Row } from "../widgets/row.slint";
 
 export component SoundPage inherits Layer {
     page: PageId.sound;
+    property <string> blocked: "Off in the remote's own settings";
 
     PageHeader {
         title: "Sound & Haptics";
@@ -18,7 +19,14 @@ export component SoundPage inherits Layer {
         Row {
             height: Layout.row-max;
             bottom-line: true;
-            choice: { label: "Haptics", value: Prefs.haptics };
+            choice: { label: "Sound", detail: Prefs.sound-blocked ? root.blocked : "", value: Prefs.sound-on ? "On" : "Off" };
+            focused: Nav.focus == Prefs.sound-row;
+            tapped => { Nav.activate(Prefs.sound-row); }
+        }
+        Row {
+            height: Layout.row-max;
+            bottom-line: true;
+            choice: { label: "Haptics", detail: Prefs.haptics-blocked ? root.blocked : "", value: Prefs.haptics-on ? "On" : "Off" };
             focused: Nav.focus == Prefs.haptics-row;
             tapped => { Nav.activate(Prefs.haptics-row); }
         }
