@@ -5,6 +5,7 @@
 use crate::{Dot, InputKind, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
 use crate::host::{Binding, Host, Input, KnownTargets, Modules, Role, Slot};
+use crate::view::{ADD_INPUT, INPUTS_PLACE};
 
 #[derive(Debug, Clone, PartialEq)]
 enum Screen {
@@ -18,8 +19,26 @@ enum Screen {
     Add,
     Inputs,
     Input(String),
-    PickSlot { input: String, slot: Slot },
+    AddInput,
+    DeleteInput(String),
+    PickSlot { input: Slotted, slot: Slot },
     Pairing(String),
+}
+
+/// Whose slot a picker fills.
+#[derive(Debug, Clone, PartialEq)]
+enum Slotted {
+    Input(String),
+    /// The input being added, not made yet.
+    New,
+}
+
+/// The input being added, until it is made.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct Draft {
+    name: String,
+    remote: Option<String>,
+    ui: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -93,6 +112,7 @@ pub(crate) enum Effect {
 enum Editing {
     Field { driver: String, key: &'static str },
     Name(String),
+    NewName,
     Code,
 }
 
@@ -107,6 +127,7 @@ pub(crate) struct Integrations {
     known: KnownTargets,
     editing: Option<Editing>,
     phase: Phase,
+    draft: Draft,
 }
 
 /// The rows of Global control, in order.
@@ -117,6 +138,9 @@ const ROOT_GLOBAL: usize = 0;
 const ROOT_INPUTS: usize = 1;
 const ROOT_MANAGE: usize = 2;
 const MANAGE_ROW: &str = "Manage integrations";
+const DELETE_INPUT: &str = "Delete input";
+const WAITING_ROW: &str = "Waiting for the source's inputs";
+const NO_INPUTS_SHOWN: &str = "None";
 /// Manage integrations lists one row per driver, then Add and the web row.
 const ADD_ROW: &str = "Add integration";
 const WEB_ROW: &str = "Set up from a computer";
@@ -195,18 +219,19 @@ impl Integrations {
         (self.stack, self.targets, self.saved, self.editing, self.phase) = (vec![(Screen::Root, 0)], None, None, None, Phase::default());
     }
 
-    /// Opens where an empty input list is fixed: global control's Inputs when nothing is set up as the source, the
-    /// source's own screen while it has listed none, else the input list (every input is hidden).
+    /// Opens where an empty input list is fixed: the Add input screen when there is no Inputs device, the device's own
+    /// screen while it has listed none, else the input list (every input is hidden).
     pub(crate) fn open_for_inputs(&mut self, host: &Host) {
         self.open();
         let m = host.modules();
+        let inputs = vec![(Screen::Root, ROOT_INPUTS), (Screen::Inputs, 0)];
         self.stack = match &m.global.source {
-            None => vec![(Screen::Root, ROOT_GLOBAL), (Screen::Global, GLOBAL_ROLES.iter().position(|r| *r == Role::Source).unwrap_or(0))],
-            Some(b) if host.inputs().is_empty() => {
+            _ if !host.inputs().is_empty() => inputs,
+            None => [inputs, vec![(Screen::AddInput, 0)]].concat(),
+            Some(b) => {
                 let at = m.drivers.keys().position(|id| *id == b.driver).unwrap_or(0);
                 vec![(Screen::Root, ROOT_MANAGE), (Screen::Manage, at), (Screen::Driver(b.driver.clone()), 0)]
             }
-            Some(_) => vec![(Screen::Root, ROOT_INPUTS), (Screen::Inputs, 0)],
         };
     }
 
@@ -252,7 +277,7 @@ impl Integrations {
             Screen::Root => {
                 let rows = vec![
                     Row { chevron: true, ..row("Global control") },
-                    Row { value: format!("{} shown", host.inputs().iter().filter(|i| !i.hidden).count()), chevron: true, ..row("Inputs") },
+                    Row { value: shown(host), chevron: true, ..row("Inputs") },
                     Row { glyph: RowGlyph::More, chevron: true, ..row(MANAGE_ROW) },
                 ];
                 ("Integrations".to_string(), rows)
@@ -381,13 +406,14 @@ impl Integrations {
                         ..row(i.name)
                     })
                     .collect::<Vec<_>>();
-                let rows = if rows.is_empty() { vec![row("Waiting for the source's inputs")] } else { rows };
-                ("Inputs".to_string(), rows)
+                let rows = if waiting(host) { [vec![row(WAITING_ROW)], rows].concat() } else { rows };
+                let add = Row { glyph: RowGlyph::Add, chevron: true, ..row(ADD_INPUT) };
+                (INPUTS_PLACE.to_string(), [rows, vec![add]].concat())
             }
             Screen::Input(id) => match input_of(host, id) {
                 Some(i) => {
                     let slot = |d: &Option<String>| d.as_deref().map_or("Nothing".to_string(), |d| name_of(host, d));
-                    let renamed = i.name != i.id;
+                    let renamed = !i.custom && i.name != i.id;
                     let mut rows = vec![
                         Row { value: i.name.clone(), chevron: true, dot: if renamed { Dot::Changed } else { Dot::None }, ..row("Name") },
                         Row { checked: !i.hidden, ..row("Show in the list") },
@@ -396,15 +422,35 @@ impl Integrations {
                         Row { value: slot(&i.remote), chevron: true, detail: "Where the buttons go".into(), ..row("Remote") },
                         Row { value: slot(&i.ui), chevron: true, detail: "What the screen shows".into(), ..row("Screen") },
                     ];
-                    if i.changed {
+                    if i.custom {
+                        rows.push(row(DELETE_INPUT));
+                    } else if i.changed {
                         rows.push(Row { detail: "Its own name, shown, in its own place".into(), ..row("Reset") });
                     }
                     (i.name, rows)
                 }
                 None => (id.clone(), vec![row("The source no longer lists it")]),
             },
+            Screen::AddInput => {
+                let slot = |d: &Option<String>| d.as_deref().map_or("Nothing".to_string(), |d| name_of(host, d));
+                let name = &self.draft.name;
+                let rows = vec![
+                    Row { value: if name.is_empty() { "Not set".into() } else { name.clone() }, chevron: true, ..row("Name") },
+                    Row { value: slot(&self.draft.remote), chevron: true, detail: "Where the buttons go".into(), ..row("Remote") },
+                    Row { value: slot(&self.draft.ui), chevron: true, detail: "What the screen shows".into(), ..row("Screen") },
+                    Row { glyph: RowGlyph::Add, detail: if name.is_empty() { "Give it a name first".into() } else { String::new() }, ..row(ADD_INPUT) },
+                ];
+                (ADD_INPUT.to_string(), rows)
+            }
+            Screen::DeleteInput(id) => {
+                let name = input_of(host, id).map_or_else(|| id.clone(), |i| i.name);
+                (format!("Delete {name}?"), vec![row(DELETE_INPUT), row("Cancel")])
+            }
             Screen::PickSlot { input, slot } => {
-                let current = input_of(host, input).and_then(|i| if *slot == Slot::Remote { i.remote } else { i.ui });
+                let current = match input {
+                    Slotted::Input(id) => input_of(host, id).and_then(|i| if *slot == Slot::Remote { i.remote } else { i.ui }),
+                    Slotted::New => if *slot == Slot::Remote { self.draft.remote.clone() } else { self.draft.ui.clone() },
+                };
                 let mut rows = vec![Row { checked: current.is_none(), ..row("Nothing") }];
                 for id in self.slot_drivers(host, *slot) {
                     rows.push(Row { icon: icon_of(host, &id), checked: current.as_deref() == Some(id.as_str()), ..row(name_of(host, &id)) });
@@ -554,9 +600,44 @@ impl Integrations {
                 Effect::Apply(m)
             }
             Screen::Inputs => {
-                if let Some(i) = host.inputs().get(at) {
-                    self.push(Screen::Input(i.id.clone()));
+                let all = host.inputs();
+                let waiting = usize::from(waiting(host));
+                match at.checked_sub(waiting).and_then(|i| all.get(i)) {
+                    Some(i) => self.push(Screen::Input(i.id.clone())),
+                    None if at == waiting + all.len() => {
+                        self.draft = Draft::default();
+                        self.push(Screen::AddInput);
+                    }
+                    None => {}
                 }
+                Effect::Stay
+            }
+            Screen::AddInput => match at {
+                0 => self.ask_new_name(),
+                1 | 2 => {
+                    self.push(Screen::PickSlot { input: Slotted::New, slot: if at == 1 { Slot::Remote } else { Slot::Ui } });
+                    Effect::Stay
+                }
+                _ if self.draft.name.trim().is_empty() => self.ask_new_name(),
+                _ => {
+                    let Draft { name, remote, ui } = std::mem::take(&mut self.draft);
+                    m.add_input(&name, remote, ui);
+                    self.pop();
+                    // It joins the list last, so that is where the list behind keeps its focus.
+                    if let Some((_, focus)) = self.stack.last_mut() {
+                        *focus = host.inputs().len();
+                    }
+                    Effect::Apply(m)
+                }
+            },
+            Screen::DeleteInput(id) => {
+                if at == 0 {
+                    m.remove_input(&id);
+                    self.pop();
+                    self.pop();
+                    return Effect::Apply(m);
+                }
+                self.pop();
                 Effect::Stay
             }
             Screen::Input(id) => {
@@ -565,7 +646,8 @@ impl Integrations {
                 match at {
                     0 => {
                         self.editing = Some(Editing::Name(id.clone()));
-                        return Effect::Text { title: input.id.clone(), caption: NAME_CAPTION.into(), text: input.name, kind: InputKind::Text };
+                        let title = if input.custom { input.name.clone() } else { input.id.clone() };
+                        return Effect::Text { title, caption: NAME_CAPTION.into(), text: input.name, kind: InputKind::Text };
                     }
                     1 => m.set_hidden(&id, !input.hidden),
                     2 | 3 => {
@@ -580,11 +662,15 @@ impl Integrations {
                         }
                     }
                     4 => {
-                        self.push(Screen::PickSlot { input: id, slot: Slot::Remote });
+                        self.push(Screen::PickSlot { input: Slotted::Input(id), slot: Slot::Remote });
                         return Effect::Stay;
                     }
                     5 => {
-                        self.push(Screen::PickSlot { input: id, slot: Slot::Ui });
+                        self.push(Screen::PickSlot { input: Slotted::Input(id), slot: Slot::Ui });
+                        return Effect::Stay;
+                    }
+                    _ if input.custom => {
+                        self.push(Screen::DeleteInput(id));
                         return Effect::Stay;
                     }
                     _ => m.reset_input(&id),
@@ -604,9 +690,17 @@ impl Integrations {
                         None => return Effect::Stay,
                     },
                 };
-                m.set_slot(&input, slot, driver);
                 self.pop();
-                Effect::Apply(m)
+                match input {
+                    Slotted::Input(id) => {
+                        m.set_slot(&id, slot, driver);
+                        Effect::Apply(m)
+                    }
+                    Slotted::New => {
+                        *if slot == Slot::Remote { &mut self.draft.remote } else { &mut self.draft.ui } = driver;
+                        Effect::Stay
+                    }
+                }
             }
         }
     }
@@ -621,6 +715,10 @@ impl Integrations {
                 return Effect::Finish { code: text.trim().to_string() };
             }
             Some(Editing::Name(input)) => m.rename(&input, text),
+            Some(Editing::NewName) => {
+                self.draft.name = text.trim().to_string();
+                return Effect::Stay;
+            }
             Some(Editing::Field { driver, key }) => {
                 set_field(&mut m, host, &driver, key, text);
                 if needs_pairing(&m, &driver, host) {
@@ -629,6 +727,11 @@ impl Integrations {
             }
         }
         Effect::Apply(m)
+    }
+
+    fn ask_new_name(&mut self) -> Effect {
+        self.editing = Some(Editing::NewName);
+        Effect::Text { title: ADD_INPUT.into(), caption: NAME_CAPTION.into(), text: self.draft.name.clone(), kind: InputKind::Text }
     }
 
     fn start_pairing(&mut self, driver: String, apply: Option<Modules>) -> Effect {
@@ -702,6 +805,19 @@ fn pair_failure(e: PairError) -> String {
         PairError::WrongCode => "Wrong code".into(),
         PairError::Failed(why) => why,
     }
+}
+
+/// The Inputs row of the first screen: how many are shown.
+fn shown(host: &Host) -> String {
+    match host.inputs().iter().filter(|i| !i.hidden).count() {
+        0 => NO_INPUTS_SHOWN.to_string(),
+        n => format!("{n} shown"),
+    }
+}
+
+/// An Inputs device is set up and has listed none yet.
+fn waiting(host: &Host) -> bool {
+    host.modules().global.source.is_some() && host.inputs().is_empty()
 }
 
 /// An entity id without its domain: `media_player.receiver` → `receiver`.
@@ -793,7 +909,7 @@ mod tests {
     async fn inputs_are_renamed_hidden_moved_and_reset_with_a_mark() {
         let (mut host, _fakes, mut ui) = setup();
         tap(&mut ui, &mut host, "Inputs");
-        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI"]);
+        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", ADD_INPUT]);
         tap(&mut ui, &mut host, "KODI");
         tap(&mut ui, &mut host, "Move up");
         tap(&mut ui, &mut host, "Show in the list");
@@ -802,14 +918,14 @@ mod tests {
         assert_eq!(ui.page(&host).title, "Kodi");
         ui.back();
         let inputs = ui.page(&host);
-        assert_eq!(labels(&inputs), ["Kodi", "TV"]);
+        assert_eq!(labels(&inputs), ["Kodi", "TV", ADD_INPUT]);
         assert_eq!(inputs.focus, 0, "the focus followed it up");
         assert_eq!((inputs.rows[0].dot, inputs.rows[0].detail.as_str()), (Dot::Changed, "Hidden"));
         assert_eq!(inputs.rows[1].dot, Dot::Changed, "placed by the move too");
         tap(&mut ui, &mut host, "Kodi");
         tap(&mut ui, &mut host, "Reset");
         ui.back();
-        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI"]);
+        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", ADD_INPUT]);
     }
 
     #[tokio::test]
@@ -856,8 +972,11 @@ mod tests {
         let mut host = Host::new(fakes.registry(), m.clone());
         let mut ui = Integrations::default();
         ui.open_for_inputs(&host);
-        let page = ui.page(&host);
-        assert_eq!((page.title.as_str(), page.focus), ("Global control", 1), "nothing is the source: on its Inputs row");
+        assert_eq!(ui.page(&host).title, ADD_INPUT, "no Inputs device and nothing made: where one is made");
+        ui.back();
+        assert_eq!(ui.page(&host).title, "Inputs");
+        ui.back();
+        assert_eq!(ui.page(&host).focus, ROOT_INPUTS);
 
         m.bind(Role::Source, Some(Binding { driver: "fake-global".into(), target: "receiver".into() }));
         host.apply(m.clone());
@@ -873,6 +992,123 @@ mod tests {
         host.apply(m);
         ui.open_for_inputs(&host);
         assert_eq!(ui.page(&host).title, "Inputs", "all hidden: the input list");
+    }
+
+    fn without_a_source() -> (Host, Fakes, Integrations) {
+        let fakes = Fakes::default();
+        let mut m = Modules::default();
+        m.add_driver("fake-player", Default::default());
+        let host = Host::new(fakes.registry(), m);
+        let mut ui = Integrations::default();
+        ui.open();
+        (host, fakes, ui)
+    }
+
+    #[tokio::test]
+    async fn nothing_is_offered_until_an_input_is_made_by_hand() {
+        let (mut host, _fakes, mut ui) = without_a_source();
+        assert_eq!(ui.page(&host).rows[ROOT_INPUTS].value, "None");
+        tap(&mut ui, &mut host, "Inputs");
+        assert_eq!(labels(&ui.page(&host)), [ADD_INPUT], "no waiting row: nothing is waited for");
+
+        tap(&mut ui, &mut host, ADD_INPUT);
+        let blank = ui.page(&host);
+        assert_eq!((blank.title.as_str(), labels(&blank)), (ADD_INPUT, vec!["Name", "Remote", "Screen", ADD_INPUT]));
+        assert_eq!((blank.rows[0].value.as_str(), blank.rows[1].value.as_str(), blank.rows[3].detail.as_str()), ("Not set", "Nothing", "Give it a name first"));
+        assert!(matches!(tap(&mut ui, &mut host, ADD_INPUT), Effect::Text { .. }), "no name yet: asks for one");
+        type_text(&mut ui, &mut host, "  Shield ");
+        assert_eq!(ui.page(&host).rows[0].value, "Shield");
+        tap(&mut ui, &mut host, "Remote");
+        assert_eq!(labels(&ui.page(&host)), ["Nothing", "Fake"], "the same picker every input has");
+        tap(&mut ui, &mut host, "Fake");
+        assert_eq!(ui.page(&host).rows[1].value, "Fake", "back on the new input's page");
+        assert!(host.inputs().is_empty(), "not made until asked");
+
+        assert!(matches!(tap(&mut ui, &mut host, ADD_INPUT), Effect::Apply(_)));
+        let list = ui.page(&host);
+        assert_eq!((list.title.as_str(), labels(&list), list.focus), ("Inputs", vec!["Shield", ADD_INPUT], 0)); // focus: on the new input
+        let own = host.inputs();
+        assert_eq!((own.len(), own[0].custom, own[0].remote.as_deref(), own[0].ui.as_deref()), (1, true, Some("fake-player"), None));
+        ui.back();
+        assert_eq!(ui.page(&host).rows[ROOT_INPUTS].value, "1 shown");
+        tap(&mut ui, &mut host, "Inputs");
+        tap(&mut ui, &mut host, ADD_INPUT);
+        assert_eq!(ui.page(&host).rows[0].value, "Not set", "the next one starts blank");
+    }
+
+    #[tokio::test]
+    async fn an_input_made_by_hand_is_renamed_hidden_and_deleted_after_asking() {
+        let (mut host, _fakes, mut ui) = without_a_source();
+        let mut m = host.modules().clone();
+        m.add_input("Shield", None, None);
+        host.apply(m);
+        tap(&mut ui, &mut host, "Inputs");
+        tap(&mut ui, &mut host, "Shield");
+        let rows = ui.page(&host);
+        assert_eq!(labels(&rows), ["Name", "Show in the list", "Move up", "Move down", "Remote", "Screen", DELETE_INPUT]);
+        assert_eq!(rows.rows[0].dot, Dot::None, "its name is not a change from anything");
+        assert!(matches!(tap(&mut ui, &mut host, "Name"), Effect::Text { title, .. } if title == "Shield"));
+        type_text(&mut ui, &mut host, "Nvidia Shield");
+        assert_eq!(ui.page(&host).title, "Nvidia Shield");
+        tap(&mut ui, &mut host, "Show in the list");
+        ui.back();
+        assert_eq!(ui.page(&host).rows[0].detail, "Hidden");
+        ui.back();
+        assert_eq!(ui.page(&host).rows[ROOT_INPUTS].value, "None", "hidden ones are not shown");
+        tap(&mut ui, &mut host, "Inputs");
+        tap(&mut ui, &mut host, "Nvidia Shield");
+
+        tap(&mut ui, &mut host, DELETE_INPUT);
+        assert_eq!((ui.page(&host).title.as_str(), labels(&ui.page(&host))), ("Delete Nvidia Shield?", vec![DELETE_INPUT, "Cancel"]));
+        tap(&mut ui, &mut host, "Cancel");
+        assert_eq!(ui.page(&host).title, "Nvidia Shield");
+        tap(&mut ui, &mut host, DELETE_INPUT);
+        tap(&mut ui, &mut host, DELETE_INPUT);
+        assert!(host.inputs().is_empty() && host.modules().inputs.is_empty());
+        assert_eq!(labels(&ui.page(&host)), [ADD_INPUT], "back on the list it was deleted from");
+    }
+
+    #[tokio::test]
+    async fn a_devices_inputs_can_be_hidden_but_not_deleted_and_hand_made_ones_join_them() {
+        let (mut host, _fakes, mut ui) = setup();
+        let mut m = host.modules().clone();
+        m.add_input("Shield", None, None);
+        host.apply(m);
+        tap(&mut ui, &mut host, "Inputs");
+        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", "Shield", ADD_INPUT]);
+        tap(&mut ui, &mut host, "KODI");
+        assert_eq!(labels(&ui.page(&host)), ["Name", "Show in the list", "Move up", "Move down", "Remote", "Screen"]);
+        tap(&mut ui, &mut host, "Move down");
+        ui.back();
+        assert_eq!(labels(&ui.page(&host)), ["TV", "Shield", "KODI", ADD_INPUT], "moved past the hand-made one: one list");
+    }
+
+    #[tokio::test]
+    async fn a_source_with_no_inputs_yet_is_waited_for_and_adding_is_still_offered() {
+        let fakes = Fakes::default();
+        let mut m = Modules::default();
+        m.add_driver("fake-global", Default::default());
+        m.bind(Role::Source, Some(Binding { driver: "fake-global".into(), target: "receiver".into() }));
+        let mut host = Host::new(fakes.registry(), m);
+        let mut ui = Integrations::default();
+        ui.open();
+        tap(&mut ui, &mut host, "Inputs");
+        assert_eq!(labels(&ui.page(&host)), [WAITING_ROW, ADD_INPUT]);
+        assert_eq!(ui.pick(0, &host), Effect::Stay);
+        assert_eq!(ui.page(&host).title, "Inputs", "the waiting row leads nowhere");
+        tap(&mut ui, &mut host, ADD_INPUT);
+        assert_eq!(ui.page(&host).title, ADD_INPUT);
+    }
+
+    #[tokio::test]
+    async fn the_inputs_row_counts_what_is_shown() {
+        let (mut host, _fakes, ui) = setup();
+        assert_eq!(ui.page(&host).rows[ROOT_INPUTS].value, "2 shown");
+        let mut m = host.modules().clone();
+        m.set_hidden("TV", true);
+        m.set_hidden("KODI", true);
+        host.apply(m);
+        assert_eq!(ui.page(&host).rows[ROOT_INPUTS].value, "None");
     }
 
     #[tokio::test]
