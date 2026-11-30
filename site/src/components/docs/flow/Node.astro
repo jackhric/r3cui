@@ -1,10 +1,13 @@
 ---
 import Logo from '../../Logo.astro';
 import { logos } from './logos';
-interface Props { title: string; sub?: string; kind?: 'accent' | 'empty' | 'good' | 'bad'; logo?: keyof typeof logos; wordmark?: boolean }
-const { title, sub, kind, logo, wordmark } = Astro.props;
+interface Props { title: string; sub?: string; kind?: 'accent' | 'empty' | 'good' | 'bad'; logo?: keyof typeof logos }
+const { title, sub, kind, logo } = Astro.props;
+// "r3cui" in a title is drawn as the wordmark.
+const NAME = 'r3cui';
+const parts = title.split(NAME);
 ---
 <div class:list={['flow-node', kind, { logo }]}>
   {logo && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logos[logo]} /></svg>}
-  <div>{wordmark ? <Logo class="flow-wordmark" label={title} /> : <b>{title}</b>}{sub && <span>{sub}</span>}</div>
+  <div><b>{parts.map((part, i) => <>{i > 0 && <Logo class="flow-wordmark" label={NAME} />}{part}</>)}</b>{sub && <span>{sub}</span>}</div>
 </div>
