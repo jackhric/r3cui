@@ -1,5 +1,6 @@
 ---
 import ring from '../assets/one-ring.webp?url';
+import { lights } from './lights';
 import kodiSvg from '../assets/brands/kodi-wordmark.svg?raw';
 import haSvg from '../assets/brands/homeassistant-wordmark.svg?raw';
 
@@ -50,14 +51,6 @@ const features: Feature[] = [
 ];
 
 // The backlighting card shows one remote per input, its keys lit in that input's colour.
-const lightStills = import.meta.glob<string>('../assets/lights/*.webp', { query: '?url', import: 'default', eager: true });
-const light = (file: string) => lightStills[`../assets/lights/${file}.webp`];
-const lights = [
-  { name: 'Late Night with the Devil playing', colour: '#E8343A', still: light('late-night') },
-  { name: 'Toy Story playing', colour: '#2E7BFF', still: light('toy-story') },
-  { name: 'The Matrix playing', colour: '#4CD137', still: light('matrix') },
-  { name: 'the PlayStation input', colour: '#2E7BFF', still: light('playstation') },
-];
 ---
 
 <section id="features" class="features">
