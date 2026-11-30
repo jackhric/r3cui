@@ -3,6 +3,8 @@ title: Hand-made inputs
 description: What a hand-made input is, when you need one, and why we do not recommend them.
 ---
 
+import Shots from '../../../../components/docs/Shots.astro';
+import Shot from '../../../../components/docs/Shot.astro';
 import Flow from '../../../../components/docs/flow/Flow.astro';
 import Row from '../../../../components/docs/flow/Row.astro';
 import Stack from '../../../../components/docs/flow/Stack.astro';
@@ -65,7 +67,10 @@ In these setups there is nothing to switch, so nothing can disagree.
 
 ## Make one
 
-![Add input is the last row of Inputs](../../../../../../docs/images/guide/hand-made-input.webp)
+<Shots>
+  <Shot name="s-inputs-settings" title="Add input" sub="The last row of Inputs." step={1} />
+  <Shot name="s-add-input" title="Name it" sub="Then pick what its keys and screen use." step={2} />
+</Shots>
 
 1. Hold **Menu**, pick **Integrations**, then **Inputs**.
 2. Pick **Add input**, the last row.

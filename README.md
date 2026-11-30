@@ -73,7 +73,14 @@ flowchart LR
   V([Volume]) & I([Inputs]) & P([Power]) & T([Voice]) --> HA["<b>Home Assistant</b><br>your receiver or TV"]
 ```
 
-<p align="center"><img alt="Volume, inputs, power and voice, each with its key" src="docs/images/guide/global-control.webp" width="760"></p>
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img alt="Volume" src="docs/images/guide/r-volume.webp" width="170"><br><b>Volume</b><br><sub>The + and − keys, the touch strip, and mute.</sub></td>
+    <td align="center" valign="top" width="25%"><img alt="Inputs" src="docs/images/guide/r-inputs.webp" width="170"><br><b>Inputs</b><br><sub>Hold Home, then pick one.</sub></td>
+    <td align="center" valign="top" width="25%"><img alt="Power" src="docs/images/guide/r-power.webp" width="170"><br><b>Power</b><br><sub>Hold Power until the ring is full.</sub></td>
+    <td align="center" valign="top" width="25%"><img alt="Voice" src="docs/images/guide/r-voice.webp" width="170"><br><b>Voice</b><br><sub>Hold the voice key and talk.</sub></td>
+  </tr>
+</table>
 
 **3. Inputs.** Each input has its own keys and its own screen. Every other key follows the input you are on.
 
@@ -89,7 +96,24 @@ flowchart LR
 
 ## The keys
 
-<p align="center"><img alt="The keys of the Remote 3, numbered, with what each one does" src="docs/images/guide/keys.webp" width="700"></p>
+<p align="center"><img alt="The keys of the Remote 3, numbered" src="docs/images/guide/keys.webp" width="300"></p>
+
+| | Always the same | |
+|---|---|---|
+| 1 | **Touch strip** | Slide for volume. Double-tap to mute. |
+| 2 | **Home** | Tap: the home screen. Hold: your inputs. |
+| 3 | **Power** | Hold: turn your theater on or off. |
+| 4 | **Volume + and −** | One step for each press. |
+| 5 | **Mute** | Mute and unmute. |
+| 6 | **Voice** | Hold and talk. Let go when you are done. |
+| 7 | **Menu** | Hold: r3cui's menu. A tap goes to the input. |
+
+| | Follow the input you are on | |
+|---|---|---|
+| 8 | **Back** | Back on the device. Also closes r3cui's pages. |
+| 9 | **D-pad and OK** | Move and select on the device. |
+| 10 | **Channel up and down** | Sent to the device. |
+| 11 | **Record, previous, stop, play, next** | Sent to the device. |
 
 ## Install
 
@@ -137,7 +161,14 @@ r3cui starts with a short tour of the keys. Then:
 2. [Set global control](https://jackhric.github.io/r3cui/docs/guide/global-control/): the device for volume, inputs and power.
 3. [Give each input its keys and screen](https://jackhric.github.io/r3cui/docs/guide/inputs/).
 
-<p align="center"><img alt="Hold Menu, Integrations, Manage integrations, Add integration" src="docs/images/guide/add-integration.webp" width="760"></p>
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img alt="Hold Menu" src="docs/images/guide/s-menu.webp" width="170"><br><b>1. Hold Menu</b><br><sub>Pick Integrations.</sub></td>
+    <td align="center" valign="top" width="25%"><img alt="Manage integrations" src="docs/images/guide/s-integrations.webp" width="170"><br><b>2. Manage integrations</b><br><sub>The last row.</sub></td>
+    <td align="center" valign="top" width="25%"><img alt="Add integration" src="docs/images/guide/s-add-integration.webp" width="170"><br><b>3. Add integration</b><br><sub>Pick the one you want.</sub></td>
+    <td align="center" valign="top" width="25%"><img alt="Fill it in" src="docs/images/guide/s-kodi-setup.webp" width="170"><br><b>4. Fill it in</b><br><sub>Most need only an address.</sub></td>
+  </tr>
+</table>
 
 Typing on a remote is slow. The [r3cui configurator](https://jackhric.github.io/r3cui/docs/guide/configurator/) does the same from a browser.
 
