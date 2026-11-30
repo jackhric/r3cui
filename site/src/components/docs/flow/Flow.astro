@@ -41,6 +41,8 @@ const { label, note } = Astro.props;
   .flow-fan b { position: absolute; right: -2px; margin-top: -5px; border: 5px solid transparent; border-left: 7px solid var(--flow-line); border-right: 0; }
   .flow-fan span { position: absolute; left: 0.1rem; top: 50%; transform: translateY(-140%); }
   .flow-fan i { display: none; }
+  .flow-row.fit > .flow-node { flex: 0 0 auto; white-space: nowrap; }
+  .flow-row.fit > .flow-arrow { flex: 1; min-width: 1.25rem; }
   .flow-row.down { flex-direction: column; align-items: stretch; }
   .flow-row.down > .flow-node { flex: none; }
   .flow-row.down > .flow-arrow { flex-direction: row; justify-content: center; min-width: 0; gap: 0.5rem; }
@@ -53,7 +55,7 @@ const { label, note } = Astro.props;
     .flow-fan i { position: relative; display: block; width: 2px; height: 1.4rem; background: var(--flow-line); }
     .flow-fan i::after { content: ''; position: absolute; left: -4px; bottom: -1px; border: 5px solid transparent; border-top: 7px solid var(--flow-line); border-bottom: 0; }
     .flow-row:not(.keep) { flex-direction: column; align-items: stretch; }
-    .flow-row:not(.keep) > .flow-node { flex: none; }
+    .flow-row:not(.keep) > .flow-node { flex: none; white-space: normal; }
     .flow-row:not(.keep) > .flow-arrow { flex-direction: row; justify-content: center; min-width: 0; gap: 0.5rem; }
     .flow-row:not(.keep) > .flow-arrow i { width: 2px; height: 1.4rem; }
     .flow-row:not(.keep) > .flow-arrow i::after { right: auto; left: -4px; top: auto; bottom: -1px; border: 5px solid transparent; border-top: 7px solid var(--flow-line); border-bottom: 0; }
