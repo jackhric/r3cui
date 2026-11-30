@@ -1,6 +1,6 @@
 use super::cue::{Cue, Strength};
 use super::worker::{play, play_at, raw, stop};
-use crate::hardware::audio::{self, Sound, Source};
+use crate::hardware::audio::{self, Set, Sound, Source};
 use std::time::Duration;
 
 /// State behind the Feedback lab: a main screen and three sub-screens.
@@ -16,7 +16,7 @@ pub(crate) struct Lab {
 
 impl Default for Lab {
     fn default() -> Self {
-        Self { screen: LabScreen::Main, strength: None, buzzing: false, raw: 1, volume: VOLUMES.len() - 1, lead: 0 }
+        Self { screen: LabScreen::Main, strength: None, buzzing: false, raw: 1, volume: VOLUMES.len() - 1, lead: LEADS.iter().position(|ms| *ms == u64::from(audio::CUE_LEAD_MS)).unwrap_or(0) }
     }
 }
 
@@ -44,13 +44,14 @@ fn row(label: &str, detail: &str, value: &str, opens: bool) -> LabRow {
 const ROM_EFFECTS: i32 = 123;
 
 /// The Sounds screen's rows after the sounds themselves.
-const SOUND_VOLUME_ROW: usize = Sound::ALL.len();
+const SOUND_SET_ROW: usize = Sound::ALL.len();
+const SOUND_VOLUME_ROW: usize = SOUND_SET_ROW + 1;
 const SOUND_LEAD_ROW: usize = SOUND_VOLUME_ROW + 1;
 const SOUND_SWEEP_ROW: usize = SOUND_LEAD_ROW + 1;
 /// What the volume row steps through, out of 100.
 const VOLUMES: [u8; 4] = [25, 50, 75, 100];
 /// What the silence row steps through, in milliseconds.
-const LEADS: [u64; 6] = [0, 20, 50, 100, 200, 400];
+const LEADS: [u64; 7] = [0, 20, 50, 100, audio::CUE_LEAD_MS as u64, 200, 400];
 const SWEEP: Duration = Duration::from_secs(4);
 /// A sweep is long and steady, so it is played no louder than this of the screen's volume.
 const SWEEP_LEVEL: f32 = 0.5;
@@ -154,6 +155,7 @@ impl Lab {
             0 => "None".to_string(),
             ms => format!("{ms} ms"),
         };
+        rows.push(row("Sound set", "Everywhere, until restart", audio::set().name(), false));
         rows.push(row("Volume", "Only on this page", &format!("{}%", VOLUMES[self.volume]), false));
         rows.push(row("Silence first", "Before every sound, until restart", &lead, false));
         rows.push(row("Sweep", "300 Hz to 7 kHz, at half this volume", "", false));
@@ -220,6 +222,11 @@ impl Lab {
                 }
             }
             LabScreen::Sounds => match row {
+                SOUND_SET_ROW => {
+                    let at = Set::ALL.iter().position(|s| *s == audio::set()).unwrap_or(0);
+                    audio::use_set(Set::ALL[(at + 1) % Set::ALL.len()]);
+                    audio::start(Source::Sound(Sound::Confirm), self.sound_volume(), self.sound_lead());
+                }
                 SOUND_VOLUME_ROW => {
                     self.volume = (self.volume + 1) % VOLUMES.len();
                     audio::start(Source::Sound(Sound::Confirm), self.sound_volume(), self.sound_lead());
@@ -290,8 +297,8 @@ mod tests {
         assert_eq!(lab.back(), Some(3));
         assert!(lab.pick(SOUNDS_ROW));
         let labels: Vec<String> = lab.rows().into_iter().map(|r| r.label).collect();
-        assert_eq!(labels, ["Confirm", "Success", "Error", "Volume", "Silence first", "Sweep"]);
-        assert_eq!((lab.rows()[SOUND_VOLUME_ROW].value.as_str(), lab.rows()[SOUND_LEAD_ROW].value.as_str()), ("100%", "None"));
+        assert_eq!(labels, ["Confirm", "Success", "Error", "Sound set", "Volume", "Silence first", "Sweep"]);
+        assert_eq!((lab.rows()[SOUND_VOLUME_ROW].value.as_str(), lab.rows()[SOUND_LEAD_ROW].value.as_str()), ("100%", "125 ms"));
         assert_eq!(lab.back(), Some(SOUNDS_ROW));
         assert_eq!(lab.back(), None);
     }

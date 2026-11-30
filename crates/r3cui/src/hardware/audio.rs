@@ -23,13 +23,61 @@ impl Sound {
         Self::ALL.into_iter().find(|s| s.name() == name)
     }
 
-    fn wav(self) -> &'static [u8] {
-        match self {
-            Self::Confirm => include_bytes!("../../assets/sounds/confirm.wav"),
-            Self::Success => include_bytes!("../../assets/sounds/success.wav"),
-            Self::Error => include_bytes!("../../assets/sounds/error.wav"),
+    fn wav(self, set: Set) -> &'static [u8] {
+        macro_rules! wav {
+            ($set:literal) => {
+                match self {
+                    Self::Confirm => include_bytes!(concat!("../../assets/sounds/", $set, "/confirm.wav")).as_slice(),
+                    Self::Success => include_bytes!(concat!("../../assets/sounds/", $set, "/success.wav")).as_slice(),
+                    Self::Error => include_bytes!(concat!("../../assets/sounds/", $set, "/error.wav")).as_slice(),
+                }
+            };
+        }
+        match set {
+            Set::Classic => wav!("classic"),
+            Set::Glass => wav!("glass"),
+            Set::Blip => wav!("blip"),
+            Set::Tick => wav!("tick"),
         }
     }
+}
+
+/// A family of the cue sounds, made by `scripts/gen-sounds.py`: the same three cues, in another voice.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Set {
+    /// Plain tones.
+    #[default]
+    Classic,
+    /// Small bells.
+    Glass,
+    /// Chirps.
+    Blip,
+    /// Ticks.
+    Tick,
+}
+
+impl Set {
+    pub(crate) const ALL: [Set; 4] = [Set::Classic, Set::Glass, Set::Blip, Set::Tick];
+
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Classic => "Classic",
+            Self::Glass => "Glass",
+            Self::Blip => "Blip",
+            Self::Tick => "Tick",
+        }
+    }
+}
+
+/// The set the sounds are played from, as its place in `Set::ALL`: the lab changes it, to hear the others in use.
+static SET: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+pub(crate) fn set() -> Set {
+    Set::ALL[SET.load(std::sync::atomic::Ordering::Relaxed) % Set::ALL.len()]
+}
+
+pub(crate) fn use_set(set: Set) {
+    SET.store(Set::ALL.iter().position(|s| *s == set).unwrap_or(0), std::sync::atomic::Ordering::Relaxed);
 }
 
 use crate::hardware::alsa;
@@ -75,7 +123,7 @@ impl Backend for Aplay {
                 return;
             }
         };
-        let wav = scaled(sound.wav(), volume);
+        let wav = scaled(sound.wav(set()), volume);
         std::thread::spawn(move || {
             if let Some(mut stdin) = child.stdin.take() {
                 let _ = stdin.write_all(&wav);
@@ -138,7 +186,7 @@ fn frames(clip: &Clip, volume: f32, setup: alsa::Setup, lead: Duration) -> Vec<u
 
 /// The rates to ask a card for, best first: the clips' own, then the two every card has one of.
 fn rates() -> Vec<u32> {
-    let own = clip(Sound::Confirm.wav()).map(|c| c.rate);
+    let own = clip(Sound::Confirm.wav(Set::default())).map(|c| c.rate);
     own.into_iter().chain([48_000, 44_100]).collect()
 }
 
@@ -221,7 +269,7 @@ fn play(card: &mut Option<(String, alsa::Pcm)>, job: &Job) -> Result<serde_json:
     }
     let Some((node, pcm)) = card.as_mut() else { return Err("no sound card".into()) };
     let clip = match job.source {
-        Source::Sound(sound) => clip(sound.wav()).ok_or("the sound is not a WAV")?,
+        Source::Sound(sound) => clip(sound.wav(set())).ok_or("the sound is not a WAV")?,
         Source::Sweep(length) => sweep(length),
     };
     let bytes = frames(&clip, job.volume, pcm.setup, job.lead);
@@ -235,8 +283,11 @@ fn play(card: &mut Option<(String, alsa::Pcm)>, job: &Job) -> Result<serde_json:
     }))
 }
 
-/// The silence the cue sounds lead with, in milliseconds: the lab sets it, to hear what the card needs.
-static CUE_LEAD: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+/// The silence a cue sound leads with unless the lab says otherwise: the card rasps for its first instant after
+/// standing idle, and this lets that pass unheard.
+pub(crate) const CUE_LEAD_MS: u32 = 125;
+
+static CUE_LEAD: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(CUE_LEAD_MS);
 
 pub(crate) fn set_cue_lead(lead: Duration) {
     CUE_LEAD.store(lead.as_millis() as u32, std::sync::atomic::Ordering::Relaxed);
@@ -346,10 +397,10 @@ mod tests {
 
     #[test]
     fn a_wav_is_read_as_its_samples_at_its_rate() {
-        for sound in Sound::ALL {
-            let c = clip(sound.wav()).unwrap();
-            assert_eq!(c.rate, 16_000);
-            assert_eq!(c.samples.len(), (sound.wav().len() - 44) / 2);
+        for (set, sound) in Set::ALL.into_iter().flat_map(|set| Sound::ALL.map(|sound| (set, sound))) {
+            let c = clip(sound.wav(set)).unwrap();
+            assert_eq!(c.rate, 48_000);
+            assert_eq!(c.samples.len(), (sound.wav(set).len() - 44) / 2);
             assert_eq!(Sound::from_name(sound.name()), Some(sound));
         }
         assert_eq!(clip(b"not a wav"), None);
@@ -372,7 +423,7 @@ mod tests {
     #[cfg(not(feature = "device"))]
     #[test]
     fn volume_scales_samples_not_the_header() {
-        let wav = Sound::Confirm.wav();
+        let wav = Sound::Confirm.wav(Set::default());
         let half = scaled(wav, 0.5);
         assert_eq!(wav.len(), half.len());
         assert_eq!(&wav[..44], &half[..44]);
