@@ -21,7 +21,7 @@ export default defineConfig({
       components: { SiteTitle: './src/components/docs/SiteTitle.astro', PageTitle: './src/components/docs/PageTitle.astro', MarkdownContent: './src/components/docs/MarkdownContent.astro' },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: repo }],
-      editLink: { baseUrl: `${repo}/edit/dev/site/` },
+      editLink: { baseUrl: `${repo}/edit/main/site/` },
       lastUpdated: true,
       customCss: ['./src/styles/docs.css'],
       head: [
