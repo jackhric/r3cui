@@ -1,9 +1,9 @@
 name: Pages
 
-# Deploys from dev while the site is being built, so it can be previewed at jackhric.github.io/r3cui.
+# Deploys the site from main to jackhric.github.io/r3cui.
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths: ['site/**', 'docs/images/**', 'packaging/release.json', '.github/workflows/pages.yml']
   workflow_call:
   workflow_dispatch:

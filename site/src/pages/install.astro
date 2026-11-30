@@ -75,7 +75,11 @@ const fonts = `
   .card h1 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
   .card p { margin: 0; color: var(--dim); max-width: 60ch; }
   .card p b { color: var(--text); font-weight: 500; }
-  .fields { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+  .fields { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  .pin { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pin legend { padding: 0; margin-bottom: 6px; font-size: 13px; color: var(--dim); }
+  .digits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .digits input { text-align: center; padding-inline: 0; font: 700 28px/1 var(--font); letter-spacing: 0; }
   label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); }
   label b { color: var(--text); font-weight: 600; }
   input[type="text"], input[type="password"] { width: 100%; min-width: 0; font: 500 16px/1.2 var(--mono); color: var(--text); background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px; }
@@ -93,10 +97,23 @@ const fonts = `
   button.danger { color: var(--accent); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
   .error { margin: 0; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; color: var(--text); font-size: 14px; }
+  .access { margin: 0; font-size: 13px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--ground); }
+  .access.ok { border-color: color-mix(in srgb, var(--good) 45%, transparent); color: var(--text); }
+  .access b, .browsers b { color: var(--text); font-weight: 600; }
+  .browsers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .browsers.denied { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--accent); border-radius: 12px; background: var(--ground); }
+  .browsers.denied strong { font-weight: 600; }
+  .browsers.denied p { font-size: 13px; }
+  .browsers li a { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 8px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground);
+    color: var(--text); text-decoration: none; font-size: 15px; font-weight: 500; transition: border-color 0.2s ease, transform 0.15s ease; }
+  .browsers li a:hover { border-color: var(--dim); transform: translateY(-2px); }
+  .browsers img { width: 56px; height: 56px; display: block; }
   .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
   .facts dt { color: var(--dim); font-size: 13px; padding-top: 2px; }
   .facts dd { margin: 0; font: 500 14px/1.4 var(--mono); overflow-wrap: anywhere; }
   .facts dd .wordmark { height: 0.85em; }
+  .facts dd .uc { display: inline-block; height: 0.72em; width: 1.075em; margin-inline-end: 0.12em; vertical-align: baseline; fill: currentColor; }
+  .facts dd .aside { color: var(--dim); font-size: 13px; }
   .warn { border: 1px solid var(--accent); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
   .warn strong { font-weight: 600; }
   .warn p { color: var(--text); }
@@ -178,7 +195,9 @@ const fonts = `
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const state = { step: 1, host: '', pin: '', status: null, file: null, error: '', busy: false, ask: '', progress: 0, stage: 0, finished: false };
+  // Whether this browser lets a page reach a device on the local network: 'granted', 'prompt' (it will ask),
+  // 'denied', or 'unknown' when the browser has no such permission to ask about (it may block the connection outright).
+  const state = { access: 'checking', step: 1, host: '', pin: '', status: null, file: null, error: '', busy: false, ask: '', progress: 0, stage: 0, finished: false };
   $('practice').hidden = !practice;
 
   // The remote: the same three calls the install and uninstall scripts make.
@@ -232,9 +251,12 @@ const fonts = `
     : e.message === 'unreachable' ? 'No answer from ' + esc(state.host) + '. Check the address, and that this device is on the same Wi-Fi as the remote. If your browser asks to let this page reach devices on your local network, allow it. Chrome and Edge work best; Firefox and Safari may block the connection.'
     : esc(e.message);
 
+  // Unfolded Circle's mark, cropped to itself so it stands as tall as a capital.
+  const UC = '<svg class="uc" viewBox="22 57 212 142" role="img" aria-label="Unfolded Circle"><path d="M22 128h142a71 71 0 0 1-142 0zM234 57v142a71 71 0 0 1 0-142z"/></svg>';
   function installedLine(s) {
-    if (!s.installed) return 'The original UI. ' + 'No custom UI is installed.';
-    return LOGO + ' ' + esc(s.version) + (s.active ? ', active' : ', installed but switched off');
+    const base = UC + ' Unfolded Circle Base UI';
+    if (!s.installed) return base;
+    return s.active ? LOGO + ' ' + esc(s.version) : base + `<br><span class="aside">${LOGO} ${esc(s.version)} is installed but switched off</span>`;
   }
 
   // The field behind the page: the lava from r3cui's home screen (crates/r3cui/src/view/lava.rs), at a finer grain.
@@ -363,13 +385,44 @@ const fonts = `
     };
   })();
 
+  // The browsers' own logos (alrra/browser-logos), as pictures.
+  const BROWSERS = [
+    { name: 'Chrome', href: 'https://www.google.com/chrome/', logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMCAtMTAgMjc2IDI3NiI+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMTQ1IiB4Mj0iMzQiIHkxPSIyNTMiIHkyPSI2MSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFlOGUzZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzM0YTg1MyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMTExIiB4Mj0iMjIyIiB5MT0iMjU0IiB5Mj0iNjIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmY2M5MzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmYmJjMDQiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYyIgeDE9IjE3IiB4Mj0iMjM5IiB5MT0iODAiIHkyPSI4MCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Q5MzAyNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VhNDMzNSIvPjwvbGluZWFyR3JhZGllbnQ+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSI2NCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9InVybCgjYSkiIGQ9Ik05NiAxODMuNEE2My43IDYzLjcgMCAwIDEgNzIuNiAxNjBMMTcuMiA2NEExMjggMTI4IDAgMCAwIDEyOCAyNTZsNTUuNC05NkE2NCA2NCAwIDAgMSA5NiAxODMuNFoiLz48cGF0aCBmaWxsPSJ1cmwoI2IpIiBkPSJNMTkyIDEyOGE2My43IDYzLjcgMCAwIDEtOC42IDMyTDEyOCAyNTZBMTI4IDEyOCAwIDAgMCAyMzguOSA2NGgtMTExYTY0IDY0IDAgMCAxIDY0IDY0WiIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iNTIiIGZpbGw9IiMxYTczZTgiLz48cGF0aCBmaWxsPSJ1cmwoI2MpIiBkPSJNOTYgNzIuNmE2My43IDYzLjcgMCAwIDEgMzItOC42aDExMC44YTEyOCAxMjggMCAwIDAtMjIxLjcgMGw1NS41IDk2QTY0IDY0IDAgMCAxIDk2IDcyLjZaIi8+PC9zdmc+' },
+    { name: 'Edge', href: 'https://www.microsoft.com/edge', logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOng9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHZpZXdCb3g9IjAgMCAyNzYwMCAyNzYwMCI+PGxpbmVhckdyYWRpZW50IGlkPSJhIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIvPjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjY4NzAiIHgyPSIyNDcwNCIgeTE9IjE4NzA1IiB5Mj0iMTg3MDUiIHg6aHJlZj0iI2EiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBjNTlhNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzExNGE4YiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJjIiB4MT0iMTYyNzIiIHgyPSI1MTMzIiB5MT0iMTA5NjgiIHkyPSIyMzEwMiIgeDpocmVmPSIjYSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5ZGUyIi8+PHN0b3Agb2Zmc2V0PSIuMTYiIHN0b3AtY29sb3I9IiMxNTk1ZGYiLz48c3RvcCBvZmZzZXQ9Ii42NyIgc3RvcC1jb2xvcj0iIzA2ODBkNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwNzhkNCIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJkIiBjeD0iMTY3MjAiIGN5PSIxODc0NyIgcj0iOTUzOCIgeDpocmVmPSIjYSI+PHN0b3Agb2Zmc2V0PSIuNzIiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjk1IiBzdG9wLW9wYWNpdHk9Ii41MyIvPjxzdG9wIG9mZnNldD0iMSIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJlIiBjeD0iNzEzMCIgY3k9IjE5ODY2IiByPSIxNDMyNCIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCguMTQ4NDMgLS45ODg5MiAuNzk2ODggLjExOTYgLTg3NTkgMjU1NDIpIiB4OmhyZWY9IiNhIj48c3RvcCBvZmZzZXQ9Ii43NiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuOTUiIHN0b3Atb3BhY2l0eT0iLjUiLz48c3RvcCBvZmZzZXQ9IjEiLz48L3JhZGlhbEdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iZiIgY3g9IjI1MjMiIGN5PSI0NjgwIiByPSIyMDI0MyIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgtLjAzNzE1IC45OTkzMSAtMi4xMjgzNiAtLjA3OTEzIDEzNTc5IDM1MzApIiB4OmhyZWY9IiNhIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzNWMxZjEiLz48c3RvcCBvZmZzZXQ9Ii4xMSIgc3RvcC1jb2xvcj0iIzM0YzFlZCIvPjxzdG9wIG9mZnNldD0iLjIzIiBzdG9wLWNvbG9yPSIjMmZjMmRmIi8+PHN0b3Agb2Zmc2V0PSIuMzEiIHN0b3AtY29sb3I9IiMyYmMzZDIiLz48c3RvcCBvZmZzZXQ9Ii42NyIgc3RvcC1jb2xvcj0iIzM2Yzc1MiIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iMjQyNDciIGN5PSI3NzU4IiByPSI5NzM0IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KC4yODEwOSAuOTU5NjggLS43ODM1MyAuMjI5NDkgMjQ1MTAgLTE2MjkyKSIgeDpocmVmPSIjYSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNjZlYjZlIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjZlYjZlIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxwYXRoIGlkPSJoIiBkPSJNMjQxMDUgMjAwNTNhOTM0NSA5MzQ1IDAgMDEtMTA1MyA0NzIgMTAyMDIgMTAyMDIgMCAwMS0zNTkwIDY0NmMtNDczMiAwLTg4NTUtMzI1NS04ODU1LTc0MzIgMC0xMTc1IDY4MC0yMTkzIDE2NDMtMjcyOS00MjgwIDE4MC01MzgwIDQ2NDAtNTM4MCA3MjUzIDAgNzM4NyA2ODEwIDgxMzcgODI3NiA4MTM3IDc5MSAwIDE5ODQtMjMwIDI3MDQtNDU2bDEzMC00NGExMjgzNCAxMjgzNCAwIDAwNjY2MC01MjgyYzIyMC0zNTAtMTY4LTc1Ny01MzUtNTY1eiIvPjxwYXRoIGlkPSJpIiBkPSJNMTE1NzEgMjUxNDFhNzkxMyA3OTEzIDAgMDEtMjI3My0yMTM3IDgxNDUgODE0NSAwIDAxLTE1MTQtNDc0MCA4MDkzIDgwOTMgMCAwMTMwOTMtNjM5NSA4MDgyIDgwODIgMCAwMTEzNzMtODU5YzMxMi0xNDggODQ2LTQxNCAxNTU0LTQwNGEzMjM2IDMyMzYgMCAwMTI1NjkgMTI5NyAzMTg0IDMxODQgMCAwMTYzNiAxODY2YzAtMjEgMjQ0Ni03OTYwLTgwMDUtNzk2MC00MzkwIDAtODAwNCA0MTY2LTgwMDQgNzgyMCAwIDIzMTkgNTM4IDQxNzAgMTIxMiA1NjA0YTEyODMzIDEyODMzIDAgMDA3Njg0IDY3NTcgMTI3OTUgMTI3OTUgMCAwMDM5MDggNjEwYzE0MTQgMCAyNzc0LTIzMyA0MDQ1LTY1NmE3NTc1IDc1NzUgMCAwMS02Mjc4LTgwM3oiLz48cGF0aCBpZD0iaiIgZD0iTTE2MjMxIDE1ODg2Yy04MCAxMDUtMzMwIDI1MC0zMzAgNTY2IDAgMjYwIDE3MCA1MTIgNDcyIDcyMyAxNDM4IDEwMDMgNDE0OSA4NjggNDE1NiA4NjhhNTk1NCA1OTU0IDAgMDAzMDI3LTgzOSA2MTQ3IDYxNDcgMCAwMDExMzMtODUwIDYxODAgNjE4MCAwIDAwMTkxMC00NDM3YzI2LTIyNDItNzk2LTM3MzItMTEzMy00MzkyLTIxMjAtNDE0MS02Njk0LTY1MjUtMTE2NjgtNjUyNS03MDExIDAtMTI3MDMgNTYzNS0xMjc5OCAxMjYyMCA0Ny0zNjU0IDM2NzktNjYwNSA3OTk2LTY2MDUgMzUwIDAgMjM0NiAzNCA0MjAwIDEwMDcgMTYzNCA4NTggMjQ5MCAxODk0IDMwODYgMjkyMSA2MTggMTA2NyA3MjggMjQxNSA3MjggMjk1MnMtMjcxIDEzMzMtNzgwIDE5OTB6Ii8+PHVzZSBmaWxsPSJ1cmwoI2IpIiB4OmhyZWY9IiNoIi8+PHVzZSBmaWxsPSJ1cmwoI2QpIiBvcGFjaXR5PSIuMzUiIHg6aHJlZj0iI2giLz48dXNlIGZpbGw9InVybCgjYykiIHg6aHJlZj0iI2kiLz48dXNlIGZpbGw9InVybCgjZSkiIG9wYWNpdHk9Ii40IiB4OmhyZWY9IiNpIi8+PHVzZSBmaWxsPSJ1cmwoI2YpIiB4OmhyZWY9IiNqIi8+PHVzZSBmaWxsPSJ1cmwoI2cpIiB4OmhyZWY9IiNqIi8+PC9zdmc+' },
+  ];
+  function accessView() {
+    if (state.access === 'granted') return '<p class="access ok" data-k="access">Your browser lets this page reach devices on your network.</p>';
+    if (state.access === 'prompt') return '<p class="access" data-k="access">When you press Connect, your browser asks to let this page reach devices on your network. Choose <b>Allow</b>.</p>';
+    if (state.access === 'denied') return `<div class="browsers denied" data-k="access"><strong>Your browser is blocking local network access for this page</strong>
+      <p>Click the site settings icon at the left of the address bar, set <b>Local network access</b> to Allow, then reload this page.</p></div>`;
+    return '';
+  }
+  // Asks the browser, without a prompt, whether this page may reach the local network. Chrome and Edge answer;
+  // Firefox and Safari have no such permission to ask about.
+  async function checkAccess() {
+    for (const name of ['local-network', 'local-network-access']) {
+      try {
+        const status = await navigator.permissions.query({ name });
+        status.onchange = () => { state.access = status.state; render(); };
+        state.access = status.state; return render();
+      } catch {}
+    }
+    state.access = 'unknown'; render();
+  }
+
   const views = {
-    1: () => `
+    1: () => state.access === 'unknown' ? `
+      <h1>Open this page in a supported browser</h1>
+      <p>This browser can’t tell the page whether it may reach devices on your network, so it can’t install r3cui. Open this page in one of these:</p>
+      <ul class="browsers">${BROWSERS.map(b => `<li><a href="${b.href}" target="_blank" rel="noopener"><img src="${b.logo}" alt="" width="56" height="56"><span>${b.name}</span></a></li>`).join('')}</ul>
+      <p>Or use the <a href="https://github.com/jackhric/r3cui#getting-started">install script</a> from a terminal.</p>` : `
       <h1>Find your remote</h1>
       <p>Your remote and this device must be on the same Wi-Fi. The address and the PIN are both in Unfolded Circle’s UI settings.</p>
+      ${accessView()}
       <form id="connect" class="fields" novalidate data-keep>
         <label>Remote's IP address<input id="host" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.50" value="${esc(state.host)}"></label>
-        <label>Web configurator PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="0000" value="${esc(state.pin)}"></label>
+        <fieldset class="pin"><legend>Web configurator PIN</legend><div class="digits" id="pin">${[0, 1, 2, 3].map(i =>
+          `<input id="pin-${i}" type="password" inputmode="numeric" maxlength="1" autocomplete="${i ? 'off' : 'one-time-code'}" aria-label="PIN digit ${i + 1}" value="${esc(state.pin[i] ?? '')}">`).join('')}</div></fieldset>
       </form>
       ${state.error ? `<p class="error" role="alert" data-k="error">${state.error}</p>` : ''}
       <div class="actions"><button class="primary" form="connect" ${state.busy ? 'disabled' : ''}>${state.busy ? '<span class="spin"></span>Connecting' : 'Connect'}</button></div>
@@ -391,10 +444,10 @@ const fonts = `
         <button class="primary" id="next" ${needFile && !state.file ? 'disabled' : ''}>${verb} ${LOGO}${same || !s.installed ? '' : ' ' + esc(target())}</button>
         <button class="quiet" id="back">Back</button>
       </div>
-      ${s.installed ? `<div class="more"><span>Or take r3cui off this remote</span>
+      ${s.installed ? `<div class="more">
         ${state.ask ? `<p><b>${state.ask === 'remove' ? 'Remove r3cui from this remote? Its settings are erased.' : 'Switch back to the original UI? r3cui stays installed.'}</b></p>
           <div class="actions"><button class="danger" id="sure" ${state.busy ? 'disabled' : ''}>${state.busy ? 'Working…' : state.ask === 'remove' ? 'Remove' : 'Switch back'}</button><button class="quiet" id="cancel">Cancel</button></div>`
-        : `<div class="actions">${s.active ? '<button id="disable">Switch back to the original UI</button>' : ''}<button class="danger" id="remove">Remove ${LOGO}</button></div>`}
+        : `<div class="actions"><button class="danger" id="remove">Remove ${LOGO}</button></div>`}
       </div>` : ''}`;
     },
     3: () => `
@@ -458,7 +511,7 @@ const fonts = `
   async function connect(e) {
     e.preventDefault();
     state.host = $('host').value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-    state.pin = $('pin').value.trim();
+    state.pin = [...$('pin').children].map(d => d.value).join('');
     if (!state.host || !state.pin) { state.error = 'Enter the remote’s IP address and its web configurator PIN.'; return render(); }
     state.error = ''; state.busy = true; render();
     try { go(2, { status: await readStatus() }); } catch (err) { state.busy = false; state.error = why(err); render(); }
@@ -489,6 +542,29 @@ const fonts = `
   }
   function wire() {
     on('connect', 'submit', connect);
+    // The PIN is four boxes, one digit each: typing moves on, Backspace on an empty box moves back, the arrows move
+    // between them, and pasting all four fills them in.
+    [...($('pin')?.children ?? [])].forEach((box, i, boxes) => {
+      on(box.id, 'input', () => {
+        const digits = box.value.replace(/\D/g, '');
+        if (digits.length > 1) { boxes.forEach((b, k) => { b.value = digits[k] ?? ''; }); boxes[Math.min(digits.length, 4) - 1].focus(); return; }
+        box.value = digits;
+        if (digits && i < 3) boxes[i + 1].focus();
+      });
+      on(box.id, 'keydown', e => {
+        if (e.key === 'Backspace' && !box.value && i) { boxes[i - 1].value = ''; boxes[i - 1].focus(); e.preventDefault(); }
+        if (e.key === 'ArrowLeft' && i) { boxes[i - 1].focus(); e.preventDefault(); }
+        if (e.key === 'ArrowRight' && i < 3) { boxes[i + 1].focus(); e.preventDefault(); }
+      });
+      on(box.id, 'focus', () => box.select());
+      on(box.id, 'paste', e => {
+        const digits = (e.clipboardData?.getData('text') ?? '').replace(/\D/g, '').slice(0, 4);
+        if (!digits) return;
+        e.preventDefault();
+        boxes.forEach((b, k) => { b.value = digits[k] ?? ''; });
+        boxes[Math.min(digits.length, 4) - 1].focus();
+      });
+    });
     on('back', 'click', () => go(state.step - 1));
     on('next', 'click', () => go(3));
     on('file', 'change', e => { state.file = e.target.files[0] ?? null; render(); });
@@ -507,6 +583,7 @@ const fonts = `
     if (release?.version) Object.assign(CONFIG, { archive: 'r3cui.tar.gz', version: release.version });
     render();
   });
+  checkAccess();
 })();
 </script>
 </body>
