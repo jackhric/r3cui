@@ -13,6 +13,6 @@ pub mod testing;
 
 pub use config::{Binding, Modules, Role, Slot, Store};
 pub use host::Host;
-pub use inputs::{Input, DEFAULT_INPUT};
+pub use inputs::Input;
 pub use known::KnownTargets;
 pub use registry::Registry;

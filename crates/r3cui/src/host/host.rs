@@ -197,22 +197,25 @@ impl Host {
         self.key_light.as_ref().and_then(|k| *k.borrow())
     }
 
-    /// Every input, hidden ones included. Without a source binding, the one Default input; with one that hasn't
-    /// reported yet, none.
+    /// Every input, hidden ones included: the Inputs device's, as far as it has listed them, and the hand-made ones.
     pub fn inputs(&self) -> Vec<Input> {
-        match (&self.source, self.sources()) {
-            (None, _) => inputs::inputs(None, &self.modules),
-            (Some(_), Some(s)) => inputs::inputs(Some(&s.list), &self.modules),
-            (Some(_), None) => Vec::new(),
-        }
+        let reported = self.sources().map(|s| s.list).unwrap_or_default();
+        inputs::inputs(&reported, &self.modules)
     }
 
-    /// The input whose slots are in use while `source` is the one on (as the frontend shows it, which may be ahead
-    /// of what the source has reported).
-    pub fn current(&self, source: &str) -> Option<Input> {
+    /// The input r3cui is on by its own choice, by id: the hand-made one picked, or, with no Inputs device to follow,
+    /// the first one shown. `None` means r3cui is on whatever the device has on.
+    pub fn chosen(&self) -> Option<String> {
         let all = self.inputs();
-        let source = self.source.is_some().then_some(source);
-        inputs::current(&all, source).cloned()
+        let picked = self.modules.current.as_ref().filter(|id| all.iter().any(|i| i.custom && i.id == **id));
+        picked.cloned().or_else(|| all.iter().find(|i| !i.hidden).map(|i| i.id.clone()).filter(|_| self.source.is_none()))
+    }
+
+    /// The input whose slots are in use while the one with id `shown` is on (as the frontend shows it, which may be
+    /// ahead of what the source has reported).
+    pub fn current(&self, shown: &str) -> Option<Input> {
+        let all = self.inputs();
+        inputs::current(&all, shown).cloned()
     }
 
     fn ui_of(&self, input: Option<&Input>) -> Option<r3cui_sdk::api::UiPort> {
@@ -309,7 +312,6 @@ mod tests {
     use super::*;
     use r3cui_sdk::api::{Health, Media};
     use crate::host::config::{Role, Slot};
-    use crate::host::inputs::DEFAULT_INPUT;
     use crate::host::testing::{FakeDriver, Fakes, FAKE_GLOBAL, FAKE_HOST, FAKE_PLAYER};
     use std::time::{Duration, Instant};
 
@@ -419,15 +421,46 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn without_a_source_the_default_input_has_the_slots() {
+    async fn without_a_source_only_what_is_made_by_hand_is_an_input() {
         let fakes = Fakes::default();
         let mut m = Modules::default();
         m.add_driver(FAKE_PLAYER.id, Default::default());
-        m.set_slot(DEFAULT_INPUT, Slot::Remote, Some(FAKE_PLAYER.id.into()));
-        let host = Host::new(fakes.registry(), m);
-        assert!(host.key(host.current("anything").as_ref(), RemoteKey::Select));
+        let mut host = Host::new(fakes.registry(), m.clone());
+        assert!(host.inputs().is_empty() && host.chosen().is_none());
+        assert!(!host.key(host.current("").as_ref(), RemoteKey::Select), "nothing to send keys to");
         assert_eq!(host.volume(), None);
         assert!(!host.send_volume(VolumeIntent::Up));
+
+        let id = m.add_input("Shield", Some(FAKE_PLAYER.id.into()), None).unwrap();
+        host.apply(m);
+        assert_eq!(host.chosen().as_deref(), Some(id.as_str()), "the first one shown is on");
+        assert!(host.key(host.current(&id).as_ref(), RemoteKey::Select));
+    }
+
+    #[tokio::test]
+    async fn a_picked_hand_made_input_is_on_beside_the_sources_and_goes_when_deleted() {
+        let (mut host, fakes) = setup();
+        report_sources(&fakes.get(FAKE_GLOBAL.id), "TV");
+        let mut m = host.modules().clone();
+        let id = m.add_input("Shield", Some(FAKE_PLAYER.id.into()), None).unwrap();
+        host.apply(m.clone());
+        assert_eq!(host.inputs().iter().map(|i| i.name.as_str()).collect::<Vec<_>>(), ["TV", "KODI", "Shield"]);
+        assert_eq!(host.chosen(), None, "the device's current input stays on until one is picked here");
+
+        m.current = Some(id.clone());
+        host.apply(m.clone());
+        assert_eq!(host.chosen().as_deref(), Some(id.as_str()));
+        assert!(host.key(host.current(&id).as_ref(), RemoteKey::Up));
+        tokio::task::yield_now().await;
+        assert_eq!(fakes.get(FAKE_PLAYER.id).keys(), [RemoteKey::Up]);
+
+        m.set_hidden("TV", true);
+        host.apply(m.clone());
+        assert_eq!(host.chosen().as_deref(), Some(id.as_str()), "hiding another changes nothing");
+        m.remove_input(&id);
+        host.apply(m);
+        assert_eq!(host.chosen(), None);
+        assert!(host.current(&id).is_none());
     }
 
     #[tokio::test]

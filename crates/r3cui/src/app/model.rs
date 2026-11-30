@@ -70,8 +70,10 @@ pub(crate) enum NoInputs {
     /// There are some.
     #[default]
     No,
-    /// Nothing is set up as global control's inputs (`global`), or every input is hidden.
-    SetUp { global: bool },
+    /// No Inputs device and nothing made by hand.
+    Nothing,
+    /// There are inputs, and every one is hidden.
+    Hidden,
     /// The integration the inputs come from has not listed them: it is down, connecting or not set up.
     Source(Source),
 }

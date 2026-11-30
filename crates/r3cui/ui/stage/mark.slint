@@ -3,8 +3,10 @@ import { Control } from "../globals/control.slint";
 import { Fx } from "../globals/fx.slint";
 import { Health } from "../globals/health.slint";
 import { Nav } from "../globals/nav.slint";
+import { Icons } from "../marks/icons.slint";
 import { Theme, Layout } from "../theme.slint";
 import { PageId } from "../types.slint";
+import { NoticeScreen } from "../widgets/notice.slint";
 import { VolumeChip } from "volume-chip.slint";
 import { WarningRow } from "warning-row.slint";
 
@@ -29,9 +31,16 @@ export component MarkView inherits Rectangle {
         background: @linear-gradient(180deg, #00000000 0%, #000000 55%, #000000 100%);
     }
 
+    // With no inputs there is no mark to show: say why and where to go.
+    property <bool> no-inputs: Control.no-inputs.notice.shown;
+    if root.no-inputs: NoticeScreen {
+        notice: Control.no-inputs.notice;
+        glyph: Icons.no-input;
+    }
+
     // While the input is still switching, a faint sheen sweeps across the mark.
     property <float> sheen: mod(animation-tick() / 1400ms, 1.0) * 1.6 - 0.3;
-    Path {
+    if !root.no-inputs: Path {
         y: 330px;
         width: 140px;
         height: 140px;
@@ -46,7 +55,7 @@ export component MarkView inherits Rectangle {
             Theme.t2-muted 100%);
     }
     // The app in front on the input's screen, under the mark.
-    if Control.app != "": Text {
+    if Control.app != "" && !root.no-inputs: Text {
         y: 490px;
         width: Layout.screen-w;
         horizontal-alignment: center;
@@ -56,7 +65,7 @@ export component MarkView inherits Rectangle {
         overflow: elide;
     }
     // An input with no mark of its own needs its name to be told apart.
-    if Control.input != "" && Control.input-generic && Control.app == "": Text {
+    if Control.input != "" && Control.input-generic && Control.app == "" && !root.no-inputs: Text {
         y: 490px;
         width: Layout.screen-w;
         horizontal-alignment: center;
