@@ -184,10 +184,13 @@ fn frames(clip: &Clip, volume: f32, setup: alsa::Setup, lead: Duration) -> Vec<u
     out
 }
 
-/// The rates to ask a card for, best first: the clips' own, then the two every card has one of.
-fn rates() -> Vec<u32> {
-    let own = clip(Sound::Confirm.wav(Set::default())).map(|c| c.rate);
-    own.into_iter().chain([48_000, 44_100]).collect()
+/// The rate the sounds are made at and the remote's card is asked for. At 48 kHz the remote played everything
+/// warped; at this it is clean.
+const RATE: u32 = 16_000;
+
+/// The rates to ask a card for, best first: ours, then the two every card has one of.
+fn rates() -> [u32; 3] {
+    [RATE, 48_000, 44_100]
 }
 
 /// The first playback node that opens and takes a setup.
@@ -360,7 +363,6 @@ pub(crate) const SWEEP_LEAD: Duration = Duration::from_millis(400);
 /// A tone that climbs from 300 Hz to 7 kHz, each octave given the same time, for hearing what the speaker does
 /// across its range. It comes up and dies away gently.
 fn sweep(length: Duration) -> Clip {
-    const RATE: u32 = 16_000;
     const FROM: f64 = 300.0;
     const TO: f64 = 7000.0;
     let count = (length.as_secs_f64() * f64::from(RATE)) as usize;
@@ -399,7 +401,7 @@ mod tests {
     fn a_wav_is_read_as_its_samples_at_its_rate() {
         for (set, sound) in Set::ALL.into_iter().flat_map(|set| Sound::ALL.map(|sound| (set, sound))) {
             let c = clip(sound.wav(set)).unwrap();
-            assert_eq!(c.rate, 48_000);
+            assert_eq!(c.rate, RATE);
             assert_eq!(c.samples.len(), (sound.wav(set).len() - 44) / 2);
             assert_eq!(Sound::from_name(sound.name()), Some(sound));
         }

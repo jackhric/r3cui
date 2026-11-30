@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Writes the UI's short cue sounds (48 kHz mono 16-bit WAV) into crates/r3cui/assets/sounds, a folder per set.
+"""Writes the UI's short cue sounds (16 kHz mono 16-bit WAV, the rate the remote's card plays cleanly) into crates/r3cui/assets/sounds, a folder per set.
 
 The remote's speaker is small: it is loudest from 2 to 5 kHz and gives little under 500 Hz, so every set but the
 first sits high."""
 import math, struct, sys, wave
 from pathlib import Path
 
-RATE = 48000
+RATE = 16000
+# Nothing is made this near half the rate or over it: it would come out as some other pitch.
+TOP = 7000
 PEAK = 0.9
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "crates/r3cui/assets/sounds"
 
@@ -18,7 +20,7 @@ def silence(ms):
 def held(freq, ms):
     """A plain tone: up in 5 ms, held for its first two fifths, then dying away."""
     n = RATE * ms // 1000
-    return [min(1.0, i / 240) * min(1.0, (n - i) / (0.6 * n)) ** 2 * math.sin(math.tau * freq * i / RATE) for i in range(n)]
+    return [min(1.0, i / (RATE * 0.005)) * min(1.0, (n - i) / (0.6 * n)) ** 2 * math.sin(math.tau * freq * i / RATE) for i in range(n)]
 
 
 def struck(freq, ms, partials=((1, 1.0),), decay=None):
@@ -28,8 +30,8 @@ def struck(freq, ms, partials=((1, 1.0),), decay=None):
     out = []
     for i in range(n):
         t = i / RATE * 1000
-        s = sum(level * math.exp(-t / (decay / mult ** 0.5)) * math.sin(math.tau * freq * mult * i / RATE) for mult, level in partials)
-        out.append(min(1.0, i / 96) * min(1.0, (n - i) / 240) * s)
+        s = sum(level * math.exp(-t / (decay / mult ** 0.5)) * math.sin(math.tau * freq * mult * i / RATE) for mult, level in partials if freq * mult < TOP)
+        out.append(min(1.0, i / (RATE * 0.002)) * min(1.0, (n - i) / (RATE * 0.005)) * s)
     return out
 
 
@@ -40,7 +42,7 @@ def glide(start, end, ms, decay=None):
     for i in range(n):
         phase += math.tau * start * (end / start) ** (i / n) / RATE
         fade = math.exp(-(i / RATE * 1000) / decay) if decay else 1.0
-        out.append(min(1.0, i / 144) * min(1.0, (n - i) / 480) * fade * math.sin(phase))
+        out.append(min(1.0, i / (RATE * 0.003)) * min(1.0, (n - i) / (RATE * 0.01)) * fade * math.sin(phase))
     return out
 
 
