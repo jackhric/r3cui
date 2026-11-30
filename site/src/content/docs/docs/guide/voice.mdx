@@ -35,16 +35,14 @@ The **r3cui bridge** solves this. It is a small integration that r3cui installs 
 It does one thing: it receives the audio and hands it to r3cui.
 
 <Flow label="Where your voice goes">
-  <Row down>
-    <Node title="Voice key" sub="hold and talk" kind="accent" />
+  <Row fit>
+    <Node title="Voice key" kind="accent" />
     <Arrow />
-    <Node title="The remote's core" sub="owns the microphone" />
-    <Arrow />
-    <Node title="r3cui bridge" sub="passes the audio on" />
+    <Node title="r3cui bridge" />
     <Arrow />
     <Node title="r3cui" />
-    <Arrow label="Wi-Fi" />
-    <Node logo="home-assistant" title="Home Assistant" sub="Assist" />
+    <Arrow />
+    <Node logo="home-assistant" title="Home Assistant" />
   </Row>
 </Flow>
 

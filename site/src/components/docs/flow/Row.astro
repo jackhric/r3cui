@@ -1,5 +1,6 @@
 ---
-interface Props { keep?: boolean; down?: boolean }
-const { keep, down } = Astro.props;
+// `keep`: stays a row on a narrow screen. `down`: always a column. `fit`: boxes as wide as their words, arrows take the rest.
+interface Props { keep?: boolean; down?: boolean; fit?: boolean }
+const { keep, down, fit } = Astro.props;
 ---
-<div class:list={['flow-row', { keep, down }]}><slot /></div>
+<div class:list={['flow-row', { keep, down, fit }]}><slot /></div>
