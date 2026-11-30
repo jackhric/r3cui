@@ -83,7 +83,7 @@ impl Frontend {
         };
         tracing::info!(drivers = ?modules.drivers.keys().collect::<Vec<_>>(), "modules from {}", store.path.display());
         let known = KnownTargets::load(&store.known_path());
-        Self { host: Host::new(crate::app::registry::registry(), modules), store: Some(store), global: Global::default(), wall: Wall::new(weak), settings: Integrations::with_known(known), pairer: None, poster_url: String::new(), software: Software::new(crate::remote::selfupdate::current_version(), software::random_pin) }
+        Self { host: Host::new(crate::app::registry::registry(), modules), store: Some(store), global: Global::default(), wall: Wall::new(weak), settings: Integrations::with_known(known), pairer: None, poster_url: String::new(), software: Software::new(crate::remote::selfupdate::current_version(), move || software::kept_pin(&data_dir())) }
     }
 
     /// The demo's drivers, set up in memory. Within a tokio runtime.

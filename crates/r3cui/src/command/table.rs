@@ -372,6 +372,16 @@ const TABLE: &[Entry] = &[
         parse: flag,
     },
     Entry {
+        kind: Kind::Pin,
+        name: "pin",
+        args: "[digits]",
+        summary: "The remote's web configurator PIN that r3cui keeps, after setting it to these four digits: it is used from the next time the web configurator is switched on.",
+        scope: Scope::Network,
+        example: "pin 4827",
+        choices: no_choices,
+        parse: |rest| Ok(Command::Pin(words(rest, 0..=1)?.first().map(|w| (*w).to_owned()))),
+    },
+    Entry {
         kind: Kind::Audio,
         name: "audio",
         args: "",
