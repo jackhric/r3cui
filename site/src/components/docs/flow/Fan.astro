@@ -1,0 +1,15 @@
+---
+// One line leaving a node and curving out to each of `count` rows of the even Stack beside it. On a narrow screen,
+// where the rows sit under the node, it is a plain arrow down.
+interface Props { count: number; label?: string }
+const { count, label } = Astro.props;
+const ends = Array.from({ length: count }, (_, i) => ((2 * i + 1) / (2 * count)) * 100);
+---
+<div class="flow-fan" aria-hidden={label ? undefined : 'true'}>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {ends.map(y => <path d={`M0,50 C55,50 45,${y} 100,${y}`} />)}
+  </svg>
+  {ends.map(y => <b style={`top:${y}%`}></b>)}
+  {label && <span>{label}</span>}
+  <i></i>
+</div>
