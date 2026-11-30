@@ -48,6 +48,8 @@ const SOUND_SET_ROW: usize = Sound::ALL.len();
 const SOUND_VOLUME_ROW: usize = SOUND_SET_ROW + 1;
 const SOUND_LEAD_ROW: usize = SOUND_VOLUME_ROW + 1;
 const SOUND_SWEEP_ROW: usize = SOUND_LEAD_ROW + 1;
+const SOUND_MIDI_ROW: usize = SOUND_SWEEP_ROW + 1;
+const SOUND_STOP_ROW: usize = SOUND_MIDI_ROW + 1;
 /// What the volume row steps through, out of 100.
 const VOLUMES: [u8; 4] = [25, 50, 75, 100];
 /// What the silence row steps through, in milliseconds.
@@ -159,6 +161,8 @@ impl Lab {
         rows.push(row("Volume", "Only on this page", &format!("{}%", VOLUMES[self.volume]), false));
         rows.push(row("Silence first", "Before every sound, until restart", &lead, false));
         rows.push(row("Sweep", "300 Hz to 7 kHz, at half this volume", "", false));
+        rows.push(row("MIDI file", "The one last sent from the Sound web page", "", false));
+        rows.push(row("Stop", "", "", false));
         rows
     }
 
@@ -237,6 +241,12 @@ impl Lab {
                     audio::start(Source::Sound(Sound::Confirm), self.sound_volume(), self.sound_lead());
                 }
                 SOUND_SWEEP_ROW => audio::start(Source::Sweep(SWEEP), self.sound_volume() * SWEEP_LEVEL, self.sound_lead()),
+                SOUND_MIDI_ROW => {
+                    audio::replay(self.sound_volume());
+                }
+                SOUND_STOP_ROW => {
+                    let _ = audio::stop();
+                }
                 n => {
                     if let Some(sound) = Sound::ALL.get(n) {
                         audio::start(Source::Sound(*sound), self.sound_volume(), self.sound_lead());
@@ -297,7 +307,7 @@ mod tests {
         assert_eq!(lab.back(), Some(3));
         assert!(lab.pick(SOUNDS_ROW));
         let labels: Vec<String> = lab.rows().into_iter().map(|r| r.label).collect();
-        assert_eq!(labels, ["Confirm", "Success", "Error", "Sound set", "Volume", "Silence first", "Sweep"]);
+        assert_eq!(labels, ["Confirm", "Success", "Error", "Sound set", "Volume", "Silence first", "Sweep", "MIDI file", "Stop"]);
         assert_eq!((lab.rows()[SOUND_VOLUME_ROW].value.as_str(), lab.rows()[SOUND_LEAD_ROW].value.as_str()), ("100%", "125 ms"));
         assert_eq!(lab.back(), Some(SOUNDS_ROW));
         assert_eq!(lab.back(), None);

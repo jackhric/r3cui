@@ -4,5 +4,6 @@ pub(crate) mod alsa;
 pub(crate) mod audio;
 pub(crate) mod backlight;
 pub(crate) mod feedback;
+pub(crate) mod midi;
 #[cfg(feature = "device")]
 pub(crate) mod frames;
