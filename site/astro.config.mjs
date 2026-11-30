@@ -39,7 +39,13 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'Start here', items: ['docs', 'docs/getting-started', 'docs/faq'] },
+        {
+          label: 'User guide',
+          items: ['docs/guide/how-it-works', 'docs/guide/keys', 'docs/guide/integrations', 'docs/guide/global-control', 'docs/guide/inputs',
+            'docs/guide/hand-made-inputs', 'docs/guide/voice', 'docs/guide/configurator', 'docs/guide/features'],
+        },
         { label: 'Features', items: ['docs/features/kodi', 'docs/features/input-switching', 'docs/features/volume', 'docs/features/backlighting'] },
+        { label: 'Developer guide', items: ['docs/develop', 'docs/develop/integrations', 'docs/develop/remote-control'] },
       ],
     }),
   ],

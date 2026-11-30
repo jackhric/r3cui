@@ -14,15 +14,15 @@ export const faqs = [
   },
   {
     q: 'Can I go back to the Normal UI?',
-    a: 'Yes. Disable the custom UI with one request to the remote, or delete it completely. If r3cui fails to start many times in a row, the remote goes back to the Normal UI by itself. The Getting started page has the commands.',
+    a: 'Yes. Run the uninstall script, or use Uninstall in the System page. If r3cui fails to start many times in a row, the remote goes back to the Normal UI by itself. The Getting started page has the steps.',
   },
   {
     q: 'Will it work with my setup?',
-    a: 'Probably not out of the box yet. r3cui is beta software built around one home theater: Kodi for playback and a receiver controlled through Home Assistant. You will need to clone the project and modify it to suit your own configuration.',
+    a: 'It works best with a receiver or TV that Home Assistant can control, and Kodi for playback. Android TV boxes work too. You set all of it up on the remote or from a browser, with no code. Other devices need a new integration.',
   },
   {
     q: 'Which integrations does it use?',
-    a: 'It builds on the existing Remote 3 integrations: the Kodi integration by albaintor, and the Home Assistant integration by zehnm and Unfolded Circle.',
+    a: 'Its own. r3cui talks to Home Assistant, Kodi and Android TV itself and does not use the integrations set up in Unfolded Circle\'s software. The one exception is the r3cui bridge, a small integration that passes the microphone\'s audio to r3cui.',
   },
   {
     q: 'Do the physical buttons still work?',

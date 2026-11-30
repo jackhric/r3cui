@@ -20,9 +20,10 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#go-back-to-the-normal-ui">Uninstall</a>
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#install">Install</a> ·
+  <a href="https://jackhric.github.io/r3cui/docs/guide/how-it-works/">User guide</a> ·
+  <a href="https://jackhric.github.io/r3cui/docs/develop/">Developer guide</a>
 </p>
 
 <p align="center">
@@ -33,42 +34,55 @@
   <a href="docs/images/screenshots/home.png"><img alt="Home, with the red lava background for Kodi" src="docs/images/screenshots/home.png" width="19%"></a>
 </p>
 
-## Features
+## What it is
 
-- Deep [Kodi](https://kodi.tv) integration: control playback, audio tracks, subtitles, etc. easily
-- Easy input switching for receivers
-- Global volume controls
-- Reactive and dynamic button backlighting depending on input, currently playing media, etc.
-- Focuses on simplicity and single purpose
-  
-## Beta software
+r3cui replaces the touchscreen UI on the Remote 3 with a simple, single-purpose remote for a home theater.
 
-This is beta software. Things may break, and things are 100% bound to change.
+- **Kodi on the remote**: what is playing, your library as a wall of posters, audio tracks and subtitles by name
+- **One volume everywhere**: the volume keys and the touch strip control your receiver from any screen
+- **Inputs with a hold**: hold Home, pick an input, and your receiver switches
+- **Key lights that match** the input you are on or the poster that is playing
+- **Voice**: hold the voice key and talk to Home Assistant
+- **Set up on the remote or from a browser**, with no code
 
-r3cui works closely with [Kodi](https://kodi.tv) and [Home Assistant](https://www.home-assistant.io).
-It's not plug and play yet. You'll need to clone the project and modify it to suit your home
-theater configuration and setup.
+> [!WARNING]
+> **Installing r3cui voids your Remote 3 warranty.** The remote keeps a permanent record that a custom UI was
+> installed. That record stays even if you go back to the original UI. This is beta software: things may break, and
+> things are 100% bound to change.
 
-## Warranty
+## How it works
 
-These be treacherous waters. Ye be warned!
+r3cui has three ideas. The [user guide](https://jackhric.github.io/r3cui/docs/guide/how-it-works/) explains each one.
 
-**Installing r3cui voids your Remote 3 warranty.** The remote keeps a permanent record that a custom
-screen was installed. That record stays even if you go back to the original UI.
+**1. Integrations.** r3cui talks to your devices itself, over Wi-Fi. Today it has Home Assistant, Kodi and Android TV.
+It does not use the integrations set up in Unfolded Circle's own software.
 
-## Getting started
+<p align="center"><img alt="The remote talks to Home Assistant, Kodi and Android TV, and they control your devices" src="docs/images/guide/how-it-works.webp" width="760"></p>
+
+**2. Global control.** Volume, inputs, power and voice work the same on every screen. You point them at the device
+that runs your room, usually a receiver or a TV.
+
+<p align="center"><img alt="Volume, inputs, power and voice, each with its key" src="docs/images/guide/global-control.webp" width="760"></p>
+
+**3. Inputs.** Each input has its own keys and its own screen. Every other key follows the input you are on.
+
+<p align="center"><img alt="Global control goes to one place. Each input has its own keys and screen" src="docs/images/guide/model.webp" width="760"></p>
+
+## The keys
+
+<p align="center"><img alt="The keys of the Remote 3, numbered, with what each one does" src="docs/images/guide/keys.webp" width="700"></p>
+
+## Install
 
 ### Requirements
 
-- An [Unfolded Circle Remote 3](https://www.unfoldedcircle.com/) with firmware 2.8.4 or
-  newer
-- [Kodi](https://kodi.tv) and [Home Assistant](https://www.home-assistant.io), both already set up
-  on your remote
-- A receiver (amplifier) that Home Assistant can control
+- An [Unfolded Circle Remote 3](https://www.unfoldedcircle.com/) with firmware 2.8.4 or newer
 - A computer on the same network as the remote
-- Your remote's IP address and web configurator PIN. You can find both in the remote's settings
+- Your remote's IP address and web configurator PIN. Both are in the remote's settings
+- Something for r3cui to control. For the full experience: [Home Assistant](https://www.home-assistant.io) with your
+  receiver or TV in it, and [Kodi](https://kodi.tv)
 
-### Install
+### Run the installer
 
 On macOS or Linux, run this in a terminal and answer its questions:
 
@@ -79,14 +93,14 @@ curl -fsSLO https://github.com/jackhric/r3cui/releases/latest/download/install.s
 On Windows, download [`install.bat`](https://github.com/jackhric/r3cui/releases/latest/download/install.bat) and
 double-click it.
 
-The script asks for your remote's IP address and PIN, shows the warranty warning, then downloads the latest
-release and installs it. Wait for the remote to show the new screen. If it does not, restart the remote
+The script asks for your remote's IP address and PIN, shows the warranty warning, then downloads the latest release
+and installs it. Wait for the remote to show the new screen. If it does not, restart the remote.
 
 <details>
 <summary>Install by hand instead</summary>
 
 Download `r3cui-<version>.tar.gz` from the [Releases](https://github.com/jackhric/r3cui/releases) page, open a terminal in
-the folder with the file and run this command. Put your PIN and IP address in place of `<PIN>` and `<IP>`
+the folder with the file and run this command. Put your PIN and IP address in place of `<PIN>` and `<IP>`.
 
 ```sh
 curl -u 'web-configurator:<PIN>' \
@@ -95,6 +109,32 @@ curl -u 'web-configurator:<PIN>' \
 ```
 
 </details>
+
+### Set it up
+
+r3cui starts with a short tour of the keys. Then:
+
+1. [Add your integrations](https://jackhric.github.io/r3cui/docs/guide/integrations/): hold Menu, Integrations, Manage integrations, Add integration.
+2. [Set global control](https://jackhric.github.io/r3cui/docs/guide/global-control/): the device for volume, inputs and power.
+3. [Give each input its keys and screen](https://jackhric.github.io/r3cui/docs/guide/inputs/).
+
+<p align="center"><img alt="Hold Menu, Integrations, Manage integrations, Add integration" src="docs/images/guide/add-integration.webp" width="760"></p>
+
+Typing on a remote is slow. The [r3cui configurator](https://jackhric.github.io/r3cui/docs/guide/configurator/) does the same from a browser.
+
+## Guides
+
+| | |
+|---|---|
+| [How r3cui works](https://jackhric.github.io/r3cui/docs/guide/how-it-works/) | Integrations, global control and inputs, in pictures |
+| [The keys](https://jackhric.github.io/r3cui/docs/guide/keys/) | What every key does |
+| [Integrations](https://jackhric.github.io/r3cui/docs/guide/integrations/) | Home Assistant, Kodi and Android TV, and how to add them |
+| [Global control](https://jackhric.github.io/r3cui/docs/guide/global-control/) | Volume, inputs, power and voice |
+| [Inputs](https://jackhric.github.io/r3cui/docs/guide/inputs/) | Names, icons, colours and the two slots |
+| [Hand-made inputs](https://jackhric.github.io/r3cui/docs/guide/hand-made-inputs/) | What they are and why we do not recommend them |
+| [Voice and the r3cui bridge](https://jackhric.github.io/r3cui/docs/guide/voice/) | Talk to Home Assistant |
+| [The r3cui configurator](https://jackhric.github.io/r3cui/docs/guide/configurator/) | Set up from a browser |
+| [Developer guide](https://jackhric.github.io/r3cui/docs/develop/) | Run r3cui on your desktop and [write an integration](https://jackhric.github.io/r3cui/docs/develop/integrations/) |
 
 ## Go back to the original UI
 
@@ -106,6 +146,8 @@ keeps r3cui installed, or to remove r3cui completely:
 curl -fsSLO https://github.com/jackhric/r3cui/releases/latest/download/uninstall.sh && sh uninstall.sh
 ```
 
+You can also do this on the remote: hold Menu, pick System, then Uninstall.
+
 <details>
 <summary>By hand</summary>
 
@@ -116,11 +158,20 @@ curl -u 'web-configurator:<PIN>' -X DELETE 'http://<IP>/api/system/install/ui'  
 
 </details>
 
-If r3cui fails to start many times in a row, the remote goes back to the original UI by itself
+If r3cui fails to start many times in a row, the remote goes back to the original UI by itself.
+
+## Development
+
+```sh
+cargo run -p r3cui -- --demo     # the whole app in a window, on made-up data
+scripts/test.sh                  # what CI runs
+```
+
+See the [developer guide](https://jackhric.github.io/r3cui/docs/develop/) and the design notes in [`docs/`](docs/).
 
 ## Credits
 
-r3cui stands on the shoulders of the existing Remote 3 integrations:
+r3cui now has its own integrations, and stands on the shoulders of the existing Remote 3 ones:
 
 - [Kodi integration](https://github.com/albaintor/integration-kodi) by [@albaintor](https://github.com/albaintor)
 - [Home Assistant integration](https://github.com/unfoldedcircle/integration-home-assistant) by
