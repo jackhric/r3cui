@@ -87,8 +87,7 @@ cargo run -p androidtv --features testing --example fake-androidtv   # 127.0.0.1
 
 In Settings → Integrations choose Add integration → Android TV, set Address to `127.0.0.1`: pairing starts at once,
 the keyboard opens, and the fake prints `pairing code: XXXXXX`. Type that code and press Pair (a wrong one stays on the
-keyboard with an error). Then give the driver to an input's Remote and Screen slots (Inputs → Default when there is no
-source) and, if you like, to Power under Global control. The screen shows the app the fake reports.
+keyboard with an error). Then give the driver to an input's Remote and Screen slots (Inputs → Add input makes one when there is no source) and, if you like, to Power under Global control. The screen shows the app the fake reports.
 
 The code depends on the client certificate, so a steps file cannot hold it: write it to a file as the fake prints it
 and use `type-file <path>` in the steps, which types the file's text when the step comes.
