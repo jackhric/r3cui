@@ -3,6 +3,14 @@ title: Write an integration
 description: Add your own device to r3cui. An integration is one Rust crate that tells r3cui what it offers.
 ---
 
+import Flow from '../../../../components/docs/flow/Flow.astro';
+import Row from '../../../../components/docs/flow/Row.astro';
+import Stack from '../../../../components/docs/flow/Stack.astro';
+import Cols from '../../../../components/docs/flow/Cols.astro';
+import Node from '../../../../components/docs/flow/Node.astro';
+import Arrow from '../../../../components/docs/flow/Arrow.astro';
+
+
 An integration connects r3cui to one program or device. This page shows the smallest one that works.
 
 :::note
@@ -22,7 +30,40 @@ An integration says which jobs it can do. r3cui gives the user the choice of whe
 | An input's keys | `remote` | Receives key presses |
 | An input's screen | `ui` | Says what is playing, or gives a library to show |
 
-![Global control goes to one place. Each input has its own keys and screen](../../../../../../docs/images/guide/model.webp)
+<Flow label="Global control: the same on every input">
+  <Row>
+    <Stack>
+      <Row keep><Node title="Volume" kind="accent" /><Node title="Inputs" kind="accent" /></Row>
+      <Row keep><Node title="Power" kind="accent" /><Node title="Voice" kind="accent" /></Row>
+    </Stack>
+    <Arrow />
+    <Node title="Home Assistant" sub="your receiver or TV" />
+  </Row>
+</Flow>
+
+<Flow label="Each input: its own keys and screen" note="Volume, inputs, power and voice always go to the same place. Every other key, and the screen, follow the input you are on.">
+  <Row>
+    <Node title="KODI" sub="input" />
+    <Stack>
+      <Row keep><Arrow label="keys" /><Node title="Kodi" /></Row>
+      <Row keep><Arrow label="screen" /><Node title="Kodi" sub="now playing, library" /></Row>
+    </Stack>
+  </Row>
+  <Row>
+    <Node title="ANDROID TV" sub="input" />
+    <Stack>
+      <Row keep><Arrow label="keys" /><Node title="Android TV" /></Row>
+      <Row keep><Arrow label="screen" /><Node title="Android TV" sub="the app in front" /></Row>
+    </Stack>
+  </Row>
+  <Row>
+    <Node title="PLAYSTATION 5" sub="input" />
+    <Stack>
+      <Row keep><Arrow label="keys" /><Node title="Nothing" kind="empty" /></Row>
+      <Row keep><Arrow label="screen" /><Node title="Nothing" sub="shows its icon" kind="empty" /></Row>
+    </Stack>
+  </Row>
+</Flow>
 
 You never write screens or settings pages. r3cui draws its setup pages, and the web configurator's forms, from your
 description.

@@ -3,6 +3,14 @@ title: Hand-made inputs
 description: What a hand-made input is, when you need one, and why we do not recommend them.
 ---
 
+import Flow from '../../../../components/docs/flow/Flow.astro';
+import Row from '../../../../components/docs/flow/Row.astro';
+import Stack from '../../../../components/docs/flow/Stack.astro';
+import Cols from '../../../../components/docs/flow/Cols.astro';
+import Node from '../../../../components/docs/flow/Node.astro';
+import Arrow from '../../../../components/docs/flow/Arrow.astro';
+
+
 A hand-made input is an input you add yourself. It does not come from your receiver or TV.
 
 :::caution[Not recommended]
@@ -11,7 +19,30 @@ Use a hand-made input only if no device can give r3cui a list of inputs.
 
 ## Why we do not like them
 
-![An input from your receiver switches the receiver. A hand-made input sends nothing](../../../../../../docs/images/guide/hand-made.webp)
+<Flow>
+  <Cols>
+    <Stack>
+      <span class="flow-label">An input from your receiver</span>
+      <Row down>
+        <Node title="You pick PLAYSTATION 5" sub="in the input list" />
+        <Arrow />
+        <Node title="r3cui tells the receiver" sub="the receiver switches" />
+        <Arrow />
+        <Node title="The remote and the room agree" kind="good" />
+      </Row>
+    </Stack>
+    <Stack>
+      <span class="flow-label">A hand-made input</span>
+      <Row down>
+        <Node title="You pick PLAYSTATION 5" sub="in the input list" />
+        <Arrow />
+        <Node title="r3cui sends nothing" sub="only its own keys and screen change" kind="empty" />
+        <Arrow />
+        <Node title="You switch the receiver yourself" kind="bad" />
+      </Row>
+    </Stack>
+  </Cols>
+</Flow>
 
 When you pick an input that came from your receiver, r3cui tells the receiver to switch. The remote and the room
 always agree.
