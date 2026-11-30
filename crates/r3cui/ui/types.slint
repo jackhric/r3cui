@@ -137,13 +137,19 @@ export enum Dot {
     changed,
 }
 
-// What the Inputs page shows when the list is empty, and where its one row leads.
-export struct NoInputs {
-    // Empty when there are inputs.
+// Why something cannot be used: the empty Inputs page, and global control's volume, power and voice.
+export struct Notice {
+    shown: bool,
+    headline: string,
     message: string,
-    // The mark of the integration the inputs come from; none while nothing is set up.
+    // The mark of the integration it relies on; none while nothing is set up.
     icon: string,
     dot: Dot,
+}
+
+// What the Inputs page shows when the list is empty, and where its one row leads.
+export struct NoInputs {
+    notice: Notice,
     row: string,
     value: string,
 }

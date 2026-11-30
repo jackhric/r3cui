@@ -2,7 +2,7 @@
 //! bindings, keys and the stage to the current input's slots. The frontend sees ports and inputs, never a driver.
 
 use r3cui_sdk::api::{Driver, KeyLight, Power, PowerIntent, PowerPort, RemoteKey, SourceIntent, SourcePort, Sources, Stage, Status, UiIntent, Voice, VoiceIntent, VoicePort, Volume, VolumeIntent, VolumePort};
-use crate::host::config::{Binding, DriverEntry, Modules};
+use crate::host::config::{Binding, DriverEntry, Modules, Role};
 use crate::host::inputs::{self, Input};
 use crate::host::registry::Registry;
 use std::collections::BTreeMap;
@@ -168,6 +168,16 @@ impl Host {
 
     pub fn send_power(&self, intent: PowerIntent) -> bool {
         self.power.as_ref().map(|b| b.port.send(intent)).is_some()
+    }
+
+    /// The driver `role` is bound to gave it a port.
+    pub fn bound(&self, role: Role) -> bool {
+        match role {
+            Role::Volume => self.volume.is_some(),
+            Role::Source => self.source.is_some(),
+            Role::Power => self.power.is_some(),
+            Role::Voice => self.voice.is_some(),
+        }
     }
 
     /// Something is set up to take voice.

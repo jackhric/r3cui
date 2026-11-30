@@ -8,7 +8,7 @@ use crate::Cfg;
 use slint::ComponentHandle;
 use crate::Kb;
 use crate::AppWindow;
-use crate::app::global::{slide, Global};
+use crate::app::global::{self, slide, Global};
 use crate::app::integrations::{Effect, Integrations};
 use crate::app::model::{InputEntry, Model, NoInputs};
 use crate::app::software::{self, Software};
@@ -30,7 +30,7 @@ use crate::view::software::show as show_software;
 use crate::view::{finish_join, flash_volume, render, set_poster_accent, set_status, show_settings, show_tracks, ui};
 use crate::coreapi::{CoreEvent, SystemCommand};
 use r3cui_sdk::api::{Health, Media, PairError, Pairer, Stage, Status, UiIntent, VolumeIntent};
-use crate::host::{Host, Input, KnownTargets, Modules, Store, DEFAULT_INPUT};
+use crate::host::{Host, Input, KnownTargets, Modules, Role, Store, DEFAULT_INPUT};
 
 use std::sync::atomic::AtomicU64;
 use std::sync::Arc;
@@ -399,17 +399,10 @@ impl Session<'_> {
         let source = host.modules().global.source.as_ref();
         let no_inputs = match source {
             _ if !inputs.is_empty() => NoInputs::No,
-            Some(b) if host.inputs().is_empty() => {
-                let link = links.iter().zip(host.statuses()).find(|(_, (id, ..))| *id == b.driver).map(|(l, _)| l);
-                NoInputs::Source {
-                    name: link.map_or_else(|| b.driver.clone(), |l| l.name.clone()),
-                    icon: host.modules().drivers.get(&b.driver).and_then(|d| host.registry().spec(&d.kind)).map_or("", |s| s.icon),
-                    address: host.address(&b.driver),
-                    status: link.map_or_else(|| Status::new(Health::NotSetUp), |l| l.status.clone()),
-                }
-            }
+            Some(b) if host.inputs().is_empty() => NoInputs::Source(global::source(host, self.links_down, &b.driver)),
             _ => NoInputs::SetUp { global: source.is_none() },
         };
+        let reach = |role| global::reach_of(host, self.links_down, role);
         let now = Instant::now();
         let media = stage.media.as_ref();
         let (duration, position) = media.map_or((0.0, 0.0), |m| (m.total.as_secs_f64(), m.position_at(now).as_secs_f64()));
@@ -424,6 +417,9 @@ impl Session<'_> {
             warning,
             volume: g.volume,
             has_volume: host.has_volume(),
+            volume_reach: reach(Role::Volume),
+            power_reach: reach(Role::Power),
+            voice_reach: reach(Role::Voice),
             volume_max: g.volume_max,
             muted: g.muted,
             inputs,
@@ -672,6 +668,8 @@ pub(crate) async fn serve(
                 let front = &mut *session.front;
                 match action {
                     UiAction::Button(b) => match b.route() {
+                        // The overlay says why, and nothing is sent.
+                        Some(Route::Volume(_)) if !global::ready(&front.host, session.links_down, Role::Volume) => flash_volume(weak, &overlay),
                         Some(Route::Volume(VolumeKey::Mute)) => {
                             flash_volume(weak, &overlay);
                             let muted = front.global.view(&front.host).muted;
@@ -710,6 +708,7 @@ pub(crate) async fn serve(
                         PowerAction::Restart => SystemCommand::Reboot,
                         PowerAction::PowerOff => SystemCommand::PowerOff,
                     }),
+                    UiAction::PowerHeld if !global::ready(&front.host, session.links_down, Role::Power) => {}
                     UiAction::PowerHeld => {
                         let on = front.global.view(&front.host).on;
                         front.global.toggle_power(&front.host, on);
@@ -720,6 +719,7 @@ pub(crate) async fn serve(
                         }
                     }
                     UiAction::Display { brightness, auto } => link.set_display(brightness, auto),
+                    UiAction::VoiceKey { down: true } if !global::ready(&front.host, session.links_down, Role::Voice) => {}
                     UiAction::VoiceKey { down } => {
                         let todo = if down { session.voice.press(Instant::now(), session.front.host.voice().as_ref()) } else { session.voice.release(Instant::now(), link.voice_grace()) };
                         session.voice_do(&link, &later_tx, todo);
@@ -737,6 +737,7 @@ pub(crate) async fn serve(
                             }
                         });
                     }
+                    UiAction::Slider(_) if !global::ready(&front.host, session.links_down, Role::Volume) => flash_volume(weak, &overlay),
                     UiAction::Slider(slider::Gesture::Steps(n)) => {
                         let g = front.global.view(&front.host);
                         let v = slide(g.volume, n, g.volume_max);

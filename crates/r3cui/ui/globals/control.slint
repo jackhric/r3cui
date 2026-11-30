@@ -1,4 +1,4 @@
-import { Choice, InputRow, NoInputs, PowerAction } from "../types.slint";
+import { Choice, InputRow, NoInputs, Notice, PowerAction } from "../types.slint";
 
 export global Control {
     in property <bool> power-on: true;
@@ -23,6 +23,10 @@ export global Control {
     in property <int> input-index;
     in property <[Choice]> input-choices;
     in property <NoInputs> no-inputs;
+    // Shown when the role's key is pressed while it cannot be used, in place of what the key would do.
+    in property <Notice> volume-notice;
+    in property <Notice> power-notice;
+    in property <Notice> voice-notice;
     // The play/pause control on the stage.
     callback play-pause();
     // Raw key text; mapped to a hard button in Rust (desktop stand-in for evdev).

@@ -9,6 +9,10 @@ pub(crate) struct Model {
     pub volume: i32,
     /// Something is set up as global volume.
     pub has_volume: bool,
+    /// Whether global control's volume, power and voice can be used, or why not.
+    pub volume_reach: Reach,
+    pub power_reach: Reach,
+    pub voice_reach: Reach,
     pub muted: bool,
     /// The input on now, by id.
     pub input: String,
@@ -69,5 +73,25 @@ pub(crate) enum NoInputs {
     /// Nothing is set up as global control's inputs (`global`), or every input is hidden.
     SetUp { global: bool },
     /// The integration the inputs come from has not listed them: it is down, connecting or not set up.
-    Source { name: String, icon: &'static str, address: Option<String>, status: Status },
+    Source(Source),
+}
+
+/// Whether a global control role (volume, power, voice) can be used, and if not, why.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) enum Reach {
+    #[default]
+    Ready,
+    /// Nothing is bound to it in Global control.
+    NotSetUp,
+    /// Bound, but its integration is unreachable, or not set up or paired yet.
+    Source(Source),
+}
+
+/// The integration something relies on, as a notice names it.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Source {
+    pub name: String,
+    pub icon: &'static str,
+    pub address: Option<String>,
+    pub status: Status,
 }

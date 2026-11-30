@@ -1,9 +1,10 @@
 //! Global control as the screen shows it: the volume and input the host reports, with what was asked here shown
 //! until the device confirms it (it can take seconds, and a minute to come on), and the volume scale.
 
+use crate::app::model::{Reach, Source};
 use crate::app::optimistic::Optimistic;
-use r3cui_sdk::api::{PowerIntent, SourceIntent, Sources, Volume, VolumeIntent};
-use crate::host::Host;
+use r3cui_sdk::api::{Health, PowerIntent, SourceIntent, Sources, Status, Volume, VolumeIntent};
+use crate::host::{Host, Role};
 use std::time::Duration;
 
 /// How long the slider's level wins outright, and the longest it is shown while the device hasn't reported it.
@@ -86,6 +87,42 @@ impl Global {
     }
 }
 
+/// Whether `role` can be used. `links_down` is the demo's every-driver-down toggle.
+pub(crate) fn reach_of(host: &Host, links_down: bool, role: Role) -> Reach {
+    reach(host.modules().binding(role).map(|b| source(host, links_down, &b.driver)), host.bound(role))
+}
+
+pub(crate) fn ready(host: &Host, links_down: bool, role: Role) -> bool {
+    reach_of(host, links_down, role) == Reach::Ready
+}
+
+/// `bound` is what the role is bound to, if anything; `port` that its driver gave it a port. Only a driver that cannot
+/// work (down, or not set up or paired) stops a bound role: one still connecting is let through, as it may be up any
+/// moment and its port takes what is sent.
+pub(crate) fn reach(bound: Option<Source>, port: bool) -> Reach {
+    let Some(source) = bound else { return Reach::NotSetUp };
+    match source.status.health {
+        Health::Down | Health::NotSetUp | Health::NotPaired => Reach::Source(source),
+        Health::Up | Health::Connecting if port => Reach::Ready,
+        Health::Up | Health::Connecting => Reach::NotSetUp,
+    }
+}
+
+/// The driver `id` as a notice names it; one that is not running is not set up.
+pub(crate) fn source(host: &Host, links_down: bool, id: &str) -> Source {
+    let running = host.statuses().into_iter().find(|(d, ..)| d == id);
+    Source {
+        name: running.as_ref().map_or_else(|| id.to_string(), |(_, name, _)| name.clone()),
+        icon: host.modules().drivers.get(id).and_then(|d| host.registry().spec(&d.kind)).map_or("", |s| s.icon),
+        address: host.address(id),
+        status: match running {
+            None => Status::new(Health::NotSetUp),
+            Some(_) if links_down => Status::new(Health::Down),
+            Some((.., status)) => status,
+        },
+    }
+}
+
 /// Full scale when the volume has no limit of its own.
 pub(crate) const MAX_VOLUME: i32 = 100;
 /// The strip is 100 steps from silence to the volume limit; never less than one level a step.
@@ -120,5 +157,45 @@ mod tests {
         assert_eq!(slide(0, 100, 72), 72);
         assert_eq!(slide(36, 1, 72), 37);
         assert_eq!(slide(36, -50, 72), 0);
+    }
+
+    fn bound(health: Health) -> Option<Source> {
+        Some(Source { name: "Home Assistant".into(), icon: "", address: None, status: Status::new(health) })
+    }
+
+    #[test]
+    fn a_role_is_ready_only_when_bound_to_a_driver_that_can_work() {
+        assert_eq!(reach(None, false), Reach::NotSetUp, "nothing bound");
+        assert_eq!(reach(bound(Health::Up), true), Reach::Ready);
+        assert_eq!(reach(bound(Health::Connecting), true), Reach::Ready, "connecting is not called broken");
+        assert_eq!(reach(bound(Health::Up), false), Reach::NotSetUp, "a driver that gives the role no port");
+    }
+
+    #[tokio::test]
+    async fn each_role_is_read_from_its_binding_and_its_drivers_status() {
+        use crate::host::testing::{Fakes, FAKE_GLOBAL};
+        use crate::host::{Binding, Modules};
+        let fakes = Fakes::default();
+        let mut m = Modules::default();
+        m.add_driver(FAKE_GLOBAL.id, Default::default());
+        m.bind(Role::Volume, Some(Binding { driver: FAKE_GLOBAL.id.into(), target: "receiver".into() }));
+        let host = Host::new(fakes.registry(), m);
+        let fake = fakes.get(FAKE_GLOBAL.id);
+        fake.set_status(Status::new(Health::Up));
+        assert_eq!(reach_of(&host, false, Role::Volume), Reach::Ready);
+        assert_eq!(reach_of(&host, false, Role::Power), Reach::NotSetUp, "no power, and no source for it to follow");
+        assert_eq!(reach_of(&host, false, Role::Voice), Reach::NotSetUp);
+        assert!(matches!(reach_of(&host, true, Role::Volume), Reach::Source(s) if s.status.health == Health::Down), "every driver down");
+        fake.set_status(Status::new(Health::Down));
+        assert!(matches!(reach_of(&host, false, Role::Volume), Reach::Source(s) if s.name == FAKE_GLOBAL.name && s.status.health == Health::Down));
+        assert_eq!(reach_of(&host, false, Role::Voice), Reach::NotSetUp, "unbound stays not set up while the driver is down");
+    }
+
+    #[test]
+    fn an_unreachable_driver_is_not_called_not_set_up() {
+        assert_eq!(reach(bound(Health::Down), true), Reach::Source(bound(Health::Down).unwrap()));
+        for unfinished in [Health::NotSetUp, Health::NotPaired] {
+            assert_eq!(reach(bound(unfinished), true), Reach::Source(bound(unfinished).unwrap()));
+        }
     }
 }

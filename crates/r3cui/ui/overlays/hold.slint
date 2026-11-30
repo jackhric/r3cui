@@ -2,9 +2,11 @@ import { Control } from "../globals/control.slint";
 import { Fx } from "../globals/fx.slint";
 import { KeyChars } from "../globals/keys.slint";
 import { Nav } from "../globals/nav.slint";
+import { Icons } from "../marks/icons.slint";
 import { Theme, Motion } from "../theme.slint";
 import { Haptic, HoldKind, PageId } from "../types.slint";
 import { HoldRing } from "../widgets/hold-ring.slint";
+import { NoticeScreen } from "../widgets/notice.slint";
 import { Overlay } from "../widgets/overlay.slint";
 
 // Holding power, Home or the menu key: one overlay. A ring fills around a mark placed exactly where the home
@@ -14,6 +16,11 @@ export component HoldOverlay inherits Overlay {
     out property <bool> power-turning-off: true;
     out property <bool> key-holding: root.key-down && root.key-rumbling && !root.key-used;
     property <bool> power-holding;
+    // Power is not set up or unreachable: the key shows why while held and a moment after, and switches nothing.
+    property <bool> power-noticing;
+    property <bool> power-notice-down;
+    // Kept through the fade-out, as `hold-look` is.
+    property <bool> notice-look;
     property <bool> power-latched;
     // Stays set through the fade-out so the label does not flip back while disappearing.
     property <bool> power-completed;
@@ -29,7 +36,7 @@ export component HoldOverlay inherits Overlay {
     // Which hold the overlay shows. Kept through the fade-out so the overlay does not change look
     // while it disappears.
     property <HoldKind> hold-look: HoldKind.home;
-    property <bool> hold-shown: root.power-overlay || root.key-holding;
+    property <bool> hold-shown: root.power-overlay || root.key-holding || root.power-noticing;
     property <float> hold-linear: root.power-latched ? 1
         : root.power-holding ? clamp((animation-tick() - root.power-hold-start) / Motion.hold-power, 0, 1)
         : root.key-holding ? clamp((animation-tick() - root.key-hold-start) / (Motion.hold-key - Motion.hold-key-lag), 0, 1)
@@ -38,7 +45,12 @@ export component HoldOverlay inherits Overlay {
     property <color> ring-tint: root.hold-look == HoldKind.power ? root.power-tint : Theme.accent;
 
     public function press-power() {
-        if (!root.power-latched) {
+        if (Control.power-notice.shown) {
+            root.notice-look = true;
+            root.power-noticing = true;
+            root.power-notice-down = true;
+        } else if (!root.power-latched) {
+            root.notice-look = false;
             root.power-turning-off = Control.power-on;
             root.power-completed = false;
             root.hold-look = HoldKind.power;
@@ -48,6 +60,7 @@ export component HoldOverlay inherits Overlay {
         }
     }
     public function release-power() {
+        root.power-notice-down = false;
         if (root.power-holding) {
             root.power-holding = false;
             Fx.haptic(Haptic.hold-cancel);
@@ -109,6 +122,8 @@ export component HoldOverlay inherits Overlay {
         interval: Motion.hold-key-lag;
         running: root.key-down && !root.key-used && !root.key-rumbling;
         triggered => {
+            root.notice-look = false;
+            root.power-noticing = false;
             root.hold-look = root.key-held;
             root.key-hold-start = animation-tick();
             root.key-rumbling = true;
@@ -129,12 +144,21 @@ export component HoldOverlay inherits Overlay {
         }
     }
     Timer {
+        interval: Motion.notice-linger;
+        running: root.power-noticing && !root.power-notice-down;
+        triggered => { root.power-noticing = false; }
+    }
+    Timer {
         interval: Motion.hold-latch;
         running: root.power-latched;
         triggered => { root.power-latched = false; }
     }
 
-    HoldRing {
+    if root.notice-look: NoticeScreen {
+        notice: Control.power-notice;
+        glyph: Icons.power;
+    }
+    if !root.notice-look: HoldRing {
         look: root.hold-look;
         progress: root.hold-progress;
         tint: root.ring-tint;
