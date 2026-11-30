@@ -487,14 +487,52 @@ function inputCard(inp) {
     return h("div", { class: "row" }, h("label", { for: id }, label), sel);
   };
   return h("section", { class: "card bind", "aria-labelledby": "h-in-" + inp.id },
-    h("div", { class: "card-head" }, h("h2", { id: "h-in-" + inp.id }, inp.id), h("span", { class: "state" }, inp.hidden ? "Hidden" : "Shown")),
+    h("div", { class: "card-head" }, h("h2", { id: "h-in-" + inp.id }, inp.custom ? inp.name : inp.id), h("span", { class: "state" }, inp.hidden ? "Hidden" : "Shown")),
     h("div", { class: "row" }, h("label", { for: name.id }, "Name"), name),
     h("div", { class: "row" }, h("label", { for: vis.id }, "Show in the list"), vis),
     choice("remote", "Remote keys", inp.remote_choices),
     choice("ui", "Screen", inp.ui_choices),
-    errBox(key, "pad"));
+    errBox(key, "pad"),
+    inp.custom ? deleteFoot(inp, key) : null);
 }
-function renderInputs() { $("p-inputs").replaceChildren(...cfg.inputs.map(inputCard)); }
+/* only an input made by hand can be deleted; one the Inputs device lists is only hidden */
+function deleteFoot(inp, key) {
+  if (!confirmRemove.has("n:" + inp.id)) return h("div", { class: "foot" }, h("button", { class: "btn danger", type: "button", onclick: () => { confirmRemove.add("n:" + inp.id); renderPanel("inputs"); } }, "Delete"));
+  return h("div", { class: "foot" }, h("span", { class: "ask" }, "Delete " + inp.name + "?"),
+    h("button", { class: "btn", type: "button", onclick: () => { confirmRemove.delete("n:" + inp.id); renderPanel("inputs"); } }, "Cancel"),
+    h("button", { class: "btn danger", type: "button", onclick: async () => {
+      const ok = await mutate(key, () => api("DELETE", "/api/inputs/" + encodeURIComponent(inp.id)), "Deleted");
+      if (ok) { confirmRemove.delete("n:" + inp.id); clearDrafts(dkey("n", inp.id)); }
+    } }, "Yes, delete"));
+}
+function renderInputs() {
+  const kids = cfg.inputs.map(inputCard);
+  if (!cfg.inputs.length) kids.push(h("div", { class: "card" }, h("div", { class: "empty", style: "border-top:0" }, "No inputs yet. Add one.")));
+  kids.push(newInputCard());
+  $("p-inputs").replaceChildren(...kids);
+}
+/* an input made by hand: a name and its two slots */
+function newInputCard() {
+  const nameDk = dkey("n", "new");
+  const name = h("input", { id: "in-new-name", type: "text", autocomplete: "off", value: draftOr(nameDk, ""), oninput: () => drafts.set(nameDk, name.value) });
+  const slot = (field, label, choices) => {
+    const sel = h("select", { id: "in-new-" + field }, h("option", { value: NONE }, "Nothing"), choices.map((c) => h("option", { value: c.driver }, c.name)));
+    return h("div", { class: "row" }, h("label", { for: sel.id }, label), sel);
+  };
+  const remote = slot("remote", "Remote keys", cfg.new_input.remote_choices);
+  const ui = slot("ui", "Screen", cfg.new_input.ui_choices);
+  const pick = (row) => { const v = row.querySelector("select").value; return v === NONE ? null : v; };
+  const add = h("button", { class: "btn primary", type: "button", onclick: async () => {
+    if (!name.value.trim()) { setErr("n:new", "Give the input a name."); name.focus(); return; }
+    const ok = await mutate("n:new", () => api("POST", "/api/inputs", { name: name.value, remote: pick(remote), ui: pick(ui) }), "Input added");
+    if (ok) clearDrafts(nameDk);
+  } }, "Add input");
+  return h("section", { class: "card bind", "aria-labelledby": "h-in-new" },
+    h("div", { class: "card-head" }, h("h2", { id: "h-in-new" }, "Add input")),
+    h("div", { class: "row" }, h("label", { for: name.id }, "Name"), name), remote, ui,
+    errBox("n:new", "pad"),
+    h("div", { class: "foot" }, add));
+}
 
 function renderPanel(name) {
   const y = scrollY, ae = document.activeElement, aid = ae && ae.id;

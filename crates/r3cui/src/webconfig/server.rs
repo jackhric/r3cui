@@ -1,7 +1,7 @@
 //! The listener: plain HTTP/1.1, one request per connection. The page and its fonts, then a JSON API behind a sign-in
 //! with the configurator's key. What the API changes, the session does (`app::webconfig`); this only carries it there and back.
 
-use crate::app::webconfig::{Answer, Call, InputPatch, RoleName};
+use crate::app::webconfig::{Answer, Call, InputPatch, NewInput, RoleName};
 use crate::app::UiAction;
 use crate::configurator::{cleared, local, locked, missed, same_key};
 use r3cui_sdk::api::{PairError, Pairer, TargetKind};
@@ -233,6 +233,11 @@ async fn route(r: Request, sitting: &Shared, actions: &mpsc::UnboundedSender<UiA
                 Err(e) => Response::error(400, e.to_string()),
             }
         }
+        ("POST", ["inputs"]) => match serde_json::from_slice::<NewInput>(&r.body) {
+            Ok(new) => ask(actions, Call::AddInput(new)).await,
+            Err(e) => Response::error(400, e.to_string()),
+        },
+        ("DELETE", ["inputs", id]) => ask(actions, Call::RemoveInput(decode(id))).await,
         ("PUT", ["inputs", id]) => match serde_json::from_slice::<InputPatch>(&r.body) {
             Ok(patch) => ask(actions, Call::Input(decode(id), patch)).await,
             Err(e) => Response::error(400, e.to_string()),
