@@ -9,19 +9,22 @@ import { GlobalControl } from "onboarding/global-control.slint";
 import { Integrations } from "onboarding/integrations.slint";
 import { Keys } from "onboarding/keys.slint";
 import { Setup } from "onboarding/setup.slint";
+import { StatisticsChoice } from "onboarding/statistics.slint";
 import { Welcome } from "onboarding/welcome.slint";
 
-// The first-run tour: five pages in one Layer, sliding as the app's pages do. The d-pad walks the page's buttons and OK
+// The first-run tour: six pages in one Layer, sliding as the app's pages do. The d-pad walks the page's buttons and OK
 // presses one; touch does the same. On the keys page the hard keys are the tour's (see `Onboard.key`).
 export component OnboardingPage inherits Layer {
     page: PageId.onboarding;
     property <bool> last: Onboard.step == OnboardStep.setup;
+    property <bool> stacked: Onboard.stacked();
     property <bool> keys: Onboard.step == OnboardStep.keys;
 
     if Onboard.step == OnboardStep.welcome: Welcome { }
     if Onboard.step == OnboardStep.integrations: Integrations { }
     if Onboard.step == OnboardStep.global-control: GlobalControl { }
     if Onboard.step == OnboardStep.keys: Keys { }
+    if Onboard.step == OnboardStep.statistics: StatisticsChoice { }
     if Onboard.step == OnboardStep.setup: Setup { }
 
     // The dots and Next come in last when the tour opens with the intro.
@@ -39,7 +42,7 @@ export component OnboardingPage inherits Layer {
         height: Layout.gap-s;
         alignment: center;
         spacing: Layout.gap-s;
-        for n in 5: Rectangle {
+        for n in 6: Rectangle {
             width: n == Onboard.step-number() ? Layout.gap-xl : Layout.gap-s;
             border-radius: Layout.gap-xs;
             background: n == Onboard.step-number() ? Theme.accent : Theme.raised-on;
@@ -52,7 +55,7 @@ export component OnboardingPage inherits Layer {
         width: Layout.row-compact + Layout.gap-l;
         height: Layout.navbar-h;
         Text {
-            text: root.last ? @tr("Back") : @tr("Skip");
+            text: root.stacked ? @tr("Back") : @tr("Skip");
             font-size: Type.small;
             color: Theme.t2;
             horizontal-alignment: right;
@@ -66,7 +69,7 @@ export component OnboardingPage inherits Layer {
 
     // The page's buttons: the one it wants first, which the d-pad starts on.
     property <length> bottom: Layout.screen-h - Layout.bottom-inset - Layout.row-compact;
-    if !root.last: Pill {
+    if !root.stacked: Pill {
         y: root.bottom + (1 - root.shown) * Layout.intro-lift;
         opacity: root.shown;
         x: Onboard.step == OnboardStep.welcome ? Layout.margin : Layout.margin + Layout.row-compact * 2;
@@ -78,7 +81,7 @@ export component OnboardingPage inherits Layer {
         dimmed: Onboard.next-locked();
         tapped => { Onboard.activate(TourButton.primary); }
     }
-    if !root.last && Onboard.step != OnboardStep.welcome: Pill {
+    if !root.stacked && Onboard.step != OnboardStep.welcome: Pill {
         y: root.bottom;
         width: Layout.row-compact * 2 - Layout.gap-s;
         label: @tr("Back");
@@ -98,6 +101,19 @@ export component OnboardingPage inherits Layer {
         label: @tr("Continue without setting up");
         focused: Onboard.focus == TourButton.secondary;
         quiet: true;
+        tapped => { Onboard.activate(TourButton.secondary); }
+    }
+    // Neither is filled: the choice is the user's, and the focus starts on not sending.
+    if root.stacked && !root.last: Pill {
+        y: root.bottom - Layout.row-compact - Layout.gap-s;
+        label: @tr("Do not submit statistics");
+        focused: Onboard.focus == TourButton.primary;
+        tapped => { Onboard.activate(TourButton.primary); }
+    }
+    if root.stacked && !root.last: Pill {
+        y: root.bottom;
+        label: @tr("Submit statistics");
+        focused: Onboard.focus == TourButton.secondary;
         tapped => { Onboard.activate(TourButton.secondary); }
     }
 

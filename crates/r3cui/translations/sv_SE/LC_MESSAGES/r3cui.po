@@ -43,6 +43,18 @@ msgstr "r3cui {}"
 msgid "New"
 msgstr "Ny"
 
+#: ui/globals/menu.slint ui/pages/statistics.slint
+msgid "Statistics"
+msgstr ""
+
+#: ui/globals/menu.slint ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+msgid "On"
+msgstr "På"
+
+#: ui/globals/menu.slint ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+msgid "Off"
+msgstr "Av"
+
 #: ui/globals/onboard.slint
 msgid "Try it first. Next opens when it works."
 msgstr "Testa först. Nästa öppnas när det fungerar."
@@ -70,6 +82,14 @@ msgstr "Viloläge efter"
 #: ui/globals/power-saving.slint
 msgid "Wake on pick-up"
 msgstr "Väck vid lyft"
+
+#: ui/globals/statistics.slint
+msgid "Once a day: r3cui's version, a random id, and the kind of any failure."
+msgstr ""
+
+#: ui/globals/statistics.slint
+msgid "Nothing personal: no names, addresses or what you watch."
+msgstr ""
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
@@ -102,14 +122,6 @@ msgstr "Ingångar"
 #: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
 msgid "Menu"
 msgstr "Meny"
-
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
-msgid "Off"
-msgstr "Av"
-
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
-msgid "On"
-msgstr "På"
 
 #: ui/overlays/hold.slint ui/widgets/mini-screen.slint
 msgid "Hold to turn off"
@@ -263,6 +275,14 @@ msgstr "Inget är anslutet än. Lägg till dina enheter en gång och välj dem s
 msgid "Add integration"
 msgstr "Lägg till integration"
 
+#: ui/pages/onboarding/statistics.slint
+msgid "Anonymous statistics"
+msgstr ""
+
+#: ui/pages/onboarding/statistics.slint ui/pages/statistics.slint
+msgid "Details: {}"
+msgstr ""
+
 #: ui/pages/onboarding.slint
 msgid "Back"
 msgstr "Tillbaka"
@@ -283,6 +303,14 @@ msgstr "Ställ in integrationer"
 msgid "Continue without setting up"
 msgstr "Fortsätt utan inställning"
 
+#: ui/pages/onboarding.slint
+msgid "Do not submit statistics"
+msgstr ""
+
+#: ui/pages/onboarding.slint
+msgid "Submit statistics"
+msgstr ""
+
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
 msgstr "Avstängt i fjärrkontrollens inställningar"
@@ -294,6 +322,14 @@ msgstr "Ljud"
 #: ui/pages/sound.slint
 msgid "Haptics"
 msgstr "Haptik"
+
+#: ui/pages/statistics.slint ui/pages/system/configurator.slint ui/pages/system/web-config.slint
+msgid "Turn off"
+msgstr "Stäng av"
+
+#: ui/pages/statistics.slint ui/pages/system/configurator.slint
+msgid "Turn on"
+msgstr "Slå på"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"
@@ -314,14 +350,6 @@ msgstr "r3ctl {}"
 #: ui/pages/system/configurator.slint
 msgid "Someone is connected"
 msgstr "Någon är ansluten"
-
-#: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
-msgid "Turn off"
-msgstr "Stäng av"
-
-#: ui/pages/system/configurator.slint
-msgid "Turn on"
-msgstr "Slå på"
 
 #: ui/pages/system/configurator.slint
 msgid "New key"

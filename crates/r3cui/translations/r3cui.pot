@@ -41,6 +41,18 @@ msgstr ""
 msgid "New"
 msgstr ""
 
+#: ui/globals/menu.slint ui/pages/statistics.slint
+msgid "Statistics"
+msgstr ""
+
+#: ui/globals/menu.slint ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+msgid "On"
+msgstr ""
+
+#: ui/globals/menu.slint ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+msgid "Off"
+msgstr ""
+
 #: ui/globals/onboard.slint
 msgid "Try it first. Next opens when it works."
 msgstr ""
@@ -67,6 +79,14 @@ msgstr ""
 
 #: ui/globals/power-saving.slint
 msgid "Wake on pick-up"
+msgstr ""
+
+#: ui/globals/statistics.slint
+msgid "Once a day: r3cui's version, a random id, and the kind of any failure."
+msgstr ""
+
+#: ui/globals/statistics.slint
+msgid "Nothing personal: no names, addresses or what you watch."
 msgstr ""
 
 #: ui/globals/sys.slint
@@ -99,14 +119,6 @@ msgstr ""
 
 #: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
 msgid "Menu"
-msgstr ""
-
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
-msgid "Off"
-msgstr ""
-
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
-msgid "On"
 msgstr ""
 
 #: ui/overlays/hold.slint ui/widgets/mini-screen.slint
@@ -261,6 +273,14 @@ msgstr ""
 msgid "Add integration"
 msgstr ""
 
+#: ui/pages/onboarding/statistics.slint
+msgid "Anonymous statistics"
+msgstr ""
+
+#: ui/pages/onboarding/statistics.slint ui/pages/statistics.slint
+msgid "Details: {}"
+msgstr ""
+
 #: ui/pages/onboarding.slint
 msgid "Back"
 msgstr ""
@@ -281,6 +301,14 @@ msgstr ""
 msgid "Continue without setting up"
 msgstr ""
 
+#: ui/pages/onboarding.slint
+msgid "Do not submit statistics"
+msgstr ""
+
+#: ui/pages/onboarding.slint
+msgid "Submit statistics"
+msgstr ""
+
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
 msgstr ""
@@ -291,6 +319,14 @@ msgstr ""
 
 #: ui/pages/sound.slint
 msgid "Haptics"
+msgstr ""
+
+#: ui/pages/statistics.slint ui/pages/system/configurator.slint ui/pages/system/web-config.slint
+msgid "Turn off"
+msgstr ""
+
+#: ui/pages/statistics.slint ui/pages/system/configurator.slint
+msgid "Turn on"
 msgstr ""
 
 #: ui/pages/system/configurator.slint
@@ -311,14 +347,6 @@ msgstr ""
 
 #: ui/pages/system/configurator.slint
 msgid "Someone is connected"
-msgstr ""
-
-#: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
-msgid "Turn off"
-msgstr ""
-
-#: ui/pages/system/configurator.slint
-msgid "Turn on"
 msgstr ""
 
 #: ui/pages/system/configurator.slint

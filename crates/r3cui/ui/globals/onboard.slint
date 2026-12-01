@@ -3,6 +3,7 @@ import { Control } from "control.slint";
 import { KeyChars } from "keys.slint";
 import { Menu } from "menu.slint";
 import { Nav } from "nav.slint";
+import { Statistics } from "statistics.slint";
 import { Motion, Theme } from "../theme.slint";
 import { HoldKind, MiniView, OnboardKey, OnboardMark, OnboardStep, PageId, TourButton, VoiceStage } from "../types.slint";
 
@@ -52,7 +53,11 @@ export global Onboard {
         i == 0 ? Onboard.done-menu : i == 1 ? Onboard.done-home : i == 2 ? Onboard.done-volume : i == 3 ? Onboard.done-power : Onboard.done-voice
     }
     pure public function step-number() -> int {
-        Onboard.step == OnboardStep.welcome ? 0 : Onboard.step == OnboardStep.integrations ? 1 : Onboard.step == OnboardStep.global-control ? 2 : Onboard.step == OnboardStep.keys ? 3 : 4
+        Onboard.step == OnboardStep.welcome ? 0 : Onboard.step == OnboardStep.integrations ? 1 : Onboard.step == OnboardStep.global-control ? 2 : Onboard.step == OnboardStep.keys ? 3 : Onboard.step == OnboardStep.statistics ? 4 : 5
+    }
+    // The pages whose two buttons are a choice, one above the other, with Back in the corner for Skip.
+    pure public function stacked() -> bool {
+        Onboard.step == OnboardStep.statistics || Onboard.step == OnboardStep.setup
     }
     pure public function hold-kind() -> HoldKind {
         Onboard.held == OnboardKey.menu ? HoldKind.menu : Onboard.held == OnboardKey.power ? HoldKind.power : HoldKind.home
@@ -145,6 +150,8 @@ export global Onboard {
         } else if (Onboard.step == OnboardStep.keys && Onboard.scene < 4) {
             Onboard.set-scene(Onboard.scene + 1);
         } else if (Onboard.step == OnboardStep.keys) {
+            Onboard.go-step(OnboardStep.statistics, true);
+        } else if (Onboard.step == OnboardStep.statistics) {
             Onboard.go-step(OnboardStep.setup, true);
         } else {
             Onboard.leave(true);
@@ -159,13 +166,19 @@ export global Onboard {
             Onboard.set-scene(Onboard.scene - 1);
         } else if (Onboard.step == OnboardStep.keys) {
             Onboard.go-step(OnboardStep.global-control, false);
-        } else if (Onboard.step == OnboardStep.setup) {
+        } else if (Onboard.step == OnboardStep.statistics) {
             Onboard.go-step(OnboardStep.keys, false);
+        } else if (Onboard.step == OnboardStep.setup) {
+            Onboard.go-step(OnboardStep.statistics, false);
         }
     }
+    // On the statistics page the first button, which the d-pad starts on, is not to send them.
     public function activate(button: TourButton) {
         Onboard.focus = button;
-        if (button == TourButton.primary) {
+        if (Onboard.step == OnboardStep.statistics) {
+            Statistics.choose(button == TourButton.secondary);
+            Onboard.next();
+        } else if (button == TourButton.primary) {
             Onboard.next();
         } else if (Onboard.step == OnboardStep.setup) {
             Onboard.leave(false);
@@ -173,9 +186,9 @@ export global Onboard {
             Onboard.back();
         }
     }
-    // The label in the top corner, Skip (Back on the last page): touch only, so no key leaves the tour by accident.
+    // The label in the top corner, Skip (Back on the last two pages): touch only, so no key leaves the tour by accident.
     public function corner() {
-        if (Onboard.step == OnboardStep.setup) {
+        if (Onboard.stacked()) {
             Onboard.back();
         } else {
             Onboard.leave(false);
@@ -296,9 +309,9 @@ export global Onboard {
 
     // The d-pad, OK and Back, for the page's two buttons.
     public function navigate(k: OnboardKey) {
-        // The d-pad goes where the buttons stand: Back is left of Next, and on the last page the two are one above
+        // The d-pad goes where the buttons stand: Back is left of Next, and on the last two pages the two are one above
         // the other. Welcome has Next alone.
-        let stacked = Onboard.step == OnboardStep.setup;
+        let stacked = Onboard.stacked();
         if (k == (stacked ? OnboardKey.up : OnboardKey.right)) {
             Onboard.focus = TourButton.primary;
         } else if (k == (stacked ? OnboardKey.down : OnboardKey.left) && Onboard.step != OnboardStep.welcome) {

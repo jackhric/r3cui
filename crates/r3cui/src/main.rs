@@ -16,6 +16,7 @@ mod marks;
 #[cfg(feature = "preview")]
 mod preview;
 mod remote;
+mod statistics;
 mod remote_control;
 mod webconfig;
 mod view;
@@ -141,6 +142,16 @@ fn main() -> anyhow::Result<()> {
                 if let Err(e) = onboarding::mark_seen(&data_dir()) {
                     tracing::warn!("could not keep that the tour was seen: {e}");
                 }
+            }
+        });
+        statistics::start(data_dir(), is_demo, app::registry::kinds());
+        let shown = app.global::<Statistics>();
+        shown.set_on(statistics::enabled());
+        let weak = app.as_weak();
+        shown.on_choose(move |on| {
+            statistics::choose(on);
+            if let Some(app) = weak.upgrade() {
+                app.global::<Statistics>().set_on(statistics::enabled());
             }
         });
         let tour = onboarding::starts(args.iter().any(|a| a == "--onboarding"), is_demo, &data_dir());
@@ -370,7 +381,9 @@ fn main() -> anyhow::Result<()> {
             }
             let mut front = Frontend::start(weak.clone());
             loop {
-                match run(&weak, &mut act_rx, &mut front).await {
+                let ended = run(&weak, &mut act_rx, &mut front).await;
+                statistics::core(false);
+                match ended {
                     Ok(()) => set_status(&weak, false, i18n::tr("Disconnected, retrying…").to_string()),
                     Err(e) => {
                         tracing::error!("core session failed: {e:#}");
@@ -451,6 +464,8 @@ fn main() -> anyhow::Result<()> {
             app.global::<Prefs>().set_sound_on(first.sound);
             app.global::<Prefs>().set_haptics_on(first.haptics);
             configurator.reset();
+            statistics::forget();
+            app.global::<Statistics>().set_on(false);
             let _ = tx.send(UiAction::Reset);
             app.global::<Onboard>().invoke_begin();
         });

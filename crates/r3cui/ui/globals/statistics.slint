@@ -1,0 +1,11 @@
+// Anonymous usage statistics: off unless chosen, in the tour or on Menu → Statistics. The words are said once here, for
+// both: they must cover everything `src/statistics/` sends.
+export global Statistics {
+    in-out property <bool> on;
+    // The user's choice; Rust keeps it and sets `on`.
+    callback choose(bool);
+    out property <string> sent: @tr("Once a day: r3cui's version, a random id, and the kind of any failure.");
+    out property <string> never: @tr("Nothing personal: no names, addresses or what you watch.");
+    // The privacy notice, without the scheme.
+    out property <string> notice: "jackhric.github.io/r3cui/docs/privacy";
+}

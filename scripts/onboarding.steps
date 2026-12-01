@@ -84,6 +84,14 @@ snap 19-voice-answer
 wait 600
 key ok
 wait 1200
+snap 19b-statistics
+key down
+wait 400
+snap 19c-statistics-submit-focused
+key up
+wait 400
+key ok
+wait 1200
 snap 20-setup
 wait 1500
 snap 21-setup-later

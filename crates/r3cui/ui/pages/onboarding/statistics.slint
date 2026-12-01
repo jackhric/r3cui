@@ -1,0 +1,11 @@
+import { Statistics } from "../../globals/statistics.slint";
+import { TourHeading } from "heading.slint";
+
+// Anonymous statistics in a few words, before the choice, which is the page's two buttons. The privacy notice has the rest.
+export component StatisticsChoice inherits Rectangle {
+    TourHeading {
+        title: @tr("Anonymous statistics");
+        body: Statistics.sent;
+        notes: [Statistics.never, @tr("Details: {}", Statistics.notice)];
+    }
+}
