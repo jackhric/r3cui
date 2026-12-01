@@ -39,7 +39,7 @@
 - Easy input switching for receivers and TVs: hold Home and pick one
 - Global volume, power and voice controls from any screen
 - Reactive and dynamic button backlighting depending on input, currently playing media, etc.
-- Updates itself from the System menu
+- Can update on the remote itself from the System menu
 - Focuses on simplicity and single purpose
 
 ## Beta software
