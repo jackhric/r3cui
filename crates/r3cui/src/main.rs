@@ -144,7 +144,7 @@ fn main() -> anyhow::Result<()> {
                 }
             }
         });
-        statistics::start(data_dir(), is_demo, app::registry::kinds());
+        statistics::start(data_dir(), is_demo);
         let shown = app.global::<Statistics>();
         shown.set_on(statistics::enabled());
         shown.set_notice_qr(view::qr::image(&format!("https://{}", shown.get_notice()), statistics::NOTICE_QR).unwrap_or_default());
@@ -383,7 +383,6 @@ fn main() -> anyhow::Result<()> {
             let mut front = Frontend::start(weak.clone());
             loop {
                 let ended = run(&weak, &mut act_rx, &mut front).await;
-                statistics::core(false);
                 match ended {
                     Ok(()) => set_status(&weak, false, i18n::tr("Disconnected, retrying…").to_string()),
                     Err(e) => {

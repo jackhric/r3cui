@@ -1,5 +1,5 @@
-//! What r3cui may tell a statistics server, and nothing more. Every event is built here from typed values, each checked
-//! against a closed list or a strict pattern, so an address, a PIN, a name or an error's message has no way into one.
+//! What r3cui may tell a statistics server, and nothing more: that this remote is in use, with r3cui's version. The
+//! version is checked against a strict pattern, so nothing else has a way into an event.
 //! Knows no backend: `umami.rs` turns an `Event` into its request.
 
 use semver::{BuildMetadata, Prerelease, Version};
@@ -8,35 +8,11 @@ use semver::{BuildMetadata, Prerelease, Version};
 pub(crate) enum Name {
     /// This remote is in use today.
     Active,
-    Error,
-}
-
-/// What went wrong, from a closed list. There is no free text.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(crate) enum Problem {
-    /// The remote's own core did not answer for a while.
-    CoreUnreachable,
-    /// r3cui's own update did not install.
-    UpdateFailed,
-    /// An integration in use could not reach its device for a while.
-    DriverDown,
-}
-
-impl Problem {
-    pub(crate) fn id(self) -> &'static str {
-        match self {
-            Self::CoreUnreachable => "core-unreachable",
-            Self::UpdateFailed => "update-failed",
-            Self::DriverDown => "driver-down",
-        }
-    }
 }
 
 /// The property names an event can carry, for every backend.
 pub(crate) mod key {
     pub(crate) const VERSION: &str = "version";
-    pub(crate) const PROBLEM: &str = "problem";
-    pub(crate) const INTEGRATION: &str = "integration";
 }
 
 /// A version that is not a plain release, such as one with an unusual pre-release.
@@ -46,32 +22,16 @@ pub(crate) const CUSTOM: &str = "custom";
 pub(crate) struct Event {
     pub(crate) name: Name,
     pub(crate) version: String,
-    pub(crate) problem: Option<Problem>,
-    /// An integration's type id, always one of the build's own (`kodi`), never an instance or a device.
-    pub(crate) integration: Option<&'static str>,
 }
 
 impl Event {
     pub(crate) fn active(version: &str) -> Self {
-        Self { name: Name::Active, version: release(version), problem: None, integration: None }
-    }
-
-    /// `integration` is kept only for `DriverDown`, and only when it is one of `known`.
-    pub(crate) fn error(version: &str, problem: Problem, integration: Option<&str>, known: &[&'static str]) -> Self {
-        let integration = integration.filter(|_| problem == Problem::DriverDown).and_then(|k| known.iter().find(|&&id| id == k).copied());
-        Self { name: Name::Error, version: release(version), problem: Some(problem), integration }
+        Self { name: Name::Active, version: release(version) }
     }
 
     /// The properties as name and value, in a fixed order.
     pub(crate) fn properties(&self) -> Vec<(&'static str, &str)> {
-        let mut out = vec![(key::VERSION, self.version.as_str())];
-        if let Some(p) = self.problem {
-            out.push((key::PROBLEM, p.id()));
-        }
-        if let Some(i) = self.integration {
-            out.push((key::INTEGRATION, i));
-        }
-        out
+        vec![(key::VERSION, self.version.as_str())]
     }
 }
 
@@ -100,8 +60,6 @@ fn plain_pre(pre: &Prerelease) -> bool {
 mod tests {
     use super::*;
 
-    const KNOWN: &[&str] = &["homeassistant", "kodi", "androidtv", "appletv"];
-
     #[test]
     fn a_version_is_the_release_alone() {
         assert_eq!(Event::active("0.4.0").version, "0.4.0");
@@ -113,11 +71,7 @@ mod tests {
     }
 
     #[test]
-    fn an_integration_is_named_only_by_a_known_type_and_only_when_it_failed() {
-        let down = Event::error("0.4.0", Problem::DriverDown, Some("kodi"), KNOWN);
-        assert_eq!(down.properties(), [("version", "0.4.0"), ("problem", "driver-down"), ("integration", "kodi")]);
-        assert_eq!(Event::error("0.4.0", Problem::DriverDown, Some("192.168.1.20"), KNOWN).integration, None);
-        assert_eq!(Event::error("0.4.0", Problem::UpdateFailed, Some("kodi"), KNOWN).integration, None);
+    fn active_carries_the_version_alone() {
         assert_eq!(Event::active("0.4.0").properties(), [("version", "0.4.0")]);
     }
 }

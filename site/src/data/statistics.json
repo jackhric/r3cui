@@ -1,89 +1,18 @@
 {
   "endpoint": "https://stats.omnosoftware.com/api/getinfo",
-  "examples": [
-    {
-      "event": "r3cui-active",
-      "problem": null,
-      "request": {
-        "payload": {
-          "data": {
-            "version": "0.4.0"
-          },
-          "hostname": "r3cui-remote",
-          "id": "00000000000000000000000000000000",
-          "name": "r3cui-active",
-          "url": "/remote",
-          "website": "8cda325e-240c-4aa8-9b86-25c3cddbda05"
-        },
-        "type": "event"
-      }
+  "event": "r3cui-active",
+  "request": {
+    "payload": {
+      "data": {
+        "version": "0.4.0"
+      },
+      "hostname": "r3cui-remote",
+      "id": "00000000000000000000000000000000",
+      "name": "r3cui-active",
+      "url": "/remote",
+      "website": "8cda325e-240c-4aa8-9b86-25c3cddbda05"
     },
-    {
-      "event": "r3cui-error",
-      "problem": "core-unreachable",
-      "request": {
-        "payload": {
-          "data": {
-            "problem": "core-unreachable",
-            "version": "0.4.0"
-          },
-          "hostname": "r3cui-remote",
-          "id": "00000000000000000000000000000000",
-          "name": "r3cui-error",
-          "url": "/remote",
-          "website": "8cda325e-240c-4aa8-9b86-25c3cddbda05"
-        },
-        "type": "event"
-      }
-    },
-    {
-      "event": "r3cui-error",
-      "problem": "update-failed",
-      "request": {
-        "payload": {
-          "data": {
-            "problem": "update-failed",
-            "version": "0.4.0"
-          },
-          "hostname": "r3cui-remote",
-          "id": "00000000000000000000000000000000",
-          "name": "r3cui-error",
-          "url": "/remote",
-          "website": "8cda325e-240c-4aa8-9b86-25c3cddbda05"
-        },
-        "type": "event"
-      }
-    },
-    {
-      "event": "r3cui-error",
-      "problem": "driver-down",
-      "request": {
-        "payload": {
-          "data": {
-            "integration": "kodi",
-            "problem": "driver-down",
-            "version": "0.4.0"
-          },
-          "hostname": "r3cui-remote",
-          "id": "00000000000000000000000000000000",
-          "name": "r3cui-error",
-          "url": "/remote",
-          "website": "8cda325e-240c-4aa8-9b86-25c3cddbda05"
-        },
-        "type": "event"
-      }
-    }
-  ],
-  "integrations": [
-    "homeassistant",
-    "kodi",
-    "androidtv",
-    "appletv"
-  ],
-  "problems": [
-    "core-unreachable",
-    "update-failed",
-    "driver-down"
-  ],
+    "type": "event"
+  },
   "userAgent": "Mozilla/5.0 (X11; Linux aarch64) r3cui"
 }
