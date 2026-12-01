@@ -73,15 +73,15 @@ msgstr "Væk ved løft"
 
 #: ui/globals/statistics.slint
 msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
-msgstr ""
+msgstr "Hvis du slår det til, sender din fjernbetjening et hjerteslag én gang i døgnet, mens den er tændt, med r3cui's version og et tilfældigt ID. Det hjælper mig med at se, hvor mange der bruger r3cui."
 
 #: ui/globals/statistics.slint
 msgid "Nothing sent can identify you, and nothing else is sent from your remote."
-msgstr ""
+msgstr "Intet af det, der sendes, kan identificere dig, og der sendes ikke andet fra din fjernbetjening."
 
 #: ui/globals/statistics.slint
 msgid "If you have any questions or concerns, reach out to me personally:"
-msgstr ""
+msgstr "Hvis du har spørgsmål eller bekymringer, så skriv til mig personligt:"
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
@@ -277,7 +277,7 @@ msgstr "Tilføj integration"
 
 #: ui/pages/onboarding/statistics.slint
 msgid "Anonymous statistics"
-msgstr ""
+msgstr "Anonym statistik"
 
 #: ui/pages/onboarding.slint
 msgid "Back"
@@ -301,11 +301,11 @@ msgstr "Fortsæt uden opsætning"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Don't enable statistics"
-msgstr ""
+msgstr "Aktivér ikke statistik"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
-msgstr ""
+msgstr "Aktivér statistik"
 
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
@@ -321,7 +321,7 @@ msgstr "Haptik"
 
 #: ui/pages/statistics.slint ui/pages/system/system.slint
 msgid "Statistics"
-msgstr ""
+msgstr "Statistik"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

@@ -73,15 +73,15 @@ msgstr "Väck vid lyft"
 
 #: ui/globals/statistics.slint
 msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
-msgstr ""
+msgstr "Om du slår på det skickar din fjärrkontroll en hjärtslagssignal en gång per dag medan den är på, med r3cui-versionen och ett slumpmässigt ID. Det hjälper mig att uppskatta hur många som använder r3cui."
 
 #: ui/globals/statistics.slint
 msgid "Nothing sent can identify you, and nothing else is sent from your remote."
-msgstr ""
+msgstr "Inget som skickas kan identifiera dig, och inget annat skickas från din fjärrkontroll."
 
 #: ui/globals/statistics.slint
 msgid "If you have any questions or concerns, reach out to me personally:"
-msgstr ""
+msgstr "Har du frågor eller funderingar, hör av dig till mig personligen:"
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
@@ -277,7 +277,7 @@ msgstr "Lägg till integration"
 
 #: ui/pages/onboarding/statistics.slint
 msgid "Anonymous statistics"
-msgstr ""
+msgstr "Anonym statistik"
 
 #: ui/pages/onboarding.slint
 msgid "Back"
@@ -301,11 +301,11 @@ msgstr "Fortsätt utan inställning"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Don't enable statistics"
-msgstr ""
+msgstr "Aktivera inte statistik"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
-msgstr ""
+msgstr "Aktivera statistik"
 
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
@@ -321,7 +321,7 @@ msgstr "Haptik"
 
 #: ui/pages/statistics.slint ui/pages/system/system.slint
 msgid "Statistics"
-msgstr ""
+msgstr "Statistik"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

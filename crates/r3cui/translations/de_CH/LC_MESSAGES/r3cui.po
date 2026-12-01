@@ -73,15 +73,15 @@ msgstr "Beim Hochheben aufwachen"
 
 #: ui/globals/statistics.slint
 msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
-msgstr ""
+msgstr "Wenn du es einschaltest, sendet deine Fernbedienung einmal am Tag, solange sie an ist, einen Herzschlag mit der Version von r3cui und einer zufälligen ID. Das hilft mir einzuschätzen, wie viele Leute r3cui verwenden."
 
 #: ui/globals/statistics.slint
 msgid "Nothing sent can identify you, and nothing else is sent from your remote."
-msgstr ""
+msgstr "Nichts von dem, was gesendet wird, kann dich identifizieren, und es wird sonst nichts von deiner Fernbedienung gesendet."
 
 #: ui/globals/statistics.slint
 msgid "If you have any questions or concerns, reach out to me personally:"
-msgstr ""
+msgstr "Wenn du Fragen oder Bedenken hast, melde dich persönlich bei mir:"
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
@@ -277,7 +277,7 @@ msgstr "Integration hinzufügen"
 
 #: ui/pages/onboarding/statistics.slint
 msgid "Anonymous statistics"
-msgstr ""
+msgstr "Anonyme Statistiken"
 
 #: ui/pages/onboarding.slint
 msgid "Back"
@@ -301,11 +301,11 @@ msgstr "Ohne Einrichtung weiter"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Don't enable statistics"
-msgstr ""
+msgstr "Statistiken nicht aktivieren"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
-msgstr ""
+msgstr "Statistiken aktivieren"
 
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
@@ -321,7 +321,7 @@ msgstr "Haptik"
 
 #: ui/pages/statistics.slint ui/pages/system/system.slint
 msgid "Statistics"
-msgstr ""
+msgstr "Statistiken"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

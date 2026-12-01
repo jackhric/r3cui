@@ -73,15 +73,15 @@ msgstr "Herätys nostettaessa"
 
 #: ui/globals/statistics.slint
 msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
-msgstr ""
+msgstr "Jos otat tämän käyttöön, kaukosäätimesi lähettää kerran päivässä sydämenlyönnin, kun se on päällä. Siinä on r3cuin versio ja satunnainen ID. Se auttaa minua arvioimaan, kuinka moni käyttää r3cuita."
 
 #: ui/globals/statistics.slint
 msgid "Nothing sent can identify you, and nothing else is sent from your remote."
-msgstr ""
+msgstr "Mikään lähetettävä ei yksilöi sinua, eikä kaukosäätimestäsi lähetetä mitään muuta."
 
 #: ui/globals/statistics.slint
 msgid "If you have any questions or concerns, reach out to me personally:"
-msgstr ""
+msgstr "Jos sinulla on kysyttävää tai huolia, ota yhteyttä suoraan minuun:"
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
@@ -277,7 +277,7 @@ msgstr "Lisää integraatio"
 
 #: ui/pages/onboarding/statistics.slint
 msgid "Anonymous statistics"
-msgstr ""
+msgstr "Anonyymit tilastot"
 
 #: ui/pages/onboarding.slint
 msgid "Back"
@@ -301,11 +301,11 @@ msgstr "Jatka ilman määritystä"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Don't enable statistics"
-msgstr ""
+msgstr "Älä ota tilastoja käyttöön"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
-msgstr ""
+msgstr "Ota tilastot käyttöön"
 
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
@@ -321,7 +321,7 @@ msgstr "Värinä"
 
 #: ui/pages/statistics.slint ui/pages/system/system.slint
 msgid "Statistics"
-msgstr ""
+msgstr "Tilastot"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"
