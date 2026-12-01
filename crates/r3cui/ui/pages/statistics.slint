@@ -34,11 +34,28 @@ export component StatisticsPage inherits Layer {
                 }
                 Text {
                     wrap: word-wrap;
-                    text: @tr("Details: {}", Statistics.notice);
+                    text: Statistics.contact;
                     font-size: Type.small;
                     color: Theme.t2;
                 }
             }
+        }
+        Gap { size: Layout.gap-l; }
+        HorizontalLayout {
+            alignment: center;
+            Image {
+                width: self.source.width * 1px;
+                height: self.source.height * 1px;
+                source: Statistics.notice-qr;
+                image-rendering: pixelated;
+            }
+        }
+        Gap { size: Layout.gap-s; }
+        Text {
+            horizontal-alignment: center;
+            text: Statistics.notice;
+            font-size: Type.small;
+            color: Theme.t2;
         }
         Spring { }
         Row {

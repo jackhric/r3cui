@@ -4,8 +4,10 @@ export global Statistics {
     in-out property <bool> on;
     // The user's choice; Rust keeps it and sets `on`.
     callback choose(bool);
-    out property <string> sent: @tr("Once a day: r3cui's version, a random id, and the kind of any failure.");
+    out property <string> sent: @tr("Once a day: r3cui's version, a random ID, and the kind of any failure.");
     out property <string> never: @tr("Nothing personal: no names, addresses or what you watch.");
-    // The privacy notice, without the scheme.
+    out property <string> contact: @tr("Questions or concerns? Write to me at {}", "hi@jackhric.com");
+    // The privacy notice, without the scheme, and as a code to scan; Rust draws the code.
     out property <string> notice: "jackhric.github.io/r3cui/docs/privacy";
+    in property <image> notice-qr;
 }

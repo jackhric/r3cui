@@ -1,11 +1,34 @@
 import { Statistics } from "../../globals/statistics.slint";
+import { Layout, Theme, Type } from "../../theme.slint";
 import { TourHeading } from "heading.slint";
 
-// Anonymous statistics in a few words, before the choice, which is the page's two buttons. The privacy notice has the rest.
+// Anonymous statistics in a few words, and the privacy notice to scan, before the choice, which is the page's two buttons.
 export component StatisticsChoice inherits Rectangle {
-    TourHeading {
+    heading := TourHeading {
         title: @tr("Anonymous statistics");
         body: Statistics.sent;
-        notes: [Statistics.never, @tr("Details: {}", Statistics.notice)];
+        notes: [Statistics.never, Statistics.contact];
+    }
+    VerticalLayout {
+        x: Layout.margin;
+        y: heading.rows-y;
+        width: Layout.content-w;
+        alignment: start;
+        spacing: Layout.gap-s;
+        HorizontalLayout {
+            alignment: center;
+            Image {
+                width: self.source.width * 1px;
+                height: self.source.height * 1px;
+                source: Statistics.notice-qr;
+                image-rendering: pixelated;
+            }
+        }
+        Text {
+            horizontal-alignment: center;
+            text: Statistics.notice;
+            font-size: Type.small;
+            color: Theme.t2;
+        }
     }
 }
