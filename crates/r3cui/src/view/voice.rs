@@ -3,7 +3,7 @@
 use crate::app::meter;
 use crate::view::aurora::{self, Look};
 use crate::view::ease::Bezier;
-use crate::{AppWindow, Motion, Onboard, OnboardStep, Sample, Theme, Voice as Shown, VoiceStage};
+use crate::{AppWindow, Motion, Onboard, OnboardStep, Sample, Sys, Theme, Voice as Shown, VoiceStage};
 use r3cui_sdk::api::{Voice, VoiceFailure, VoicePhase};
 use slint::ComponentHandle;
 use std::cell::RefCell;
@@ -275,6 +275,12 @@ pub(crate) fn animate_aurora(app: &AppWindow) -> slint::Timer {
     timer
 }
 
+/// Whether the tour's sample aurora is on screen: on its first page or in its voice scene, and only while the screen is
+/// lit, since a tour left on its first page would otherwise draw it all night.
+fn sample_wanted(active: bool, welcome: bool, voice: VoiceStage, lit: bool) -> bool {
+    active && lit && (welcome || voice != VoiceStage::Off)
+}
+
 /// The first-run tour's aurora, drawn only while the tour shows one (its first page, and its voice scene) from a made-up
 /// voice; no session or microphone is involved, and nothing is drawn otherwise.
 pub(crate) fn animate_sample_aurora(app: &AppWindow) -> slint::Timer {
@@ -288,7 +294,7 @@ pub(crate) fn animate_sample_aurora(app: &AppWindow) -> slint::Timer {
         let tour = app.global::<Onboard>();
         let welcome = tour.get_step() == OnboardStep::Welcome;
         let mut scene = scene.borrow_mut();
-        if !tour.get_active() || !(welcome || tour.get_voice() != VoiceStage::Off) {
+        if !sample_wanted(tour.get_active(), welcome, tour.get_voice(), app.global::<Sys>().get_lit()) {
             if scene.take().is_some() {
                 app.global::<Sample>().set_aurora(slint::Image::default());
             }
@@ -307,4 +313,18 @@ pub(crate) fn animate_sample_aurora(app: &AppWindow) -> slint::Timer {
         let _ = paint.send((*look, palette_for((a.red(), a.green(), a.blue()), 1.0)));
     });
     timer
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_tour_sample_draws_only_while_shown_on_a_lit_screen() {
+        assert!(sample_wanted(true, true, VoiceStage::Off, true));
+        assert!(sample_wanted(true, false, VoiceStage::Listening, true));
+        assert!(!sample_wanted(true, true, VoiceStage::Off, false));
+        assert!(!sample_wanted(true, false, VoiceStage::Off, true));
+        assert!(!sample_wanted(false, true, VoiceStage::Off, true));
+    }
 }
