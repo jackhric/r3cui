@@ -2,6 +2,7 @@
 //! backlight), the drivers for everything else, and the event loop that joins them to the screen. The frontend
 //! talks to the host's ports and inputs; it never names a driver.
 
+use crate::i18n;
 use crate::Configurator;
 use crate::Playback;
 use crate::Cfg;
@@ -393,7 +394,7 @@ impl Session<'_> {
                 tokio::spawn(async move {
                     let started = match start {
                         Some(start) => start.await,
-                        None => Err(PairError::Failed("Set it up first".into())),
+                        None => Err(PairError::Failed(i18n::tr("Set it up first").into())),
                     };
                     let _ = later.send(Later::PairStarted(started));
                 });
@@ -407,7 +408,7 @@ impl Session<'_> {
                     });
                 }
                 None => {
-                    let lost = front.settings.pair_checked(Err(PairError::Failed("Pairing was interrupted".into())), &front.host);
+                    let lost = front.settings.pair_checked(Err(PairError::Failed(i18n::tr("Pairing was interrupted").into())), &front.host);
                     self.run(weak, lost, later);
                 }
             },
@@ -502,7 +503,7 @@ fn tracks(media: Option<&Media>, picker: Picker) -> (Vec<(String, String)>, usiz
     match picker {
         Picker::Audio => (rows(&m.audio), m.audio_current.unwrap_or(usize::MAX)),
         Picker::Subtitles => {
-            let mut all = vec![("Off".to_string(), String::new())];
+            let mut all = vec![(i18n::tr("Off").to_string(), String::new())];
             all.extend(rows(&m.subtitles));
             (all, m.subtitle_current.map_or(0, |i| i + 1))
         }
@@ -511,7 +512,7 @@ fn tracks(media: Option<&Media>, picker: Picker) -> (Vec<(String, String)>, usiz
 
 pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::UnboundedReceiver<UiAction>, front: &mut Frontend) -> anyhow::Result<()> {
     let cfg = crate::coreapi::Config::from_env()?;
-    set_status(weak, false, format!("Connecting to {}…", cfg.url));
+    set_status(weak, false, i18n::trf("Connecting to {}…", &[&cfg.url]));
     let (core, events) = crate::coreapi::connect(cfg).await?;
     let (system, wifi) = tokio::join!(System::load(&core), Wifi::load(&core));
     load_settings(weak, &core).await;

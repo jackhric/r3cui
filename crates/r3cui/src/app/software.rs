@@ -3,6 +3,7 @@
 //! reported (`Event`), and runs the `Command`s it answers with.
 
 use crate::app::Later;
+use crate::i18n;
 use crate::remote::link::Link;
 use crate::remote::selfupdate::{Release, REPO_PATH};
 use crate::remote::software::Progress;
@@ -115,20 +116,20 @@ impl Check {
     fn short(self, now: Instant, release: Option<&Release>) -> String {
         match (self, release.map(|r| r.size).filter(|&size| size > 0)) {
             (_, Some(size)) => size_label(size),
-            (Self::Never, _) => "Not checked yet".into(),
+            (Self::Never, _) => i18n::tr("Not checked yet").into(),
             (Self::Running, _) => String::new(),
-            (Self::Done { ok: false, .. }, _) => "Couldn’t check".into(),
+            (Self::Done { ok: false, .. }, _) => i18n::tr("Couldn’t check").into(),
             (Self::Done { at, .. }, _) => ago(now.duration_since(at)),
         }
     }
 
     fn line(self, now: Instant, has_update: bool, new: &str) -> String {
         match self {
-            _ if has_update => format!("Update available · {new}"),
-            Self::Never => "Not checked yet".into(),
-            Self::Running => "Checking…".into(),
-            Self::Done { ok: false, .. } => "Couldn’t check for updates".into(),
-            Self::Done { at, .. } => format!("Up to date · checked {}", ago(now.duration_since(at))),
+            _ if has_update => i18n::trf("Update available · {}", &[&new]),
+            Self::Never => i18n::tr("Not checked yet").into(),
+            Self::Running => i18n::tr("Checking…").into(),
+            Self::Done { ok: false, .. } => i18n::tr("Couldn’t check for updates").into(),
+            Self::Done { at, .. } => i18n::trf("Up to date · checked {}", &[&ago(now.duration_since(at))]),
         }
     }
 }
@@ -430,7 +431,7 @@ impl Software {
                 }
                 vec![Command::StartFirmware { id }]
             }
-            (Some(Stage::Downloading), Some(DownloadState::Error), _) => self.fail_firmware("The download failed"),
+            (Some(Stage::Downloading), Some(DownloadState::Error), _) => self.fail_firmware(i18n::tr("The download failed")),
             _ => Vec::new(),
         }
     }
@@ -455,8 +456,8 @@ impl Software {
                     None => Vec::new(),
                 }
             }
-            Err(UpdateRefusal::Downloaded) => self.fail_firmware("The remote would not start the installation"),
-            Err(UpdateRefusal::BatteryLow) => self.fail_firmware(&format!("Battery too low: installing needs {BATTERY_NEEDED}% or more")),
+            Err(UpdateRefusal::Downloaded) => self.fail_firmware(i18n::tr("The remote would not start the installation")),
+            Err(UpdateRefusal::BatteryLow) => self.fail_firmware(&i18n::trf("Battery too low: installing needs {}% or more", &[&BATTERY_NEEDED])),
             Err(UpdateRefusal::Other(e)) => self.fail_firmware(&e),
         }
     }
@@ -488,7 +489,7 @@ impl Software {
                     install.phase = InstallPhase::Download;
                     install.percent = p.download_percent.unwrap_or(0).min(100);
                 }
-                UpdateRunState::Failure => return self.fail_firmware("The update failed"),
+                UpdateRunState::Failure => return self.fail_firmware(i18n::tr("The update failed")),
                 UpdateRunState::Success | UpdateRunState::Done => match install.stage {
                     Stage::Downloading => commands.push(Command::CheckFirmware { force: false }),
                     _ => {
@@ -523,9 +524,9 @@ impl Software {
             None => (InstallPhase::Idle, 0, String::new()),
             Some(i) => {
                 let line = match (i.phase, i.step) {
-                    (InstallPhase::Install, Some((step, of))) => format!("Step {step} of {of} · {}%", i.percent),
-                    (InstallPhase::Download, _) => format!("Downloading · {}%", i.percent),
-                    (InstallPhase::Restart, _) => "Restarting".to_string(),
+                    (InstallPhase::Install, Some((step, of))) => i18n::trf("Step {} of {} · {}%", &[&step, &of, &i.percent]),
+                    (InstallPhase::Download, _) => i18n::trf("Downloading · {}%", &[&i.percent]),
+                    (InstallPhase::Restart, _) => i18n::tr("Restarting").to_string(),
                     _ => format!("{}%", i.percent),
                 };
                 (i.phase, i.percent, line)
@@ -551,17 +552,17 @@ impl Software {
             voice_setup: self.voice.0,
             voice_line: match self.voice.0 {
                 VoiceSetup::Unknown => String::new(),
-                VoiceSetup::Absent => "Set up".into(),
-                VoiceSetup::Working => "Setting up…".into(),
-                VoiceSetup::Ready => "On".into(),
-                VoiceSetup::Failed => "Failed · try again".into(),
+                VoiceSetup::Absent => i18n::tr("Set up").into(),
+                VoiceSetup::Working => i18n::tr("Setting up…").into(),
+                VoiceSetup::Ready => i18n::tr("On").into(),
+                VoiceSetup::Failed => i18n::tr("Failed · try again").into(),
             },
             fw_installed: fw.installed.clone(),
             fw_state: fw.check.state(fw.offer.is_some()),
             fw_status: fw.check.line(now, fw.offer.is_some(), &new_fw),
             fw_release_line: fw.offer.as_ref().map(|o| release_line(&o.release_date, o.size)).unwrap_or_default(),
             fw_notes: fw.offer.as_ref().map(|o| o.notes.clone()).unwrap_or_default(),
-            fw_battery_line: format!("Battery {battery}% · installing needs {BATTERY_NEEDED}% or more"),
+            fw_battery_line: i18n::trf("Battery {}% · installing needs {}% or more", &[&battery, &BATTERY_NEEDED]),
             fw_battery_ok: battery >= BATTERY_NEEDED,
             fw_error: fw.error.clone().unwrap_or_default(),
             fw_new_version: new_fw,
@@ -662,7 +663,7 @@ pub(crate) fn kept_pin(dir: &std::path::Path) -> String {
 /// Makes `pin` the one kept: the configurator has it from the next time it is switched on.
 pub(crate) fn keep_pin(dir: &std::path::Path, pin: &str) -> Result<(), String> {
     if !is_pin(pin) {
-        return Err(format!("{pin:?} is not four digits"));
+        return Err(i18n::trf("{} is not four digits", &[&format!("{pin:?}")]));
     }
     std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(PIN_FILE), pin)).map_err(|e| e.to_string())
 }

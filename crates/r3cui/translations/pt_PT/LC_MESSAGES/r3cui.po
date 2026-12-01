@@ -7,7 +7,7 @@ msgstr ""
 "Language: pt_PT\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint
+#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint src/app/integrations.rs
 msgid "Integrations"
 msgstr ""
 
@@ -63,11 +63,11 @@ msgstr ""
 msgid "Connecting…"
 msgstr ""
 
-#: ui/globals/wifi.slint
+#: ui/globals/wifi.slint src/view/keyboard.rs
 msgid "Join"
 msgstr ""
 
-#: ui/globals/wifi.slint
+#: ui/globals/wifi.slint src/view/wifi.rs
 msgid "Forget this network"
 msgstr ""
 
@@ -75,7 +75,7 @@ msgstr ""
 msgid "Forget {}"
 msgstr ""
 
-#: ui/globals/wifi.slint ui/overlays/join.slint
+#: ui/globals/wifi.slint ui/overlays/join.slint src/app/integrations.rs
 msgid "Cancel"
 msgstr ""
 
@@ -83,7 +83,7 @@ msgstr ""
 msgid "{}% Charged"
 msgstr ""
 
-#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint
+#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint src/app/integrations.rs src/view/mod.rs
 msgid "Inputs"
 msgstr ""
 
@@ -91,11 +91,11 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs
 msgid "Off"
 msgstr ""
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
 msgid "On"
 msgstr ""
 
@@ -127,7 +127,7 @@ msgstr ""
 msgid "Brightness"
 msgstr ""
 
-#: ui/pages/display.slint
+#: ui/pages/display.slint src/app/integrations.rs
 msgid "Automatic"
 msgstr ""
 
@@ -143,11 +143,11 @@ msgstr ""
 msgid "Wrong password"
 msgstr ""
 
-#: ui/pages/keyboard.slint
+#: ui/pages/keyboard.slint src/app/integrations.rs
 msgid "Password"
 msgstr ""
 
-#: ui/pages/onboarding/global-control.slint
+#: ui/pages/onboarding/global-control.slint src/app/integrations.rs src/view/mod.rs
 msgid "Global control"
 msgstr ""
 
@@ -155,7 +155,7 @@ msgstr ""
 msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
 msgstr ""
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Volume"
 msgstr ""
 
@@ -167,7 +167,7 @@ msgstr ""
 msgid "Hold Home, then pick one."
 msgstr ""
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
 msgstr ""
 
@@ -175,7 +175,7 @@ msgstr ""
 msgid "Hold Power to turn it on or off."
 msgstr ""
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Voice"
 msgstr ""
 
@@ -251,7 +251,7 @@ msgstr ""
 msgid "Nothing is connected yet. Add your devices once, then pick them for each key."
 msgstr ""
 
-#: ui/pages/onboarding/setup.slint
+#: ui/pages/onboarding/setup.slint src/app/integrations.rs
 msgid "Add integration"
 msgstr ""
 
@@ -263,7 +263,7 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: ui/pages/onboarding.slint
+#: ui/pages/onboarding.slint src/view/keyboard.rs
 msgid "Next"
 msgstr ""
 
@@ -295,7 +295,7 @@ msgstr ""
 msgid "Set up integrations and control this remote from a computer on the same Wi-Fi."
 msgstr ""
 
-#: ui/pages/system/configurator.slint
+#: ui/pages/system/configurator.slint src/app/integrations.rs
 msgid "Key"
 msgstr ""
 
@@ -323,7 +323,7 @@ msgstr ""
 msgid "Downloading"
 msgstr ""
 
-#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint src/app/software.rs
 msgid "Restarting"
 msgstr ""
 
@@ -359,7 +359,7 @@ msgstr ""
 msgid "What’s new"
 msgstr ""
 
-#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint src/app/software.rs
 msgid "Checking…"
 msgstr ""
 
@@ -435,7 +435,7 @@ msgstr ""
 msgid "Web configurator"
 msgstr ""
 
-#: ui/pages/system/system.slint
+#: ui/pages/system/system.slint src/app/integrations.rs
 msgid "Reset"
 msgstr ""
 
@@ -491,7 +491,7 @@ msgstr ""
 msgid "Subtitles"
 msgstr ""
 
-#: ui/pages/tracks.slint
+#: ui/pages/tracks.slint src/app/integrations.rs
 msgid "Loading…"
 msgstr ""
 
@@ -515,7 +515,7 @@ msgstr ""
 msgid "The remote couldn’t start joining it."
 msgstr ""
 
-#: ui/pages/wifi/join-failed.slint
+#: ui/pages/wifi/join-failed.slint src/app/integrations.rs
 msgid "Try again"
 msgstr ""
 
@@ -583,12 +583,620 @@ msgstr ""
 msgid "Done. The lights are off."
 msgstr ""
 
+#: src/app/integrations.rs
+msgid "Pairing code"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Name"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Shown on the device"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Wrong code, try again"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Manage integrations"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Delete input"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Waiting for the source's inputs"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "None"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Icon"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Colour"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Set up from a computer"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Host"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Address"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "WebSocket port"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Web server port"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Username"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Self-signed"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Port"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Credential"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Certificate"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Allow self-signed certificate"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Access token"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Unknown type"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "From a browser on the same Wi-Fi"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Volume and mute"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "The input list"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "On and off"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Where the voice key sends speech"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Add Home Assistant first"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Set"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Not set"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Needed"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Type the code the device shows"
+msgstr ""
+
+#: src/app/integrations.rs src/view/keyboard.rs
+msgid "Pair"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Remove {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Contacting {}…"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Enter the code"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Checking the code…"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Pair {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Remove {}?"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "volume, inputs and power"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "buttons"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "screen"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "power"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Hidden"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Nothing"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Show in the list"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Move up"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Move down"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Where the buttons go"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Remote"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "What the screen shows"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Screen"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Its own name, shown, in its own place"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "The source no longer lists it"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Give it a name first"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Delete {}?"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "{} · offline"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Nothing found"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Wrong code"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "{} shown"
+msgstr ""
+
+#: src/app/session.rs
+msgid "Set it up first"
+msgstr ""
+
+#: src/app/session.rs
+msgid "Pairing was interrupted"
+msgstr ""
+
+#: src/app/session.rs src/view/mod.rs
+msgid "Connecting to {}…"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Not checked yet"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Couldn’t check"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Update available · {}"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Couldn’t check for updates"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Up to date · checked {}"
+msgstr ""
+
+#: src/app/software.rs
+msgid "The download failed"
+msgstr ""
+
+#: src/app/software.rs
+msgid "The remote would not start the installation"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Battery too low: installing needs {}% or more"
+msgstr ""
+
+#: src/app/software.rs
+msgid "The update failed"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Step {} of {} · {}%"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Downloading · {}%"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Set up"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Setting up…"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Failed · try again"
+msgstr ""
+
+#: src/app/software.rs
+msgid "Battery {}% · installing needs {}% or more"
+msgstr ""
+
+#: src/app/software.rs
+msgid "{} is not four digits"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Red"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Orange"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Amber"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Green"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Teal"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Blue"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Indigo"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Violet"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "Pink"
+msgstr ""
+
+#: src/app/swatch.rs
+msgid "White"
+msgstr ""
+
+#: src/main.rs
+msgid "Disconnected, retrying…"
+msgstr ""
+
+#: src/main.rs
+msgid "Could not erase everything: {}"
+msgstr ""
+
+#: src/remote/health.rs
+msgid "Wi-Fi disconnected"
+msgstr ""
+
+#: src/remote/health.rs
+msgid "{} unreachable"
+msgstr ""
+
+#: src/remote/health.rs
+msgid "{}: {}"
+msgstr ""
+
+#: src/remote/rest.rs
+msgid "the remote's REST API did not answer: {}"
+msgstr ""
+
+#: src/remote/rest.rs
+msgid "the remote did not accept the PIN"
+msgstr ""
+
+#: src/remote/rest.rs
+msgid "the remote did not allow it (403)"
+msgstr ""
+
+#: src/remote/rest.rs
+msgid "the remote refused it ({} {})"
+msgstr ""
+
+#: src/remote/rest.rs
+msgid "the remote answered unexpectedly: {}"
+msgstr ""
+
+#: src/remote/selfupdate/mod.rs
+msgid "making {}"
+msgstr ""
+
+#: src/remote/selfupdate/mod.rs
+msgid "the download is damaged (checksum {}, expected {})"
+msgstr ""
+
+#: src/remote/selfupdate/mod.rs
+msgid "downloading {}"
+msgstr ""
+
+#: src/remote/selfupdate/mod.rs
+msgid "writing {}"
+msgstr ""
+
+#: src/remote/software.rs
+msgid "Could not switch the web configurator on: {}"
+msgstr ""
+
+#: src/remote/software.rs
+msgid "The remote did not restart into the new version"
+msgstr ""
+
+#: src/remote/software.rs
+msgid "The remote did not restart into its stock interface"
+msgstr ""
+
+#: src/remote/wifi.rs
+msgid "Signal"
+msgstr ""
+
+#: src/remote/wifi.rs
+msgid "IP address"
+msgstr ""
+
+#: src/remote/wifi.rs
+msgid "DNS server"
+msgstr ""
+
+#: src/remote/wifi.rs
+msgid "MAC address"
+msgstr ""
+
+#: src/view/format.rs
+msgid "just now"
+msgstr ""
+
+#: src/view/format.rs
+msgid "{} min ago"
+msgstr ""
+
+#: src/view/format.rs
+msgid "{} h ago"
+msgstr ""
+
+#: src/view/format.rs
+msgid "{} d ago"
+msgstr ""
+
+#: src/view/format.rs
+msgid "{} min"
+msgstr ""
+
+#: src/view/format.rs
+msgid "{} s"
+msgstr ""
+
+#: src/view/format.rs
+msgid "ends {}"
+msgstr ""
+
+#: src/view/format.rs
+msgid "Stereo"
+msgstr ""
+
+#: src/view/format.rs
+msgid "Mono"
+msgstr ""
+
+#: src/view/keyboard.rs
+msgid "Done"
+msgstr ""
+
+#: src/view/keyboard.rs
+msgid "Save"
+msgstr ""
+
 #: src/view/language.rs
 msgid "Draft translation"
 msgstr ""
 
 #: src/view/language.rs
 msgid "{} · draft translation"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "No volume control"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Set up volume"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "No inputs found"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Set up your inputs"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "No power control"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Set up power"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "No voice assistant"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Set up voice"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "{} in\nMenu › Integrations › {}"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Add input"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Show inputs"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Connecting"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Connected"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Unreachable"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Not set up"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Needs pairing"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Can't connect to {},\nis it online?"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Finish setting up {}"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Assign a source, like an AV receiver,"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Or make a basic input by hand"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "{}\n\n{}\n(not recommended)"
+msgstr ""
+
+#: src/view/mod.rs
+msgid "Show an input"
+msgstr ""
+
+#: src/view/voice.rs
+msgid "Didn't catch that"
+msgstr ""
+
+#: src/view/voice.rs
+msgid "No answer in time"
+msgstr ""
+
+#: src/view/voice.rs
+msgid "Voice isn't reachable"
+msgstr ""
+
+#: src/view/voice.rs
+msgid "The audio didn't come through"
+msgstr ""
+
+#: src/view/voice.rs
+msgid "Something went wrong"
+msgstr ""
+
+#: src/view/wifi.rs
+msgid "Saved"
+msgstr ""
+
+#: src/view/wifi.rs
+msgid "Nearby"
+msgstr ""
+
+#: src/view/wifi.rs
+msgid "Disconnect"
 msgstr ""
 
 #: src/i18n.rs

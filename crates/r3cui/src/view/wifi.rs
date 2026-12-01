@@ -1,12 +1,9 @@
 //! The Wi-Fi pages' lists, as the window wants them: the Connect page's two sections and the details page's actions.
 
+use crate::i18n;
 use crate::remote::wifi::{LinkInfo, Network};
 use crate::{Choice, WifiRow};
 
-const SAVED: &str = "Saved";
-const NEARBY: &str = "Nearby";
-const DISCONNECT: &str = "Disconnect";
-const FORGET: &str = "Forget this network";
 
 /// A network on the Connect page, and the caption that starts its section.
 #[derive(Debug, PartialEq)]
@@ -24,11 +21,11 @@ pub(crate) fn entries<'a>(saved: &'a [Network], nearby: &'a [Network]) -> Vec<En
     let section = |first: bool, number: i32, head: &'static str| if sectioned { (if first { head } else { "" }, number) } else { ("", 0) };
     let mut out = Vec::new();
     for (i, network) in saved.iter().enumerate() {
-        let (head, section) = section(i == 0, 1, SAVED);
+        let (head, section) = section(i == 0, 1, i18n::tr("Saved"));
         out.push(Entry { network, head, section });
     }
     for (i, network) in nearby.iter().enumerate() {
-        let (head, section) = section(i == 0, 2, NEARBY);
+        let (head, section) = section(i == 0, 2, i18n::tr("Nearby"));
         out.push(Entry { network, head, section });
     }
     out
@@ -68,9 +65,9 @@ pub(crate) fn details(link: Option<&LinkInfo>, saved: bool) -> (Vec<Choice>, i32
     let Some(link) = link else { return (Vec::new(), 0) };
     let mut rows: Vec<Choice> = link.details().into_iter().map(|d| Choice { label: d.label.into(), value: d.value.into(), bars: d.bars, ..Default::default() }).collect();
     let info = rows.len() as i32;
-    rows.push(Choice { label: DISCONNECT.into(), ..Default::default() });
+    rows.push(Choice { label: i18n::tr("Disconnect").into(), ..Default::default() });
     if saved {
-        rows.push(Choice { label: FORGET.into(), danger: true, ..Default::default() });
+        rows.push(Choice { label: i18n::tr("Forget this network").into(), danger: true, ..Default::default() });
     }
     (rows, info)
 }

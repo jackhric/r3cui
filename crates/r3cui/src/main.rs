@@ -364,7 +364,7 @@ fn main() -> anyhow::Result<()> {
             let mut front = Frontend::start(weak.clone());
             loop {
                 match run(&weak, &mut act_rx, &mut front).await {
-                    Ok(()) => set_status(&weak, false, "Disconnected, retrying…".to_string()),
+                    Ok(()) => set_status(&weak, false, i18n::tr("Disconnected, retrying…").to_string()),
                     Err(e) => {
                         tracing::error!("core session failed: {e:#}");
                         set_status(&weak, false, format!("{e:#}"));
@@ -436,7 +436,7 @@ fn main() -> anyhow::Result<()> {
             software.set_reset_error("".into());
             if let Err(e) = app::reset::wipe(&app::session::data_dir()) {
                 tracing::warn!("reset: {e}");
-                software.set_reset_error(format!("Could not erase everything: {e}").into());
+                software.set_reset_error(i18n::trf("Could not erase everything: {}", &[&e]).into());
                 return;
             }
             let first = Saved::first(app::settings::get());
