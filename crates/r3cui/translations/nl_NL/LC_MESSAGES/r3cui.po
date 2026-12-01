@@ -73,15 +73,15 @@ msgstr "Wekken bij oppakken"
 
 #: ui/globals/statistics.slint
 msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
-msgstr ""
+msgstr "Als je dit inschakelt, stuurt je afstandsbediening één keer per dag een hartslag zolang hij aan staat, met de versie van r3cui en een willekeurige ID. Zo kan ik inschatten hoeveel mensen r3cui gebruiken."
 
 #: ui/globals/statistics.slint
 msgid "Nothing sent can identify you, and nothing else is sent from your remote."
-msgstr ""
+msgstr "Wat er wordt verstuurd kan je niet identificeren, en er wordt verder niets vanaf je afstandsbediening verstuurd."
 
 #: ui/globals/statistics.slint
 msgid "If you have any questions or concerns, reach out to me personally:"
-msgstr ""
+msgstr "Heb je vragen of zorgen, neem dan persoonlijk contact met me op:"
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
@@ -277,7 +277,7 @@ msgstr "Integratie toevoegen"
 
 #: ui/pages/onboarding/statistics.slint
 msgid "Anonymous statistics"
-msgstr ""
+msgstr "Anonieme statistieken"
 
 #: ui/pages/onboarding.slint
 msgid "Back"
@@ -301,11 +301,11 @@ msgstr "Doorgaan zonder instellen"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Don't enable statistics"
-msgstr ""
+msgstr "Statistieken niet inschakelen"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
-msgstr ""
+msgstr "Statistieken inschakelen"
 
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
@@ -321,7 +321,7 @@ msgstr "Trillingen"
 
 #: ui/pages/statistics.slint ui/pages/system/system.slint
 msgid "Statistics"
-msgstr ""
+msgstr "Statistieken"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

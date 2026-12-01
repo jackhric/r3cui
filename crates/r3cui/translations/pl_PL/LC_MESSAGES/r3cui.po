@@ -73,15 +73,15 @@ msgstr "Wybudzanie po podniesieniu"
 
 #: ui/globals/statistics.slint
 msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
-msgstr ""
+msgstr "Jeśli to włączysz, Twój pilot raz dziennie, gdy jest włączony, wysyła sygnał życia z wersją r3cui i losowym ID. Pomaga mi to oszacować, ilu osobom służy r3cui."
 
 #: ui/globals/statistics.slint
 msgid "Nothing sent can identify you, and nothing else is sent from your remote."
-msgstr ""
+msgstr "Nic z tego, co jest wysyłane, nie pozwala Cię zidentyfikować, a z Twojego pilota nie jest wysyłane nic poza tym."
 
 #: ui/globals/statistics.slint
 msgid "If you have any questions or concerns, reach out to me personally:"
-msgstr ""
+msgstr "Jeśli masz pytania lub wątpliwości, napisz do mnie osobiście:"
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
@@ -277,7 +277,7 @@ msgstr "Dodaj integrację"
 
 #: ui/pages/onboarding/statistics.slint
 msgid "Anonymous statistics"
-msgstr ""
+msgstr "Anonimowe statystyki"
 
 #: ui/pages/onboarding.slint
 msgid "Back"
@@ -301,11 +301,11 @@ msgstr "Kontynuuj bez konfiguracji"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Don't enable statistics"
-msgstr ""
+msgstr "Nie włączaj statystyk"
 
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
-msgstr ""
+msgstr "Włącz statystyki"
 
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
@@ -321,7 +321,7 @@ msgstr "Wibracje"
 
 #: ui/pages/statistics.slint ui/pages/system/system.slint
 msgid "Statistics"
-msgstr ""
+msgstr "Statystyki"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"
