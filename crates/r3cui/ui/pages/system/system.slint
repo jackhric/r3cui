@@ -25,7 +25,6 @@ export component SystemPage inherits Layer {
         act => { Nav.activate(Nav.header-action); }
     }
     PageBody {
-        Gap { size: Layout.gap-l; }
         // r3cui, its version and the commit it was built from: no more. Whether there is an update is the first tile's.
         HorizontalLayout {
             alignment: center;
@@ -119,6 +118,7 @@ export component SystemPage inherits Layer {
                 }
             }
         }
+        Gap { size: Layout.gap-l; }
         Spring { }
         Inset {
             HorizontalLayout {
