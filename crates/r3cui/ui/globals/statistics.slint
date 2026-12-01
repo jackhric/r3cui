@@ -1,11 +1,11 @@
 // Anonymous usage statistics: off unless chosen, in the tour or on Menu → Statistics. The words are said once here, for
-// both: they must cover everything `src/statistics/` sends.
+// both: they must cover everything `src/statistics/` sends, which is the daily heartbeat alone.
 export global Statistics {
     in-out property <bool> on;
     // The user's choice; Rust keeps it and sets `on`.
     callback choose(bool);
-    out property <string> sent: @tr("If enabled, statistics are sent once a day when the remote is on. A heartbeat for active usage and current version, as well as any errors that may come up in r3cui so I can act on them fast and make r3cui better.");
-    out property <string> never: @tr("The information is anonymized and aggregated. Nothing except for the heartbeat and errors are sent from your remote.");
+    out property <string> sent: @tr("If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. That is how I know how many remotes use r3cui.");
+    out property <string> never: @tr("Nothing sent can identify you, and I only look at the totals. Nothing else is sent from your remote.");
     out property <string> contact: @tr("If you have any questions or concerns, reach out to me personally:");
     out property <string> address: "hi@jackhric.com";
     // The privacy notice, without the scheme, and as a code to scan; Rust draws the code.

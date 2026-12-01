@@ -16,11 +16,3 @@ const CARRIED: &[Integration] = &[
 pub(crate) fn registry() -> Registry {
     Registry::of(CARRIED)
 }
-
-/// The type ids of the integrations this build carries for real, not the demo's.
-pub(crate) fn kinds() -> Vec<&'static str> {
-    let ids = CARRIED.iter().map(|i| i.spec.id);
-    #[cfg(feature = "demo")]
-    let ids = ids.filter(|&id| id != crate::app::demo::integration::INTEGRATION.spec.id);
-    ids.collect()
-}

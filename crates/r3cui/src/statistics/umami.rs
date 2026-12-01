@@ -22,7 +22,6 @@ const TIMEOUT: Duration = Duration::from_secs(10);
 pub(crate) fn name(name: Name) -> &'static str {
     match name {
         Name::Active => "r3cui-active",
-        Name::Error => "r3cui-error",
     }
 }
 
