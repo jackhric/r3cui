@@ -204,6 +204,9 @@ fn main() -> anyhow::Result<()> {
         software.on_web_off(act(|| Action::WebOff));
         software.on_uninstall(act(|| Action::Uninstall));
         software.on_install_voice(act(|| Action::InstallVoice));
+        software.on_share_opened(act(|| Action::ShareOpened));
+        let tx = act_tx.clone();
+        software.on_share_logs(move |core| drop(tx.send(UiAction::Software(Action::ShareLogs { core }))));
     }
     app.global::<Control>().on_power_action({
         let tx = act_tx.clone();

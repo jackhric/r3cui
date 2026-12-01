@@ -1,4 +1,4 @@
-import { InstallPhase, UninstallState, UpdateState, VoiceSetup } from "../types.slint";
+import { InstallPhase, ShareState, UninstallState, UpdateState, VoiceSetup } from "../types.slint";
 
 // The software on the remote: r3cui itself and the firmware under it, and the web configurator. Rust fills every `in`
 // property; the callbacks are what the System pages ask of it.
@@ -39,6 +39,12 @@ export global Software {
     in property <VoiceSetup> voice-setup: VoiceSetup.unknown;
     // Beside the voice tile's title: "Set up", "On", "Failed · try again".
     in property <string> voice-line;
+
+    in property <ShareState> share-state: ShareState.idle;
+    // The paste's link, without the scheme, and its QR code.
+    in property <string> share-link;
+    in property <image> share-qr;
+    in property <string> share-error;
 
     in property <UninstallState> uninstall-state: UninstallState.idle;
     in property <string> uninstall-error;
@@ -86,4 +92,8 @@ export global Software {
     callback reset();
     // Install r3cui's voice integration, or bring it up to date, and make it the remote's voice assistant.
     callback install-voice();
+    // The share page opened: forget the last link or error.
+    callback share-opened();
+    // Upload the logs, the core's warnings with them when `core`.
+    callback share-logs(core: bool);
 }
