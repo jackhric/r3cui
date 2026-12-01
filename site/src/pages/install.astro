@@ -1,7 +1,9 @@
 ---
 // The experimental web installer: the calls install.sh makes, from a page. The remote's API lets any site call it with
 // the PIN; a browser may still refuse to let an HTTPS page reach a local address, which is why this is experimental.
-// It is always dark, and it loads no statistics: this page is where a PIN is typed.
+// It is always dark. This page is where a PIN is typed, so its statistics are the
+// pageview and one event per install, built in installer/stats.mjs from the version alone, never the address or PIN.
+import { installerStatistics } from '../statistics.mjs';
 import inter400 from '../../../crates/r3cui/ui/assets/fonts/Inter-400.ttf?url';
 import inter500 from '../../../crates/r3cui/ui/assets/fonts/Inter-500.ttf?url';
 import mono500 from '../../../crates/r3cui/ui/assets/fonts/JetBrainsMono-500.ttf?url';
@@ -21,6 +23,11 @@ const fonts = `
 <meta name="description" content="Install r3cui on an Unfolded Circle Remote 3 from your browser. Experimental.">
 <meta name="robots" content="noindex">
 <link rel="icon" href={base + 'favicon.svg'}>
+<script>
+  import { beforeSend, failed, installed } from '../installer/stats.mjs';
+  Object.assign(window, { r3cuiBeforeSend: beforeSend, r3cuiStats: { installed, failed } });
+</script>
+{import.meta.env.PROD && <script is:inline {...installerStatistics}></script>}
 <style set:html={fonts}></style>
 <style is:inline>
   /* Always dark, whatever the viewer's theme: the installer wears the remote's own look.
@@ -208,6 +215,10 @@ const fonts = `
   const base = () => 'http://' + state.host + '/api/system/install/ui';
   const auth = () => ({ Authorization: 'Basic ' + btoa(USER + ':' + state.pin) });
   class Refused extends Error {}
+  // Why connecting or installing failed, as one of installer/stats.mjs's REASONS, for the statistics.
+  const fail = (message, reason) => Object.assign(new Error(message), { reason });
+  const reasonOf = e => (e instanceof Refused ? 'wrong-pin' : e?.reason);
+  const stats = (outcome, fields) => { if (!practice) try { window.r3cuiStats?.[outcome](fields); } catch {} };
   // A request's deadline. While the browser's question is open it is the person who is being waited for, not the remote.
   const ASKING = 60000;
   function deadline() {
@@ -223,7 +234,7 @@ const fonts = `
       // A refused PIN comes back without the headers a page needs to read it, so it looks like no answer at all.
       // A request that asks to read nothing tells the two apart.
       const there = await fetch('http://' + state.host + '/api/pub/version', { mode: 'no-cors', targetAddressSpace: 'local', signal: deadline() }).then(() => true, () => false);
-      throw there ? new Refused() : new Error('unreachable');
+      throw there ? new Refused() : fail('unreachable', 'unreachable');
     }
     if (res.status === 401) throw new Refused();
     return res;
@@ -232,31 +243,36 @@ const fonts = `
     if (practice) { await wait(700); return { ...fake }; }
     const res = await call('GET');
     if (res.status === 404) return { installed: false, active: false, version: '' };
-    if (!res.ok) throw new Error('The remote answered ' + res.status + '.');
+    if (!res.ok) throw fail('The remote answered ' + res.status + '.', 'remote-error');
     const j = await res.json();
     return { installed: !!j.installed, active: !!j.active, version: j.release?.version ?? '' };
   }
   function upload(blob, name, onProgress) {
     if (practice) return (async () => { for (let p = 0; p <= 100; p += 4) { onProgress(p / 100); await wait(60); } })();
-    return new Promise((ok, fail) => {
+    return new Promise((ok, reject) => {
       const form = new FormData(); form.append('file', blob, name);
       const xhr = new XMLHttpRequest();
       xhr.open('POST', base() + '?void_warranty=yes');
       xhr.setRequestHeader('Authorization', auth().Authorization);
       xhr.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
-      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? ok() : fail(new Error(xhr.status === 401 ? 'The remote refused the PIN.' : 'The remote refused the install (' + xhr.status + ').')));
-      xhr.onerror = () => fail(new Error('The connection to the remote dropped during the upload.'));
+      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? ok()
+        : reject(xhr.status === 401 ? fail('The remote refused the PIN.', 'wrong-pin') : fail('The remote refused the install (' + xhr.status + ').', 'rejected')));
+      xhr.onerror = () => reject(fail('The connection to the remote dropped during the upload.', 'upload-failed'));
       xhr.send(form);
     });
   }
   async function archive() {
     if (practice) return { blob: new Blob(), name: 'r3cui-' + CONFIG.version + '.tar.gz' };
     if (state.file) return { blob: state.file, name: state.file.name };
-    const res = await fetch(CONFIG.archive);
-    if (!res.ok) throw new Error('Could not download r3cui ' + CONFIG.version + ' from this site.');
-    return { blob: await res.blob(), name: 'r3cui-' + CONFIG.version + '.tar.gz' };
+    try {
+      const res = await fetch(CONFIG.archive);
+      if (!res.ok) throw new Error('Could not download r3cui ' + CONFIG.version + ' from this site.');
+      return { blob: await res.blob(), name: 'r3cui-' + CONFIG.version + '.tar.gz' };
+    } catch (e) { throw Object.assign(e, { reason: 'download-failed' }); }
   }
   const target = () => (state.file ? (state.file.name.match(/r3cui-(.+)\.tar\.gz$/)?.[1] ?? 'from your file') : CONFIG.version);
+  // The version the statistics see: a file the person chose is `custom`, whatever its name says.
+  const tried = () => (state.file || !CONFIG.archive ? 'custom' : CONFIG.version);
 
   const why = e => e instanceof Refused ? 'The remote refused that PIN. Check the web configurator PIN in Unfolded Circle’s UI settings and try again.'
     : e.message === 'unreachable' ? 'No answer from ' + esc(state.host) + '. Check the address, and that this device is on the same Wi-Fi as the remote. If your browser asks to let this page reach devices on your local network, allow it. Chrome and Edge work best; Firefox and Safari may block the connection.'
@@ -533,7 +549,8 @@ const fonts = `
     state.pin = [...$('pin').children].map(d => d.value).join('');
     if (!state.host || !state.pin) { state.error = 'Enter the remote’s IP address and its web configurator PIN.'; return render(); }
     state.error = ''; state.busy = true; render();
-    try { go(2, { status: await readStatus() }); } catch (err) { state.busy = false; state.error = why(err); render(); }
+    try { go(2, { status: await readStatus() }); }
+    catch (err) { stats('failed', { version: tried(), step: 'connect', reason: reasonOf(err) }); state.busy = false; state.error = why(err); render(); }
   }
   async function takeOff() {
     state.busy = true; render();
@@ -544,6 +561,8 @@ const fonts = `
     } catch (err) { state.busy = false; state.ask = ''; state.error = why(err); render(); }
   }
   async function install() {
+    const s = state.status, kind = !s?.installed ? 'install' : s.version === target() ? 'reinstall' : 'update';
+    const attempt = { version: tried(), kind };
     go(4, { progress: 0, stage: 0, finished: false });
     try {
       const { blob, name } = await archive();
@@ -551,13 +570,15 @@ const fonts = `
       state.stage = 1; state.progress = 0.75; render();
       if (practice) { await wait(1400); Object.assign(fake, { installed: true, active: true, version: CONFIG.version }); }
       state.stage = 2; state.progress = 0.9; render();
+      let confirmed = false;
       for (let i = 0; i < 30; i++) {
         const s = await readStatus().catch(() => null);
-        if (s?.installed && s.active) { state.status = s; break; }
+        if (s?.installed && s.active) { state.status = s; confirmed = true; break; }
         await wait(2000);
       }
       state.progress = 1; state.finished = true; render();
-    } catch (err) { state.error = why(err); render(); }
+      stats('installed', { ...attempt, confirmed });
+    } catch (err) { stats('failed', { ...attempt, step: 'install', reason: reasonOf(err) }); state.error = why(err); render(); }
   }
   function wire() {
     on('connect', 'submit', connect);

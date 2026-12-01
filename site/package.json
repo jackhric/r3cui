@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "og": "node scripts/og-capture.mjs dist",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --test 'src/**/*.test.mjs'"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",
