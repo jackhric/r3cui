@@ -107,6 +107,7 @@ pub mod field {
 pub static SPEC: Spec = Spec {
     id: "mybox",
     name: "My Box",
+    trademark: Trademark::None,
     // SVG path data on a 24×24 box, filled in one colour.
     icon: "M4 4h16v16H4z",
     fields: &[Field { key: field::HOST, label: "Address", kind: FieldKind::Text, required: true, default: None }],

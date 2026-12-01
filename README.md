@@ -141,3 +141,6 @@ This project was built with heavy use of [Claude Code](https://claude.com/claude
 [GPL-3.0](LICENSE)
 
 r3cui is not made by [Unfolded Circle](https://www.unfoldedcircle.com) and is not supported by them.
+
+Android TV is a trademark of Google LLC. Apple TV is a trademark of Apple Inc., registered in the U.S. and other
+countries. r3cui is not made by, affiliated with or endorsed by Google or Apple.
