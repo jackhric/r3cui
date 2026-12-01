@@ -24,12 +24,12 @@ When it is on, the remote sends:
 - **`r3cui-active`**, at most once a day: the r3cui version.
 - **`r3cui-error`**, when something fails: which kind ({sent.problems.map(p => <code>{p}</code>).reduce((a, b) => [a, ', ', b])}),
   and for an integration that cannot connect, its type ({sent.integrations.map(i => <code>{i}</code>).reduce((a, b) => [a, ', ', b])}).
-- A random **install id** with each, so two remotes in one home count as two. It is made on the remote, comes from
+- A random **install ID** with each, so two remotes in one home count as two. It is made on the remote, comes from
   nothing about you, and is deleted when you turn statistics off or reset the remote.
 
 Nothing else is sent: no names, addresses, PINs, passwords, Wi-Fi networks, error messages, or what you watch.
 
-These are the exact requests (a test fails if the app ever sends anything different). The install id is shown as zeros.
+These are the exact requests (a test fails if the app ever sends anything different). The install ID is shown as zeros.
 
 <Tabs>
   {sent.examples.map(e => <TabItem label={e.problem ?? 'active'}><Code lang="json" title={e.event} code={json(e.request)} /></TabItem>)}
@@ -60,7 +60,6 @@ Nothing is shared with or sold to anyone.
 
 ## Your choices
 
-- Turn the app's statistics off in **Menu → Statistics**. That also deletes the install id.
-- A content blocker that blocks <code>{server}</code> stops the website's statistics.
+- Turn the app's statistics off in **Menu → Statistics**. That also deletes the install ID.
 - To have data deleted, or for anything else, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. The app's
   statistics are processed with your consent.
