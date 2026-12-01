@@ -16,10 +16,11 @@ const us = () => {
 const uk = () =>
   R(0, 0, 30, 20, '#012169') + '<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/>'
   + R(12, 0, 6, 20, '#fff') + R(0, 7, 30, 6, '#fff') + R(13.2, 0, 3.6, 20, '#c8102e') + R(0, 8.2, 30, 3.6, '#c8102e');
-// English is both, split by a slash from corner to corner: the US above it, where its stars are, the UK below.
+// English is both, split by a thin black slash from corner to corner: the US above it, where its stars are, the UK below.
 const english = () =>
   '<clipPath id="flag-us"><path d="M0 0H30L0 20Z"/></clipPath><clipPath id="flag-uk"><path d="M30 0V20H0Z"/></clipPath>'
-  + `<g clip-path="url(#flag-uk)">${uk()}</g><g clip-path="url(#flag-us)">${us()}</g>`;
+  + `<g clip-path="url(#flag-uk)">${uk()}</g><g clip-path="url(#flag-us)">${us()}</g>`
+  + '<path d="M30 0L0 20" stroke="#000" stroke-width="0.5"/>';
 
 const languages = [
   { code: 'en', name: 'English', flag: english() },
