@@ -1,9 +1,11 @@
 //! The Android TV driver, on r3cui's own client (`crates/androidtv`): the box's keys in an input's remote slot, the
-//! app in front on its screen slot, and its power key as global power.
+//! app in front on its screen slot (and what it plays, when its Cast receiver says), and its power key as global
+//! power.
 
 use r3cui_sdk::api::*;
 use r3cui_sdk::DriverEntry;
 use r3cui_sdk::run::follow;
+use crate::cast::{self, CastMedia};
 use crate::{connect, AndroidTvHandle, Credentials, Endpoint, KeyCode, Link, TvState};
 use std::future::Future;
 use std::pin::Pin;
@@ -56,7 +58,7 @@ impl AndroidTv {
     /// Starts on a given endpoint, which may have ports of its own.
     pub fn at(endpoint: Option<Endpoint>, credentials: Option<Credentials>) -> Self {
         let (remote, mut keys) = mpsc::unbounded_channel();
-        let (stage, _ui_intents, ui) = port(Stage::default());
+        let (stage, mut ui_intents, ui) = port(Stage::default());
         let (power_view, mut power_intents, power) = port(None);
         let this = |status| Self { status, remote: remote.clone(), ui: ui.clone(), power: power.clone(), endpoint: endpoint.clone(), credentials: credentials.clone() };
         let Some(at) = endpoint.clone() else { return this(watch::channel(Status::with(Health::NotSetUp, "Address missing")).1) };
@@ -70,7 +72,35 @@ impl AndroidTv {
         };
         let (status_tx, status) = watch::channel(Status::new(Health::Connecting));
         follow(tv.watch(), status_tx, |s: &TvState| status_of(s.link));
-        follow(tv.watch(), stage, stage_of);
+        let casting = cast::follow(at.clone());
+        tokio::spawn({
+            let (mut state, mut media) = (tv.watch(), casting.watch());
+            async move {
+                loop {
+                    let shown = stage_of(&state.borrow_and_update(), media.borrow_and_update().as_ref());
+                    stage.send_if_modified(|s| std::mem::replace(s, shown.clone()) != shown);
+                    tokio::select! {
+                        changed = state.changed() => if changed.is_err() { return },
+                        changed = media.changed() => if changed.is_err() { return },
+                        () = stage.closed() => return,
+                    }
+                }
+            }
+        });
+        tokio::spawn({
+            let tv = tv.clone();
+            async move {
+                while let Some(intent) = ui_intents.recv().await {
+                    match intent {
+                        // The receiver is only followed while its screen is looked at.
+                        UiIntent::Shown(shown) => casting.set_wanted(shown),
+                        UiIntent::PlayPause => press(&tv, KeyCode::MediaPlayPause),
+                        UiIntent::Seek(by) => casting.seek_by(by),
+                        UiIntent::Audio(_) | UiIntent::Subtitle(_) => {}
+                    }
+                }
+            }
+        });
         follow(tv.watch(), power_view, |s: &TvState| (s.link == Link::Up).then_some(Power { on: s.on }));
         tokio::spawn({
             let tv = tv.clone();
@@ -162,9 +192,27 @@ fn status_of(link: Link) -> Status {
     })
 }
 
-fn stage_of(s: &TvState) -> Stage {
-    let app = if s.on { s.current_app.as_deref().map(|package| App { name: app_name(package) }) } else { None };
-    Stage { app, ..Stage::default() }
+/// The app in front while the box is on, and over it what the Cast receiver says is playing, if it says.
+fn stage_of(s: &TvState, playing: Option<&CastMedia>) -> Stage {
+    if !s.on {
+        return Stage::default();
+    }
+    let media = playing.map(|playing| Media {
+        title: playing.title.clone(),
+        subtitle: playing.subtitle.clone(),
+        paused: playing.paused,
+        position: playing.position,
+        measured_at: playing.measured_at,
+        total: playing.total,
+        format: String::new(),
+        poster: playing.image.clone(),
+        backdrop: String::new(),
+        audio: Vec::new(),
+        audio_current: None,
+        subtitles: Vec::new(),
+        subtitle_current: None,
+    });
+    Stage { media, app: s.current_app.as_deref().map(|package| App { name: app_name(package) }), ..Stage::default() }
 }
 
 fn key_code(key: RemoteKey) -> KeyCode {
@@ -218,7 +266,7 @@ fn app_name(package: &str) -> String {
 mod tests {
     use super::*;
     use r3cui_sdk::testing::until;
-    use crate::testing::FakeTv;
+    use crate::testing::{FakeCasting, FakeTv};
     use crate::Direction;
     use std::time::Duration;
 
@@ -300,6 +348,58 @@ mod tests {
         until(&mut stage, |s| s.app == Some(App { name: "Netflix".into() })).await;
         tv.set_on(false);
         until(&mut stage, |s| *s == Stage::default()).await;
+    }
+
+    fn film() -> FakeCasting {
+        FakeCasting { app: "YouTube".into(), title: "Big Buck Bunny".into(), subtitle: "Blender Foundation".into(), image: "http://tv.test/bunny.jpg".into(), total_seconds: 596.0, position_seconds: 60.0, paused: false }
+    }
+
+    #[tokio::test]
+    async fn the_screen_shows_what_the_cast_receiver_plays_only_while_it_is_looked_at() {
+        let (tv, credentials) = paired().await;
+        let d = driver(&tv, &credentials).await;
+        let ui = d.ui().unwrap();
+        let mut stage = ui.view.clone();
+        tv.set_on(true);
+        tv.set_app("com.google.android.youtube.tv");
+        tv.cast(film());
+        until(&mut stage, |s| s.app == Some(App { name: "YouTube".into() })).await;
+        assert_eq!((stage.borrow().media.clone(), tv.cast_senders()), (None, 0), "nobody is looking yet");
+
+        ui.send(UiIntent::Shown(true));
+        until(&mut stage, |s| s.media.is_some()).await;
+        let shown = stage.borrow().clone();
+        let media = shown.media.unwrap();
+        assert_eq!((media.title.as_str(), media.subtitle.as_str(), media.paused), ("Big Buck Bunny", "Blender Foundation", false));
+        assert_eq!((media.position, media.total, media.poster.as_str()), (Duration::from_secs(60), Duration::from_secs(596), "http://tv.test/bunny.jpg"));
+        assert_eq!(shown.app, Some(App { name: "YouTube".into() }));
+
+        tv.set_cast_paused(true);
+        until(&mut stage, |s| s.media.as_ref().is_some_and(|m| m.paused)).await;
+        ui.send(UiIntent::Seek(30));
+        for _ in 0..100 {
+            if tv.seeks() == [90.0] {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        assert_eq!(tv.seeks(), [90.0]);
+        ui.send(UiIntent::PlayPause);
+        keys_reach(&tv, &[(KeyCode::MediaPlayPause, Direction::Short)]).await;
+
+        tv.set_on(false);
+        until(&mut stage, |s| *s == Stage::default()).await;
+        tv.set_on(true);
+        until(&mut stage, |s| s.media.is_some()).await;
+        ui.send(UiIntent::Shown(false));
+        until(&mut stage, |s| s.media.is_none()).await;
+        for _ in 0..100 {
+            if tv.cast_senders() == 0 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        assert_eq!(tv.cast_senders(), 0, "the receiver is left alone when nobody looks");
     }
 
     #[tokio::test]

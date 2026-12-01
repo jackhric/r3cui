@@ -1,7 +1,9 @@
 //! `FakeTv`: an Android TV for tests and the desktop app. It runs both TLS channels in process: pairing (it shows a
 //! code and checks the secret exactly as a TV does) and the remote channel (it only lets paired clients in, pings,
-//! records what it is sent, and pushes state on request).
+//! records what it is sent, and pushes state on request). It is a Cast receiver too, on a third port: any sender
+//! may connect, and it tells of what is cast to it as a receiver does (checked against pychromecast's client).
 
+use crate::cast::protocol::{self as cast, CastMessage};
 use crate::credentials::Credentials;
 use crate::endpoint::Endpoint;
 use crate::error::Result;
@@ -36,12 +38,13 @@ const EVENT_BACKLOG: usize = 16;
 pub struct FakeOptions {
     pub remote_addr: String,
     pub pairing_addr: String,
+    pub cast_addr: String,
     pub ping_every: Duration,
 }
 
 impl Default for FakeOptions {
     fn default() -> Self {
-        Self { remote_addr: "127.0.0.1:0".into(), pairing_addr: "127.0.0.1:0".into(), ping_every: DEFAULT_PING_EVERY }
+        Self { remote_addr: "127.0.0.1:0".into(), pairing_addr: "127.0.0.1:0".into(), cast_addr: "127.0.0.1:0".into(), ping_every: DEFAULT_PING_EVERY }
     }
 }
 
@@ -49,6 +52,34 @@ impl Default for FakeOptions {
 enum Push {
     Message(Box<RemoteMessage>),
     Kick,
+}
+
+/// What is cast to the fake, or what an app built for Cast reports of itself.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FakeCasting {
+    pub app: String,
+    pub title: String,
+    pub subtitle: String,
+    pub image: String,
+    pub total_seconds: f64,
+    pub position_seconds: f64,
+    pub paused: bool,
+}
+
+/// The app in front on the Cast side: one that speaks of media, with what it plays, or one that does not.
+struct CastApp {
+    name: String,
+    transport: String,
+    session: i64,
+    playing: Option<FakeCasting>,
+}
+
+#[derive(Clone)]
+enum CastPush {
+    Receiver,
+    /// The media status, with the item's metadata or (as receivers do for a mere change of state) without.
+    Media { whole: bool },
+    Closed(String),
 }
 
 struct TvScreen {
@@ -67,6 +98,11 @@ struct Shared {
     accepted: AtomicUsize,
     screen: Mutex<TvScreen>,
     push: broadcast::Sender<Push>,
+    cast_app: Mutex<Option<CastApp>>,
+    cast_push: broadcast::Sender<CastPush>,
+    cast_sessions: AtomicUsize,
+    cast_senders: AtomicUsize,
+    seeks: Mutex<Vec<f64>>,
     ping_every: Duration,
 }
 
@@ -98,12 +134,19 @@ impl FakeTv {
             accepted: AtomicUsize::new(0),
             screen: Mutex::new(TvScreen { on: true, app: "com.fake.launcher".into(), volume: Volume { level: 10, max: 100, muted: false } }),
             push: broadcast::channel(EVENT_BACKLOG).0,
+            cast_app: Mutex::default(),
+            cast_push: broadcast::channel(EVENT_BACKLOG).0,
+            cast_sessions: AtomicUsize::new(0),
+            cast_senders: AtomicUsize::new(0),
+            seeks: Mutex::default(),
             ping_every: options.ping_every,
         });
         let remote = TcpListener::bind(&options.remote_addr).await.expect("bind the fake TV's remote port");
         let pairing = TcpListener::bind(&options.pairing_addr).await.expect("bind the fake TV's pairing port");
-        let endpoint = Endpoint::new("127.0.0.1").with_ports(remote.local_addr().unwrap().port(), pairing.local_addr().unwrap().port());
+        let casting = TcpListener::bind(&options.cast_addr).await.expect("bind the fake TV's Cast port");
+        let endpoint = Endpoint::new("127.0.0.1").with_ports(remote.local_addr().unwrap().port(), pairing.local_addr().unwrap().port()).with_cast_port(casting.local_addr().unwrap().port());
         let tasks = vec![
+            tokio::spawn(accept_cast(casting, shared.clone())),
             tokio::spawn(accept(remote, shared.clone(), Which::Remote)),
             tokio::spawn(accept(pairing, shared.clone(), Which::Pairing)),
         ];
@@ -158,6 +201,57 @@ impl FakeTv {
     pub fn set_volume(&self, volume: Volume) {
         self.shared.screen.lock().unwrap().volume = volume;
         self.push(volume_message(volume));
+    }
+
+    /// Puts an app that speaks of media in front, playing this.
+    pub fn cast(&self, playing: FakeCasting) {
+        let session = self.shared.cast_sessions.fetch_add(1, Ordering::SeqCst) as i64 + 1;
+        let app = CastApp { name: playing.app.clone(), transport: format!("transport-{session}"), session, playing: Some(playing) };
+        let before = self.shared.cast_app.lock().unwrap().replace(app);
+        self.closed(before);
+        self.cast_push(CastPush::Receiver);
+        self.cast_push(CastPush::Media { whole: true });
+    }
+
+    /// Puts an app in front that says nothing of media, as most do when opened on the TV itself.
+    pub fn open_silent_app(&self, name: &str) {
+        let before = self.shared.cast_app.lock().unwrap().replace(CastApp { name: name.into(), transport: "silent".into(), session: 0, playing: None });
+        self.closed(before);
+        self.cast_push(CastPush::Receiver);
+    }
+
+    pub fn set_cast_paused(&self, paused: bool) {
+        if let Some(playing) = self.shared.cast_app.lock().unwrap().as_mut().and_then(|app| app.playing.as_mut()) {
+            playing.paused = paused;
+        }
+        self.cast_push(CastPush::Media { whole: false });
+    }
+
+    /// Ends the app in front: back to nothing.
+    pub fn stop_casting(&self) {
+        let before = self.shared.cast_app.lock().unwrap().take();
+        self.closed(before);
+        self.cast_push(CastPush::Receiver);
+    }
+
+    /// The positions senders asked to seek to, in seconds.
+    pub fn seeks(&self) -> Vec<f64> {
+        self.shared.seeks.lock().unwrap().clone()
+    }
+
+    /// Senders connected to the Cast port now.
+    pub fn cast_senders(&self) -> usize {
+        self.shared.cast_senders.load(Ordering::SeqCst)
+    }
+
+    fn closed(&self, app: Option<CastApp>) {
+        if let Some(app) = app {
+            self.cast_push(CastPush::Closed(app.transport));
+        }
+    }
+
+    fn cast_push(&self, push: CastPush) {
+        let _ = self.shared.cast_push.send(push);
     }
 
     /// Hangs up on every connected remote client.
@@ -299,6 +393,135 @@ where
                 Err(broadcast::error::RecvError::Lagged(_)) => {}
             },
         }
+    }
+}
+
+async fn accept_cast(listener: TcpListener, shared: Arc<Shared>) {
+    let provider = provider();
+    let config = ServerConfig::builder_with_provider(provider).with_safe_default_protocol_versions().unwrap().with_no_client_auth().with_single_cert(vec![shared.server.cert_der().unwrap()], shared.server.key_der().unwrap()).unwrap();
+    let acceptor = TlsAcceptor::from(Arc::new(config));
+    loop {
+        let Ok((tcp, _)) = listener.accept().await else { return };
+        let (acceptor, shared) = (acceptor.clone(), shared.clone());
+        tokio::spawn(async move {
+            let Ok(tls) = acceptor.accept(tcp).await else { return };
+            shared.cast_senders.fetch_add(1, Ordering::SeqCst);
+            let _ = CastSender { channel: crate::cast::testing_channel(tls), shared: &shared, sender: cast::SENDER.into(), open: HashSet::new() }.serve().await;
+            shared.cast_senders.fetch_sub(1, Ordering::SeqCst);
+        });
+    }
+}
+
+const FAKE_APP_ID: &str = "FA4EC457";
+
+/// One sender's connection, and the channels it has opened on it.
+struct CastSender<'a, S> {
+    channel: crate::cast::CastChannelOf<S>,
+    shared: &'a Shared,
+    sender: String,
+    open: HashSet<String>,
+}
+
+impl<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin> CastSender<'_, S> {
+    async fn serve(&mut self) -> Result<()> {
+        let mut pushes = self.shared.cast_push.subscribe();
+        loop {
+            tokio::select! {
+                incoming = self.channel.recv() => self.handle(incoming?).await?,
+                push = pushes.recv() => match push {
+                    Ok(CastPush::Receiver) => self.receiver_status(0).await?,
+                    Ok(CastPush::Media { whole }) => self.media_status(0, whole).await?,
+                    Ok(CastPush::Closed(transport)) => {
+                        if self.open.remove(&transport) {
+                            self.say(&transport, cast::namespace::CONNECTION, serde_json::json!({ "type": cast::kind::CLOSE })).await?;
+                        }
+                    }
+                    Err(broadcast::error::RecvError::Closed) => return Ok(()),
+                    Err(broadcast::error::RecvError::Lagged(_)) => {}
+                },
+            }
+        }
+    }
+
+    async fn say(&mut self, from: &str, namespace: &str, payload: serde_json::Value) -> Result<()> {
+        let to = self.sender.clone();
+        self.channel.send(&CastMessage::json(from, &to, namespace, &payload)).await
+    }
+
+    async fn handle(&mut self, message: CastMessage) -> Result<()> {
+        use cast::{key, kind, namespace};
+        let payload = message.payload();
+        let request = payload[key::REQUEST_ID].as_i64().unwrap_or_default();
+        self.sender = message.source_id.clone();
+        match (message.namespace.as_str(), payload[key::TYPE].as_str().unwrap_or_default()) {
+            (namespace::CONNECTION, kind::CONNECT) => {
+                self.open.insert(message.destination_id);
+            }
+            (namespace::CONNECTION, kind::CLOSE) => {
+                self.open.remove(&message.destination_id);
+            }
+            (namespace::HEARTBEAT, kind::PING) => self.say(cast::RECEIVER, namespace::HEARTBEAT, serde_json::json!({ "type": kind::PONG })).await?,
+            (namespace::RECEIVER, kind::GET_STATUS) if self.open.contains(cast::RECEIVER) => self.receiver_status(request).await?,
+            (namespace::MEDIA, kind::GET_STATUS) if self.open.contains(&message.destination_id) => self.media_status(request, true).await?,
+            (namespace::MEDIA, kind::SEEK) if self.open.contains(&message.destination_id) => {
+                let to = payload[key::CURRENT_TIME].as_f64().unwrap_or_default();
+                self.shared.seeks.lock().unwrap().push(to);
+                if let Some(playing) = self.shared.cast_app.lock().unwrap().as_mut().and_then(|app| app.playing.as_mut()) {
+                    playing.position_seconds = to;
+                }
+                self.media_status(request, false).await?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    async fn receiver_status(&mut self, request: i64) -> Result<()> {
+        if !self.open.contains(cast::RECEIVER) {
+            return Ok(());
+        }
+        let applications: Vec<serde_json::Value> = self
+            .shared
+            .cast_app
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|app| {
+                let mut namespaces = vec![serde_json::json!({ "name": cast::namespace::RECEIVER })];
+                namespaces.extend(app.playing.is_some().then(|| serde_json::json!({ "name": cast::namespace::MEDIA })));
+                serde_json::json!({ "appId": FAKE_APP_ID, "displayName": app.name, "isIdleScreen": false, "namespaces": namespaces, "sessionId": format!("session-{}", app.session), "statusText": app.name, "transportId": app.transport })
+            })
+            .collect();
+        let status = serde_json::json!({ "applications": applications, "isActiveInput": true, "isStandBy": false, "volume": { "controlType": "attenuation", "level": 1.0, "muted": false, "stepInterval": 0.05 } });
+        self.say(cast::RECEIVER, cast::namespace::RECEIVER, serde_json::json!({ "type": cast::kind::RECEIVER_STATUS, "requestId": request, "status": status })).await
+    }
+
+    async fn media_status(&mut self, request: i64, whole: bool) -> Result<()> {
+        let Some((transport, status)) = self.shared.cast_app.lock().unwrap().as_ref().and_then(|app| {
+            let playing = app.playing.as_ref()?;
+            let mut status = serde_json::json!({
+                "mediaSessionId": app.session,
+                "playbackRate": 1,
+                "playerState": if playing.paused { cast::player::PAUSED } else { cast::player::PLAYING },
+                "currentTime": playing.position_seconds,
+                "supportedMediaCommands": 274447,
+                "volume": { "level": 1, "muted": false },
+            });
+            if whole {
+                let mut metadata = serde_json::json!({ "metadataType": 0, "title": playing.title, "subtitle": playing.subtitle });
+                if !playing.image.is_empty() {
+                    metadata["images"] = serde_json::json!([{ "url": playing.image }]);
+                }
+                status["media"] = serde_json::json!({ "contentId": "fake", "contentType": "video/mp4", "streamType": "BUFFERED", "duration": playing.total_seconds, "metadata": metadata });
+            }
+            Some((app.transport.clone(), status))
+        }) else {
+            return Ok(());
+        };
+        if !self.open.contains(&transport) {
+            return Ok(());
+        }
+        self.say(&transport, cast::namespace::MEDIA, serde_json::json!({ "type": cast::kind::MEDIA_STATUS, "requestId": request, "status": [status] })).await
     }
 }
 
