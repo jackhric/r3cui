@@ -1,0 +1,66 @@
+---
+title: Privacy
+description: What the r3cui app and this website collect, where it goes, how long it is kept, and how to turn it off.
+---
+
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import sent from '../../../data/statistics.json';
+import { CONTACT, origin, RETENTION_MONTHS } from '../../../statistics.mjs';
+import { EVENTS } from '../../../installer/stats.mjs';
+
+export const server = origin.replace('https://', '');
+export const json = v => JSON.stringify(v, null, 2);
+
+r3cui is made by Jack Hric. For any question about your data, or to have it deleted, write to
+<a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+
+## The r3cui app
+
+The app sends **nothing** unless you turn statistics on, in the first-run tour or in **Menu → Statistics**. It is off
+by default, and you can turn it off again at any time.
+
+When it is on, the remote sends:
+
+- **`r3cui-active`**, at most once a day: the r3cui version.
+- **`r3cui-error`**, when something fails: which kind ({sent.problems.map(p => <code>{p}</code>).reduce((a, b) => [a, ', ', b])}),
+  and for an integration that cannot connect, its type ({sent.integrations.map(i => <code>{i}</code>).reduce((a, b) => [a, ', ', b])}).
+- A random **install id** with each, so two remotes in one home count as two. It is made on the remote, comes from
+  nothing about you, and is deleted when you turn statistics off or reset the remote.
+
+Nothing else is sent: no names, addresses, PINs, passwords, Wi-Fi networks, error messages, or what you watch.
+
+These are the exact requests (a test fails if the app ever sends anything different). The install id is shown as zeros.
+
+<Tabs>
+  {sent.examples.map(e => <TabItem label={e.problem ?? 'active'}><Code lang="json" title={e.event} code={json(e.request)} /></TabItem>)}
+</Tabs>
+
+## This website
+
+The website tracks site activity with Umami. The web installer also sends one event when an install ends
+(<code>{EVENTS.installed}</code> or <code>{EVENTS.failed}</code>) with the r3cui version and, for a failure, the
+kind. The remote's address and PIN you type there are never sent.
+
+No cookies are set.
+
+## Where it goes
+
+Everything goes to <code>{server}</code>, a server run by Jack Hric on Oracle Cloud in Ashburn, Virginia, USA. It
+sees your IP address, as any server does, uses it to estimate your location, and
+[does not store it](https://docs.umami.is/docs/metric-definitions).
+
+The website itself is served by [GitHub Pages](https://docs.github.com/en/pages), so GitHub receives your browser's
+requests.
+
+Nothing is shared with or sold to anyone.
+
+## How long it is kept
+
+{RETENTION_MONTHS} months, then it is deleted.
+
+## Your choices
+
+- Turn the app's statistics off in **Menu → Statistics**. That also deletes the install id.
+- A content blocker that blocks <code>{server}</code> stops the website's statistics.
+- To have data deleted, or for anything else, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. The app's
+  statistics are processed with your consent.
