@@ -59,6 +59,18 @@ msgstr "Det var et tryk. Hold den nede i stedet."
 msgid "Let go early and it cancels. Keep holding."
 msgstr "Slipper du tidligt, annulleres det. Hold fast."
 
+#: ui/globals/power-saving.slint
+msgid "Screen off after"
+msgstr "Skærm slukker efter"
+
+#: ui/globals/power-saving.slint
+msgid "Sleep after"
+msgstr "Dvale efter"
+
+#: ui/globals/power-saving.slint
+msgid "Wake on pick-up"
+msgstr "Væk ved løft"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Forbinder…"
@@ -91,7 +103,7 @@ msgstr "Indgange"
 msgid "Menu"
 msgstr "Menu"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Slukket"
 
@@ -134,10 +146,6 @@ msgstr "Automatisk"
 #: ui/pages/display.slint
 msgid "Auto brightness"
 msgstr "Automatisk lysstyrke"
-
-#: ui/pages/display.slint
-msgid "Screen off after"
-msgstr "Skærm slukker efter"
 
 #: ui/pages/keyboard.slint
 msgid "Wrong password"
@@ -962,6 +970,26 @@ msgstr "{} kan ikke nås"
 #: src/remote/health.rs
 msgid "{}: {}"
 msgstr "{}: {}"
+
+#: src/remote/power_saving.rs
+msgid "Never"
+msgstr "Aldrig"
+
+#: src/remote/power_saving.rs
+msgid "Low"
+msgstr "Lav"
+
+#: src/remote/power_saving.rs
+msgid "Medium"
+msgstr "Middel"
+
+#: src/remote/power_saving.rs
+msgid "High"
+msgstr "Høj"
+
+#: src/remote/power_saving.rs
+msgid "{} h"
+msgstr "{} t"
 
 #: src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"

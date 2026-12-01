@@ -208,6 +208,10 @@ fn main() -> anyhow::Result<()> {
         let tx = act_tx.clone();
         app.global::<Lang>().on_pick(move |i| drop(tx.send(UiAction::Language(i.max(0) as usize))));
     }
+    {
+        let tx = act_tx.clone();
+        app.global::<PowerSaving>().on_pick(move |setting, i| drop(tx.send(UiAction::PowerSaving(setting, i.max(0) as usize))));
+    }
     app.global::<Control>().on_power_action({
         let tx = act_tx.clone();
         move |action| drop(tx.send(UiAction::Power(action)))

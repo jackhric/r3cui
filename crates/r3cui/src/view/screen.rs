@@ -50,11 +50,12 @@ pub(crate) fn page_name(page: PageId) -> &'static str {
         PageId::WebConfig => "web-config",
         PageId::Configurator => "configurator",
         PageId::Language => "language",
+        PageId::PowerChoice => "power-choice",
         PageId::Onboarding => "onboarding",
     }
 }
 
-const PAGES: [PageId; 27] = [
+const PAGES: [PageId; 28] = [
     PageId::Home,
     PageId::Inputs,
     PageId::Menu,
@@ -81,6 +82,7 @@ const PAGES: [PageId; 27] = [
     PageId::WebConfig,
     PageId::Configurator,
     PageId::Language,
+    PageId::PowerChoice,
     PageId::Onboarding,
 ];
 

@@ -59,6 +59,18 @@ msgstr "Ez csak koppintás volt. Tartsd lenyomva."
 msgid "Let go early and it cancels. Keep holding."
 msgstr "Ha korán elengeded, megszakad. Tartsd tovább."
 
+#: ui/globals/power-saving.slint
+msgid "Screen off after"
+msgstr "Képernyő kikapcsolása"
+
+#: ui/globals/power-saving.slint
+msgid "Sleep after"
+msgstr "Alvó mód"
+
+#: ui/globals/power-saving.slint
+msgid "Wake on pick-up"
+msgstr "Ébresztés felemeléskor"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Csatlakozás…"
@@ -91,7 +103,7 @@ msgstr "Bemenetek"
 msgid "Menu"
 msgstr "Menü"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Ki"
 
@@ -134,10 +146,6 @@ msgstr "Automatikus"
 #: ui/pages/display.slint
 msgid "Auto brightness"
 msgstr "Automatikus fényerő"
-
-#: ui/pages/display.slint
-msgid "Screen off after"
-msgstr "Képernyő kikapcsolása"
 
 #: ui/pages/keyboard.slint
 msgid "Wrong password"
@@ -962,6 +970,26 @@ msgstr "Nem elérhető: {}"
 #: src/remote/health.rs
 msgid "{}: {}"
 msgstr "{}: {}"
+
+#: src/remote/power_saving.rs
+msgid "Never"
+msgstr "Soha"
+
+#: src/remote/power_saving.rs
+msgid "Low"
+msgstr "Alacsony"
+
+#: src/remote/power_saving.rs
+msgid "Medium"
+msgstr "Közepes"
+
+#: src/remote/power_saving.rs
+msgid "High"
+msgstr "Magas"
+
+#: src/remote/power_saving.rs
+msgid "{} h"
+msgstr "{} óra"
 
 #: src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"

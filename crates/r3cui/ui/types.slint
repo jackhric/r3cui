@@ -49,6 +49,8 @@ export enum PageId {
     web-config,
     configurator,
     language,
+    // The Display page's power-saving pickers, one at a time (`PowerSaving.setting`).
+    power-choice,
     // The first-run tour.
     onboarding,
 }
@@ -254,6 +256,13 @@ export enum Picker {
     subtitles,
 }
 
+// The remote's power-saving settings, each picked from presets on its own page.
+export enum PowerSetting {
+    screen-off,
+    sleep,
+    wake,
+}
+
 // One tile of a grid picker: a mark or a colour. Rust says where it stands and where each key goes from it.
 export struct GridTile {
     name: string,
@@ -340,6 +349,14 @@ export struct Choice {
     head: string,
     // How many sections have started by this row, its own included: each takes a caption's height.
     section: int,
+}
+
+// One power-saving setting as Rust lists it: its presets (the current one ticked), which row that is, and its value
+// for the Display page's row.
+export struct PowerChoices {
+    rows: [Choice],
+    current: int,
+    value: string,
 }
 
 export struct LibItem {

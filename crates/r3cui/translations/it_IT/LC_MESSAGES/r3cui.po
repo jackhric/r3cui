@@ -59,6 +59,18 @@ msgstr "Era un tocco. Tieni premuto."
 msgid "Let go early and it cancels. Keep holding."
 msgstr "Se rilasci presto, si annulla. Continua a tenere premuto."
 
+#: ui/globals/power-saving.slint
+msgid "Screen off after"
+msgstr "Spegni schermo dopo"
+
+#: ui/globals/power-saving.slint
+msgid "Sleep after"
+msgstr "Standby dopo"
+
+#: ui/globals/power-saving.slint
+msgid "Wake on pick-up"
+msgstr "Riattiva quando sollevato"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Connessione…"
@@ -91,7 +103,7 @@ msgstr "Ingressi"
 msgid "Menu"
 msgstr "Menu"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Spenta"
 
@@ -134,10 +146,6 @@ msgstr "Automatica"
 #: ui/pages/display.slint
 msgid "Auto brightness"
 msgstr "Luminosità automatica"
-
-#: ui/pages/display.slint
-msgid "Screen off after"
-msgstr "Spegni schermo dopo"
 
 #: ui/pages/keyboard.slint
 msgid "Wrong password"
@@ -962,6 +970,26 @@ msgstr "{} non raggiungibile"
 #: src/remote/health.rs
 msgid "{}: {}"
 msgstr "{}: {}"
+
+#: src/remote/power_saving.rs
+msgid "Never"
+msgstr "Mai"
+
+#: src/remote/power_saving.rs
+msgid "Low"
+msgstr "Bassa"
+
+#: src/remote/power_saving.rs
+msgid "Medium"
+msgstr "Media"
+
+#: src/remote/power_saving.rs
+msgid "High"
+msgstr "Alta"
+
+#: src/remote/power_saving.rs
+msgid "{} h"
+msgstr "{} h"
 
 #: src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"
