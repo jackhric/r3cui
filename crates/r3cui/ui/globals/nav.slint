@@ -113,7 +113,7 @@ export global Nav {
             return { page: PageId.menu, focus: Menu.row(MenuItem.system) };
         }
         if (p == PageId.statistics) {
-            return { page: PageId.menu, focus: Menu.row(MenuItem.statistics) };
+            return { page: PageId.system, focus: Software.statistics-row };
         }
         if (p == PageId.language) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.language) };
@@ -225,7 +225,7 @@ export global Nav {
         } else if (Nav.focus == Nav.tiles() && d < 0 && Nav.tiles() > 0) {
             Nav.focus = Nav.tiles() - Nav.columns();
         } else if (Nav.page == PageId.system && Nav.focus >= Software.reset-row) {
-            Nav.focus = d < 0 ? Software.voice-row : Nav.focus;
+            Nav.focus = d < 0 ? (Nav.focus == Software.uninstall-row ? Software.statistics-row : Software.voice-row) : Nav.focus;
         } else {
             Nav.focus = max(Nav.first-row(), min(Nav.rows() - 1, Nav.focus + d));
         }
@@ -265,8 +265,6 @@ export global Nav {
         } else if (i == Menu.row(MenuItem.system)) {
             Software.opened();
             Nav.go(PageId.system, 0);
-        } else if (i == Menu.row(MenuItem.statistics)) {
-            Nav.go(PageId.statistics, 0);
         } else if (i == Menu.row(MenuItem.lab)) {
             Nav.go(PageId.feedback-lab, 0);
         }
@@ -289,6 +287,8 @@ export global Nav {
             Nav.go(PageId.web-config, 0);
         } else if (i == Software.voice-row) {
             Software.install-voice();
+        } else if (i == Software.statistics-row) {
+            Nav.go(PageId.statistics, 0);
         } else if (i == Software.reset-row) {
             Nav.go(PageId.reset, 0);
         } else if (i == Software.uninstall-row) {

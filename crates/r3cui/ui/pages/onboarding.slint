@@ -106,13 +106,13 @@ export component OnboardingPage inherits Layer {
     // Neither is filled: the choice is the user's, and the focus starts on not sending.
     if root.stacked && !root.last: Pill {
         y: root.bottom - Layout.row-compact - Layout.gap-s;
-        label: @tr("Do not submit statistics");
+        label: @tr("Don't enable statistics");
         focused: Onboard.focus == TourButton.primary;
         tapped => { Onboard.activate(TourButton.primary); }
     }
     if root.stacked && !root.last: Pill {
         y: root.bottom;
-        label: @tr("Submit statistics");
+        label: @tr("Enable statistics");
         focused: Onboard.focus == TourButton.secondary;
         tapped => { Onboard.activate(TourButton.secondary); }
     }
