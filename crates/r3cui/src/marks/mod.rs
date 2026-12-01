@@ -69,10 +69,11 @@ pub(crate) fn by_id(id: &str) -> Option<&'static Mark> {
 
 /// A mark found from an input's name, for an input given none and with no driver to give one.
 pub(crate) fn guess(name: &str) -> &'static Mark {
-    const WORDS: [(&[&str], &Mark); 5] = [
+    const WORDS: [(&[&str], &Mark); 6] = [
         (&["playstation", "ps4", "ps5"], &consoles::PLAYSTATION),
         (&["xbox"], &consoles::XBOX),
         (&["android", "shield", "google"], &media::ANDROID),
+        (&["apple"], &media::APPLE),
         (&["bluetooth"], &general::BLUETOOTH),
         (&["heos", "music", "tuner", "phono", "cd"], &general::MUSIC),
     ];
@@ -96,6 +97,7 @@ mod tests {
     fn a_name_finds_its_brand_or_else_the_generic_mark() {
         assert_eq!(guess("PLAYSTATION 5").id, "playstation");
         assert_eq!(guess("Nvidia Shield").id, "android");
+        assert_eq!(guess("Apple TV").id, "apple");
         assert_eq!(guess("CBL/SAT"), GENERIC);
     }
 }
