@@ -210,6 +210,15 @@ impl Link {
         }
     }
 
+    /// Sends the remote's power-saving settings, whole; the core answers with what it now has.
+    pub(crate) async fn set_power_saving(&self, cfg: crate::coreapi::PowerSavingCfg) -> Result<crate::coreapi::PowerSavingCfg, String> {
+        match self {
+            Self::Core(core) => core.call(&cfg).await.map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(cfg),
+        }
+    }
+
     /// Makes `code` the remote's language too, so its other screens agree with r3cui.
     pub(crate) async fn set_language(&self, code: &str) -> Result<(), String> {
         match self {

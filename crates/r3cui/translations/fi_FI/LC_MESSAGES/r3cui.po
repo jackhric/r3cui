@@ -59,6 +59,18 @@ msgstr "Se oli napautus. Pidä sen sijaan pohjassa."
 msgid "Let go early and it cancels. Keep holding."
 msgstr "Jos päästät irti aikaisin, se peruuntuu. Pidä pohjassa."
 
+#: ui/globals/power-saving.slint
+msgid "Screen off after"
+msgstr "Näytön sammutusviive"
+
+#: ui/globals/power-saving.slint
+msgid "Sleep after"
+msgstr "Lepotilan viive"
+
+#: ui/globals/power-saving.slint
+msgid "Wake on pick-up"
+msgstr "Herätys nostettaessa"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Yhdistetään…"
@@ -91,7 +103,7 @@ msgstr "Tulot"
 msgid "Menu"
 msgstr "Valikko"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Pois"
 
@@ -134,10 +146,6 @@ msgstr "Automaattinen"
 #: ui/pages/display.slint
 msgid "Auto brightness"
 msgstr "Automaattinen kirkkaus"
-
-#: ui/pages/display.slint
-msgid "Screen off after"
-msgstr "Näytön sammutusviive"
 
 #: ui/pages/keyboard.slint
 msgid "Wrong password"
@@ -962,6 +970,26 @@ msgstr "Ei tavoitettavissa: {}"
 #: src/remote/health.rs
 msgid "{}: {}"
 msgstr "{}: {}"
+
+#: src/remote/power_saving.rs
+msgid "Never"
+msgstr "Ei koskaan"
+
+#: src/remote/power_saving.rs
+msgid "Low"
+msgstr "Matala"
+
+#: src/remote/power_saving.rs
+msgid "Medium"
+msgstr "Keskitaso"
+
+#: src/remote/power_saving.rs
+msgid "High"
+msgstr "Korkea"
+
+#: src/remote/power_saving.rs
+msgid "{} h"
+msgstr "{} t"
 
 #: src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"

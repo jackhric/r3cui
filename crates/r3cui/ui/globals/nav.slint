@@ -1,4 +1,4 @@
-import { Capture, Dest, Haptic, JoinState, KbPurpose, MenuItem, PageId, UpdateState } from "../types.slint";
+import { Capture, Dest, Haptic, JoinState, KbPurpose, MenuItem, PageId, PowerSetting, UpdateState } from "../types.slint";
 import { Cfg } from "cfg.slint";
 import { Control } from "control.slint";
 import { Fx } from "fx.slint";
@@ -13,6 +13,7 @@ import { Software } from "software.slint";
 import { Tracks } from "tracks.slint";
 import { Wifi } from "wifi.slint";
 import { Lang } from "lang.slint";
+import { PowerSaving } from "power-saving.slint";
 
 export global Nav {
     in-out property <PageId> page: PageId.home;
@@ -23,7 +24,7 @@ export global Nav {
     pure public function depth-of(p: PageId) -> int {
         p == PageId.home || p == PageId.inputs || p == PageId.menu || p == PageId.tracks ? 1
             : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound ? 3
-            : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing ? 4
+            : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing || p == PageId.power-choice ? 4
             : p == PageId.join-failed || p == PageId.wifi-forget ? 5
             : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.configurator ? 3
             : 2
@@ -55,6 +56,10 @@ export global Nav {
     // The first-run tour holds the screen until it is left: no join result, update or command takes its place.
     in-out property <bool> held;
 
+    function open-power(s: PowerSetting) {
+        PowerSaving.setting = s;
+        Nav.go(PageId.power-choice, PowerSaving.choices(s).current);
+    }
     public function go(p: PageId, f: int) {
         if (Nav.held && p != Nav.page) {
             return;
@@ -79,6 +84,13 @@ export global Nav {
         }
         if (p == PageId.sound) {
             return { page: PageId.hardware, focus: Hardware.sound-row };
+        }
+        if (p == PageId.power-choice) {
+            return {
+                page: PageId.display,
+                focus: PowerSaving.setting == PowerSetting.screen-off ? Prefs.screen-off-row
+                    : PowerSaving.setting == PowerSetting.sleep ? Prefs.sleep-row : Prefs.wake-row,
+            };
         }
         if (p == PageId.wifi) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.wifi) };
@@ -172,6 +184,7 @@ export global Nav {
             : Nav.page == PageId.join-failed ? Wifi.other-row + 1
             : Nav.page == PageId.tracks ? Tracks.rows.length
             : Nav.page == PageId.language ? Lang.rows.length
+            : Nav.page == PageId.power-choice ? PowerSaving.choices(PowerSaving.setting).rows.length
             : Nav.page == PageId.feedback-lab ? Lab.rows.length
             : Nav.page == PageId.system ? Software.system-rows
             : Nav.page == PageId.fw-update && Software.fw-state == UpdateState.available ? 2
@@ -385,9 +398,15 @@ export global Nav {
             } else if (i == Hardware.sound-row) {
                 Nav.go(PageId.sound, 0);
             }
+        } else if (Nav.page == PageId.display && i >= Prefs.screen-off-row) {
+            Nav.open-power(i == Prefs.screen-off-row ? PowerSetting.screen-off : i == Prefs.sleep-row ? PowerSetting.sleep : PowerSetting.wake);
         } else if (Nav.page == PageId.language) {
             Fx.haptic(Haptic.select);
             Lang.pick(i);
+        } else if (Nav.page == PageId.power-choice) {
+            Fx.haptic(Haptic.select);
+            PowerSaving.pick(PowerSaving.setting, i);
+            Nav.back();
         } else if (Nav.page == PageId.tracks) {
             if (i < Tracks.rows.length) {
                 Tracks.pick(Tracks.picker, i);

@@ -265,6 +265,7 @@ impl Session<'_> {
         show_settings(weak, self.front.settings.page(&self.front.host));
         show_software(weak, self.front.software.view(Instant::now(), self.system.battery));
         crate::view::language::show(weak);
+        crate::remote::power_saving::show(weak, self.system.power_saving);
         render(weak, &m);
     }
 
@@ -514,8 +515,8 @@ pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::Unbou
     let cfg = crate::coreapi::Config::from_env()?;
     set_status(weak, false, i18n::trf("Connecting to {}…", &[&cfg.url]));
     let (core, events) = crate::coreapi::connect(cfg).await?;
-    let (system, wifi) = tokio::join!(System::load(&core), Wifi::load(&core));
-    load_settings(weak, &core).await;
+    let (mut system, wifi) = tokio::join!(System::load(&core), Wifi::load(&core));
+    system.power_saving = load_settings(weak, &core).await;
     if let Err(e) = core.announce_ui(&crate::remote::selfupdate::current_version().to_string()).await {
         tracing::warn!("telling the core which UI this is: {e}");
     }
@@ -616,6 +617,7 @@ pub(crate) async fn serve(
                         session.voice_do(&link, &later_tx, todo);
                     }
                     Later::Wifi(found) => session.wifi.found(found),
+                    Later::PowerSaving(cfg) => session.system.power_saving = Some(cfg),
                     // A language r3cui has no words for keeps the one it speaks.
                     Later::Language(code) => match crate::i18n::find(&code) {
                         Some(index) => crate::view::language::speak(weak, index),
@@ -832,6 +834,18 @@ pub(crate) async fn serve(
                     UiAction::Integrations(action) => session.settings(weak, action, &later_tx),
                     UiAction::Reset => front.reset(),
                     UiAction::Software(action) => software::run(front.software.act(action, Instant::now()), &link, &later_tx, weak),
+                    UiAction::PowerSaving(setting, index) => {
+                        let next = session.system.power_saving.and_then(|cfg| crate::remote::power_saving::picked(cfg, setting, index));
+                        if let Some(next) = next {
+                            let (link, later) = (link.clone(), later_tx.clone());
+                            tokio::spawn(async move {
+                                match link.set_power_saving(next).await {
+                                    Ok(cfg) => drop(later.send(Later::PowerSaving(cfg))),
+                                    Err(e) => tracing::warn!("set_power_saving_cfg: {e}"),
+                                }
+                            });
+                        }
+                    }
                     UiAction::Language(index) => {
                         crate::view::language::speak(weak, index);
                         let (link, code) = (link.clone(), crate::i18n::LANGUAGES[crate::i18n::current()].code);

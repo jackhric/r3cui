@@ -148,6 +148,31 @@ impl Request for SetLanguage {
     type Reply = LocalizationCfg;
 }
 
+/// `get_power_saving_cfg`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct GetPowerSavingCfg {}
+
+impl Request for GetPowerSavingCfg {
+    const MSG: &'static str = messages::GET_POWER_SAVING_CFG;
+    type Reply = PowerSavingCfg;
+}
+
+/// When the remote goes dark and what wakes it. Sent whole: the core's schema requires every field.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PowerSavingCfg {
+    /// How much movement wakes the remote: 0 none, 1 to 3 less to more sensitive.
+    pub wakeup_sensitivity: u8,
+    /// The core allows 0 to 60.
+    pub display_off_sec: u32,
+    /// 0 never sleeps; the core allows up to 10800.
+    pub standby_sec: u32,
+}
+
+impl Request for PowerSavingCfg {
+    const MSG: &'static str = messages::SET_POWER_SAVING_CFG;
+    type Reply = PowerSavingCfg;
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SetUiInfo {
     pub version: String,

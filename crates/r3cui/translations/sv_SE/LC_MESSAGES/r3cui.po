@@ -59,6 +59,18 @@ msgstr "Det var ett tryck. Håll ned i stället."
 msgid "Let go early and it cancels. Keep holding."
 msgstr "Släpper du tidigt avbryts det. Håll kvar."
 
+#: ui/globals/power-saving.slint
+msgid "Screen off after"
+msgstr "Skärm av efter"
+
+#: ui/globals/power-saving.slint
+msgid "Sleep after"
+msgstr "Viloläge efter"
+
+#: ui/globals/power-saving.slint
+msgid "Wake on pick-up"
+msgstr "Väck vid lyft"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Ansluter…"
@@ -91,7 +103,7 @@ msgstr "Ingångar"
 msgid "Menu"
 msgstr "Meny"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Av"
 
@@ -134,10 +146,6 @@ msgstr "Automatisk"
 #: ui/pages/display.slint
 msgid "Auto brightness"
 msgstr "Automatisk ljusstyrka"
-
-#: ui/pages/display.slint
-msgid "Screen off after"
-msgstr "Skärm av efter"
 
 #: ui/pages/keyboard.slint
 msgid "Wrong password"
@@ -962,6 +970,26 @@ msgstr "{} kan inte nås"
 #: src/remote/health.rs
 msgid "{}: {}"
 msgstr "{}: {}"
+
+#: src/remote/power_saving.rs
+msgid "Never"
+msgstr "Aldrig"
+
+#: src/remote/power_saving.rs
+msgid "Low"
+msgstr "Låg"
+
+#: src/remote/power_saving.rs
+msgid "Medium"
+msgstr "Medel"
+
+#: src/remote/power_saving.rs
+msgid "High"
+msgstr "Hög"
+
+#: src/remote/power_saving.rs
+msgid "{} h"
+msgstr "{} h"
 
 #: src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"
