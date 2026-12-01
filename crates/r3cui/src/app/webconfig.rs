@@ -141,7 +141,7 @@ struct PairingView {
 #[derive(Debug, Serialize)]
 struct Kind {
     kind: &'static str,
-    name: &'static str,
+    name: String,
     icon: &'static str,
 }
 
@@ -355,7 +355,7 @@ pub(crate) fn config(host: &Host, known: &KnownTargets, version: &str) -> Config
     Config {
         remote: Remote { version: version.to_string() },
         integrations,
-        addable: addable(host).map(|s| Kind { kind: s.id, name: s.name, icon: s.icon }).collect(),
+        addable: addable(host).map(|s| Kind { kind: s.id, name: s.title(), icon: s.icon }).collect(),
         global: Global { driver: global_id, roles },
         inputs,
         new_input: NewInputChoices { remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) },
