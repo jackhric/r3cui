@@ -9,10 +9,10 @@ use std::time::Duration;
 
 /// Umami's `/api/send`, renamed on this server as its tracker script (`getinfo.js`) has it.
 pub(crate) const ENDPOINT: &str = "https://stats.omnosoftware.com/api/getinfo";
-/// The website the site's pages count under (`site/src/statistics.mjs`).
-const WEBSITE: &str = "8cda325e-240c-4aa8-9b86-25c3cddbda05";
-/// The app's events stand apart from the site's pages by this host, which is no real one.
-pub(crate) const HOSTNAME: &str = "r3cui-remote";
+/// The app's own website on the server, apart from the site's pages.
+const WEBSITE: &str = "40f3a54a-4d26-48a9-aaea-9bf12f9ef426";
+/// The domain the app's website is set up with on the server; no real host.
+pub(crate) const HOSTNAME: &str = "r3cui.local";
 pub(crate) const PATH: &str = "/remote";
 /// Umami drops a request whose user agent its bot check (isbot) flags, without saying so: a bare `r3cui/0.4.0` is
 /// one, this is not. No version in it: Umami hashes the user agent into its visitor, and an update would make a new one.
