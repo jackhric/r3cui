@@ -17,6 +17,7 @@ x509-parser = { version = "0.18", default-features = false }
 sha2 = "0.10"
 prost = "0.14"
 serde.workspace = true
+serde_json.workspace = true
 tracing.workspace = true
 thiserror = "2"
 
@@ -25,7 +26,6 @@ androidtv = { path = ".", features = ["testing"] }
 r3cui-sdk = { path = "../sdk", features = ["testing"] }
 tokio = { workspace = true, features = ["test-util", "signal"] }
 tracing-subscriber.workspace = true
-serde_json.workspace = true
 
 [features]
 default = ["driver"]

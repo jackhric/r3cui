@@ -13,6 +13,7 @@
 
 #[cfg(feature = "driver")]
 pub mod driver;
+pub mod cast;
 mod channel;
 mod credentials;
 mod endpoint;

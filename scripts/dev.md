@@ -82,12 +82,14 @@ a `media_player.receiver` that works as global control too.
 ## A stand-in Android TV
 
 ```sh
-cargo run -p androidtv --features testing --example fake-androidtv   # 127.0.0.1:6466 and :6467; prints each pairing code
+cargo run -p androidtv --features testing --example fake-androidtv   # 127.0.0.1:6466 and :6467, Cast on :8009; prints each pairing code
 ```
 
 In Settings → Integrations choose Add integration → Android TV, set Address to `127.0.0.1`: pairing starts at once,
 the keyboard opens, and the fake prints `pairing code: XXXXXX`. Type that code and press Pair (a wrong one stays on the
-keyboard with an error). Then give the driver to an input's Remote and Screen slots (Inputs → Add input makes one when there is no source) and, if you like, to Power under Global control. The screen shows the app the fake reports.
+keyboard with an error). Then give the driver to an input's Remote and Screen slots (Inputs → Add input makes one when there is no source) and, if you like, to Power under Global control. The screen shows the film the fake's Cast receiver says is playing (a second argument after the Cast port is an address for its poster), over the app the fake reports.
+
+`scripts/androidtv-interop.sh` checks the fake's Cast receiver against pychromecast.
 
 The code depends on the client certificate, so a steps file cannot hold it: write it to a file as the fake prints it
 and use `type-file <path>` in the steps, which types the file's text when the step comes.
