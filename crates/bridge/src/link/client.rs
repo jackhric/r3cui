@@ -121,7 +121,7 @@ where
                             LinkEvent::End { session_id }
                         }
                         Err(e) => {
-                            tracing::warn!("bridge link: unreadable frame {text:?}: {e}");
+                            tracing::warn!("bridge link: unreadable frame ({} bytes): {e}", text.len());
                             continue;
                         }
                     },
