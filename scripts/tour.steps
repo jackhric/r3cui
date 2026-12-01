@@ -288,6 +288,9 @@ snap 39-web-config
 page configurator
 wait 900
 snap 39b-configurator
+page share-logs
+wait 900
+snap 39c-share-logs
 page uninstall
 wait 900
 snap 40-uninstall

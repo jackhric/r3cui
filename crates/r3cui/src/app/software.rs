@@ -9,7 +9,7 @@ use crate::remote::software::Progress;
 use crate::view::format::{ago, release_date, size_label};
 use crate::view::screen::Screen;
 use crate::view::ui;
-use crate::{AppWindow, InstallPhase, PageId, UninstallState, UpdateState, VoiceSetup};
+use crate::{AppWindow, InstallPhase, PageId, ShareState, UninstallState, UpdateState, VoiceSetup};
 use crate::coreapi::{DownloadState, SoftwareUpdate, SystemUpdateInfo, UpdateEventType, UpdateRefusal, UpdateRunState, UpdateStart};
 use semver::Version;
 use std::sync::Arc;
@@ -40,6 +40,9 @@ pub(crate) enum Action {
     WebOff,
     Uninstall,
     InstallVoice,
+    ShareOpened,
+    /// Upload the logs, the core's warnings with them when `core`.
+    ShareLogs { core: bool },
 }
 
 #[derive(Debug)]
@@ -56,6 +59,11 @@ pub(crate) enum Event {
     Address(String),
     VoiceRead(Result<bool, String>),
     VoiceInstalled(Result<(), String>),
+    /// Whether the bridge on the remote is another version than the one r3cui carries.
+    BridgeRead(Result<bool, String>),
+    BridgeUpdated(Result<(), String>),
+    /// The paste's link.
+    LogsShared(Result<String, String>),
 }
 
 /// What the session is to do, in the order given.
@@ -72,6 +80,10 @@ pub(crate) enum Command {
     Uninstall { access: Access },
     ReadVoice,
     InstallVoice { access: Access },
+    ReadBridge,
+    /// Bring the bridge up to r3cui's version, leaving voice on or off as it was.
+    UpdateBridge { access: Access },
+    ShareLogs { access: Access, core: bool },
     Go(PageId),
 }
 
@@ -190,6 +202,8 @@ pub(crate) struct Software {
     uninstall: (UninstallState, String),
     /// the r3cui bridge, and what went wrong setting it up.
     voice: (VoiceSetup, String),
+    /// With the link when done, or what went wrong.
+    share: (ShareState, String),
     new_pin: Box<dyn FnMut() -> String + Send>,
 }
 
@@ -202,13 +216,14 @@ impl Software {
             web: Web::default(),
             uninstall: (UninstallState::Idle, String::new()),
             voice: (VoiceSetup::Unknown, String::new()),
+            share: (ShareState::Idle, String::new()),
             new_pin: Box::new(new_pin),
         }
     }
 
     /// The core is connected: learn what it knows.
     pub(crate) fn on_connect(&mut self, now: Instant) -> Vec<Command> {
-        let mut commands = vec![Command::CheckFirmware { force: false }, Command::ReadWeb, Command::ReadAddress, Command::ReadVoice];
+        let mut commands = vec![Command::CheckFirmware { force: false }, Command::ReadWeb, Command::ReadAddress, Command::ReadVoice, Command::ReadBridge];
         commands.extend(self.tick(now));
         commands
     }
@@ -290,6 +305,15 @@ impl Software {
                 self.uninstall = (UninstallState::Working, String::new());
                 vec![Command::Uninstall { access: self.access() }]
             }
+            Action::ShareOpened if self.share.0 != ShareState::Working => {
+                self.share = (ShareState::Idle, String::new());
+                Vec::new()
+            }
+            // It needs the PIN as an install does, so it waits for one under way.
+            Action::ShareLogs { core } if self.voice.0 != VoiceSetup::Working && !self.busy() => {
+                self.share = (ShareState::Working, String::new());
+                vec![Command::ShareLogs { access: self.access(), core }]
+            }
             Action::InstallVoice if self.voice.0 != VoiceSetup::Working && !self.busy() => {
                 self.voice = (VoiceSetup::Working, String::new());
                 vec![Command::InstallVoice { access: self.access() }]
@@ -299,7 +323,7 @@ impl Software {
     }
 
     fn busy(&self) -> bool {
-        self.r3.install.is_some() || self.firmware.install.is_some() || self.uninstall.0 == UninstallState::Working
+        self.r3.install.is_some() || self.firmware.install.is_some() || self.uninstall.0 == UninstallState::Working || self.share.0 == ShareState::Working
     }
 
     fn access(&mut self) -> Access {
@@ -383,6 +407,37 @@ impl Software {
                     }
                 };
                 Vec::new()
+            }
+            // An r3cui update leaves the bridge behind; the next start brings it along. Anything already under way
+            // goes first, and the next start looks again.
+            Event::BridgeRead(Ok(true)) if self.voice.0 != VoiceSetup::Working && !self.busy() => {
+                self.voice = (VoiceSetup::Working, String::new());
+                vec![Command::UpdateBridge { access: self.access() }]
+            }
+            Event::BridgeRead(Ok(_)) => Vec::new(),
+            Event::BridgeRead(Err(e)) => {
+                tracing::warn!("r3cui bridge version: {e}");
+                Vec::new()
+            }
+            Event::LogsShared(result) => {
+                self.share = match result {
+                    Ok(link) => (ShareState::Done, link),
+                    Err(e) => {
+                        tracing::warn!("sharing the logs: {e}");
+                        (ShareState::Failed, e)
+                    }
+                };
+                Vec::new()
+            }
+            Event::BridgeUpdated(result) => {
+                self.voice = match result {
+                    Ok(()) => (VoiceSetup::Unknown, String::new()),
+                    Err(e) => {
+                        tracing::warn!("updating the r3cui bridge: {e}");
+                        (VoiceSetup::Failed, e)
+                    }
+                };
+                vec![Command::ReadVoice]
             }
         }
     }
@@ -548,6 +603,9 @@ impl Software {
             r3_error: r3.error.clone().unwrap_or_default(),
             uninstall_state: self.uninstall.0,
             uninstall_error: self.uninstall.1.clone(),
+            share_state: self.share.0,
+            share_link: if self.share.0 == ShareState::Done { self.share.1.clone() } else { String::new() },
+            share_error: if self.share.0 == ShareState::Failed { self.share.1.clone() } else { String::new() },
             voice_setup: self.voice.0,
             voice_line: match self.voice.0 {
                 VoiceSetup::Unknown => String::new(),
@@ -621,6 +679,10 @@ pub(crate) struct View {
     pub(crate) uninstall_error: String,
     pub(crate) voice_setup: VoiceSetup,
     pub(crate) voice_line: String,
+    pub(crate) share_state: ShareState,
+    /// The paste's link, its QR code's text.
+    pub(crate) share_link: String,
+    pub(crate) share_error: String,
     pub(crate) fw_installed: String,
     pub(crate) fw_state: UpdateState,
     pub(crate) fw_status: String,
@@ -730,6 +792,15 @@ pub(crate) fn run(commands: Vec<Command>, link: &Link, later: &UnboundedSender<L
             }
             Command::InstallVoice { access } => {
                 tokio::spawn(async move { tell(Event::VoiceInstalled(link.install_voice(access).await)) });
+            }
+            Command::ReadBridge => {
+                tokio::spawn(async move { tell(Event::BridgeRead(link.bridge_outdated().await)) });
+            }
+            Command::UpdateBridge { access } => {
+                tokio::spawn(async move { tell(Event::BridgeUpdated(link.update_bridge(access).await)) });
+            }
+            Command::ShareLogs { access, core } => {
+                tokio::spawn(async move { tell(Event::LogsShared(link.share_logs(access, core).await)) });
             }
         }
     }
@@ -868,6 +939,39 @@ mod tests {
             let pin = random_pin();
             assert!(pin.len() == 4 && pin.chars().all(|c| c.is_ascii_digit()), "{pin}");
         }
+    }
+
+    #[test]
+    fn an_old_bridge_is_updated_once_at_connect_and_voice_read_again() {
+        let (mut s, now) = (software(), Instant::now());
+        assert!(s.on_connect(now).contains(&Command::ReadBridge));
+        assert_eq!(s.on_event(Event::BridgeRead(Ok(false)), now), []);
+        let commands = s.on_event(Event::BridgeRead(Ok(true)), now);
+        assert_eq!(commands, [Command::UpdateBridge { access: Access { pin: "0001".into(), enable: true, restore_off: true } }]);
+        assert_eq!(s.on_event(Event::BridgeRead(Ok(true)), now), [], "once");
+        assert_eq!(s.act(Action::InstallVoice, now), [], "not while the bridge is going in");
+        assert_eq!(s.on_event(Event::BridgeUpdated(Err("full".into())), now), [Command::ReadVoice]);
+        assert_eq!(s.on_event(Event::VoiceRead(Ok(false)), now), []);
+        let v = s.view(now, 80);
+        assert_eq!(v.voice_setup, VoiceSetup::Failed);
+    }
+
+    #[test]
+    fn sharing_the_logs_gets_access_shows_the_link_and_starts_afresh() {
+        let (mut s, now) = (software(), Instant::now());
+        assert_eq!(s.act(Action::ShareLogs { core: true }, now), [Command::ShareLogs { access: Access { pin: "0001".into(), enable: true, restore_off: true }, core: true }]);
+        assert_eq!(s.view(now, 80).share_state, ShareState::Working);
+        assert_eq!(s.act(Action::ShareLogs { core: false }, now), [], "once");
+        assert_eq!(s.act(Action::Uninstall, now), [], "not while the PIN is in use");
+        s.on_event(Event::LogsShared(Ok("https://dpaste.org/qXj1j".into())), now);
+        let v = s.view(now, 80);
+        assert_eq!((v.share_state, v.share_link.as_str(), v.share_error.as_str()), (ShareState::Done, "https://dpaste.org/qXj1j", ""));
+        s.act(Action::ShareOpened, now);
+        assert_eq!(s.view(now, 80).share_link, "");
+        s.act(Action::ShareLogs { core: false }, now);
+        s.on_event(Event::LogsShared(Err("Could not reach dpaste.org".into())), now);
+        let v = s.view(now, 80);
+        assert_eq!((v.share_state, v.share_error.as_str()), (ShareState::Failed, "Could not reach dpaste.org"));
     }
 
     #[test]

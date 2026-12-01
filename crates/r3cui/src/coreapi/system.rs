@@ -121,6 +121,23 @@ impl Request for GetVersion {
     type Reply = VersionInfo;
 }
 
+/// `get_integration_driver`: one installed driver. A driver that is not there is refused with 404.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct GetIntegrationDriver {
+    pub driver_id: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+pub struct IntegrationDriver {
+    #[serde(default)]
+    pub version: String,
+}
+
+impl Request for GetIntegrationDriver {
+    const MSG: &'static str = messages::GET_INTEGRATION_DRIVER;
+    type Reply = IntegrationDriver;
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SetUiInfo {
     pub version: String,
