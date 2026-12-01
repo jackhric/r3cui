@@ -1,6 +1,7 @@
 //! The remote's Wi-Fi: the network it's on, what a scan finds, the preferred band, and joining a network. The core
 //! does the work; this keeps what it last said and turns its events into what the screen shows.
 
+use crate::i18n;
 use crate::coreapi::messages;
 use crate::coreapi::{WifiChange, WifiEvent};
 use serde_json::{json, Value};
@@ -282,9 +283,9 @@ impl LinkInfo {
     pub(crate) fn details(&self) -> Vec<Detail> {
         let mut lines = Vec::new();
         if let Some(rssi) = self.rssi {
-            lines.push(Detail { label: "Signal", value: format!("−{} dBm", rssi.abs()), bars: bars(rssi) });
+            lines.push(Detail { label: i18n::tr("Signal"), value: format!("−{} dBm", rssi.abs()), bars: bars(rssi) });
         }
-        for (label, value) in [("IP address", &self.ip), ("DNS server", &self.dns), ("MAC address", &self.mac)] {
+        for (label, value) in [(i18n::tr("IP address"), &self.ip), (i18n::tr("DNS server"), &self.dns), (i18n::tr("MAC address"), &self.mac)] {
             if !value.is_empty() {
                 lines.push(Detail { label, value: value.clone(), bars: 0 });
             }

@@ -52,7 +52,7 @@ export component OnboardingPage inherits Layer {
         width: Layout.row-compact + Layout.gap-l;
         height: Layout.navbar-h;
         Text {
-            text: root.last ? "Back" : "Skip";
+            text: root.last ? @tr("Back") : @tr("Skip");
             font-size: Type.small;
             color: Theme.t2;
             horizontal-alignment: right;
@@ -71,7 +71,7 @@ export component OnboardingPage inherits Layer {
         opacity: root.shown;
         x: Onboard.step == OnboardStep.welcome ? Layout.margin : Layout.margin + Layout.row-compact * 2;
         width: Onboard.step == OnboardStep.welcome ? Layout.content-w : Layout.content-w - Layout.row-compact * 2;
-        label: "Next";
+        label: @tr("Next");
         glyph: Icons.right;
         glyph-after: true;
         focused: Onboard.focus == TourButton.primary;
@@ -81,21 +81,21 @@ export component OnboardingPage inherits Layer {
     if !root.last && Onboard.step != OnboardStep.welcome: Pill {
         y: root.bottom;
         width: Layout.row-compact * 2 - Layout.gap-s;
-        label: "Back";
+        label: @tr("Back");
         glyph: Icons.left;
         focused: Onboard.focus == TourButton.secondary;
         tapped => { Onboard.activate(TourButton.secondary); }
     }
     if root.last: Pill {
         y: root.bottom - Layout.row-compact - Layout.gap-s;
-        label: "Set up integrations";
+        label: @tr("Set up integrations");
         focused: Onboard.focus == TourButton.primary;
         primary: true;
         tapped => { Onboard.activate(TourButton.primary); }
     }
     if root.last: Pill {
         y: root.bottom;
-        label: "Continue without setting up";
+        label: @tr("Continue without setting up");
         focused: Onboard.focus == TourButton.secondary;
         quiet: true;
         tapped => { Onboard.activate(TourButton.secondary); }

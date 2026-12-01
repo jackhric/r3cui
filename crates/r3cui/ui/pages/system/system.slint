@@ -17,7 +17,7 @@ export component SystemPage inherits Layer {
     property <bool> available: Software.r3-state == UpdateState.available;
 
     PageHeader {
-        title: "System";
+        title: @tr("System");
         action: Icons.document;
         action-focused: Nav.focus == Nav.header-action;
         back => { Nav.back(); }
@@ -57,10 +57,10 @@ export component SystemPage inherits Layer {
                 Tile {
                     row: 0;
                     col: 0;
-                    title: root.available ? "Update to " + Software.r3-new-version
-                        : Software.r3-state == UpdateState.checking ? "Checking…"
-                        : Software.r3-state == UpdateState.current ? "Up to date"
-                        : "Check for updates";
+                    title: root.available ? @tr("Update to {}", Software.r3-new-version)
+                        : Software.r3-state == UpdateState.checking ? @tr("Checking…")
+                        : Software.r3-state == UpdateState.current ? @tr("Up to date")
+                        : @tr("Check for updates");
                     value: Software.r3-short;
                     r3-mark: true;
                     accent: root.available;
@@ -70,8 +70,8 @@ export component SystemPage inherits Layer {
                 Tile {
                     row: 0;
                     col: 1;
-                    title: "Configure";
-                    value: Configurator.on ? "On" : "Off";
+                    title: @tr("Configure");
+                    value: Configurator.on ? @tr("On") : @tr("Off");
                     r3-mark: true;
                     focused: Nav.focus == Software.control-row;
                     tapped => { Nav.activate(Software.control-row); }
@@ -79,7 +79,7 @@ export component SystemPage inherits Layer {
                 Tile {
                     row: 1;
                     col: 0;
-                    title: Software.fw-state == UpdateState.available ? "Firmware update" : "Firmware";
+                    title: Software.fw-state == UpdateState.available ? @tr("Firmware update") : @tr("Firmware");
                     value: Software.fw-state == UpdateState.available ? Software.fw-new-version : Software.fw-installed;
                     uc-mark: true;
                     dot: Software.fw-state == UpdateState.current ? Dot.up : Dot.none;
@@ -90,8 +90,8 @@ export component SystemPage inherits Layer {
                 Tile {
                     row: 1;
                     col: 1;
-                    title: "Web configurator";
-                    value: Software.web-on ? "On" : "Off";
+                    title: @tr("Web configurator");
+                    value: Software.web-on ? @tr("On") : @tr("Off");
                     uc-mark: true;
                     focused: Nav.focus == Software.web-row;
                     tapped => { Nav.activate(Software.web-row); }
@@ -116,8 +116,8 @@ export component SystemPage inherits Layer {
             HorizontalLayout {
                 spacing: Layout.gap-m;
                 for item in [
-                    { label: "Reset", glyph: Icons.restart, row: Software.reset-row },
-                    { label: "Uninstall", glyph: Icons.trash, row: Software.uninstall-row },
+                    { label: @tr("Reset"), glyph: Icons.restart, row: Software.reset-row },
+                    { label: @tr("Uninstall"), glyph: Icons.trash, row: Software.uninstall-row },
                 ]: Pill {
                     label: item.label;
                     glyph: item.glyph;

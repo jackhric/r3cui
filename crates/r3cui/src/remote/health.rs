@@ -1,5 +1,6 @@
 //! The health of each link the remote depends on, for the home screen's warning.
 
+use crate::i18n;
 use r3cui_sdk::api::{Health, Status};
 
 /// A driver and how it is doing.
@@ -14,12 +15,12 @@ pub struct Link {
 /// cause; the rest are consequences.
 pub fn warning(wifi_ssid: &str, links: &[Link]) -> String {
     if wifi_ssid.is_empty() {
-        return "Wi-Fi disconnected".into();
+        return i18n::tr("Wi-Fi disconnected").into();
     }
     links
         .iter()
         .find(|l| l.in_use && l.status.health == Health::Down)
-        .map(|l| if l.status.detail.is_empty() { format!("{} unreachable", l.name) } else { format!("{}: {}", l.name, l.status.detail) })
+        .map(|l| if l.status.detail.is_empty() { i18n::trf("{} unreachable", &[&l.name]) } else { i18n::trf("{}: {}", &[&l.name, &l.status.detail]) })
         .unwrap_or_default()
 }
 

@@ -22,7 +22,7 @@ export component FwInstallingPage inherits Layer {
         Gap { size: Layout.gap-xl; }
         Caption {
             horizontal-alignment: center;
-            text: Software.fw-phase == InstallPhase.download ? "Downloading" : Software.fw-phase == InstallPhase.restart ? "Restarting" : "Installing";
+            text: Software.fw-phase == InstallPhase.download ? @tr("Downloading") : Software.fw-phase == InstallPhase.restart ? @tr("Restarting") : @tr("Installing");
         }
         Gap { size: Layout.gap-xs; }
         Text {
@@ -49,20 +49,20 @@ export component FwInstallingPage inherits Layer {
         }
         Gap { size: Layout.gap-xl; }
         StepsLine {
-            names: ["Download", "Install", "Restart"];
+            names: [@tr("Download"), @tr("Install"), @tr("Restart")];
             current: Software.fw-phase == InstallPhase.download ? 0 : Software.fw-phase == InstallPhase.install ? 1 : 2;
         }
         Spring { }
         Text {
             horizontal-alignment: center;
-            text: "Keep the remote docked until it restarts.";
+            text: @tr("Keep the remote docked until it restarts.");
             font-size: Type.body;
             color: Theme.t2;
         }
         Gap { size: Layout.gap-xs; }
         Text {
             horizontal-alignment: center;
-            text: "Buttons are off while it installs.";
+            text: @tr("Buttons are off while it installs.");
             font-size: Type.small;
             color: Theme.t3;
         }

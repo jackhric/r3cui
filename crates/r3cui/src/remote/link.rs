@@ -12,6 +12,9 @@ use crate::remote::wifi::{self, Attempt, Found, Request, Wifi};
 use std::time::Duration;
 use tokio::sync::mpsc::UnboundedSender;
 
+#[cfg(feature = "demo")]
+const DEMO_LANGUAGE_ENV: &str = "R3CUI_LANGUAGE";
+
 #[derive(Clone)]
 pub(crate) enum Link {
     Core(crate::coreapi::Core),
@@ -194,6 +197,34 @@ impl Link {
             Self::Core(core) => voicesetup::state(core).await.map(|s| s == voicesetup::State::Ready),
             #[cfg(feature = "demo")]
             Self::Demo(remote) => Ok(remote.updates().voice_ready()),
+        }
+    }
+
+    /// The remote's own language, which r3cui follows. The demo speaks English, or `R3CUI_LANGUAGE` (`de_DE`), so the
+    /// tour can be taken in each language.
+    pub(crate) async fn language(&self) -> Result<String, String> {
+        match self {
+            Self::Core(core) => core.call(&crate::coreapi::GetLocalizationCfg {}).await.map(|c| c.language_code).map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(std::env::var(DEMO_LANGUAGE_ENV).unwrap_or_else(|_| crate::i18n::LANGUAGES[0].code.to_string())),
+        }
+    }
+
+    /// Sends the remote's power-saving settings, whole; the core answers with what it now has.
+    pub(crate) async fn set_power_saving(&self, cfg: crate::coreapi::PowerSavingCfg) -> Result<crate::coreapi::PowerSavingCfg, String> {
+        match self {
+            Self::Core(core) => core.call(&cfg).await.map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(cfg),
+        }
+    }
+
+    /// Makes `code` the remote's language too, so its other screens agree with r3cui.
+    pub(crate) async fn set_language(&self, code: &str) -> Result<(), String> {
+        match self {
+            Self::Core(core) => core.call(&crate::coreapi::SetLanguage { language_code: code.to_string() }).await.map(drop).map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(()),
         }
     }
 

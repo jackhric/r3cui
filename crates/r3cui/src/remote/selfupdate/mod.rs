@@ -1,6 +1,7 @@
 //! r3cui's own updates: what GitHub says the latest release is, fetching its archive and checking it. Putting the
 //! archive on the remote is `remote::rest`.
 
+use crate::i18n;
 use anyhow::{anyhow, bail, Context, Result};
 use semver::Version;
 use serde::Deserialize;
@@ -119,13 +120,13 @@ fn fetch_latest_from(url: &str) -> Result<Release> {
 /// checksum is not the one GitHub published. Blocking.
 pub(crate) fn download(release: &Release, dest: &Path, mut progress: impl FnMut(u64, u64)) -> Result<()> {
     if let Some(dir) = dest.parent() {
-        std::fs::create_dir_all(dir).with_context(|| format!("making {}", dir.display()))?;
+        std::fs::create_dir_all(dir).with_context(|| i18n::trf("making {}", &[&dir.display()]))?;
     }
     let result = fetch_to(&release.download_url, dest, release.size, &mut progress).and_then(|sum| {
         if sum.eq_ignore_ascii_case(&release.sha256) {
             Ok(())
         } else {
-            Err(anyhow!("the download is damaged (checksum {sum}, expected {})", release.sha256))
+            Err(anyhow!(i18n::trf("the download is damaged (checksum {}, expected {})", &[&sum, &release.sha256])))
         }
     });
     if result.is_err() {
@@ -135,10 +136,10 @@ pub(crate) fn download(release: &Release, dest: &Path, mut progress: impl FnMut(
 }
 
 fn fetch_to(url: &str, dest: &Path, expected: u64, progress: &mut impl FnMut(u64, u64)) -> Result<String> {
-    let response = ureq::get(url).set("User-Agent", USER_AGENT).timeout(DOWNLOAD_TIMEOUT).call().with_context(|| format!("downloading {url}"))?;
+    let response = ureq::get(url).set("User-Agent", USER_AGENT).timeout(DOWNLOAD_TIMEOUT).call().with_context(|| i18n::trf("downloading {}", &[&url]))?;
     let total = response.header("Content-Length").and_then(|v| v.parse().ok()).unwrap_or(expected);
     let mut reader = response.into_reader();
-    let mut file = std::fs::File::create(dest).with_context(|| format!("writing {}", dest.display()))?;
+    let mut file = std::fs::File::create(dest).with_context(|| i18n::trf("writing {}", &[&dest.display()]))?;
     let (mut hash, mut done, mut buf) = (Sha256::new(), 0u64, vec![0u8; CHUNK]);
     loop {
         let n = reader.read(&mut buf)?;

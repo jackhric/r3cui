@@ -28,6 +28,30 @@ pub(crate) struct Section {
 /// The picker's sections, in its order.
 pub(crate) const SECTIONS: [Section; 5] = [general::SECTION, consoles::SECTION, pc::SECTION, linux::SECTION, media::SECTION];
 
+impl Mark {
+    /// The name in the current language: brands keep theirs.
+    pub(crate) fn label(&self) -> &'static str {
+        match self.name {
+            "Generic" => crate::i18n::tr("Generic"),
+            "Controller" => crate::i18n::tr("Controller"),
+            "Music" => crate::i18n::tr("Music"),
+            name => name,
+        }
+    }
+}
+
+impl Section {
+    pub(crate) fn label(&self) -> &'static str {
+        match self.name {
+            "General" => crate::i18n::tr("General"),
+            "Consoles" => crate::i18n::tr("Consoles"),
+            "PC and emulation" => crate::i18n::tr("PC and emulation"),
+            "Media" => crate::i18n::tr("Media"),
+            name => name,
+        }
+    }
+}
+
 pub(crate) use consoles::{PLAYSTATION, XBOX};
 pub(crate) use general::TV;
 pub(crate) use media::KODI;

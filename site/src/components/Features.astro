@@ -21,6 +21,11 @@ const brands = {
   ha: { name: 'Home Assistant', colour: '#18BCF2', svg: brand(haSvg), href: 'https://www.home-assistant.io' },
 };
 
+// Kodi's mark alone (the wordmark's blue paths, cropped to them), set inline in a card's words beside the name.
+const kodiMark = `<svg viewBox="0 0 114 113" aria-hidden="true">${kodiSvg.match(/<path fill="#17b2e7"[^>]*\/>/g)!.join('')}</svg>`;
+const inlineBrand = (mark: string, name: string, href: string) =>
+  `<a class="inline-brand" href="${href}" target="_blank" rel="noopener">${mark}${name}</a>`;
+
 // The Kodi card is built from two takes recorded together, composited in the page: the TV behind, and the remote
 // (its picture on the left half of the video, its transparency on the right) in front. On phones only the remote
 // shows. `side` puts the words on the left or the right of the card, the remote on the other side.
@@ -42,8 +47,8 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/
 
 type Feature = { title: string; text: string; clip: ReturnType<typeof clip>; wide?: boolean; brand?: keyof typeof brands; cinema?: boolean; icon?: string; doc: string };
 const features: Feature[] = [
-  { doc: 'kodi', brand: 'kodi', title: 'Deep Kodi integration', wide: true, cinema: true, clip: clip('kodi-deep'),
-    text: "r3cui turns your remote into a second screen for Kodi. See more about what you're browsing and watching, and change playback settings without fiddling through menus on the TV. It looks nice too!" },
+  { doc: 'kodi', title: 'Deep media integration', wide: true, cinema: true, clip: clip('kodi-deep'),
+    text: `r3cui turns your remote into a second screen for apps like ${inlineBrand(kodiMark, 'Kodi', brands.kodi.href)}. See more about what you're browsing and watching, and change playback settings without fiddling through menus on the TV. It looks nice too!` },
   { doc: 'input-switching', brand: 'ha', title: 'Easy input switching', clip: clip('inputs-lava'),
     text: "We also integrate with Home Assistant too. r3cui controls your receiver's media player entity (power, source, etc.) in Home Assistant, so any receiver HA can control works with r3cui." },
   { doc: 'volume', title: 'Global volume', icon: volumeIcon, clip: clip('matrix-volume'),
@@ -72,7 +77,7 @@ const features: Feature[] = [
             </a>
           )}
           <h3>{f.title}</h3>
-          <p>{f.text}</p>
+          <p set:html={f.text} />
         </div>
         <div class="crop" aria-hidden="true">
           {f.cinema && <canvas class="tv" style={`background-image:url(${cinema.tvStill})`}></canvas>}
@@ -384,6 +389,10 @@ const features: Feature[] = [
   .brand:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
   h3 { margin: 0 0 6px; font-size: 1.12rem; letter-spacing: -0.01em; }
   p { margin: 0; color: var(--muted-foreground); }
+  /* Above the card's whole-card link, like .brand, so it opens the app's site. */
+  p :global(.inline-brand) { position: relative; z-index: 4; color: var(--foreground); text-decoration: none; white-space: nowrap; }
+  p :global(.inline-brand svg) { display: inline-block; height: 0.9em; width: auto; margin-inline: 0.06em 0.3em; vertical-align: -0.08em; }
+  p :global(.inline-brand:hover) { text-decoration: underline; }
 
   /* Like the install card: a large remote hangs from near the top of its area so the screen is the focus, and the
      card cuts it off below the first row of keys. */

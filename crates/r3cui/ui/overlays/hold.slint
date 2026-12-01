@@ -164,9 +164,9 @@ export component HoldOverlay inherits Overlay {
         tint: root.ring-tint;
         icon: Control.input-icon;
         glyph-tint: root.hold-look == HoldKind.power && root.power-completed ? root.power-tint : Theme.text;
-        label: root.hold-look == HoldKind.home ? "Inputs" : root.hold-look == HoldKind.menu ? "Menu"
-            : root.power-completed ? (root.power-turning-off ? "Off" : "On")
-            : (root.power-turning-off ? "Hold to turn off" : "Hold to turn on");
+        label: root.hold-look == HoldKind.home ? @tr("Inputs") : root.hold-look == HoldKind.menu ? @tr("Menu")
+            : root.power-completed ? (root.power-turning-off ? @tr("Off") : @tr("On"))
+            : (root.power-turning-off ? @tr("Hold to turn off") : @tr("Hold to turn on"));
         label-tint: root.hold-look == HoldKind.power && root.power-completed ? Theme.text : Theme.t2;
     }
 }

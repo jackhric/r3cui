@@ -66,6 +66,10 @@ pub(crate) enum UiAction {
     VoiceKey { down: bool },
     VoiceDismiss,
     Software(software::Action),
+    /// A row of the Language page: the language to speak, by its place in `i18n::LANGUAGES`.
+    Language(usize),
+    /// A row of a power-saving picker: its place in that setting's list.
+    PowerSaving(crate::PowerSetting, usize),
     /// r3cui's data has been wiped: start over from what is left.
     Reset,
     /// A browser's request to the web configurator, answered on `reply`.
@@ -103,4 +107,8 @@ pub(crate) enum Later {
     VoiceEndDue(u32),
     /// The voice key has been held long enough for the core to record.
     VoiceStartDue(u32),
+    /// The remote's language, as the core spells it.
+    Language(String),
+    /// The power-saving settings the core took.
+    PowerSaving(crate::coreapi::PowerSavingCfg),
 }
