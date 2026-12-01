@@ -26,3 +26,4 @@ config/web-pin
 
 # The web installer's copy of the latest release, fetched when the site deploys.
 site/public/install/release.json
+__pycache__/
