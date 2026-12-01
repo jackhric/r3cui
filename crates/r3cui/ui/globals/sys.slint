@@ -1,4 +1,13 @@
+import { RemoteModel } from "../types.slint";
+
 export global Sys {
+    in property <RemoteModel> model: RemoteModel.remote-3;
+    // The Remote Two has no touch strip, and its blue key is its Menu key.
+    out property <bool> has-slider: Sys.model == RemoteModel.remote-3;
+    out property <bool> blue-is-menu: Sys.model == RemoteModel.remote-two;
+    // The screen as laid out, upright; set from the model before the window shows. `Layout.screen-w/h` read these.
+    in property <length> screen-w: 480px;
+    in property <length> screen-h: 800px;
     // False while the remote is idle or asleep: the screen closes down to the bar and goes dark.
     in property <bool> awake: true;
     in property <bool> connected: false;

@@ -184,6 +184,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr "Die Tasten + und - oder über den Touchstreifen wischen."
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr "Die Tasten + und -."
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr "Halte Home gedrückt und wähle dann eins."
 
@@ -218,6 +222,10 @@ msgstr "Weitere folgen"
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
 msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
+msgstr "Blaue Taste halten"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"

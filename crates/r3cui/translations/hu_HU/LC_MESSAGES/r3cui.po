@@ -184,6 +184,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr "A + és - gombok, vagy húzd az érintősávot."
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr "A + és - gombok."
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr "Tartsd lenyomva a Home gombot, majd válassz."
 
@@ -218,6 +222,10 @@ msgstr "Hamarosan több"
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
 msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
+msgstr "Tartsd a kék gombot"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"

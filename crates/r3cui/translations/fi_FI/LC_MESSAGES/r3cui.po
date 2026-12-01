@@ -184,6 +184,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr "Näppäimet + ja - tai liu’uta kosketuspalkkia."
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr "Näppäimet + ja -."
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr "Pidä Home-näppäintä pohjassa ja valitse."
 
@@ -218,6 +222,10 @@ msgstr "Lisää tulossa"
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
 msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
+msgstr "Pidä sinistä näppäintä pohjassa"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"

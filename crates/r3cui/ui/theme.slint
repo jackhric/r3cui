@@ -1,3 +1,5 @@
+import { Sys } from "globals/sys.slint";
+
 // `accent` is the one interface colour. It is in-out so Rust can change it at runtime:
 // `app.global::<Theme>().set_accent(color)`.
 export global Theme {
@@ -40,8 +42,8 @@ export global Theme {
 
 // The screen and the grid every page and row is laid out on.
 export global Layout {
-    out property <length> screen-w: 480px;
-    out property <length> screen-h: 800px;
+    out property <length> screen-w: Sys.screen-w;
+    out property <length> screen-h: Sys.screen-h;
     out property <length> margin: 40px;
     out property <length> content-w: 400px;
     out property <length> navbar-h: 64px;

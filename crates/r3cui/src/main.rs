@@ -62,11 +62,21 @@ fn main() -> anyhow::Result<()> {
     for (key, value) in &settings::get().env {
         std::env::set_var(key, value);
     }
+    let args: Vec<String> = std::env::args().collect();
+    let arg = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1));
+    let model = remote::model::init(arg("--model").map(String::as_str));
     #[cfg(feature = "device")]
     log_display_facts();
     #[cfg(feature = "device")]
     select_device_renderer();
     let app = AppWindow::new()?;
+    {
+        let sys = app.global::<Sys>();
+        let (w, h) = model.screen();
+        sys.set_model(model.to_slint());
+        sys.set_screen_w(w as f32);
+        sys.set_screen_h(h as f32);
+    }
     app.global::<Theme>().set_touch_only(cfg!(feature = "device"));
     let key_chars = app.global::<KeyChars>();
     key_chars.set_home(keys::HOME.into());
@@ -84,8 +94,6 @@ fn main() -> anyhow::Result<()> {
         set_accent(&app, accent);
     }
 
-    let args: Vec<String> = std::env::args().collect();
-    let arg = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1));
     #[cfg(feature = "preview")]
     let frame = arg("--frame").map(|p| device::Device::load(p.as_ref())).transpose()?;
     let (act_tx, mut act_rx) = mpsc::unbounded_channel();

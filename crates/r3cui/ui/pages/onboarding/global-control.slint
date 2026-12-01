@@ -1,3 +1,4 @@
+import { Sys } from "../../globals/sys.slint";
 import { Icons } from "../../marks/icons.slint";
 import { Layout } from "../../theme.slint";
 import { Row } from "../../widgets/row.slint";
@@ -10,7 +11,7 @@ export component GlobalControl inherits Rectangle {
         body: @tr("Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui.");
     }
     for role[i] in [
-        { label: @tr("Volume"), detail: @tr("The + and - keys, or slide the touch strip."), glyph: Icons.speaker },
+        { label: @tr("Volume"), detail: Sys.has-slider ? @tr("The + and - keys, or slide the touch strip.") : @tr("The + and - keys."), glyph: Icons.speaker },
         { label: @tr("Inputs"), detail: @tr("Hold Home, then pick one."), glyph: Icons.home },
         { label: @tr("Power"), detail: @tr("Hold Power to turn it on or off."), glyph: Icons.power },
         { label: @tr("Voice"), detail: @tr("Hold the voice key and talk."), glyph: Icons.mic },
