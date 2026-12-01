@@ -32,6 +32,8 @@ pub mod key {
     pub const BUNDLE_ID: &str = "_bundleID";
     pub const URL: &str = "_urlS";
     pub const STATE: &str = "state";
+    pub const SKIP_SECONDS: &str = "_skpS";
+    pub const NOW_PLAYING_INFO: &str = "NowPlayingInfoKey";
 }
 
 pub mod kind {
@@ -52,6 +54,8 @@ pub mod name {
     pub const FETCH_ATTENTION: &str = "FetchAttentionState";
     pub const SYSTEM_STATUS: &str = "SystemStatus";
     pub const TV_SYSTEM_STATUS: &str = "TVSystemStatus";
+    pub const NOW_PLAYING: &str = "NowPlayingInfo";
+    pub const FETCH_NOW_PLAYING: &str = "FetchCurrentNowPlayingInfoEvent";
 }
 
 pub const TV_REMOTE_SERVICE: &str = "com.apple.tvremoteservices";
@@ -118,6 +122,7 @@ codes! {
         Pause = 2,
         NextTrack = 3,
         PreviousTrack = 4,
+        SkipBy = 7,
     }
 }
 

@@ -11,6 +11,7 @@ use crate::endpoint::Endpoint;
 use crate::error::{Error, Result};
 use crate::hap::{self, derive, need, open_tlv, seal_tlv, step};
 use crate::opack::{self, Value};
+use crate::playing::{apple_time, archive};
 use crate::protocol::{button, event, failure, frame, key, kind, name, response, Attention, HidCommand, MediaCommand, PASSWORD_TYPE_PIN};
 use crate::srp;
 use crate::tlv8::{error, tag, Tlv};
@@ -42,9 +43,44 @@ impl Default for FakeOptions {
     }
 }
 
+/// What the fake TV is asked to play.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FakePlaying {
+    pub title: String,
+    /// The bundle identifier of the app playing it.
+    pub app: String,
+    pub total_seconds: f64,
+    pub position_seconds: f64,
+    pub paused: bool,
+    pub artwork: Option<Vec<u8>>,
+}
+
+const STATE_PLAYING: i64 = 1;
+const STATE_PAUSED: i64 = 2;
+const STATE_STOPPED: i64 = 3;
+
+fn state_of(paused: bool) -> (Option<i64>, Option<f64>) {
+    if paused {
+        (Some(STATE_PAUSED), Some(0.0))
+    } else {
+        (Some(STATE_PLAYING), Some(1.0))
+    }
+}
+
+impl FakePlaying {
+    /// The whole item, as a TV archives it when it starts or changes.
+    fn archive(&self) -> Vec<u8> {
+        let (state, rate) = state_of(self.paused);
+        let metadata = (self.title.as_str(), self.app.as_str(), self.total_seconds, self.position_seconds, apple_time(std::time::SystemTime::now()));
+        archive(state, rate, Some(metadata), self.artwork.as_deref())
+    }
+}
+
 #[derive(Clone)]
 enum Push {
     Attention(Attention),
+    /// A now-playing event's archive.
+    Playing(Arc<Vec<u8>>),
     Kick,
 }
 
@@ -58,6 +94,8 @@ struct Shared {
     presses: Mutex<Vec<HidCommand>>,
     media: Mutex<Vec<MediaCommand>>,
     launches: Mutex<Vec<String>>,
+    skips: Mutex<Vec<f64>>,
+    playing: Mutex<Option<FakePlaying>>,
     attention: Mutex<Attention>,
     accepted: AtomicUsize,
     push: broadcast::Sender<Push>,
@@ -84,6 +122,8 @@ impl FakeAppleTv {
             presses: Mutex::default(),
             media: Mutex::default(),
             launches: Mutex::default(),
+            skips: Mutex::default(),
+            playing: Mutex::default(),
             attention: Mutex::new(Attention::Awake),
             accepted: AtomicUsize::new(0),
             push: broadcast::channel(EVENT_BACKLOG).0,
@@ -114,6 +154,32 @@ impl FakeAppleTv {
 
     pub fn launches(&self) -> Vec<String> {
         self.shared.launches.lock().unwrap().clone()
+    }
+
+    /// The skips asked for, in seconds.
+    pub fn skips(&self) -> Vec<f64> {
+        self.shared.skips.lock().unwrap().clone()
+    }
+
+    /// Starts an item, or replaces the one playing: clients hear all of it.
+    pub fn play(&self, item: FakePlaying) {
+        let event = item.archive();
+        *self.shared.playing.lock().unwrap() = Some(item);
+        let _ = self.shared.push.send(Push::Playing(Arc::new(event)));
+    }
+
+    /// Pauses or resumes what is playing: clients hear only the new state.
+    pub fn set_paused(&self, paused: bool) {
+        if let Some(item) = self.shared.playing.lock().unwrap().as_mut() {
+            item.paused = paused;
+        }
+        let (state, rate) = state_of(paused);
+        let _ = self.shared.push.send(Push::Playing(Arc::new(archive(state, rate, None, None))));
+    }
+
+    pub fn stop(&self) {
+        *self.shared.playing.lock().unwrap() = None;
+        let _ = self.shared.push.send(Push::Playing(Arc::new(archive(Some(STATE_STOPPED), Some(0.0), None, None))));
     }
 
     /// Connections that got past pair-verify.
@@ -221,6 +287,7 @@ impl Client<'_> {
                 }
                 push = pushes.recv() => match push {
                     Ok(Push::Attention(attention)) if self.verified => self.tell_attention(attention).await?,
+                    Ok(Push::Playing(event)) if self.verified => self.tell_playing(&event).await?,
                     Ok(Push::Kick) | Err(broadcast::error::RecvError::Closed) => return Ok(()),
                     _ => {}
                 },
@@ -332,6 +399,15 @@ impl Client<'_> {
         self.channel.send(frame::ENCRYPTED_OPACK, &event(status, state, self.sent)).await
     }
 
+    async fn tell_playing(&mut self, event: &[u8]) -> Result<()> {
+        if !self.remote_session || !self.interests.contains(name::NOW_PLAYING) {
+            return Ok(());
+        }
+        self.sent += 1;
+        let info = Value::dict([(key::NOW_PLAYING_INFO, Value::Data(event.to_vec()))]);
+        self.channel.send(frame::ENCRYPTED_OPACK, &crate::protocol::event(name::NOW_PLAYING, info, self.sent)).await
+    }
+
     async fn handle(&mut self, message: &Value) -> Result<()> {
         let empty = Value::Dict(Vec::new());
         let body = message.get(key::CONTENT).unwrap_or(&empty);
@@ -356,6 +432,15 @@ impl Client<'_> {
             // A TV without the session open stays silent rather than say no.
             name::FETCH_ATTENTION if !self.remote_session => return Ok(()),
             name::FETCH_ATTENTION => response(message, Value::dict([(key::STATE, Value::Int(self.shared.attention.lock().unwrap().code()))])),
+            name::FETCH_NOW_PLAYING if !self.remote_session => return Ok(()),
+            name::FETCH_NOW_PLAYING => {
+                self.channel.send(frame::ENCRYPTED_OPACK, &response(message, empty.clone())).await?;
+                let current = self.shared.playing.lock().unwrap().as_ref().map(FakePlaying::archive);
+                if let Some(event) = current {
+                    self.tell_playing(&event).await?;
+                }
+                return Ok(());
+            }
             name::FETCH_APPS => response(message, Value::Dict(FAKE_APPS.iter().map(|(id, app)| (Value::from(*id), Value::from(*app))).collect())),
             name::HID => {
                 if let (true, Some(hid), Some(state)) = (self.remote_session, number(key::HID_COMMAND).and_then(HidCommand::from_code), number(key::BUTTON_STATE)) {
@@ -364,8 +449,16 @@ impl Client<'_> {
                 response(message, empty.clone())
             }
             name::MEDIA => {
-                if let (true, Some(media)) = (self.remote_session, number(key::MEDIA_COMMAND).and_then(MediaCommand::from_code)) {
-                    self.shared.media.lock().unwrap().push(media);
+                match (self.remote_session, number(key::MEDIA_COMMAND).and_then(MediaCommand::from_code)) {
+                    (true, Some(MediaCommand::SkipBy)) => {
+                        let by = match body.get(key::SKIP_SECONDS) {
+                            Some(Value::Float(seconds)) => *seconds,
+                            _ => 0.0,
+                        };
+                        self.shared.skips.lock().unwrap().push(by);
+                    }
+                    (true, Some(media)) => self.shared.media.lock().unwrap().push(media),
+                    _ => {}
                 }
                 response(message, empty.clone())
             }
