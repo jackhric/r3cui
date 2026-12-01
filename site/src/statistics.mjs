@@ -28,6 +28,11 @@ export const statisticsHead = [
   },
 ];
 
-// The web installer, where a PIN and the remote's address are typed: the tracker alone. It reports
-// the page without its query or hash, and installer/stats.mjs's `beforeSend` (named here) has the last word on what goes.
+// The web installer, where a PIN and the remote's address are typed. The tracker reports the page without its query or
+// hash, and installer/stats.mjs's `beforeSend` (named here) has the last word on what goes.
 export const installerStatistics = { ...tracker, 'data-exclude-search': 'true', 'data-exclude-hash': 'true', 'data-before-send': 'r3cuiBeforeSend' };
+
+// Its sessions. The server's settings for the website decide the rest, and every input is masked at any of them; the
+// page marks where it shows the remote's address with `MASKED`, which is masked as inputs are.
+export const installerSessions = { defer: true, src: `${origin}/recorder.js`, 'data-website-id': websiteId };
+export const MASKED = 'rr-mask';
