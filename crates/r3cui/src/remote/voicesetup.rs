@@ -5,7 +5,7 @@
 use crate::app::software::Access;
 use crate::remote::rest::{Rest, RestError};
 use crate::remote::software::{grant, revoke, rest};
-use crate::coreapi::{Core, VoiceAssistantUpdate, VoiceControlUpdate};
+use crate::coreapi::{CallError, Core, GetIntegrationDriver, VoiceAssistantUpdate, VoiceControlUpdate};
 use serde::Deserialize;
 use serde_json::json;
 use std::path::PathBuf;
@@ -21,6 +21,8 @@ const DRIVERS_PATH: &str = "/api/intg/drivers";
 const LEGACY_DRIVER_ID: &str = "r3cui_voice";
 const INSTALL_PATH: &str = "/api/intg/install";
 const UPDATE: (&str, &str) = ("update", "true");
+const ALREADY_INSTALLED: u16 = 422;
+const NOT_FOUND: i64 = 404;
 const SETUP_PATH: &str = "/api/intg/setup";
 const INSTANCES_PATH: &str = "/api/intg/instances";
 /// The bridge has nothing to ask, so setup ends at once, and its entity shows a moment later; this is ample for both.
@@ -51,13 +53,40 @@ pub(crate) async fn state(core: &Core) -> Result<State, String> {
     Ok(if cfg.microphone && bridge { State::Ready } else { State::Absent })
 }
 
+/// Whether the bridge on the remote is another version than the one r3cui carries. No bridge is not outdated: putting
+/// one in is the voice setup's to do, when asked.
+pub(crate) async fn outdated(core: &Core) -> Result<bool, String> {
+    match core.call(&GetIntegrationDriver { driver_id: BRIDGE_DRIVER_ID.into() }).await {
+        Ok(driver) => Ok(driver.version != VERSION),
+        Err(CallError::Refused { code: NOT_FOUND, .. }) => Ok(false),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 pub(crate) async fn install(core: &Core, access: Access) -> Result<(), String> {
+    let entity = put_in(core, &access).await?;
+    point_voice_at(core, entity).await
+}
+
+/// Brings the bridge up to this version, leaving voice as it was: on if it was on, which a bridge replaced whole
+/// would otherwise lose, and off if it was off.
+pub(crate) async fn update(core: &Core, access: Access) -> Result<(), String> {
+    let was = state(core).await?;
+    let entity = put_in(core, &access).await?;
+    if was == State::Ready { point_voice_at(core, entity).await } else { Ok(()) }
+}
+
+/// Installs or updates the bridge and sets it up; returns its voice assistant's entity id.
+async fn put_in(core: &Core, access: &Access) -> Result<String, String> {
     let archive = archive()?;
-    grant(core, &access).await?;
-    let rest = rest(&access);
+    grant(core, access).await?;
+    let rest = rest(access);
     let set_up = tokio::task::spawn_blocking(move || set_up(&rest, &archive)).await.map_err(|e| e.to_string());
-    revoke(core, &access).await;
-    let entity = set_up?.map_err(|e| e.to_string())?;
+    revoke(core, access).await;
+    set_up?.map_err(|e| e.to_string())
+}
+
+async fn point_voice_at(core: &Core, entity: String) -> Result<(), String> {
     let update = VoiceControlUpdate {
         microphone: Some(true),
         voice_assistant: Some(VoiceAssistantUpdate { entity_id: entity.clone(), profile_id: None, speech_response: None }),
@@ -102,10 +131,18 @@ struct Setup {
 
 /// The REST half, blocking: returns the voice assistant's entity id.
 fn set_up(rest: &Rest, archive: &std::path::Path) -> Result<String, RestError> {
-    remove_legacy(rest)?;
+    remove(rest, LEGACY_DRIVER_ID)?;
     match rest.get::<Driver>(&format!("{DRIVERS_PATH}/{BRIDGE_DRIVER_ID}"))? {
         None => drop(rest.upload(INSTALL_PATH, None, archive)?),
-        Some(d) if d.version != VERSION => drop(rest.upload(INSTALL_PATH, Some(UPDATE), archive)?),
+        Some(d) if d.version != VERSION => match rest.upload(INSTALL_PATH, Some(UPDATE), archive) {
+            // Firmware without the update option (2.8.4 among them) says the driver already exists, so the old one
+            // goes, with its instance, and this one goes in fresh; `install` points voice at it again.
+            Err(RestError::Refused { status: ALREADY_INSTALLED, .. }) => {
+                remove(rest, BRIDGE_DRIVER_ID)?;
+                rest.upload(INSTALL_PATH, None, archive)?;
+            }
+            answer => drop(answer?),
+        },
         Some(_) => {}
     }
     let integration = match instance(rest)? {
@@ -123,13 +160,14 @@ fn set_up(rest: &Rest, archive: &std::path::Path) -> Result<String, RestError> {
     Ok(entity_of(&integration))
 }
 
-fn remove_legacy(rest: &Rest) -> Result<(), RestError> {
-    let driver = format!("{DRIVERS_PATH}/{LEGACY_DRIVER_ID}");
+/// Removes a driver and its instances, if it is there.
+fn remove(rest: &Rest, driver_id: &str) -> Result<(), RestError> {
+    let driver = format!("{DRIVERS_PATH}/{driver_id}");
     if rest.get::<Driver>(&driver)?.is_none() {
         return Ok(());
     }
     let all: Vec<Instance> = rest.get(INSTANCES_PATH)?.unwrap_or_default();
-    for old in all.iter().filter(|i| i.driver_id == LEGACY_DRIVER_ID) {
+    for old in all.iter().filter(|i| i.driver_id == driver_id) {
         rest.remove(&format!("{INSTANCES_PATH}/{}", old.integration_id))?;
     }
     rest.remove(&driver)
@@ -234,6 +272,26 @@ mod tests {
     }
 
     #[test]
+    fn firmware_without_the_update_option_gets_the_old_bridge_replaced() {
+        let instance = "/api/intg/instances/r3cui_bridge.main";
+        let http = FakeHttp::start(vec![
+            Canned::ok(DRIVER, r#"{"driver_id":"r3cui_bridge","version":"0.0.1"}"#),
+            Canned::answer("POST", "/api/intg/install?update=true", 422, r#"{"code":"ALREADY_EXISTS"}"#),
+            Canned::answer("POST", INSTALL_PATH, 201, "{}"),
+            Canned::ok(INSTANCES_PATH, ONE),
+            Canned::answer("DELETE", instance, 204, ""),
+            Canned::answer("DELETE", DRIVER, 204, ""),
+            Canned::ok(ENTITIES, OFFER),
+            Canned::answer("POST", ENTITIES, 201, "[]"),
+        ]);
+        set_up(&Rest::at(vec![format!("http://{}", http.addr())], "1"), &tarball()).unwrap();
+        let seen = calls(&http);
+        let at = |call: String| seen.iter().position(|c| *c == call).unwrap_or_else(|| panic!("no {call} in {seen:?}"));
+        assert!(at(format!("DELETE {instance}")) < at(format!("DELETE {DRIVER}")));
+        assert!(at(format!("DELETE {DRIVER}")) < at(format!("POST {INSTALL_PATH}")));
+    }
+
+    #[test]
     fn the_legacy_voice_driver_is_removed_with_its_instances_before_the_bridge_goes_in() {
         let http = FakeHttp::start(vec![
             Canned::ok(LEGACY, r#"{"driver_id":"r3cui_voice","version":"0.1.0"}"#),
@@ -260,6 +318,13 @@ mod tests {
         ]);
         let err = set_up(&Rest::at(vec![format!("http://{}", http.addr())], "1"), &tarball()).unwrap_err();
         assert!(err.to_string().contains("OTHER"), "{err}");
+    }
+
+    // A bridge whose driver.json disagrees with r3cui would look outdated at every start, and be put in again each time.
+    #[test]
+    fn the_bridge_carries_r3cuis_version() {
+        let driver: Driver = serde_json::from_str(include_str!("../../../bridge/driver.json")).unwrap();
+        assert_eq!(driver.version, VERSION);
     }
 
     #[test]
