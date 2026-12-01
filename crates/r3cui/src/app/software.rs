@@ -56,6 +56,9 @@ pub(crate) enum Event {
     Address(String),
     VoiceRead(Result<bool, String>),
     VoiceInstalled(Result<(), String>),
+    /// Whether the bridge on the remote is another version than the one r3cui carries.
+    BridgeRead(Result<bool, String>),
+    BridgeUpdated(Result<(), String>),
 }
 
 /// What the session is to do, in the order given.
@@ -72,6 +75,9 @@ pub(crate) enum Command {
     Uninstall { access: Access },
     ReadVoice,
     InstallVoice { access: Access },
+    ReadBridge,
+    /// Bring the bridge up to r3cui's version, leaving voice on or off as it was.
+    UpdateBridge { access: Access },
     Go(PageId),
 }
 
@@ -208,7 +214,7 @@ impl Software {
 
     /// The core is connected: learn what it knows.
     pub(crate) fn on_connect(&mut self, now: Instant) -> Vec<Command> {
-        let mut commands = vec![Command::CheckFirmware { force: false }, Command::ReadWeb, Command::ReadAddress, Command::ReadVoice];
+        let mut commands = vec![Command::CheckFirmware { force: false }, Command::ReadWeb, Command::ReadAddress, Command::ReadVoice, Command::ReadBridge];
         commands.extend(self.tick(now));
         commands
     }
@@ -383,6 +389,27 @@ impl Software {
                     }
                 };
                 Vec::new()
+            }
+            // An r3cui update leaves the bridge behind; the next start brings it along. Anything already under way
+            // goes first, and the next start looks again.
+            Event::BridgeRead(Ok(true)) if self.voice.0 != VoiceSetup::Working && !self.busy() => {
+                self.voice = (VoiceSetup::Working, String::new());
+                vec![Command::UpdateBridge { access: self.access() }]
+            }
+            Event::BridgeRead(Ok(_)) => Vec::new(),
+            Event::BridgeRead(Err(e)) => {
+                tracing::warn!("r3cui bridge version: {e}");
+                Vec::new()
+            }
+            Event::BridgeUpdated(result) => {
+                self.voice = match result {
+                    Ok(()) => (VoiceSetup::Unknown, String::new()),
+                    Err(e) => {
+                        tracing::warn!("updating the r3cui bridge: {e}");
+                        (VoiceSetup::Failed, e)
+                    }
+                };
+                vec![Command::ReadVoice]
             }
         }
     }
@@ -731,6 +758,12 @@ pub(crate) fn run(commands: Vec<Command>, link: &Link, later: &UnboundedSender<L
             Command::InstallVoice { access } => {
                 tokio::spawn(async move { tell(Event::VoiceInstalled(link.install_voice(access).await)) });
             }
+            Command::ReadBridge => {
+                tokio::spawn(async move { tell(Event::BridgeRead(link.bridge_outdated().await)) });
+            }
+            Command::UpdateBridge { access } => {
+                tokio::spawn(async move { tell(Event::BridgeUpdated(link.update_bridge(access).await)) });
+            }
         }
     }
 }
@@ -868,6 +901,21 @@ mod tests {
             let pin = random_pin();
             assert!(pin.len() == 4 && pin.chars().all(|c| c.is_ascii_digit()), "{pin}");
         }
+    }
+
+    #[test]
+    fn an_old_bridge_is_updated_once_at_connect_and_voice_read_again() {
+        let (mut s, now) = (software(), Instant::now());
+        assert!(s.on_connect(now).contains(&Command::ReadBridge));
+        assert_eq!(s.on_event(Event::BridgeRead(Ok(false)), now), []);
+        let commands = s.on_event(Event::BridgeRead(Ok(true)), now);
+        assert_eq!(commands, [Command::UpdateBridge { access: Access { pin: "0001".into(), enable: true, restore_off: true } }]);
+        assert_eq!(s.on_event(Event::BridgeRead(Ok(true)), now), [], "once");
+        assert_eq!(s.act(Action::InstallVoice, now), [], "not while the bridge is going in");
+        assert_eq!(s.on_event(Event::BridgeUpdated(Err("full".into())), now), [Command::ReadVoice]);
+        assert_eq!(s.on_event(Event::VoiceRead(Ok(false)), now), []);
+        let v = s.view(now, 80);
+        assert_eq!(v.voice_setup, VoiceSetup::Failed);
     }
 
     #[test]
