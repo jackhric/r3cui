@@ -7,8 +7,580 @@ msgstr ""
 "Language: fi_FI\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/pages/language.slint
+#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint
+msgid "Integrations"
+msgstr ""
+
+#: ui/globals/hardware.slint ui/pages/display.slint
+msgid "Display & Lighting"
+msgstr ""
+
+#: ui/globals/hardware.slint ui/pages/sound.slint
+msgid "Sound & Haptics"
+msgstr ""
+
+#: ui/globals/menu.slint ui/pages/wifi/wifi.slint
+msgid "Wi-Fi"
+msgstr ""
+
+#: ui/globals/menu.slint ui/pages/hardware.slint
+msgid "Hardware"
+msgstr ""
+
+#: ui/globals/menu.slint ui/pages/language.slint
 msgid "Language"
+msgstr ""
+
+#: ui/globals/menu.slint ui/pages/system/system.slint
+msgid "System"
+msgstr ""
+
+#: ui/globals/menu.slint
+msgid "r3cui {}"
+msgstr ""
+
+#: ui/globals/menu.slint
+msgid "New"
+msgstr ""
+
+#: ui/globals/onboard.slint
+msgid "Try it first. Next opens when it works."
+msgstr ""
+
+#: ui/globals/onboard.slint
+msgid "Let go too early and it cancels. Keep holding."
+msgstr ""
+
+#: ui/globals/onboard.slint
+msgid "That was a tap. Hold it instead."
+msgstr ""
+
+#: ui/globals/onboard.slint
+msgid "Let go early and it cancels. Keep holding."
+msgstr ""
+
+#: ui/globals/sys.slint
+msgid "Connecting…"
+msgstr ""
+
+#: ui/globals/wifi.slint
+msgid "Join"
+msgstr ""
+
+#: ui/globals/wifi.slint
+msgid "Forget this network"
+msgstr ""
+
+#: ui/globals/wifi.slint
+msgid "Forget {}"
+msgstr ""
+
+#: ui/globals/wifi.slint ui/overlays/join.slint
+msgid "Cancel"
+msgstr ""
+
+#: ui/overlays/charge-card.slint
+msgid "{}% Charged"
+msgstr ""
+
+#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint
+msgid "Inputs"
+msgstr ""
+
+#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
+msgid "Menu"
+msgstr ""
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint
+msgid "Off"
+msgstr ""
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint
+msgid "On"
+msgstr ""
+
+#: ui/overlays/hold.slint ui/widgets/mini-screen.slint
+msgid "Hold to turn off"
+msgstr ""
+
+#: ui/overlays/hold.slint ui/widgets/mini-screen.slint
+msgid "Hold to turn on"
+msgstr ""
+
+#: ui/overlays/join.slint
+msgid "Joining"
+msgstr ""
+
+#: ui/overlays/power.slint ui/pages/system/fw-installing.slint
+msgid "Restart"
+msgstr ""
+
+#: ui/overlays/power.slint
+msgid "Shut down"
+msgstr ""
+
+#: ui/overlays/voice-screen.slint
+msgid "“{}”"
+msgstr ""
+
+#: ui/pages/display.slint
+msgid "Brightness"
+msgstr ""
+
+#: ui/pages/display.slint
+msgid "Automatic"
+msgstr ""
+
+#: ui/pages/display.slint
+msgid "Auto brightness"
+msgstr ""
+
+#: ui/pages/display.slint
+msgid "Screen off after"
+msgstr ""
+
+#: ui/pages/keyboard.slint
+msgid "Wrong password"
+msgstr ""
+
+#: ui/pages/keyboard.slint
+msgid "Password"
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Global control"
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint
+msgid "Volume"
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys, or slide the touch strip."
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold Home, then pick one."
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint
+msgid "Power"
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold Power to turn it on or off."
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint
+msgid "Voice"
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold the voice key and talk."
+msgstr ""
+
+#: ui/pages/onboarding/integrations.slint
+msgid "r3cui has its own integrations"
+msgstr ""
+
+#: ui/pages/onboarding/integrations.slint
+msgid "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone."
+msgstr ""
+
+#: ui/pages/onboarding/integrations.slint
+msgid "More on the way"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Home"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold Menu"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Home"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Press + or -"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Power"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Voice and talk"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Done. Next is open."
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Half a second opens r3cui's menu."
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Half a second opens your inputs."
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Or slide along the touch strip."
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold until the ring is full."
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint
+msgid "Let go when you are done. A simulation: nothing is recorded."
+msgstr ""
+
+#: ui/pages/onboarding/setup.slint
+msgid "Set up your integrations"
+msgstr ""
+
+#: ui/pages/onboarding/setup.slint
+msgid "Nothing is connected yet. Add your devices once, then pick them for each key."
+msgstr ""
+
+#: ui/pages/onboarding/setup.slint
+msgid "Add integration"
+msgstr ""
+
+#: ui/pages/onboarding.slint
+msgid "Back"
+msgstr ""
+
+#: ui/pages/onboarding.slint
+msgid "Skip"
+msgstr ""
+
+#: ui/pages/onboarding.slint
+msgid "Next"
+msgstr ""
+
+#: ui/pages/onboarding.slint
+msgid "Set up integrations"
+msgstr ""
+
+#: ui/pages/onboarding.slint
+msgid "Continue without setting up"
+msgstr ""
+
+#: ui/pages/sound.slint
+msgid "Off in the remote's own settings"
+msgstr ""
+
+#: ui/pages/sound.slint
+msgid "Sound"
+msgstr ""
+
+#: ui/pages/sound.slint
+msgid "Haptics"
+msgstr ""
+
+#: ui/pages/system/configurator.slint
+msgid "Configurator"
+msgstr ""
+
+#: ui/pages/system/configurator.slint
+msgid "Set up integrations and control this remote from a computer on the same Wi-Fi."
+msgstr ""
+
+#: ui/pages/system/configurator.slint
+msgid "Key"
+msgstr ""
+
+#: ui/pages/system/configurator.slint
+msgid "r3ctl {}"
+msgstr ""
+
+#: ui/pages/system/configurator.slint
+msgid "Someone is connected"
+msgstr ""
+
+#: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
+msgid "Turn off"
+msgstr ""
+
+#: ui/pages/system/configurator.slint
+msgid "Turn on"
+msgstr ""
+
+#: ui/pages/system/configurator.slint
+msgid "New key"
+msgstr ""
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Downloading"
+msgstr ""
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Restarting"
+msgstr ""
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Installing"
+msgstr ""
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/fw-update.slint ui/pages/system/r3-installing.slint
+msgid "Download"
+msgstr ""
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Install"
+msgstr ""
+
+#: ui/pages/system/fw-installing.slint
+msgid "Keep the remote docked until it restarts."
+msgstr ""
+
+#: ui/pages/system/fw-installing.slint
+msgid "Buttons are off while it installs."
+msgstr ""
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Firmware update"
+msgstr ""
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Firmware"
+msgstr ""
+
+#: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
+msgid "What’s new"
+msgstr ""
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Checking…"
+msgstr ""
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Check for updates"
+msgstr ""
+
+#: ui/pages/system/fw-update.slint
+msgid "then install"
+msgstr ""
+
+#: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
+msgid "Not now"
+msgstr ""
+
+#: ui/pages/system/r3-installing.slint
+msgid "Restart r3cui"
+msgstr ""
+
+#: ui/pages/system/r3-installing.slint
+msgid "The screen goes dark for a moment."
+msgstr ""
+
+#: ui/pages/system/r3-update.slint
+msgid "Update r3cui"
+msgstr ""
+
+#: ui/pages/system/r3-update.slint
+msgid "Scan for the release notes"
+msgstr ""
+
+#: ui/pages/system/r3-update.slint
+msgid "Install update"
+msgstr ""
+
+#: ui/pages/system/reset.slint
+msgid "Reset r3cui"
+msgstr ""
+
+#: ui/pages/system/reset.slint
+msgid "Hold OK to reset"
+msgstr ""
+
+#: ui/pages/system/reset.slint
+msgid "Resetting…"
+msgstr ""
+
+#: ui/pages/system/reset.slint
+msgid "Integrations, inputs, the sound and haptics switches and the configurator key are erased."
+msgstr ""
+
+#: ui/pages/system/reset.slint
+msgid "r3cui starts over with the first-run tour."
+msgstr ""
+
+#: ui/pages/system/reset.slint
+msgid "The remote's own settings, Wi-Fi and activities stay as they are."
+msgstr ""
+
+#: ui/pages/system/system.slint
+msgid "Update to {}"
+msgstr ""
+
+#: ui/pages/system/system.slint
+msgid "Up to date"
+msgstr ""
+
+#: ui/pages/system/system.slint
+msgid "Configure"
+msgstr ""
+
+#: ui/pages/system/system.slint ui/pages/system/web-config.slint
+msgid "Web configurator"
+msgstr ""
+
+#: ui/pages/system/system.slint
+msgid "Reset"
+msgstr ""
+
+#: ui/pages/system/system.slint
+msgid "Uninstall"
+msgstr ""
+
+#: ui/pages/system/uninstall.slint
+msgid "Uninstall r3cui"
+msgstr ""
+
+#: ui/pages/system/uninstall.slint
+msgid "Hold OK to uninstall"
+msgstr ""
+
+#: ui/pages/system/uninstall.slint
+msgid "Uninstalling…"
+msgstr ""
+
+#: ui/pages/system/uninstall.slint
+msgid "r3cui and its settings are erased, integration tokens included."
+msgstr ""
+
+#: ui/pages/system/uninstall.slint
+msgid "The remote restarts into its stock interface."
+msgstr ""
+
+#: ui/pages/system/uninstall.slint
+msgid "Your activities, Wi-Fi and core settings stay as they are."
+msgstr ""
+
+#: ui/pages/system/uninstall.slint
+msgid "The warranty flag set when r3cui was installed stays set."
+msgstr ""
+
+#: ui/pages/system/web-config.slint
+msgid "PIN"
+msgstr ""
+
+#: ui/pages/system/web-config.slint
+msgid "Same Wi-Fi as the remote · user web-configurator"
+msgstr ""
+
+#: ui/pages/system/web-config.slint
+msgid "New PIN"
+msgstr ""
+
+#: ui/pages/tracks.slint ui/stage/playing-screen.slint
+msgid "Audio"
+msgstr ""
+
+#: ui/pages/tracks.slint ui/stage/playing-screen.slint
+msgid "Subtitles"
+msgstr ""
+
+#: ui/pages/tracks.slint
+msgid "Loading…"
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Couldn’t find {}"
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Couldn’t join {}"
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "It may be out of range or switched off."
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "The network didn’t answer in time."
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "The remote couldn’t start joining it."
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Try again"
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Edit password"
+msgstr ""
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Choose another network"
+msgstr ""
+
+#: ui/pages/wifi/wifi-connect.slint ui/pages/wifi/wifi.slint
+msgid "Connect"
+msgstr ""
+
+#: ui/pages/wifi/wifi-connect.slint
+msgid "Scanning…"
+msgstr ""
+
+#: ui/pages/wifi/wifi-connect.slint
+msgid "No networks found"
+msgstr ""
+
+#: ui/pages/wifi/wifi-details.slint
+msgid "Connection"
+msgstr ""
+
+#: ui/pages/wifi/wifi-forget.slint
+msgid "Forget {}?"
+msgstr ""
+
+#: ui/pages/wifi/wifi.slint
+msgid "Not connected"
+msgstr ""
+
+#: ui/pages/wifi/wifi.slint
+msgid "Settings"
+msgstr ""
+
+#: ui/pages/wifi/wifi.slint
+msgid "Band"
+msgstr ""
+
+#: ui/stage/playing-screen.slint
+msgid "{}  ·  paused"
+msgstr ""
+
+#: ui/stage/playing-screen.slint
+msgid "{}  ·  {}"
+msgstr ""
+
+#: ui/widgets/hold-page.slint
+msgid "Back cancels"
+msgstr ""
+
+#: ui/widgets/hold-page.slint
+msgid "Keep the remote powered."
+msgstr ""
+
+#: ui/widgets/mini-screen.slint
+msgid "Turn off the lights"
+msgstr ""
+
+#: ui/widgets/mini-screen.slint
+msgid "Done. The lights are off."
 msgstr ""
 
 #: src/view/language.rs

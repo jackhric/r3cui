@@ -59,7 +59,7 @@ export component ChargeCard inherits Overlay {
         alignment: center;
         opacity: level.value;
         Text {
-            text: Sys.battery + "% Charged";
+            text: @tr("{}% Charged", Sys.battery);
             font-size: Type.headline;
             font-weight: Type.label-weight;
             color: Theme.text;

@@ -17,7 +17,7 @@ export component PowerOverlay inherits Overlay {
         stacked: true;
         glyph: Icons.restart;
         glyph-size: 44px;
-        label: "Restart";
+        label: @tr("Restart");
         focused: Power.focus == Power.restart-row;
         tapped => { Power.pick(Power.restart-row); }
     }
@@ -28,7 +28,7 @@ export component PowerOverlay inherits Overlay {
         danger: true;
         glyph: Icons.power;
         glyph-size: 88px;
-        label: "Shut down";
+        label: @tr("Shut down");
         focused: Power.focus == Power.shut-down-row;
         tapped => { Power.pick(Power.shut-down-row); }
     }

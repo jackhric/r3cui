@@ -37,7 +37,7 @@ export component R3InstallingPage inherits Layer {
         Gap { size: Layout.gap-xl; }
         Caption {
             horizontal-alignment: center;
-            text: Software.r3-phase == InstallPhase.download ? "Downloading" : Software.r3-phase == InstallPhase.restart ? "Restarting" : "Installing";
+            text: Software.r3-phase == InstallPhase.download ? @tr("Downloading") : Software.r3-phase == InstallPhase.restart ? @tr("Restarting") : @tr("Installing");
         }
         Gap { size: Layout.gap-xs; }
         Text {
@@ -56,13 +56,13 @@ export component R3InstallingPage inherits Layer {
         }
         Gap { size: Layout.gap-xl; }
         StepsLine {
-            names: ["Download", "Install", "Restart r3cui"];
+            names: [@tr("Download"), @tr("Install"), @tr("Restart r3cui")];
             current: Software.r3-phase == InstallPhase.download ? 0 : Software.r3-phase == InstallPhase.install ? 1 : 2;
         }
         Spring { }
         Text {
             horizontal-alignment: center;
-            text: "The screen goes dark for a moment.";
+            text: @tr("The screen goes dark for a moment.");
             font-size: Type.body;
             color: Theme.t2;
         }

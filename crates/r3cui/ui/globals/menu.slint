@@ -14,11 +14,11 @@ export global Menu {
             : 5
     }
     out property <[Choice]> rows: [
-        { label: "Wi-Fi", value: Wifi.name, chevron: true },
-        { label: "Integrations", chevron: true },
-        { label: "Hardware", chevron: true },
-        { label: "Language", value: Lang.current, chevron: true },
-        { label: "System", value: "r3cui " + Software.r3-version, chevron: true, tag: Software.any-update ? "New" : "" },
+        { label: @tr("Wi-Fi"), value: Wifi.name, chevron: true },
+        { label: @tr("Integrations"), chevron: true },
+        { label: @tr("Hardware"), chevron: true },
+        { label: @tr("Language"), value: Lang.current, chevron: true },
+        { label: @tr("System"), value: @tr("r3cui {}", Software.r3-version), chevron: true, tag: Software.any-update ? @tr("New") : "" },
         { label: "Feedback lab", chevron: true },
     ];
 }

@@ -15,8 +15,8 @@ export component HoldPage inherits Layer {
     in property <string> glyph: Icons.trash;
     in property <string> hold-prompt;
     in property <string> working-prompt;
-    in property <string> idle-hint: "Back cancels";
-    in property <string> working-hint: "Keep the remote powered.";
+    in property <string> idle-hint: @tr("Back cancels");
+    in property <string> working-hint: @tr("Keep the remote powered.");
     in property <[string]> notes;
     in property <string> error;
     in property <bool> working;

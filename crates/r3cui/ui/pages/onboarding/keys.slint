@@ -17,7 +17,7 @@ export component Keys inherits Rectangle {
     property <OnboardKey> target: Onboard.scene == 0 ? OnboardKey.menu : Onboard.scene == 1 ? OnboardKey.home
         : Onboard.scene == 2 ? OnboardKey.volume-up : Onboard.scene == 3 ? OnboardKey.power : OnboardKey.voice;
     property <bool> done: Onboard.scene-done(Onboard.scene);
-    property <[string]> names: ["Menu", "Home", "Volume", "Power", "Voice"];
+    property <[string]> names: [@tr("Menu"), @tr("Home"), @tr("Volume"), @tr("Power"), @tr("Voice")];
     property <[string]> glyphs: [Icons.menu, Icons.home, Icons.speaker, Icons.power, Icons.mic];
 
     art := RemoteArt {
@@ -51,7 +51,7 @@ export component Keys inherits Rectangle {
         spacing: Layout.gap-s;
         Text {
             wrap: word-wrap;
-            text: Onboard.scene == 0 ? "Hold Menu" : Onboard.scene == 1 ? "Hold Home" : Onboard.scene == 2 ? "Press + or -" : Onboard.scene == 3 ? "Hold Power" : "Hold Voice and talk";
+            text: Onboard.scene == 0 ? @tr("Hold Menu") : Onboard.scene == 1 ? @tr("Hold Home") : Onboard.scene == 2 ? @tr("Press + or -") : Onboard.scene == 3 ? @tr("Hold Power") : @tr("Hold Voice and talk");
             font-size: Type.headline;
             font-weight: 500;
             color: Theme.text;
@@ -59,12 +59,12 @@ export component Keys inherits Rectangle {
         Text {
             wrap: word-wrap;
             text: Onboard.hint != "" ? Onboard.hint
-                : root.done ? "Done. Next is open."
-                : Onboard.scene == 0 ? "Half a second opens r3cui's menu."
-                : Onboard.scene == 1 ? "Half a second opens your inputs."
-                : Onboard.scene == 2 ? "Or slide along the touch strip."
-                : Onboard.scene == 3 ? "Hold until the ring is full."
-                : "Let go when you are done. A simulation: nothing is recorded.";
+                : root.done ? @tr("Done. Next is open.")
+                : Onboard.scene == 0 ? @tr("Half a second opens r3cui's menu.")
+                : Onboard.scene == 1 ? @tr("Half a second opens your inputs.")
+                : Onboard.scene == 2 ? @tr("Or slide along the touch strip.")
+                : Onboard.scene == 3 ? @tr("Hold until the ring is full.")
+                : @tr("Let go when you are done. A simulation: nothing is recorded.");
             font-size: Type.small;
             color: Onboard.hint != "" || root.done ? Theme.text : Theme.t2;
         }

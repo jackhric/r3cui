@@ -124,7 +124,7 @@ export component PlayingScreen inherits Rectangle {
         y: 494px;
         width: Layout.content-w;
         horizontal-alignment: right;
-        text: root.paused ? root.time-left + "  ·  paused" : root.time-left + "  ·  " + root.ends-at;
+        text: root.paused ? @tr("{}  ·  paused", root.time-left) : @tr("{}  ·  {}", root.time-left, root.ends-at);
         font-size: Type.body;
         color: Theme.t2;
     }
@@ -195,14 +195,14 @@ export component PlayingScreen inherits Rectangle {
         x: 32px;
         y: 716px;
         icon: Icons.subtitles;
-        label: "Subtitles";
+        label: @tr("Subtitles");
         tapped => { root.subtitles(); }
     }
     TrackButton {
         x: 248px;
         y: 716px;
         icon: Icons.audio;
-        label: "Audio";
+        label: @tr("Audio");
         tapped => { root.audio(); }
     }
 }

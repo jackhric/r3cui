@@ -4,14 +4,14 @@ import { HoldPage } from "../../widgets/hold-page.slint";
 
 export component UninstallPage inherits HoldPage {
     page: PageId.uninstall;
-    title: "Uninstall r3cui";
-    hold-prompt: "Hold OK to uninstall";
-    working-prompt: "Uninstalling…";
+    title: @tr("Uninstall r3cui");
+    hold-prompt: @tr("Hold OK to uninstall");
+    working-prompt: @tr("Uninstalling…");
     notes: [
-        "r3cui and its settings are erased, integration tokens included.",
-        "The remote restarts into its stock interface.",
-        "Your activities, Wi-Fi and core settings stay as they are.",
-        "The warranty flag set when r3cui was installed stays set.",
+        @tr("r3cui and its settings are erased, integration tokens included."),
+        @tr("The remote restarts into its stock interface."),
+        @tr("Your activities, Wi-Fi and core settings stay as they are."),
+        @tr("The warranty flag set when r3cui was installed stays set."),
     ];
     error: Software.uninstall-error;
     working: Software.uninstall-state == UninstallState.working;

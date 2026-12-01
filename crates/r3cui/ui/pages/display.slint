@@ -12,13 +12,13 @@ export component DisplayPage inherits Layer {
     page: PageId.display;
 
     PageHeader {
-        title: "Display & Lighting";
+        title: @tr("Display & Lighting");
         back => { Nav.back(); }
     }
     PageBody {
         Row {
             dimmed: Prefs.auto-brightness;
-            choice: { label: "Brightness", value: Prefs.auto-brightness ? "Automatic" : Prefs.brightness + "%" };
+            choice: { label: @tr("Brightness"), value: Prefs.auto-brightness ? @tr("Automatic") : Prefs.brightness + "%" };
             focused: Nav.focus == Prefs.brightness-row;
         }
         // Locked while auto brightness is on: the remote sets the level itself then.
@@ -62,7 +62,7 @@ export component DisplayPage inherits Layer {
             height: Layout.row-max;
             top-line: true;
             trailing: 56px;
-            choice: { label: "Auto brightness" };
+            choice: { label: @tr("Auto brightness") };
             focused: Nav.focus == Prefs.auto-row;
             tapped => { Nav.activate(Prefs.auto-row); }
             Rectangle {
@@ -86,7 +86,7 @@ export component DisplayPage inherits Layer {
             height: Layout.row-max;
             top-line: true;
             bottom-line: true;
-            choice: { label: "Screen off after", value: Prefs.screen-off-after, chevron: true };
+            choice: { label: @tr("Screen off after"), value: Prefs.screen-off-after, chevron: true };
             focused: Nav.focus == Prefs.screen-off-row;
             tapped => { Nav.activate(Prefs.screen-off-row); }
         }

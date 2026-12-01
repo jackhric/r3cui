@@ -32,7 +32,7 @@ export component VoiceScreen inherits Rectangle {
         if root.heard != "": Text {
             horizontal-alignment: center;
             wrap: word-wrap;
-            text: "“" + root.heard + "”";
+            text: @tr("“{}”", root.heard);
             font-size: Type.headline;
             color: Theme.text;
         }

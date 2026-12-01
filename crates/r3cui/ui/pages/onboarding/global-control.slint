@@ -6,14 +6,14 @@ import { TourHeading } from "heading.slint";
 // Global control: what it is, and the four things it answers from any screen, each with the key that reaches it.
 export component GlobalControl inherits Rectangle {
     heading := TourHeading {
-        title: "Global control";
-        body: "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui.";
+        title: @tr("Global control");
+        body: @tr("Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui.");
     }
     for role[i] in [
-        { label: "Volume", detail: "The + and - keys, or slide the touch strip.", glyph: Icons.speaker },
-        { label: "Inputs", detail: "Hold Home, then pick one.", glyph: Icons.home },
-        { label: "Power", detail: "Hold Power to turn it on or off.", glyph: Icons.power },
-        { label: "Voice", detail: "Hold the voice key and talk.", glyph: Icons.mic },
+        { label: @tr("Volume"), detail: @tr("The + and - keys, or slide the touch strip."), glyph: Icons.speaker },
+        { label: @tr("Inputs"), detail: @tr("Hold Home, then pick one."), glyph: Icons.home },
+        { label: @tr("Power"), detail: @tr("Hold Power to turn it on or off."), glyph: Icons.power },
+        { label: @tr("Voice"), detail: @tr("Hold the voice key and talk."), glyph: Icons.mic },
     ]: Row {
         y: heading.rows-y + i * Layout.row-detail;
         choice: { label: role.label, detail: role.detail };
