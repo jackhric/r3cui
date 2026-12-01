@@ -30,7 +30,7 @@ const commands = [
 
         <div class="web">
           <Button href={`${base}/install/`} variant="primary">Open the web installer</Button>
-          <span class="hint">It installs from your browser on the same network as the remote, and asks for the remote's IP address and PIN. It works best in Chrome and Edge.</span>
+          <span class="hint">It installs from your browser on the same network as the remote. It works best in Chrome and Edge.</span>
         </div>
 
         <div class="script">
@@ -114,7 +114,7 @@ const commands = [
   .hint { font-size: 0.82rem; color: var(--muted-foreground); }
   .hint.alt { margin-top: 2px; }
   .hint a { color: var(--foreground); }
-  .web { display: grid; justify-items: start; gap: 10px; }
+  .web { display: grid; gap: 10px; }
   .script { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); display: grid; gap: 14px; }
   .or { font-size: 0.9rem; font-weight: 700; }
   .cmd-panel { display: grid; gap: 8px; }
