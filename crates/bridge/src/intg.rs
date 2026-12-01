@@ -45,7 +45,7 @@ pub async fn serve(listener: TcpListener, hub: Arc<Hub>) {
 fn handle_text(hub: &Hub, out: &Outbox, text: &str) {
     let incoming = match serde_json::from_str::<Incoming>(text) {
         Ok(i) => i,
-        Err(e) => return tracing::warn!("unreadable frame from the core {text:?}: {e}"),
+        Err(e) => return tracing::warn!("unreadable frame from the core ({} bytes): {e}", text.len()),
     };
     let id = incoming.id;
     let send = |m| {

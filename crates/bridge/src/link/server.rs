@@ -22,7 +22,7 @@ pub async fn serve(listener: TcpListener, hub: Arc<Hub>) {
                 match frame {
                     Frame::Text(text) => match serde_json::from_str::<UiMsg>(&text) {
                         Ok(msg) => hub.ui_said(msg),
-                        Err(e) => tracing::warn!("unreadable frame from r3cui {text:?}: {e}"),
+                        Err(e) => tracing::warn!("unreadable frame from r3cui ({} bytes): {e}", text.len()),
                     },
                     Frame::Binary(_) => tracing::warn!("r3cui sent binary data"),
                 }
