@@ -84,11 +84,15 @@ msgid "Wake on pick-up"
 msgstr "Wybudzanie po podniesieniu"
 
 #: ui/globals/statistics.slint
-msgid "Once a day: r3cui's version, a random id, and the kind of any failure."
+msgid "Once a day: r3cui's version, a random ID, and the kind of any failure."
 msgstr ""
 
 #: ui/globals/statistics.slint
 msgid "Nothing personal: no names, addresses or what you watch."
+msgstr ""
+
+#: ui/globals/statistics.slint
+msgid "Questions or concerns? Write to me at {}"
 msgstr ""
 
 #: ui/globals/sys.slint
@@ -277,10 +281,6 @@ msgstr "Dodaj integrację"
 
 #: ui/pages/onboarding/statistics.slint
 msgid "Anonymous statistics"
-msgstr ""
-
-#: ui/pages/onboarding/statistics.slint ui/pages/statistics.slint
-msgid "Details: {}"
 msgstr ""
 
 #: ui/pages/onboarding.slint

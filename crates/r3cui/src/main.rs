@@ -147,6 +147,7 @@ fn main() -> anyhow::Result<()> {
         statistics::start(data_dir(), is_demo, app::registry::kinds());
         let shown = app.global::<Statistics>();
         shown.set_on(statistics::enabled());
+        shown.set_notice_qr(view::qr::image(&format!("https://{}", shown.get_notice()), statistics::NOTICE_QR).unwrap_or_default());
         let weak = app.as_weak();
         shown.on_choose(move |on| {
             statistics::choose(on);
