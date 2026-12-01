@@ -70,7 +70,7 @@ export component StatisticsPage inherits Layer {
         Row {
             top-line: true;
             bottom-line: true;
-            choice: { label: Statistics.on ? @tr("Turn off") : @tr("Turn on"), value: Statistics.on ? @tr("On") : @tr("Off") };
+            choice: { label: Statistics.on ? @tr("Don't enable statistics") : @tr("Enable statistics"), value: Statistics.on ? @tr("On") : @tr("Off") };
             focused: Nav.focus == 0;
             tapped => { Nav.activate(0); }
         }

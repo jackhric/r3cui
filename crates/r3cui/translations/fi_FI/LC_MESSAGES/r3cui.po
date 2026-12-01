@@ -43,18 +43,6 @@ msgstr "r3cui {}"
 msgid "New"
 msgstr "Uusi"
 
-#: ui/globals/menu.slint ui/pages/statistics.slint
-msgid "Statistics"
-msgstr ""
-
-#: ui/globals/menu.slint ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
-msgid "On"
-msgstr "Päällä"
-
-#: ui/globals/menu.slint ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
-msgid "Off"
-msgstr "Pois"
-
 #: ui/globals/onboard.slint
 msgid "Try it first. Next opens when it works."
 msgstr "Kokeile ensin. Seuraava aukeaa, kun onnistuu."
@@ -84,11 +72,11 @@ msgid "Wake on pick-up"
 msgstr "Herätys nostettaessa"
 
 #: ui/globals/statistics.slint
-msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. That is how I know how many remotes use r3cui."
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
 msgstr ""
 
 #: ui/globals/statistics.slint
-msgid "Nothing sent can identify you, and I only look at the totals. Nothing else is sent from your remote."
+msgid "Nothing sent can identify you, and nothing else is sent from your remote."
 msgstr ""
 
 #: ui/globals/statistics.slint
@@ -126,6 +114,14 @@ msgstr "Tulot"
 #: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
 msgid "Menu"
 msgstr "Valikko"
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+msgid "Off"
+msgstr "Pois"
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+msgid "On"
+msgstr "Päällä"
 
 #: ui/overlays/hold.slint ui/widgets/mini-screen.slint
 msgid "Hold to turn off"
@@ -303,12 +299,12 @@ msgstr "Määritä integraatiot"
 msgid "Continue without setting up"
 msgstr "Jatka ilman määritystä"
 
-#: ui/pages/onboarding.slint
-msgid "Do not submit statistics"
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Don't enable statistics"
 msgstr ""
 
-#: ui/pages/onboarding.slint
-msgid "Submit statistics"
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Enable statistics"
 msgstr ""
 
 #: ui/pages/sound.slint
@@ -323,13 +319,9 @@ msgstr "Ääni"
 msgid "Haptics"
 msgstr "Värinä"
 
-#: ui/pages/statistics.slint ui/pages/system/configurator.slint ui/pages/system/web-config.slint
-msgid "Turn off"
-msgstr "Sammuta"
-
-#: ui/pages/statistics.slint ui/pages/system/configurator.slint
-msgid "Turn on"
-msgstr "Käynnistä"
+#: ui/pages/statistics.slint ui/pages/system/system.slint
+msgid "Statistics"
+msgstr ""
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"
@@ -350,6 +342,14 @@ msgstr "r3ctl {}"
 #: ui/pages/system/configurator.slint
 msgid "Someone is connected"
 msgstr "Joku on yhdistetty"
+
+#: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
+msgid "Turn off"
+msgstr "Sammuta"
+
+#: ui/pages/system/configurator.slint
+msgid "Turn on"
+msgstr "Käynnistä"
 
 #: ui/pages/system/configurator.slint
 msgid "New key"

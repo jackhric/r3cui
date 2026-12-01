@@ -3,17 +3,17 @@ import { InstallPhase, ShareState, UninstallState, UpdateState, VoiceSetup } fro
 // The software on the remote: r3cui itself and the firmware under it, and the web configurator. Rust fills every `in`
 // property; the callbacks are what the System pages ask of it.
 export global Software {
-    // The System page's items: a grid of tiles, read left to right, the voice tile across the grid's width, then the
-    // reset and uninstall pills side by side.
+    // The System page's items: a grid of tiles, read left to right, then the reset and uninstall pills side by side.
     out property <int> action-row: 0;
     out property <int> control-row: 1;
     out property <int> firmware-row: 2;
     out property <int> web-row: 3;
     out property <int> voice-row: 4;
-    out property <int> reset-row: 5;
-    out property <int> uninstall-row: 6;
-    out property <int> system-rows: 7;
-    out property <int> system-tiles: 4;
+    out property <int> statistics-row: 5;
+    out property <int> reset-row: 6;
+    out property <int> uninstall-row: 7;
+    out property <int> system-rows: 8;
+    out property <int> system-tiles: 6;
     out property <int> system-columns: 2;
 
     in property <string> r3-version;

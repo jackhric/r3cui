@@ -232,7 +232,6 @@ key back
 wait 700
 snap 26-back-to-menu-system
 key down
-key down
 key ok
 wait 700
 key ok
@@ -243,7 +242,6 @@ wait 500
 key back
 wait 700
 snap 29-back-to-menu-lab
-key up
 key up
 key up
 key up

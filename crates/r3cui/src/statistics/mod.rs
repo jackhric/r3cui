@@ -1,4 +1,4 @@
-//! Anonymous usage statistics, off unless the user turns them on (the tour's Statistics page, or Menu → Statistics):
+//! Anonymous usage statistics, off unless the user turns them on (the tour's Statistics page, or System → Statistics):
 //! that this remote is in use, once a day, with r3cui's version, and nothing else. `event` says what may be sent, `gate`
 //! when, `consent` whether; `umami` is the one file that knows the server.
 //!
@@ -29,7 +29,7 @@ const EARLIEST_DAY: i64 = 20_454;
 const SECONDS_PER_DAY: u64 = 86_400;
 /// The install ID as the log shows it: the logs can be shared by a public link (System → share logs).
 pub(crate) const LOGGED_ID: &str = "<install ID>";
-/// The side, in pixels, of the privacy notice's code on the tour page and Menu → Statistics: `Layout.qr`, as the
+/// The side, in pixels, of the privacy notice's code on the tour page and System → Statistics: `Layout.qr`, as the
 /// app's other codes are.
 pub(crate) const NOTICE_QR: u32 = 176;
 
