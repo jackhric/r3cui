@@ -26,6 +26,7 @@ const M5: u8 = 5;
 /// A pairing in progress: the TV is showing a code. Hand it to `finish`.
 pub struct Pairing {
     channel: Channel<TcpStream>,
+    port: u16,
     client_name: String,
     srp: srp::Client,
     salt: Vec<u8>,
@@ -41,8 +42,8 @@ pub(crate) async fn dial(endpoint: &Endpoint) -> Result<(TcpStream, u16)> {
 
 /// Connects to the TV and asks it to show its code. `client_name` is what the TV lists this remote as.
 pub async fn pair(endpoint: impl Into<Endpoint>, client_name: &str) -> Result<Pairing> {
-    let (tcp, _) = dial(&endpoint.into()).await?;
-    let mut pairing = Pairing { channel: Channel::new(tcp), client_name: client_name.into(), srp: srp::Client::new(), salt: Vec::new(), tv_public: Vec::new() };
+    let (tcp, port) = dial(&endpoint.into()).await?;
+    let mut pairing = Pairing { channel: Channel::new(tcp), port, client_name: client_name.into(), srp: srp::Client::new(), salt: Vec::new(), tv_public: Vec::new() };
     pairing.ask_for_code().await?;
     Ok(pairing)
 }
@@ -58,6 +59,11 @@ fn uuid() -> String {
 }
 
 impl Pairing {
+    /// The Companion port the TV was found on.
+    pub fn port(&self) -> u16 {
+        self.port
+    }
+
     async fn exchange(&mut self, frame_type: u8, message: Value) -> Result<Tlv> {
         self.channel.send(frame_type, &message).await?;
         let (_, reply) = tokio::time::timeout(STEP_TIMEOUT, self.channel.recv()).await.map_err(|_| Error::Timeout)??;

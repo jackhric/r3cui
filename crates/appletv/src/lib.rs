@@ -9,6 +9,8 @@
 //! With the default `driver` feature it is also the r3cui integration: `driver` holds its spec and its driver, on
 //! `r3cui-sdk`, and `driver::INTEGRATION` is what the app lists. See docs/drivers.md.
 
+#[cfg(feature = "driver")]
+pub mod driver;
 mod channel;
 mod credentials;
 mod crypto;
