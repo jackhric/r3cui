@@ -1,0 +1,18 @@
+import { PowerChoices, PowerSetting } from "../types.slint";
+
+// When the remote goes dark and what wakes it, as the core keeps them (`remote::power_saving`). A pick takes effect
+// once the core has taken it.
+export global PowerSaving {
+    in-out property <PowerSetting> setting;
+    in property <PowerChoices> screen-off;
+    in property <PowerChoices> sleep;
+    in property <PowerChoices> wake;
+    callback pick(PowerSetting, int);
+
+    pure public function choices(s: PowerSetting) -> PowerChoices {
+        s == PowerSetting.screen-off ? PowerSaving.screen-off : s == PowerSetting.sleep ? PowerSaving.sleep : PowerSaving.wake
+    }
+    pure public function title(s: PowerSetting) -> string {
+        s == PowerSetting.screen-off ? @tr("Screen off after") : s == PowerSetting.sleep ? @tr("Sleep after") : @tr("Wake on pick-up")
+    }
+}

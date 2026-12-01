@@ -8,7 +8,7 @@ export component HardwarePage inherits Layer {
     page: PageId.hardware;
 
     ChoiceList {
-        title: "Hardware";
+        title: @tr("Hardware");
         rows: Hardware.rows;
         focused-row: Nav.focus;
         pick(i) => { Nav.activate(i); }

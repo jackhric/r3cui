@@ -2,6 +2,7 @@
 //! backlight), the drivers for everything else, and the event loop that joins them to the screen. The frontend
 //! talks to the host's ports and inputs; it never names a driver.
 
+use crate::i18n;
 use crate::Configurator;
 use crate::Playback;
 use crate::Cfg;
@@ -263,6 +264,8 @@ impl Session<'_> {
         self.sync_poster(weak, stage.media.as_ref());
         show_settings(weak, self.front.settings.page(&self.front.host));
         show_software(weak, self.front.software.view(Instant::now(), self.system.battery));
+        crate::view::language::show(weak);
+        crate::remote::power_saving::show(weak, self.system.power_saving);
         render(weak, &m);
     }
 
@@ -392,7 +395,7 @@ impl Session<'_> {
                 tokio::spawn(async move {
                     let started = match start {
                         Some(start) => start.await,
-                        None => Err(PairError::Failed("Set it up first".into())),
+                        None => Err(PairError::Failed(i18n::tr("Set it up first").into())),
                     };
                     let _ = later.send(Later::PairStarted(started));
                 });
@@ -406,7 +409,7 @@ impl Session<'_> {
                     });
                 }
                 None => {
-                    let lost = front.settings.pair_checked(Err(PairError::Failed("Pairing was interrupted".into())), &front.host);
+                    let lost = front.settings.pair_checked(Err(PairError::Failed(i18n::tr("Pairing was interrupted").into())), &front.host);
                     self.run(weak, lost, later);
                 }
             },
@@ -501,7 +504,7 @@ fn tracks(media: Option<&Media>, picker: Picker) -> (Vec<(String, String)>, usiz
     match picker {
         Picker::Audio => (rows(&m.audio), m.audio_current.unwrap_or(usize::MAX)),
         Picker::Subtitles => {
-            let mut all = vec![("Off".to_string(), String::new())];
+            let mut all = vec![(i18n::tr("Off").to_string(), String::new())];
             all.extend(rows(&m.subtitles));
             (all, m.subtitle_current.map_or(0, |i| i + 1))
         }
@@ -510,10 +513,10 @@ fn tracks(media: Option<&Media>, picker: Picker) -> (Vec<(String, String)>, usiz
 
 pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::UnboundedReceiver<UiAction>, front: &mut Frontend) -> anyhow::Result<()> {
     let cfg = crate::coreapi::Config::from_env()?;
-    set_status(weak, false, format!("Connecting to {}…", cfg.url));
+    set_status(weak, false, i18n::trf("Connecting to {}…", &[&cfg.url]));
     let (core, events) = crate::coreapi::connect(cfg).await?;
-    let (system, wifi) = tokio::join!(System::load(&core), Wifi::load(&core));
-    load_settings(weak, &core).await;
+    let (mut system, wifi) = tokio::join!(System::load(&core), Wifi::load(&core));
+    system.power_saving = load_settings(weak, &core).await;
     if let Err(e) = core.announce_ui(&crate::remote::selfupdate::current_version().to_string()).await {
         tracing::warn!("telling the core which UI this is: {e}");
     }
@@ -541,6 +544,15 @@ pub(crate) async fn serve(
     let overlay = Arc::new(AtomicU64::new(0));
     let (later_tx, mut later_rx) = mpsc::unbounded_channel::<Later>();
     software::run(session.front.software.on_connect(Instant::now()), &link, &later_tx, weak);
+    {
+        let (link, later) = (link.clone(), later_tx.clone());
+        tokio::spawn(async move {
+            match link.language().await {
+                Ok(code) => drop(later.send(Later::Language(code))),
+                Err(e) => tracing::warn!("the remote's language: {e}"),
+            }
+        });
+    }
     let keys = link.backlight();
     let refresh_wifi = |delay: Duration| {
         let (link, tx) = (link.clone(), later_tx.clone());
@@ -605,6 +617,12 @@ pub(crate) async fn serve(
                         session.voice_do(&link, &later_tx, todo);
                     }
                     Later::Wifi(found) => session.wifi.found(found),
+                    Later::PowerSaving(cfg) => session.system.power_saving = Some(cfg),
+                    // A language r3cui has no words for keeps the one it speaks.
+                    Later::Language(code) => match crate::i18n::find(&code) {
+                        Some(index) => crate::view::language::speak(weak, index),
+                        None => tracing::info!("the remote speaks {code}, which r3cui does not"),
+                    },
                     Later::Targets { driver, kind, targets } => {
                         let front = &mut *session.front;
                         if front.settings.targets_loaded(&driver, kind, targets) {
@@ -816,6 +834,27 @@ pub(crate) async fn serve(
                     UiAction::Integrations(action) => session.settings(weak, action, &later_tx),
                     UiAction::Reset => front.reset(),
                     UiAction::Software(action) => software::run(front.software.act(action, Instant::now()), &link, &later_tx, weak),
+                    UiAction::PowerSaving(setting, index) => {
+                        let next = session.system.power_saving.and_then(|cfg| crate::remote::power_saving::picked(cfg, setting, index));
+                        if let Some(next) = next {
+                            let (link, later) = (link.clone(), later_tx.clone());
+                            tokio::spawn(async move {
+                                match link.set_power_saving(next).await {
+                                    Ok(cfg) => drop(later.send(Later::PowerSaving(cfg))),
+                                    Err(e) => tracing::warn!("set_power_saving_cfg: {e}"),
+                                }
+                            });
+                        }
+                    }
+                    UiAction::Language(index) => {
+                        crate::view::language::speak(weak, index);
+                        let (link, code) = (link.clone(), crate::i18n::LANGUAGES[crate::i18n::current()].code);
+                        tokio::spawn(async move {
+                            if let Err(e) = link.set_language(code).await {
+                                tracing::warn!("setting the remote's language to {code}: {e}");
+                            }
+                        });
+                    }
                     UiAction::Web(call, reply) => {
                         let _ = reply.send(front.web(call));
                     }

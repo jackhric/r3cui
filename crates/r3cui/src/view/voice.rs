@@ -1,5 +1,6 @@
 //! The voice session on screen: its words, and the aurora that rises while it listens.
 
+use crate::i18n;
 use crate::app::meter;
 use crate::view::aurora::{self, Look};
 use crate::view::ease::Bezier;
@@ -99,11 +100,11 @@ pub(crate) fn show(app: &AppWindow, voice: Option<&Voice>) {
 
 fn failure(f: VoiceFailure) -> &'static str {
     match f {
-        VoiceFailure::NoTextRecognized => "Didn't catch that",
-        VoiceFailure::Timeout => "No answer in time",
-        VoiceFailure::ServiceUnavailable => "Voice isn't reachable",
-        VoiceFailure::InvalidAudio => "The audio didn't come through",
-        VoiceFailure::Unexpected => "Something went wrong",
+        VoiceFailure::NoTextRecognized => i18n::tr("Didn't catch that"),
+        VoiceFailure::Timeout => i18n::tr("No answer in time"),
+        VoiceFailure::ServiceUnavailable => i18n::tr("Voice isn't reachable"),
+        VoiceFailure::InvalidAudio => i18n::tr("The audio didn't come through"),
+        VoiceFailure::Unexpected => i18n::tr("Something went wrong"),
     }
 }
 

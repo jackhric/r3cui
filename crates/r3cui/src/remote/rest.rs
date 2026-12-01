@@ -2,6 +2,7 @@
 //! installing and setting up the r3cui bridge. All need the web configurator's PIN (basic auth as
 //! `web-configurator`).
 
+use crate::i18n;
 use base64::Engine as _;
 use serde::de::DeserializeOwned;
 use std::fmt;
@@ -37,11 +38,11 @@ pub(crate) enum RestError {
 impl fmt::Display for RestError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Unreachable(why) => write!(f, "the remote's REST API did not answer: {why}"),
-            Self::Refused { status: 401, .. } => f.write_str("the remote did not accept the PIN"),
-            Self::Refused { status: 403, .. } => f.write_str("the remote did not allow it (403)"),
-            Self::Refused { status, what } => write!(f, "the remote refused it ({status} {what})"),
-            Self::Unexpected(why) => write!(f, "the remote answered unexpectedly: {why}"),
+            Self::Unreachable(why) => f.write_str(&i18n::trf("the remote's REST API did not answer: {}", &[why])),
+            Self::Refused { status: 401, .. } => f.write_str(i18n::tr("the remote did not accept the PIN")),
+            Self::Refused { status: 403, .. } => f.write_str(i18n::tr("the remote did not allow it (403)")),
+            Self::Refused { status, what } => f.write_str(&i18n::trf("the remote refused it ({} {})", &[status, what])),
+            Self::Unexpected(why) => f.write_str(&i18n::trf("the remote answered unexpectedly: {}", &[why])),
             Self::Local(why) => f.write_str(why),
         }
     }

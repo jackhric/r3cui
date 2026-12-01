@@ -33,7 +33,7 @@ export component JoinFailedPage inherits Layer {
             Text {
                 horizontal-alignment: center;
                 wrap: word-wrap;
-                text: (root.not-found ? "Couldn’t find " : "Couldn’t join ") + Wifi.target.ssid;
+                text: root.not-found ? @tr("Couldn’t find {}", Wifi.target.ssid) : @tr("Couldn’t join {}", Wifi.target.ssid);
                 font-size: Type.headline;
                 color: Theme.text;
             }
@@ -43,9 +43,9 @@ export component JoinFailedPage inherits Layer {
             Text {
                 horizontal-alignment: center;
                 wrap: word-wrap;
-                text: Wifi.failure == JoinFail.not-found ? "It may be out of range or switched off."
-                    : Wifi.failure == JoinFail.timed-out ? "The network didn’t answer in time."
-                    : "The remote couldn’t start joining it.";
+                text: Wifi.failure == JoinFail.not-found ? @tr("It may be out of range or switched off.")
+                    : Wifi.failure == JoinFail.timed-out ? @tr("The network didn’t answer in time.")
+                    : @tr("The remote couldn’t start joining it.");
                 font-size: Type.value;
                 color: Theme.t2;
             }
@@ -53,7 +53,7 @@ export component JoinFailedPage inherits Layer {
         Spring { }
         Inset {
             Pill {
-                label: "Try again";
+                label: @tr("Try again");
                 focused: Nav.focus == Wifi.retry-row;
                 tapped => { Nav.activate(Wifi.retry-row); }
             }
@@ -61,7 +61,7 @@ export component JoinFailedPage inherits Layer {
         if Wifi.target.secured: Gap { size: Layout.gap-m; }
         if Wifi.target.secured: Inset {
             Pill {
-                label: "Edit password";
+                label: @tr("Edit password");
                 focused: Nav.focus == Wifi.edit-row;
                 tapped => { Nav.activate(Wifi.edit-row); }
             }
@@ -69,7 +69,7 @@ export component JoinFailedPage inherits Layer {
         Gap { size: Layout.gap-m; }
         Inset {
             Pill {
-                label: "Choose another network";
+                label: @tr("Choose another network");
                 focused: Nav.focus == Wifi.other-row;
                 tapped => { Nav.activate(Wifi.other-row); }
             }

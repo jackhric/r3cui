@@ -7,9 +7,9 @@ import { Layer } from "../widgets/layer.slint";
 export component TracksPage inherits Layer {
     page: PageId.tracks;
     ChoiceList {
-        title: Tracks.picker == Picker.audio ? "Audio" : "Subtitles";
+        title: Tracks.picker == Picker.audio ? @tr("Audio") : @tr("Subtitles");
         rows: Tracks.rows;
-        empty: "Loading…";
+        empty: @tr("Loading…");
         focused-row: Nav.focus;
         pick(i) => { Nav.activate(i); }
         back => { Nav.back(); }

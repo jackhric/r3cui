@@ -2,10 +2,11 @@
 //! list drawn from the host and the driver specs, so a new driver needs no new screen. This is the logic alone: it
 //! says what to show and what to do, and the session does it.
 
+use crate::i18n;
 use crate::{Dot, InputKind, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
 use crate::host::{Binding, Host, Input, KnownTargets, Modules, Role, Slot};
-use crate::view::{ADD_INPUT, INPUTS_PLACE};
+use crate::view::{add_input, inputs_place, status_word};
 use crate::app::global::own_mark;
 use crate::app::swatch::{self, SWATCHES};
 use crate::marks;
@@ -94,10 +95,18 @@ enum Phase {
     Failed(String),
 }
 
-const CODE_TITLE: &str = "Pairing code";
-const NAME_CAPTION: &str = "Name";
-const CODE_CAPTION: &str = "Shown on the device";
-const CODE_WRONG: &str = "Wrong code, try again";
+fn code_title() -> &'static str {
+    i18n::tr("Pairing code")
+}
+fn name_caption() -> &'static str {
+    i18n::tr("Name")
+}
+fn code_caption() -> &'static str {
+    i18n::tr("Shown on the device")
+}
+fn code_wrong() -> &'static str {
+    i18n::tr("Wrong code, try again")
+}
 
 /// What the keyboard types for a setup field. A target field is picked from a list, never typed.
 fn input_kind(kind: FieldKind) -> InputKind {
@@ -156,17 +165,55 @@ pub(crate) const GLOBAL_ROLES: [Role; 4] = [Role::Volume, Role::Source, Role::Po
 const ROOT_GLOBAL: usize = 0;
 const ROOT_INPUTS: usize = 1;
 const ROOT_MANAGE: usize = 2;
-const MANAGE_ROW: &str = "Manage integrations";
-const DELETE_INPUT: &str = "Delete input";
-const WAITING_ROW: &str = "Waiting for the source's inputs";
-const NO_INPUTS_SHOWN: &str = "None";
-const ICON_ROW: &str = "Icon";
-const COLOUR_ROW: &str = "Colour";
+fn manage_row() -> &'static str {
+    i18n::tr("Manage integrations")
+}
+fn delete_input() -> &'static str {
+    i18n::tr("Delete input")
+}
+fn waiting_row() -> &'static str {
+    i18n::tr("Waiting for the source's inputs")
+}
+fn no_inputs_shown() -> &'static str {
+    i18n::tr("None")
+}
+fn icon_row() -> &'static str {
+    i18n::tr("Icon")
+}
+fn colour_row() -> &'static str {
+    i18n::tr("Colour")
+}
 /// A grid picker's first tile, and the value of its row: the input keeps the mark or colour it would have anyway.
-const AUTOMATIC: &str = "Automatic";
+fn automatic() -> &'static str {
+    i18n::tr("Automatic")
+}
 /// Manage integrations lists one row per driver, then Add and the web row.
-const ADD_ROW: &str = "Add integration";
-const WEB_ROW: &str = "Set up from a computer";
+fn add_row() -> &'static str {
+    i18n::tr("Add integration")
+}
+fn web_row() -> &'static str {
+    i18n::tr("Set up from a computer")
+}
+
+/// A setup field's label in the current language: the drivers keep theirs as constants in English.
+fn field_label(f: &Field) -> &'static str {
+    match f.label {
+        "Host" => i18n::tr("Host"),
+        "Address" => i18n::tr("Address"),
+        "WebSocket port" => i18n::tr("WebSocket port"),
+        "Web server port" => i18n::tr("Web server port"),
+        "Username" => i18n::tr("Username"),
+        "Self-signed" => i18n::tr("Self-signed"),
+        "Port" => i18n::tr("Port"),
+        "Password" => i18n::tr("Password"),
+        "Key" => i18n::tr("Key"),
+        "Credential" => i18n::tr("Credential"),
+        "Certificate" => i18n::tr("Certificate"),
+        "Allow self-signed certificate" => i18n::tr("Allow self-signed certificate"),
+        "Access token" => i18n::tr("Access token"),
+        other => other,
+    }
+}
 
 fn row(label: impl Into<String>) -> Row {
     Row { label: label.into(), ..Default::default() }
@@ -300,11 +347,11 @@ impl Integrations {
         let (title, rows) = match self.top() {
             Screen::Root => {
                 let rows = vec![
-                    Row { chevron: true, ..row("Global control") },
-                    Row { value: shown(host), chevron: true, ..row("Inputs") },
-                    Row { glyph: RowGlyph::More, chevron: true, ..row(MANAGE_ROW) },
+                    Row { chevron: true, ..row(i18n::tr("Global control")) },
+                    Row { value: shown(host), chevron: true, ..row(i18n::tr("Inputs")) },
+                    Row { glyph: RowGlyph::More, chevron: true, ..row(manage_row()) },
                 ];
-                ("Integrations".to_string(), rows)
+                (i18n::tr("Integrations").to_string(), rows)
             }
             Screen::Manage => {
                 let statuses = host.statuses();
@@ -318,27 +365,27 @@ impl Integrations {
                             Some(Health::Down) => Dot::Down,
                             _ => Dot::Unknown,
                         };
-                        let word = status.map_or("Unknown type", |s| s.word());
+                        let word = status.map_or_else(|| i18n::tr("Unknown type").to_string(), status_word);
                         let address = spec_of(host, id).and_then(|s| s.address).and_then(|key| entry.text(key));
-                        let detail = address.map_or_else(|| word.to_string(), |a| format!("{word} · {a}"));
+                        let detail = address.map_or_else(|| word.clone(), |a| format!("{word} · {a}"));
                         Row { icon: icon_of(host, id), detail, chevron: true, dot, ..row(name_of(host, id)) }
                     })
                     .collect();
                 if self.addable(host).next().is_some() {
-                    rows.push(Row { glyph: RowGlyph::Add, chevron: true, ..row(ADD_ROW) });
+                    rows.push(Row { glyph: RowGlyph::Add, chevron: true, ..row(add_row()) });
                 }
-                rows.push(Row { glyph: RowGlyph::Computer, chevron: true, detail: "From a browser on the same Wi-Fi".into(), ..row(WEB_ROW) });
-                (MANAGE_ROW.to_string(), rows)
+                rows.push(Row { glyph: RowGlyph::Computer, chevron: true, detail: i18n::tr("From a browser on the same Wi-Fi").into(), ..row(web_row()) });
+                (manage_row().to_string(), rows)
             }
             Screen::Global => {
-                let target = |b: &Option<Binding>| b.as_ref().map_or("None".to_string(), |b| bound_name(host, &self.known, b));
+                let target = |b: &Option<Binding>| b.as_ref().map_or(i18n::tr("None").to_string(), |b| bound_name(host, &self.known, b));
                 let rows = vec![
-                    Row { value: target(&m.global.volume), chevron: true, detail: "Volume and mute".into(), ..row("Volume") },
-                    Row { value: target(&m.global.source), chevron: true, detail: "The input list".into(), ..row("Inputs") },
-                    Row { value: target(&m.power_binding().cloned()), chevron: true, detail: "On and off".into(), ..row("Power") },
-                    Row { value: target(&m.global.voice), chevron: true, detail: "Where the voice key sends speech".into(), ..row("Voice") },
+                    Row { value: target(&m.global.volume), chevron: true, detail: i18n::tr("Volume and mute").into(), ..row(i18n::tr("Volume")) },
+                    Row { value: target(&m.global.source), chevron: true, detail: i18n::tr("The input list").into(), ..row(i18n::tr("Inputs")) },
+                    Row { value: target(&m.power_binding().cloned()), chevron: true, detail: i18n::tr("On and off").into(), ..row(i18n::tr("Power")) },
+                    Row { value: target(&m.global.voice), chevron: true, detail: i18n::tr("Where the voice key sends speech").into(), ..row(i18n::tr("Voice")) },
                 ];
-                ("Global control".to_string(), rows)
+                (i18n::tr("Global control").to_string(), rows)
             }
             Screen::PickRole(role) => {
                 let bound = match role {
@@ -348,18 +395,18 @@ impl Integrations {
                     Role::Voice => &m.global.voice,
                 };
                 let title = match role {
-                    Role::Volume => "Volume",
-                    Role::Source => "Inputs",
-                    Role::Power => "Power",
-                    Role::Voice => "Voice",
+                    Role::Volume => i18n::tr("Volume"),
+                    Role::Source => i18n::tr("Inputs"),
+                    Role::Power => i18n::tr("Power"),
+                    Role::Voice => i18n::tr("Voice"),
                 };
                 let providers = if *role == Role::Power { power_providers(host) } else { Vec::new() };
                 let on_provider = bound.as_ref().is_some_and(|b| providers.contains(&b.driver));
                 let global = global_driver(host);
                 let mut rows = match &global {
                     Some(d) => self.target_rows(d, bound.as_ref().filter(|_| !on_provider).map(|b| b.target.as_str()), !on_provider && bound.is_none()),
-                    None if providers.is_empty() => vec![row("Add Home Assistant first")],
-                    None => vec![Row { checked: bound.is_none(), ..row("None") }],
+                    None if providers.is_empty() => vec![row(i18n::tr("Add Home Assistant first"))],
+                    None => vec![Row { checked: bound.is_none(), ..row(i18n::tr("None")) }],
                 };
                 rows.extend(providers.iter().map(|id| Row { icon: icon_of(host, id), checked: bound.as_ref().is_some_and(|b| b.driver == *id), ..row(name_of(host, id)) }));
                 (self.offline_title(host, title, global.as_deref()), rows)
@@ -372,50 +419,50 @@ impl Integrations {
                     .flat_map(|s| s.visible_fields())
                     .map(|f| {
                         if f.kind == FieldKind::Toggle {
-                            return Row { value: if entry.flag(f.key) { "On" } else { "Off" }.into(), ..row(f.label) };
+                            return Row { value: if entry.flag(f.key) { i18n::tr("On") } else { i18n::tr("Off") }.into(), ..row(field_label(f)) };
                         }
                         let value = match (f.kind, entry.text(f.key)) {
-                            (FieldKind::Secret, Some(_)) => "Set".to_string(),
-                            (FieldKind::Secret, None) | (_, None) if f.required => "Not set".to_string(),
-                            (_, None) => "None".to_string(),
+                            (FieldKind::Secret, Some(_)) => i18n::tr("Set").to_string(),
+                            (FieldKind::Secret, None) | (_, None) if f.required => i18n::tr("Not set").to_string(),
+                            (_, None) => i18n::tr("None").to_string(),
                             (_, Some(v)) => v,
                         };
-                        Row { value, chevron: true, ..row(f.label) }
+                        Row { value, chevron: true, ..row(field_label(f)) }
                     })
                     .collect();
                 if spec.is_some_and(|s| s.pairing.is_some()) {
                     let needed = host.statuses().iter().any(|(d, _, s)| d == id && s.health == Health::NotPaired);
-                    rows.push(Row { value: if needed { "Needed".into() } else { String::new() }, chevron: true, detail: "Type the code the device shows".into(), ..row("Pair") });
+                    rows.push(Row { value: if needed { i18n::tr("Needed").into() } else { String::new() }, chevron: true, detail: i18n::tr("Type the code the device shows").into(), ..row(i18n::tr("Pair")) });
                 }
-                rows.push(row(format!("Remove {}", name_of(host, id))));
+                rows.push(row(i18n::trf("Remove {}", &[&name_of(host, id)])));
                 (name_of(host, id), rows)
             }
             Screen::Pairing(id) => {
                 let name = name_of(host, id);
                 let rows = match &self.phase {
-                    Phase::Starting => vec![row(format!("Contacting {name}…"))],
-                    Phase::Waiting => vec![Row { detail: "Shown on the device".into(), chevron: true, ..row("Enter the code") }],
-                    Phase::Checking => vec![row("Checking the code…")],
-                    Phase::Failed(why) => vec![Row { detail: why.clone(), ..row("Try again") }],
+                    Phase::Starting => vec![row(i18n::trf("Contacting {}…", &[&name]))],
+                    Phase::Waiting => vec![Row { detail: i18n::tr("Shown on the device").into(), chevron: true, ..row(i18n::tr("Enter the code")) }],
+                    Phase::Checking => vec![row(i18n::tr("Checking the code…"))],
+                    Phase::Failed(why) => vec![Row { detail: why.clone(), ..row(i18n::tr("Try again")) }],
                 };
-                (format!("Pair {name}"), rows)
+                (i18n::trf("Pair {}", &[&name]), rows)
             }
             Screen::PickField { driver, key } => {
-                let label = spec_of(host, driver).and_then(|s| s.fields.iter().find(|f| f.key == *key)).map_or(*key, |f| f.label);
+                let label = spec_of(host, driver).and_then(|s| s.fields.iter().find(|f| f.key == *key)).map_or(*key, field_label);
                 let current = m.drivers.get(driver).and_then(|d| d.text(key));
                 (self.offline_title(host, label, Some(driver)), self.target_rows(driver, current.as_deref(), current.is_none()))
             }
-            Screen::Remove(id) => (format!("Remove {}?", name_of(host, id)), vec![row(format!("Remove {}", name_of(host, id))), row("Cancel")]),
+            Screen::Remove(id) => (i18n::trf("Remove {}?", &[&name_of(host, id)]), vec![row(i18n::trf("Remove {}", &[&name_of(host, id)])), row(i18n::tr("Cancel"))]),
             Screen::Add => {
                 let rows = self
                     .addable(host)
                     .map(|s| {
                         let jobs: Vec<&str> =
-                            [(s.provides.global, "volume, inputs and power"), (s.provides.remote, "buttons"), (s.provides.ui, "screen"), (s.provides.power && !s.provides.global, "power")].into_iter().filter(|(y, _)| *y).map(|(_, j)| j).collect();
+                            [(s.provides.global, i18n::tr("volume, inputs and power")), (s.provides.remote, i18n::tr("buttons")), (s.provides.ui, i18n::tr("screen")), (s.provides.power && !s.provides.global, i18n::tr("power"))].into_iter().filter(|(y, _)| *y).map(|(_, j)| j).collect();
                         Row { icon: s.icon, detail: capitalise(&jobs.join(", ")), chevron: true, ..row(s.name) }
                     })
                     .collect();
-                (ADD_ROW.to_string(), rows)
+                (add_row().to_string(), rows)
             }
             Screen::Inputs => {
                 let rows = host
@@ -423,67 +470,67 @@ impl Integrations {
                     .into_iter()
                     .map(|i| Row {
                         icon: host.icon(&i).unwrap_or(""),
-                        detail: if i.hidden { "Hidden".into() } else { String::new() },
+                        detail: if i.hidden { i18n::tr("Hidden").into() } else { String::new() },
                         value: i.ui.as_deref().map(|d| name_of(host, d)).unwrap_or_default(),
                         chevron: true,
                         dot: if i.changed { Dot::Changed } else { Dot::None },
                         ..row(i.name)
                     })
                     .collect::<Vec<_>>();
-                let rows = if waiting(host) { [vec![row(WAITING_ROW)], rows].concat() } else { rows };
-                let add = Row { glyph: RowGlyph::Add, chevron: true, ..row(ADD_INPUT) };
-                (INPUTS_PLACE.to_string(), [rows, vec![add]].concat())
+                let rows = if waiting(host) { [vec![row(waiting_row())], rows].concat() } else { rows };
+                let add = Row { glyph: RowGlyph::Add, chevron: true, ..row(add_input()) };
+                (inputs_place().to_string(), [rows, vec![add]].concat())
             }
             Screen::Input(id) => match input_of(host, id) {
                 Some(i) => {
-                    let slot = |d: &Option<String>| d.as_deref().map_or("Nothing".to_string(), |d| name_of(host, d));
+                    let slot = |d: &Option<String>| d.as_deref().map_or(i18n::tr("Nothing").to_string(), |d| name_of(host, d));
                     let renamed = !i.custom && i.name != i.id;
                     let mut rows = vec![
-                        Row { value: i.name.clone(), chevron: true, dot: if renamed { Dot::Changed } else { Dot::None }, ..row("Name") },
-                        Row { icon: i.icon.as_deref().and_then(marks::by_id).map_or_else(|| own_mark(host, &i), |m| m.path), value: i.icon.as_deref().and_then(marks::by_id).map_or(AUTOMATIC, |m| m.name).into(), chevron: true, ..row(ICON_ROW) },
-                        Row { value: i.colour.as_deref().and_then(swatch::by_id).map_or(AUTOMATIC, |s| s.name).into(), chevron: true, ..row(COLOUR_ROW) },
-                        Row { checked: !i.hidden, ..row("Show in the list") },
-                        row("Move up"),
-                        row("Move down"),
-                        Row { value: slot(&i.remote), chevron: true, detail: "Where the buttons go".into(), ..row("Remote") },
-                        Row { value: slot(&i.ui), chevron: true, detail: "What the screen shows".into(), ..row("Screen") },
+                        Row { value: i.name.clone(), chevron: true, dot: if renamed { Dot::Changed } else { Dot::None }, ..row(i18n::tr("Name")) },
+                        Row { icon: i.icon.as_deref().and_then(marks::by_id).map_or_else(|| own_mark(host, &i), |m| m.path), value: i.icon.as_deref().and_then(marks::by_id).map_or(automatic(), |m| m.label()).into(), chevron: true, ..row(icon_row()) },
+                        Row { value: i.colour.as_deref().and_then(swatch::by_id).map_or(automatic(), |s| s.name()).into(), chevron: true, ..row(colour_row()) },
+                        Row { checked: !i.hidden, ..row(i18n::tr("Show in the list")) },
+                        row(i18n::tr("Move up")),
+                        row(i18n::tr("Move down")),
+                        Row { value: slot(&i.remote), chevron: true, detail: i18n::tr("Where the buttons go").into(), ..row(i18n::tr("Remote")) },
+                        Row { value: slot(&i.ui), chevron: true, detail: i18n::tr("What the screen shows").into(), ..row(i18n::tr("Screen")) },
                     ];
                     if i.custom {
-                        rows.push(row(DELETE_INPUT));
+                        rows.push(row(delete_input()));
                     } else if i.changed {
-                        rows.push(Row { detail: "Its own name, shown, in its own place".into(), ..row("Reset") });
+                        rows.push(Row { detail: i18n::tr("Its own name, shown, in its own place").into(), ..row(i18n::tr("Reset")) });
                     }
                     (i.name, rows)
                 }
-                None => (id.clone(), vec![row("The source no longer lists it")]),
+                None => (id.clone(), vec![row(i18n::tr("The source no longer lists it"))]),
             },
             Screen::AddInput => {
-                let slot = |d: &Option<String>| d.as_deref().map_or("Nothing".to_string(), |d| name_of(host, d));
+                let slot = |d: &Option<String>| d.as_deref().map_or(i18n::tr("Nothing").to_string(), |d| name_of(host, d));
                 let name = &self.draft.name;
                 let rows = vec![
-                    Row { value: if name.is_empty() { "Not set".into() } else { name.clone() }, chevron: true, ..row("Name") },
-                    Row { value: slot(&self.draft.remote), chevron: true, detail: "Where the buttons go".into(), ..row("Remote") },
-                    Row { value: slot(&self.draft.ui), chevron: true, detail: "What the screen shows".into(), ..row("Screen") },
-                    Row { glyph: RowGlyph::Add, detail: if name.is_empty() { "Give it a name first".into() } else { String::new() }, ..row(ADD_INPUT) },
+                    Row { value: if name.is_empty() { i18n::tr("Not set").into() } else { name.clone() }, chevron: true, ..row(i18n::tr("Name")) },
+                    Row { value: slot(&self.draft.remote), chevron: true, detail: i18n::tr("Where the buttons go").into(), ..row(i18n::tr("Remote")) },
+                    Row { value: slot(&self.draft.ui), chevron: true, detail: i18n::tr("What the screen shows").into(), ..row(i18n::tr("Screen")) },
+                    Row { glyph: RowGlyph::Add, detail: if name.is_empty() { i18n::tr("Give it a name first").into() } else { String::new() }, ..row(add_input()) },
                 ];
-                (ADD_INPUT.to_string(), rows)
+                (add_input().to_string(), rows)
             }
             Screen::DeleteInput(id) => {
                 let name = input_of(host, id).map_or_else(|| id.clone(), |i| i.name);
-                (format!("Delete {name}?"), vec![row(DELETE_INPUT), row("Cancel")])
+                (i18n::trf("Delete {}?", &[&name]), vec![row(delete_input()), row(i18n::tr("Cancel"))])
             }
-            Screen::PickIcon(_) => (ICON_ROW.to_string(), Vec::new()),
-            Screen::PickColour(_) => (COLOUR_ROW.to_string(), Vec::new()),
+            Screen::PickIcon(_) => (icon_row().to_string(), Vec::new()),
+            Screen::PickColour(_) => (colour_row().to_string(), Vec::new()),
             Screen::PickSlot { input, slot } => {
                 let current = match input {
                     Slotted::Input(id) => input_of(host, id).and_then(|i| if *slot == Slot::Remote { i.remote } else { i.ui }),
                     Slotted::New => if *slot == Slot::Remote { self.draft.remote.clone() } else { self.draft.ui.clone() },
                 };
-                let mut rows = vec![Row { checked: current.is_none(), ..row("Nothing") }];
+                let mut rows = vec![Row { checked: current.is_none(), ..row(i18n::tr("Nothing")) }];
                 for id in self.slot_drivers(host, *slot) {
                     rows.push(Row { icon: icon_of(host, &id), checked: current.as_deref() == Some(id.as_str()), ..row(name_of(host, &id)) });
                 }
-                (if *slot == Slot::Remote { "Remote" } else { "Screen" }.to_string(), rows)
+                (if *slot == Slot::Remote { i18n::tr("Remote") } else { i18n::tr("Screen") }.to_string(), rows)
             }
         };
         let focus = focus.min(rows.len().max(grid.len()).saturating_sub(1));
@@ -495,15 +542,15 @@ impl Integrations {
         match self.top() {
             Screen::PickIcon(id) => {
                 let Some(input) = input_of(host, id) else { return Vec::new() };
-                let auto = GridItem { name: AUTOMATIC, mark: own_mark(host, &input), checked: input.icon.is_none(), ..Default::default() };
-                let marks = marks::SECTIONS.iter().flat_map(|s| s.marks.iter().map(move |m| (s.name, m)));
-                let marks = marks.map(|(section, m)| GridItem { section, name: m.name, mark: m.path, checked: input.icon.as_deref() == Some(m.id), ..Default::default() });
+                let auto = GridItem { name: automatic(), mark: own_mark(host, &input), checked: input.icon.is_none(), ..Default::default() };
+                let marks = marks::SECTIONS.iter().flat_map(|s| s.marks.iter().map(move |m| (s.label(), m)));
+                let marks = marks.map(|(section, m)| GridItem { section, name: m.label(), mark: m.path, checked: input.icon.as_deref() == Some(m.id), ..Default::default() });
                 std::iter::once(auto).chain(marks).collect()
             }
             Screen::PickColour(id) => {
                 let current = input_of(host, id).and_then(|i| i.colour);
-                let auto = GridItem { name: AUTOMATIC, mark: marks::GENERIC.path, checked: current.is_none(), ..Default::default() };
-                let colours = SWATCHES.iter().map(|s| GridItem { name: s.name, colour: Some(s.rgb), checked: current.as_deref() == Some(s.id), ..Default::default() });
+                let auto = GridItem { name: automatic(), mark: marks::GENERIC.path, checked: current.is_none(), ..Default::default() };
+                let colours = SWATCHES.iter().map(|s| GridItem { name: s.name(), colour: Some(s.rgb), checked: current.as_deref() == Some(s.id), ..Default::default() });
                 std::iter::once(auto).chain(colours).collect()
             }
             _ => Vec::new(),
@@ -524,18 +571,18 @@ impl Integrations {
     fn offline_title(&self, host: &Host, title: &str, driver: Option<&str>) -> String {
         let up = |d: &str| host.statuses().iter().any(|(id, _, s)| id == d && s.health == Health::Up);
         match driver {
-            Some(d) if self.saved.as_deref() == Some(d) && !up(d) => format!("{title} · offline"),
+            Some(d) if self.saved.as_deref() == Some(d) && !up(d) => i18n::trf("{} · offline", &[&title]),
             _ => title.to_string(),
         }
     }
 
     /// With nothing to list, what is bound still shows, by the name its driver last gave it.
     fn target_rows(&self, driver: &str, current: Option<&str>, none_checked: bool) -> Vec<Row> {
-        let mut rows = vec![Row { checked: none_checked, ..row("None") }];
+        let mut rows = vec![Row { checked: none_checked, ..row(i18n::tr("None")) }];
         let bound = current.map(|id| Row { checked: true, detail: id.to_string(), ..row(target_name(&self.known, driver, id)) });
         match &self.targets {
-            None => rows.push(bound.unwrap_or_else(|| row("Loading…"))),
-            Some(t) if t.is_empty() => rows.push(bound.unwrap_or_else(|| row("Nothing found"))),
+            None => rows.push(bound.unwrap_or_else(|| row(i18n::tr("Loading…")))),
+            Some(t) if t.is_empty() => rows.push(bound.unwrap_or_else(|| row(i18n::tr("Nothing found")))),
             Some(t) => rows.extend(t.iter().map(|t| Row { detail: t.id.clone(), checked: current == Some(t.id.as_str()), ..row(t.name.clone()) })),
         }
         rows
@@ -624,7 +671,7 @@ impl Integrations {
                         kind => {
                             let current = m.drivers.get(&id).and_then(|d| d.text(f.key)).filter(|_| kind != FieldKind::Secret).unwrap_or_default();
                             self.editing = Some(Editing::Field { driver: id.clone(), key: f.key });
-                            Effect::Text { title: name_of(host, &id), caption: f.label.to_string(), text: current, kind: input_kind(kind) }
+                            Effect::Text { title: name_of(host, &id), caption: field_label(f).to_string(), text: current, kind: input_kind(kind) }
                         }
                     },
                     None => {
@@ -704,7 +751,7 @@ impl Integrations {
                     0 => {
                         self.editing = Some(Editing::Name(id.clone()));
                         let title = if input.custom { input.name.clone() } else { input.id.clone() };
-                        return Effect::Text { title, caption: NAME_CAPTION.into(), text: input.name, kind: InputKind::Text };
+                        return Effect::Text { title, caption: name_caption().into(), text: input.name, kind: InputKind::Text };
                     }
                     1 => {
                         self.push_grid(Screen::PickIcon(id), host);
@@ -754,7 +801,7 @@ impl Integrations {
                 Effect::Apply(m)
             }
             Screen::Pairing(id) => match self.phase.clone() {
-                Phase::Waiting => self.ask_code(&id, host, CODE_CAPTION),
+                Phase::Waiting => self.ask_code(&id, host, code_caption()),
                 Phase::Failed(_) => self.start_pairing(id, None),
                 Phase::Starting | Phase::Checking => Effect::Stay,
             },
@@ -807,7 +854,7 @@ impl Integrations {
 
     fn ask_new_name(&mut self) -> Effect {
         self.editing = Some(Editing::NewName);
-        Effect::Text { title: ADD_INPUT.into(), caption: NAME_CAPTION.into(), text: self.draft.name.clone(), kind: InputKind::Text }
+        Effect::Text { title: add_input().into(), caption: name_caption().into(), text: self.draft.name.clone(), kind: InputKind::Text }
     }
 
     fn start_pairing(&mut self, driver: String, apply: Option<Modules>) -> Effect {
@@ -822,7 +869,7 @@ impl Integrations {
     pub(crate) fn pair_started(&mut self, started: Result<(), PairError>, host: &Host) -> Effect {
         let Screen::Pairing(driver) = self.top().clone() else { return Effect::Stay };
         match started {
-            Ok(()) => self.ask_code(&driver, host, CODE_CAPTION),
+            Ok(()) => self.ask_code(&driver, host, code_caption()),
             Err(e) => {
                 self.phase = Phase::Failed(pair_failure(e));
                 Effect::Stay
@@ -842,7 +889,7 @@ impl Integrations {
                 self.pop();
                 Effect::Apply(m)
             }
-            Err(PairError::WrongCode) => self.ask_code(&driver, host, CODE_WRONG),
+            Err(PairError::WrongCode) => self.ask_code(&driver, host, code_wrong()),
             Err(e) => {
                 self.phase = Phase::Failed(pair_failure(e));
                 Effect::Stay
@@ -854,7 +901,7 @@ impl Integrations {
         let Some(pairing) = spec_of(host, driver).and_then(|s| s.pairing) else { return Effect::Stay };
         self.phase = Phase::Waiting;
         self.editing = Some(Editing::Code);
-        Effect::Code { title: CODE_TITLE.into(), caption: caption.into(), len: pairing.code_len }
+        Effect::Code { title: code_title().into(), caption: caption.into(), len: pairing.code_len }
     }
 
     fn pop(&mut self) {
@@ -878,7 +925,7 @@ fn needs_pairing(m: &Modules, driver: &str, host: &Host) -> bool {
 
 fn pair_failure(e: PairError) -> String {
     match e {
-        PairError::WrongCode => "Wrong code".into(),
+        PairError::WrongCode => i18n::tr("Wrong code").into(),
         PairError::Failed(why) => why,
     }
 }
@@ -886,8 +933,8 @@ fn pair_failure(e: PairError) -> String {
 /// The Inputs row of the first screen: how many are shown.
 fn shown(host: &Host) -> String {
     match host.inputs().iter().filter(|i| !i.hidden).count() {
-        0 => NO_INPUTS_SHOWN.to_string(),
-        n => format!("{n} shown"),
+        0 => no_inputs_shown().to_string(),
+        n => i18n::trf("{} shown", &[&n]),
     }
 }
 
@@ -957,12 +1004,12 @@ mod tests {
     #[tokio::test]
     async fn adding_a_driver_and_putting_it_in_an_inputs_slots() {
         let (mut host, _fakes, mut ui) = setup();
-        assert_eq!(labels(&ui.page(&host)), ["Global control", "Inputs", MANAGE_ROW]);
+        assert_eq!(labels(&ui.page(&host)), ["Global control", "Inputs", manage_row()]);
         assert!(ui.page(&host).rows[ROOT_MANAGE].value.is_empty());
-        tap(&mut ui, &mut host, MANAGE_ROW);
-        assert_eq!(labels(&ui.page(&host)), ["Fake", ADD_ROW, WEB_ROW]);
-        assert_eq!(tap(&mut ui, &mut host, WEB_ROW), Effect::OpenConfigurator);
-        tap(&mut ui, &mut host, ADD_ROW);
+        tap(&mut ui, &mut host, manage_row());
+        assert_eq!(labels(&ui.page(&host)), ["Fake", add_row(), web_row()]);
+        assert_eq!(tap(&mut ui, &mut host, web_row()), Effect::OpenConfigurator);
+        tap(&mut ui, &mut host, add_row());
         assert!(matches!(tap(&mut ui, &mut host, "Fake"), Effect::Apply(_)));
         assert_eq!(labels(&ui.page(&host)), ["Host", "Remove Fake"], "straight into its setup");
         assert_eq!(ui.page(&host).rows[0].value, "Not set");
@@ -991,7 +1038,7 @@ mod tests {
     async fn inputs_are_renamed_hidden_moved_and_reset_with_a_mark() {
         let (mut host, _fakes, mut ui) = setup();
         tap(&mut ui, &mut host, "Inputs");
-        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", ADD_INPUT]);
+        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", add_input()]);
         tap(&mut ui, &mut host, "KODI");
         tap(&mut ui, &mut host, "Move up");
         tap(&mut ui, &mut host, "Show in the list");
@@ -1000,14 +1047,14 @@ mod tests {
         assert_eq!(ui.page(&host).title, "Kodi");
         ui.back();
         let inputs = ui.page(&host);
-        assert_eq!(labels(&inputs), ["Kodi", "TV", ADD_INPUT]);
+        assert_eq!(labels(&inputs), ["Kodi", "TV", add_input()]);
         assert_eq!(inputs.focus, 0, "the focus followed it up");
         assert_eq!((inputs.rows[0].dot, inputs.rows[0].detail.as_str()), (Dot::Changed, "Hidden"));
         assert_eq!(inputs.rows[1].dot, Dot::Changed, "placed by the move too");
         tap(&mut ui, &mut host, "Kodi");
         tap(&mut ui, &mut host, "Reset");
         ui.back();
-        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", ADD_INPUT]);
+        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", add_input()]);
     }
 
     #[tokio::test]
@@ -1054,7 +1101,7 @@ mod tests {
         let mut host = Host::new(fakes.registry(), m.clone());
         let mut ui = Integrations::default();
         ui.open_for_inputs(&host);
-        assert_eq!(ui.page(&host).title, ADD_INPUT, "no Inputs device and nothing made: where one is made");
+        assert_eq!(ui.page(&host).title, add_input(), "no Inputs device and nothing made: where one is made");
         ui.back();
         assert_eq!(ui.page(&host).title, "Inputs");
         ui.back();
@@ -1091,13 +1138,13 @@ mod tests {
         let (mut host, _fakes, mut ui) = without_a_source();
         assert_eq!(ui.page(&host).rows[ROOT_INPUTS].value, "None");
         tap(&mut ui, &mut host, "Inputs");
-        assert_eq!(labels(&ui.page(&host)), [ADD_INPUT], "no waiting row: nothing is waited for");
+        assert_eq!(labels(&ui.page(&host)), [add_input()], "no waiting row: nothing is waited for");
 
-        tap(&mut ui, &mut host, ADD_INPUT);
+        tap(&mut ui, &mut host, add_input());
         let blank = ui.page(&host);
-        assert_eq!((blank.title.as_str(), labels(&blank)), (ADD_INPUT, vec!["Name", "Remote", "Screen", ADD_INPUT]));
+        assert_eq!((blank.title.as_str(), labels(&blank)), (add_input(), vec!["Name", "Remote", "Screen", add_input()]));
         assert_eq!((blank.rows[0].value.as_str(), blank.rows[1].value.as_str(), blank.rows[3].detail.as_str()), ("Not set", "Nothing", "Give it a name first"));
-        assert!(matches!(tap(&mut ui, &mut host, ADD_INPUT), Effect::Text { .. }), "no name yet: asks for one");
+        assert!(matches!(tap(&mut ui, &mut host, add_input()), Effect::Text { .. }), "no name yet: asks for one");
         type_text(&mut ui, &mut host, "  Shield ");
         assert_eq!(ui.page(&host).rows[0].value, "Shield");
         tap(&mut ui, &mut host, "Remote");
@@ -1106,15 +1153,15 @@ mod tests {
         assert_eq!(ui.page(&host).rows[1].value, "Fake", "back on the new input's page");
         assert!(host.inputs().is_empty(), "not made until asked");
 
-        assert!(matches!(tap(&mut ui, &mut host, ADD_INPUT), Effect::Apply(_)));
+        assert!(matches!(tap(&mut ui, &mut host, add_input()), Effect::Apply(_)));
         let list = ui.page(&host);
-        assert_eq!((list.title.as_str(), labels(&list), list.focus), ("Inputs", vec!["Shield", ADD_INPUT], 0)); // focus: on the new input
+        assert_eq!((list.title.as_str(), labels(&list), list.focus), ("Inputs", vec!["Shield", add_input()], 0)); // focus: on the new input
         let own = host.inputs();
         assert_eq!((own.len(), own[0].custom, own[0].remote.as_deref(), own[0].ui.as_deref()), (1, true, Some("fake-player"), None));
         ui.back();
         assert_eq!(ui.page(&host).rows[ROOT_INPUTS].value, "1 shown");
         tap(&mut ui, &mut host, "Inputs");
-        tap(&mut ui, &mut host, ADD_INPUT);
+        tap(&mut ui, &mut host, add_input());
         assert_eq!(ui.page(&host).rows[0].value, "Not set", "the next one starts blank");
     }
 
@@ -1127,7 +1174,7 @@ mod tests {
         tap(&mut ui, &mut host, "Inputs");
         tap(&mut ui, &mut host, "Shield");
         let rows = ui.page(&host);
-        assert_eq!(labels(&rows), ["Name", ICON_ROW, COLOUR_ROW, "Show in the list", "Move up", "Move down", "Remote", "Screen", DELETE_INPUT]);
+        assert_eq!(labels(&rows), ["Name", icon_row(), colour_row(), "Show in the list", "Move up", "Move down", "Remote", "Screen", delete_input()]);
         assert_eq!(rows.rows[0].dot, Dot::None, "its name is not a change from anything");
         assert!(matches!(tap(&mut ui, &mut host, "Name"), Effect::Text { title, .. } if title == "Shield"));
         type_text(&mut ui, &mut host, "Nvidia Shield");
@@ -1140,14 +1187,14 @@ mod tests {
         tap(&mut ui, &mut host, "Inputs");
         tap(&mut ui, &mut host, "Nvidia Shield");
 
-        tap(&mut ui, &mut host, DELETE_INPUT);
-        assert_eq!((ui.page(&host).title.as_str(), labels(&ui.page(&host))), ("Delete Nvidia Shield?", vec![DELETE_INPUT, "Cancel"]));
+        tap(&mut ui, &mut host, delete_input());
+        assert_eq!((ui.page(&host).title.as_str(), labels(&ui.page(&host))), ("Delete Nvidia Shield?", vec![delete_input(), "Cancel"]));
         tap(&mut ui, &mut host, "Cancel");
         assert_eq!(ui.page(&host).title, "Nvidia Shield");
-        tap(&mut ui, &mut host, DELETE_INPUT);
-        tap(&mut ui, &mut host, DELETE_INPUT);
+        tap(&mut ui, &mut host, delete_input());
+        tap(&mut ui, &mut host, delete_input());
         assert!(host.inputs().is_empty() && host.modules().inputs.is_empty());
-        assert_eq!(labels(&ui.page(&host)), [ADD_INPUT], "back on the list it was deleted from");
+        assert_eq!(labels(&ui.page(&host)), [add_input()], "back on the list it was deleted from");
     }
 
     #[tokio::test]
@@ -1158,27 +1205,27 @@ mod tests {
         host.apply(m);
         tap(&mut ui, &mut host, "Inputs");
         tap(&mut ui, &mut host, "Shield");
-        assert_eq!(ui.page(&host).rows[1].value, AUTOMATIC);
+        assert_eq!(ui.page(&host).rows[1].value, automatic());
 
-        tap(&mut ui, &mut host, ICON_ROW);
+        tap(&mut ui, &mut host, icon_row());
         let page = ui.page(&host);
         assert!(page.rows.is_empty() && page.grid.len() == 1 + marks::all().count());
-        assert_eq!((page.grid[0].name, page.grid[0].checked, page.focus), (AUTOMATIC, true, 0));
+        assert_eq!((page.grid[0].name, page.grid[0].checked, page.focus), (automatic(), true, 0));
         assert_eq!(page.grid[0].mark, marks::guess("Shield").path, "Automatic shows the mark it would have");
         assert_eq!(page.grid[1].section, marks::SECTIONS[0].name);
         let nvidia = page.grid.iter().position(|t| t.name == "Nvidia").unwrap();
         pick_tile(&mut ui, &mut host, nvidia);
         assert_eq!(host.current(&id).unwrap().icon.as_deref(), Some("nvidia"));
         assert_eq!((ui.page(&host).title.as_str(), ui.page(&host).rows[1].value.as_str()), ("Shield", "Nvidia"));
-        tap(&mut ui, &mut host, ICON_ROW);
+        tap(&mut ui, &mut host, icon_row());
         assert_eq!(ui.page(&host).focus, nvidia, "opens on the one it has");
         ui.back();
 
-        tap(&mut ui, &mut host, COLOUR_ROW);
+        tap(&mut ui, &mut host, colour_row());
         let green = ui.page(&host).grid.iter().position(|t| t.name == "Green").unwrap();
         pick_tile(&mut ui, &mut host, green);
         assert_eq!((host.current(&id).unwrap().colour.as_deref(), ui.page(&host).rows[2].value.as_str()), (Some("green"), "Green"));
-        tap(&mut ui, &mut host, COLOUR_ROW);
+        tap(&mut ui, &mut host, colour_row());
         pick_tile(&mut ui, &mut host, 0);
         assert_eq!(host.current(&id).unwrap().colour, None, "Automatic takes it away");
     }
@@ -1190,12 +1237,12 @@ mod tests {
         m.add_input("Shield", None, None);
         host.apply(m);
         tap(&mut ui, &mut host, "Inputs");
-        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", "Shield", ADD_INPUT]);
+        assert_eq!(labels(&ui.page(&host)), ["TV", "KODI", "Shield", add_input()]);
         tap(&mut ui, &mut host, "KODI");
-        assert_eq!(labels(&ui.page(&host)), ["Name", ICON_ROW, COLOUR_ROW, "Show in the list", "Move up", "Move down", "Remote", "Screen"]);
+        assert_eq!(labels(&ui.page(&host)), ["Name", icon_row(), colour_row(), "Show in the list", "Move up", "Move down", "Remote", "Screen"]);
         tap(&mut ui, &mut host, "Move down");
         ui.back();
-        assert_eq!(labels(&ui.page(&host)), ["TV", "Shield", "KODI", ADD_INPUT], "moved past the hand-made one: one list");
+        assert_eq!(labels(&ui.page(&host)), ["TV", "Shield", "KODI", add_input()], "moved past the hand-made one: one list");
     }
 
     #[tokio::test]
@@ -1208,11 +1255,11 @@ mod tests {
         let mut ui = Integrations::default();
         ui.open();
         tap(&mut ui, &mut host, "Inputs");
-        assert_eq!(labels(&ui.page(&host)), [WAITING_ROW, ADD_INPUT]);
+        assert_eq!(labels(&ui.page(&host)), [waiting_row(), add_input()]);
         assert_eq!(ui.pick(0, &host), Effect::Stay);
         assert_eq!(ui.page(&host).title, "Inputs", "the waiting row leads nowhere");
-        tap(&mut ui, &mut host, ADD_INPUT);
-        assert_eq!(ui.page(&host).title, ADD_INPUT);
+        tap(&mut ui, &mut host, add_input());
+        assert_eq!(ui.page(&host).title, add_input());
     }
 
     #[tokio::test]
@@ -1244,7 +1291,7 @@ mod tests {
     #[tokio::test]
     async fn removing_asks_first_and_back_leaves_from_the_top() {
         let (mut host, _fakes, mut ui) = setup();
-        tap(&mut ui, &mut host, MANAGE_ROW);
+        tap(&mut ui, &mut host, manage_row());
         tap(&mut ui, &mut host, "Fake");
         tap(&mut ui, &mut host, "Remove Fake");
         tap(&mut ui, &mut host, "Cancel");
@@ -1252,7 +1299,7 @@ mod tests {
         tap(&mut ui, &mut host, "Remove Fake");
         tap(&mut ui, &mut host, "Remove Fake");
         assert!(host.modules().drivers.is_empty() && host.modules().global.source.is_none());
-        assert_eq!(ui.page(&host).title, MANAGE_ROW, "back on the list it was removed from");
+        assert_eq!(ui.page(&host).title, manage_row(), "back on the list it was removed from");
         assert_eq!(ui.back(), Effect::Stay);
         assert_eq!(ui.page(&host).title, "Integrations");
         assert_eq!(ui.back(), Effect::Leave);
@@ -1270,7 +1317,7 @@ mod tests {
     #[tokio::test]
     async fn credentials_are_not_rows_and_pairing_has_its_own() {
         let (mut host, mut ui) = pairable();
-        tap(&mut ui, &mut host, MANAGE_ROW);
+        tap(&mut ui, &mut host, manage_row());
         tap(&mut ui, &mut host, "Pairable");
         assert_eq!(labels(&ui.page(&host)), ["Host", "Pair", "Remove Pairable"]);
     }
@@ -1278,7 +1325,7 @@ mod tests {
     #[tokio::test]
     async fn setting_the_host_starts_pairing_and_the_code_finishes_it() {
         let (mut host, mut ui) = pairable();
-        tap(&mut ui, &mut host, MANAGE_ROW);
+        tap(&mut ui, &mut host, manage_row());
         tap(&mut ui, &mut host, "Pairable");
         assert!(matches!(tap(&mut ui, &mut host, "Host"), Effect::Text { .. }));
         let Effect::Pair { driver, apply: Some(m) } = ui.text_entered("10.0.0.5", &host) else { panic!("goes on to pairing") };
@@ -1305,7 +1352,7 @@ mod tests {
     #[tokio::test]
     async fn a_failed_pairing_can_be_tried_again_and_a_paired_driver_is_not_paired_on_host_edit() {
         let (mut host, mut ui) = pairable();
-        tap(&mut ui, &mut host, MANAGE_ROW);
+        tap(&mut ui, &mut host, manage_row());
         tap(&mut ui, &mut host, "Pairable");
         let Effect::Pair { .. } = tap(&mut ui, &mut host, "Pair") else { panic!("starts pairing") };
         assert_eq!(ui.pair_started(Err(PairError::Failed("No answer".into())), &host), Effect::Stay);

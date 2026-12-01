@@ -8,6 +8,7 @@ mod art;
 mod command;
 mod coreapi;
 mod hardware;
+mod i18n;
 mod configurator;
 mod host;
 mod input;
@@ -207,6 +208,12 @@ fn main() -> anyhow::Result<()> {
         software.on_share_opened(act(|| Action::ShareOpened));
         let tx = act_tx.clone();
         software.on_share_logs(move |core| drop(tx.send(UiAction::Software(Action::ShareLogs { core }))));
+        let tx = act_tx.clone();
+        app.global::<Lang>().on_pick(move |i| drop(tx.send(UiAction::Language(i.max(0) as usize))));
+    }
+    {
+        let tx = act_tx.clone();
+        app.global::<PowerSaving>().on_pick(move |setting, i| drop(tx.send(UiAction::PowerSaving(setting, i.max(0) as usize))));
     }
     app.global::<Control>().on_power_action({
         let tx = act_tx.clone();
@@ -364,7 +371,7 @@ fn main() -> anyhow::Result<()> {
             let mut front = Frontend::start(weak.clone());
             loop {
                 match run(&weak, &mut act_rx, &mut front).await {
-                    Ok(()) => set_status(&weak, false, "Disconnected, retrying…".to_string()),
+                    Ok(()) => set_status(&weak, false, i18n::tr("Disconnected, retrying…").to_string()),
                     Err(e) => {
                         tracing::error!("core session failed: {e:#}");
                         set_status(&weak, false, format!("{e:#}"));
@@ -436,7 +443,7 @@ fn main() -> anyhow::Result<()> {
             software.set_reset_error("".into());
             if let Err(e) = app::reset::wipe(&app::session::data_dir()) {
                 tracing::warn!("reset: {e}");
-                software.set_reset_error(format!("Could not erase everything: {e}").into());
+                software.set_reset_error(i18n::trf("Could not erase everything: {}", &[&e]).into());
                 return;
             }
             let first = Saved::first(app::settings::get());

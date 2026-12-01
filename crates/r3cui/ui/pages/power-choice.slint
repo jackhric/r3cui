@@ -1,0 +1,16 @@
+import { Nav } from "../globals/nav.slint";
+import { PowerSaving } from "../globals/power-saving.slint";
+import { PageId } from "../types.slint";
+import { ChoiceList } from "../widgets/choice-list.slint";
+import { Layer } from "../widgets/layer.slint";
+
+export component PowerChoicePage inherits Layer {
+    page: PageId.power-choice;
+    ChoiceList {
+        title: PowerSaving.title(PowerSaving.setting);
+        rows: PowerSaving.choices(PowerSaving.setting).rows;
+        focused-row: Nav.focus;
+        pick(i) => { Nav.activate(i); }
+        back => { Nav.back(); }
+    }
+}

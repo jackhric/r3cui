@@ -1,0 +1,16 @@
+import { Lang } from "../globals/lang.slint";
+import { Nav } from "../globals/nav.slint";
+import { PageId } from "../types.slint";
+import { ChoiceList } from "../widgets/choice-list.slint";
+import { Layer } from "../widgets/layer.slint";
+
+export component LanguagePage inherits Layer {
+    page: PageId.language;
+    ChoiceList {
+        title: @tr("Language");
+        rows: Lang.rows;
+        focused-row: Nav.focus;
+        pick(i) => { Nav.activate(i); }
+        back => { Nav.back(); }
+    }
+}

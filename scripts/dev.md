@@ -98,7 +98,8 @@ and use `type-file <path>` in the steps, which types the file's text when the st
 to connect to: an in-memory setup (`app::demo::integration::modules()`) puts the Demo driver behind global volume and source
 and every input's remote, and behind Kodi's screen, and a made-up remote stands in for the core (battery, Wi-Fi to
 join; keys `c` charger, `z` asleep, `x` every driver down). Nothing is written to `config/`. All the made-up values
-are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same ones.
+are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same ones. `R3CUI_LANGUAGE=de_DE` starts it in
+another language, as the remote's own setting would: take the tour in it to see that the longer words still fit.
 
 ## Driving the live app
 
@@ -107,7 +108,7 @@ are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same o
 that `r3ctl` sends over the network (docs/configurator.md), with `snap <name>`, `type-file <path>` and `quit` for files
 only. `key ok` taps a hard key, `kbtap Done` an on-screen keyboard key, `page <name>` opens a page by name (the names `--page <name>`
 takes), `awake` puts away the charger card the simulator always shows. A line finishes before the next begins.
-`scripts/tour.steps` visits every page and overlay (72 pictures): run it before and after a change to the Slint files
+`scripts/tour.steps` visits every page and overlay (77 pictures): run it before and after a change to the Slint files
 and compare the pictures to see that nothing moved:
 
 ```sh
