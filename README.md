@@ -66,7 +66,9 @@ screen was installed. That record stays even if you go back to the original UI.
 
 ### Install
 
-On macOS or Linux, run this in a terminal and answer its questions:
+Open the [web installer](https://jackhric.github.io/r3cui/install/) on a computer on the same network as the remote. It asks for your remote's IP address and PIN, then downloads the latest release and installs it. It works best in Chrome and Edge. Wait for the remote to show the new screen. If it does not, restart the remote
+
+Or use the install script, which does the same thing from a terminal. On macOS or Linux, run this and answer its questions:
 
 ```sh
 curl -fsSLO https://github.com/jackhric/r3cui/releases/latest/download/install.sh && sh install.sh
@@ -74,10 +76,6 @@ curl -fsSLO https://github.com/jackhric/r3cui/releases/latest/download/install.s
 
 On Windows, download [`install.bat`](https://github.com/jackhric/r3cui/releases/latest/download/install.bat) and
 double-click it.
-
-The script asks for your remote's IP address and PIN, then downloads the latest release and installs it. Wait for the remote to show the new screen. If it does not, restart the remote
-
-Or skip the terminal and use the [web installer](https://jackhric.github.io/r3cui/install/) (experimental, works best in Chrome and Edge)
 
 <details>
 <summary>Install by hand instead</summary>
