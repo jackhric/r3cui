@@ -8,6 +8,7 @@ import Logo from './Logo.astro';
 import appleSvg from '../assets/brands/apple.svg?raw';
 import linuxSvg from '../assets/brands/linux.svg?raw';
 import windowsSvg from '../assets/brands/windows.svg?raw';
+import downloadSvg from '@tabler/icons/outline/download.svg?raw';
 
 const mark = (svg: string, name: string) => svg.replace(/<title>.*?<\/title>/, '').replace('<svg', `<svg aria-hidden="true" fill="currentColor" data-mark="${name}"`);
 
@@ -29,7 +30,7 @@ const commands = [
         <h2 id="cta-title">Put <Logo class="cta-logo" label="r3cui" /> on your Remote&nbsp;3</h2>
 
         <div class="web">
-          <Button href={`${base}/install/`} variant="primary">Open the web installer</Button>
+          <Button href={`${base}/install/`} variant="primary"><Fragment set:html={downloadSvg.replace('<svg', '<svg aria-hidden="true"')} />Open the web installer</Button>
           <span class="hint">It installs from your browser on the same network as the remote. It works best in Chrome and Edge.</span>
         </div>
 
