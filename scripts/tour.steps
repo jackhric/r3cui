@@ -224,6 +224,12 @@ key ok
 wait 700
 key back
 wait 700
+snap 26a-back-to-menu-language
+key down
+key ok
+wait 700
+key back
+wait 700
 snap 26-back-to-menu-system
 key down
 key ok
@@ -236,6 +242,7 @@ wait 500
 key back
 wait 700
 snap 29-back-to-menu-lab
+key up
 key up
 key up
 key up
@@ -273,6 +280,7 @@ wait 900
 key down
 key down
 key down
+key down
 key ok
 wait 1200
 snap 36-system
@@ -288,6 +296,9 @@ snap 39-web-config
 page configurator
 wait 900
 snap 39b-configurator
+page language
+wait 900
+snap 39c-language
 page uninstall
 wait 900
 snap 40-uninstall
