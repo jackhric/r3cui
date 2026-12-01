@@ -13,19 +13,19 @@ msgstr "Integrationer"
 
 #: ui/globals/hardware.slint ui/pages/display.slint
 msgid "Display & Lighting"
-msgstr ""
+msgstr "Skærm og lys"
 
 #: ui/globals/hardware.slint ui/pages/sound.slint
 msgid "Sound & Haptics"
-msgstr ""
+msgstr "Lyd og haptik"
 
 #: ui/globals/menu.slint ui/pages/wifi/wifi.slint
 msgid "Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi"
 
 #: ui/globals/menu.slint ui/pages/hardware.slint
 msgid "Hardware"
-msgstr ""
+msgstr "Hardware"
 
 #: ui/globals/menu.slint ui/pages/language.slint
 msgid "Language"
@@ -33,35 +33,35 @@ msgstr "Sprog"
 
 #: ui/globals/menu.slint ui/pages/system/system.slint
 msgid "System"
-msgstr ""
+msgstr "System"
 
 #: ui/globals/menu.slint
 msgid "r3cui {}"
-msgstr ""
+msgstr "r3cui {}"
 
 #: ui/globals/menu.slint
 msgid "New"
-msgstr ""
+msgstr "Ny"
 
 #: ui/globals/onboard.slint
 msgid "Try it first. Next opens when it works."
-msgstr ""
+msgstr "Prøv først. Næste åbner, når det virker."
 
 #: ui/globals/onboard.slint
 msgid "Let go too early and it cancels. Keep holding."
-msgstr ""
+msgstr "Slipper du for tidligt, annulleres det. Hold fast."
 
 #: ui/globals/onboard.slint
 msgid "That was a tap. Hold it instead."
-msgstr ""
+msgstr "Det var et tryk. Hold den nede i stedet."
 
 #: ui/globals/onboard.slint
 msgid "Let go early and it cancels. Keep holding."
-msgstr ""
+msgstr "Slipper du tidligt, annulleres det. Hold fast."
 
 #: ui/globals/sys.slint
 msgid "Connecting…"
-msgstr ""
+msgstr "Forbinder…"
 
 #: ui/globals/wifi.slint src/view/keyboard.rs
 msgid "Join"
@@ -69,11 +69,11 @@ msgstr "Tilslut"
 
 #: ui/globals/wifi.slint src/view/wifi.rs
 msgid "Forget this network"
-msgstr ""
+msgstr "Glem dette netværk"
 
 #: ui/globals/wifi.slint
 msgid "Forget {}"
-msgstr ""
+msgstr "Glem {}"
 
 #: ui/globals/wifi.slint ui/overlays/join.slint src/app/integrations.rs
 msgid "Cancel"
@@ -81,11 +81,11 @@ msgstr "Annuller"
 
 #: ui/overlays/charge-card.slint
 msgid "{}% Charged"
-msgstr ""
+msgstr "{}% opladet"
 
 #: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint src/app/integrations.rs src/view/mod.rs
 msgid "Inputs"
-msgstr ""
+msgstr "Indgange"
 
 #: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
 msgid "Menu"
@@ -101,27 +101,27 @@ msgstr "Tændt"
 
 #: ui/overlays/hold.slint ui/widgets/mini-screen.slint
 msgid "Hold to turn off"
-msgstr ""
+msgstr "Hold for at slukke"
 
 #: ui/overlays/hold.slint ui/widgets/mini-screen.slint
 msgid "Hold to turn on"
-msgstr ""
+msgstr "Hold for at tænde"
 
 #: ui/overlays/join.slint
 msgid "Joining"
-msgstr ""
+msgstr "Tilslutter"
 
 #: ui/overlays/power.slint ui/pages/system/fw-installing.slint
 msgid "Restart"
-msgstr ""
+msgstr "Genstart"
 
 #: ui/overlays/power.slint
 msgid "Shut down"
-msgstr ""
+msgstr "Sluk"
 
 #: ui/overlays/voice-screen.slint
 msgid "“{}”"
-msgstr ""
+msgstr "»{}«"
 
 #: ui/pages/display.slint
 msgid "Brightness"
@@ -129,7 +129,7 @@ msgstr "Lysstyrke"
 
 #: ui/pages/display.slint src/app/integrations.rs
 msgid "Automatic"
-msgstr ""
+msgstr "Automatisk"
 
 #: ui/pages/display.slint
 msgid "Auto brightness"
@@ -137,11 +137,11 @@ msgstr "Automatisk lysstyrke"
 
 #: ui/pages/display.slint
 msgid "Screen off after"
-msgstr ""
+msgstr "Skærm slukker efter"
 
 #: ui/pages/keyboard.slint
 msgid "Wrong password"
-msgstr ""
+msgstr "Forkert adgangskode"
 
 #: ui/pages/keyboard.slint src/app/integrations.rs
 msgid "Password"
@@ -149,11 +149,11 @@ msgstr "Adgangskode"
 
 #: ui/pages/onboarding/global-control.slint src/app/integrations.rs src/view/mod.rs
 msgid "Global control"
-msgstr ""
+msgstr "Global styring"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
-msgstr ""
+msgstr "Vælg den enhed, der styrer dit rum, typisk en receiver eller et tv. Fire ting svarer så fra enhver skærm i r3cui."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Volume"
@@ -161,11 +161,11 @@ msgstr "Lydstyrke"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "The + and - keys, or slide the touch strip."
-msgstr ""
+msgstr "Tasterne + og -, eller stryg på touchstrimlen."
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
-msgstr ""
+msgstr "Hold Hjem, og vælg så en."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
@@ -173,87 +173,87 @@ msgstr "Strøm"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
-msgstr ""
+msgstr "Hold Strøm for at tænde eller slukke."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Voice"
-msgstr ""
+msgstr "Stemme"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold the voice key and talk."
-msgstr ""
+msgstr "Hold stemmetasten, og tal."
 
 #: ui/pages/onboarding/integrations.slint
 msgid "r3cui has its own integrations"
-msgstr ""
+msgstr "r3cui har sine egne integrationer"
 
 #: ui/pages/onboarding/integrations.slint
 msgid "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone."
-msgstr ""
+msgstr "Den taler selv med dine enheder. Den bruger ikke længere Unfolded Circles integrationer, bortset fra sin egen bro til mikrofonen."
 
 #: ui/pages/onboarding/integrations.slint
 msgid "More on the way"
-msgstr ""
+msgstr "Mere på vej"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
-msgstr "Hjemme"
+msgstr "Hjem"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
-msgstr ""
+msgstr "Hold Menu"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Home"
-msgstr ""
+msgstr "Hold Hjem"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Press + or -"
-msgstr ""
+msgstr "Tryk på + eller -"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Power"
-msgstr ""
+msgstr "Hold Strøm"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Voice and talk"
-msgstr ""
+msgstr "Hold Stemme, og tal"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Done. Next is open."
-msgstr ""
+msgstr "Færdig. Næste er åben."
 
 #: ui/pages/onboarding/keys.slint
 msgid "Half a second opens r3cui's menu."
-msgstr ""
+msgstr "Et halvt sekund åbner r3cuis menu."
 
 #: ui/pages/onboarding/keys.slint
 msgid "Half a second opens your inputs."
-msgstr ""
+msgstr "Et halvt sekund åbner dine indgange."
 
 #: ui/pages/onboarding/keys.slint
 msgid "Or slide along the touch strip."
-msgstr ""
+msgstr "Eller stryg langs touchstrimlen."
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold until the ring is full."
-msgstr ""
+msgstr "Hold, til ringen er fuld."
 
 #: ui/pages/onboarding/keys.slint
 msgid "Let go when you are done. A simulation: nothing is recorded."
-msgstr ""
+msgstr "Slip, når du er færdig. En simulering: intet registreres."
 
 #: ui/pages/onboarding/setup.slint
 msgid "Set up your integrations"
-msgstr ""
+msgstr "Opsæt dine integrationer"
 
 #: ui/pages/onboarding/setup.slint
 msgid "Nothing is connected yet. Add your devices once, then pick them for each key."
-msgstr ""
+msgstr "Intet er forbundet endnu. Tilføj dine enheder én gang, og vælg dem så til hver tast."
 
 #: ui/pages/onboarding/setup.slint src/app/integrations.rs
 msgid "Add integration"
-msgstr ""
+msgstr "Tilføj integration"
 
 #: ui/pages/onboarding.slint
 msgid "Back"
@@ -269,43 +269,43 @@ msgstr "Næste"
 
 #: ui/pages/onboarding.slint
 msgid "Set up integrations"
-msgstr ""
+msgstr "Opsæt integrationer"
 
 #: ui/pages/onboarding.slint
 msgid "Continue without setting up"
-msgstr ""
+msgstr "Fortsæt uden opsætning"
 
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
-msgstr ""
+msgstr "Slået fra i fjernbetjeningens indstillinger"
 
 #: ui/pages/sound.slint
 msgid "Sound"
-msgstr ""
+msgstr "Lyd"
 
 #: ui/pages/sound.slint
 msgid "Haptics"
-msgstr ""
+msgstr "Haptik"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"
-msgstr ""
+msgstr "Konfigurator"
 
 #: ui/pages/system/configurator.slint
 msgid "Set up integrations and control this remote from a computer on the same Wi-Fi."
-msgstr ""
+msgstr "Opsæt integrationer og styr fjernbetjeningen fra en computer på samme Wi-Fi."
 
 #: ui/pages/system/configurator.slint src/app/integrations.rs
 msgid "Key"
-msgstr ""
+msgstr "Nøgle"
 
 #: ui/pages/system/configurator.slint
 msgid "r3ctl {}"
-msgstr ""
+msgstr "r3ctl {}"
 
 #: ui/pages/system/configurator.slint
 msgid "Someone is connected"
-msgstr ""
+msgstr "Nogen er forbundet"
 
 #: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
 msgid "Turn off"
@@ -313,11 +313,11 @@ msgstr "Sluk"
 
 #: ui/pages/system/configurator.slint
 msgid "Turn on"
-msgstr ""
+msgstr "Tænd"
 
 #: ui/pages/system/configurator.slint
 msgid "New key"
-msgstr ""
+msgstr "Ny nøgle"
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
 msgid "Downloading"
@@ -329,7 +329,7 @@ msgstr "Genstarter"
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
 msgid "Installing"
-msgstr ""
+msgstr "Installerer"
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/fw-update.slint ui/pages/system/r3-installing.slint
 msgid "Download"
@@ -341,27 +341,27 @@ msgstr "Installér"
 
 #: ui/pages/system/fw-installing.slint
 msgid "Keep the remote docked until it restarts."
-msgstr ""
+msgstr "Lad fjernbetjeningen stå i docken, til den genstarter."
 
 #: ui/pages/system/fw-installing.slint
 msgid "Buttons are off while it installs."
-msgstr ""
+msgstr "Knapperne er slået fra under installationen."
 
 #: ui/pages/system/fw-update.slint ui/pages/system/system.slint
 msgid "Firmware update"
-msgstr ""
+msgstr "Firmwareopdatering"
 
 #: ui/pages/system/fw-update.slint ui/pages/system/system.slint
 msgid "Firmware"
-msgstr ""
+msgstr "Firmware"
 
 #: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
 msgid "What’s new"
-msgstr ""
+msgstr "Nyheder"
 
 #: ui/pages/system/fw-update.slint ui/pages/system/system.slint src/app/software.rs
 msgid "Checking…"
-msgstr ""
+msgstr "Søger…"
 
 #: ui/pages/system/fw-update.slint ui/pages/system/system.slint
 msgid "Check for updates"
@@ -369,71 +369,71 @@ msgstr "Søg efter opdateringer"
 
 #: ui/pages/system/fw-update.slint
 msgid "then install"
-msgstr ""
+msgstr "og installér"
 
 #: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
 msgid "Not now"
-msgstr ""
+msgstr "Ikke nu"
 
 #: ui/pages/system/r3-installing.slint
 msgid "Restart r3cui"
-msgstr ""
+msgstr "Genstart r3cui"
 
 #: ui/pages/system/r3-installing.slint
 msgid "The screen goes dark for a moment."
-msgstr ""
+msgstr "Skærmen bliver sort et øjeblik."
 
 #: ui/pages/system/r3-update.slint
 msgid "Update r3cui"
-msgstr ""
+msgstr "Opdatér r3cui"
 
 #: ui/pages/system/r3-update.slint
 msgid "Scan for the release notes"
-msgstr ""
+msgstr "Scan for at se udgivelsesnoterne"
 
 #: ui/pages/system/r3-update.slint
 msgid "Install update"
-msgstr ""
+msgstr "Installér opdatering"
 
 #: ui/pages/system/reset.slint
 msgid "Reset r3cui"
-msgstr ""
+msgstr "Nulstil r3cui"
 
 #: ui/pages/system/reset.slint
 msgid "Hold OK to reset"
-msgstr ""
+msgstr "Hold OK for at nulstille"
 
 #: ui/pages/system/reset.slint
 msgid "Resetting…"
-msgstr ""
+msgstr "Nulstiller…"
 
 #: ui/pages/system/reset.slint
 msgid "Integrations, inputs, the sound and haptics switches and the configurator key are erased."
-msgstr ""
+msgstr "Integrationer, indgange, kontakterne til lyd og haptik og konfiguratorens nøgle slettes."
 
 #: ui/pages/system/reset.slint
 msgid "r3cui starts over with the first-run tour."
-msgstr ""
+msgstr "r3cui starter forfra med introduktionen."
 
 #: ui/pages/system/reset.slint
 msgid "The remote's own settings, Wi-Fi and activities stay as they are."
-msgstr ""
+msgstr "Fjernbetjeningens egne indstillinger, Wi-Fi og aktiviteter forbliver uændrede."
 
 #: ui/pages/system/system.slint
 msgid "Update to {}"
-msgstr ""
+msgstr "Opdatér til {}"
 
 #: ui/pages/system/system.slint
 msgid "Up to date"
-msgstr ""
+msgstr "Opdateret"
 
 #: ui/pages/system/system.slint
 msgid "Configure"
-msgstr ""
+msgstr "Konfigurér"
 
 #: ui/pages/system/system.slint ui/pages/system/web-config.slint
 msgid "Web configurator"
-msgstr ""
+msgstr "Webkonfigurator"
 
 #: ui/pages/system/system.slint src/app/integrations.rs
 msgid "Reset"
@@ -441,79 +441,79 @@ msgstr "Nulstil"
 
 #: ui/pages/system/system.slint
 msgid "Uninstall"
-msgstr ""
+msgstr "Afinstallér"
 
 #: ui/pages/system/uninstall.slint
 msgid "Uninstall r3cui"
-msgstr ""
+msgstr "Afinstallér r3cui"
 
 #: ui/pages/system/uninstall.slint
 msgid "Hold OK to uninstall"
-msgstr ""
+msgstr "Hold OK for at afinstallere"
 
 #: ui/pages/system/uninstall.slint
 msgid "Uninstalling…"
-msgstr ""
+msgstr "Afinstallerer…"
 
 #: ui/pages/system/uninstall.slint
 msgid "r3cui and its settings are erased, integration tokens included."
-msgstr ""
+msgstr "r3cui og dets indstillinger slettes, inklusive integrationernes tokens."
 
 #: ui/pages/system/uninstall.slint
 msgid "The remote restarts into its stock interface."
-msgstr ""
+msgstr "Fjernbetjeningen genstarter med sin standardgrænseflade."
 
 #: ui/pages/system/uninstall.slint
 msgid "Your activities, Wi-Fi and core settings stay as they are."
-msgstr ""
+msgstr "Dine aktiviteter, Wi-Fi og kerneindstillinger forbliver uændrede."
 
 #: ui/pages/system/uninstall.slint
 msgid "The warranty flag set when r3cui was installed stays set."
-msgstr ""
+msgstr "Garantiflaget, der blev sat ved installationen af r3cui, forbliver sat."
 
 #: ui/pages/system/web-config.slint
 msgid "PIN"
-msgstr ""
+msgstr "PIN"
 
 #: ui/pages/system/web-config.slint
 msgid "Same Wi-Fi as the remote · user web-configurator"
-msgstr ""
+msgstr "Samme Wi-Fi som fjernbetjeningen · bruger web-configurator"
 
 #: ui/pages/system/web-config.slint
 msgid "New PIN"
-msgstr ""
+msgstr "Ny PIN"
 
 #: ui/pages/tracks.slint ui/stage/playing-screen.slint
 msgid "Audio"
-msgstr ""
+msgstr "Lyd"
 
 #: ui/pages/tracks.slint ui/stage/playing-screen.slint
 msgid "Subtitles"
-msgstr ""
+msgstr "Undertekster"
 
 #: ui/pages/tracks.slint src/app/integrations.rs
 msgid "Loading…"
-msgstr ""
+msgstr "Indlæser…"
 
 #: ui/pages/wifi/join-failed.slint
 msgid "Couldn’t find {}"
-msgstr ""
+msgstr "Kunne ikke finde {}"
 
 #: ui/pages/wifi/join-failed.slint
 msgid "Couldn’t join {}"
-msgstr ""
+msgstr "Kunne ikke tilslutte {}"
 
 #: ui/pages/wifi/join-failed.slint
 msgid "It may be out of range or switched off."
-msgstr ""
+msgstr "Det kan være uden for rækkevidde eller slukket."
 
 #: ui/pages/wifi/join-failed.slint
 msgid "The network didn’t answer in time."
-msgstr ""
+msgstr "Netværket svarede ikke i tide."
 
 #: ui/pages/wifi/join-failed.slint
 msgid "The remote couldn’t start joining it."
-msgstr ""
+msgstr "Fjernbetjeningen kunne ikke begynde at tilslutte."
 
 #: ui/pages/wifi/join-failed.slint src/app/integrations.rs
 msgid "Try again"
@@ -521,11 +521,11 @@ msgstr "Prøv igen"
 
 #: ui/pages/wifi/join-failed.slint
 msgid "Edit password"
-msgstr ""
+msgstr "Redigér adgangskode"
 
 #: ui/pages/wifi/join-failed.slint
 msgid "Choose another network"
-msgstr ""
+msgstr "Vælg et andet netværk"
 
 #: ui/pages/wifi/wifi-connect.slint ui/pages/wifi/wifi.slint
 msgid "Connect"
@@ -533,7 +533,7 @@ msgstr "Forbind"
 
 #: ui/pages/wifi/wifi-connect.slint
 msgid "Scanning…"
-msgstr ""
+msgstr "Søger…"
 
 #: ui/pages/wifi/wifi-connect.slint
 msgid "No networks found"
@@ -541,11 +541,11 @@ msgstr "Ingen netværk fundet"
 
 #: ui/pages/wifi/wifi-details.slint
 msgid "Connection"
-msgstr ""
+msgstr "Forbindelse"
 
 #: ui/pages/wifi/wifi-forget.slint
 msgid "Forget {}?"
-msgstr ""
+msgstr "Glem {}?"
 
 #: ui/pages/wifi/wifi.slint
 msgid "Not connected"
@@ -557,35 +557,35 @@ msgstr "Indstillinger"
 
 #: ui/pages/wifi/wifi.slint
 msgid "Band"
-msgstr ""
+msgstr "Bånd"
 
 #: ui/stage/playing-screen.slint
 msgid "{}  ·  paused"
-msgstr ""
+msgstr "{}  ·  sat på pause"
 
 #: ui/stage/playing-screen.slint
 msgid "{}  ·  {}"
-msgstr ""
+msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr ""
+msgstr "Tilbage annullerer"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."
-msgstr ""
+msgstr "Hold fjernbetjeningen tændt."
 
 #: ui/widgets/mini-screen.slint
 msgid "Turn off the lights"
-msgstr ""
+msgstr "Sluk lyset"
 
 #: ui/widgets/mini-screen.slint
 msgid "Done. The lights are off."
-msgstr ""
+msgstr "Færdig. Lyset er slukket."
 
 #: src/app/integrations.rs
 msgid "Pairing code"
-msgstr ""
+msgstr "Parringskode"
 
 #: src/app/integrations.rs
 msgid "Name"
@@ -593,23 +593,23 @@ msgstr "Navn"
 
 #: src/app/integrations.rs
 msgid "Shown on the device"
-msgstr ""
+msgstr "Vises på enheden"
 
 #: src/app/integrations.rs
 msgid "Wrong code, try again"
-msgstr ""
+msgstr "Forkert kode, prøv igen"
 
 #: src/app/integrations.rs
 msgid "Manage integrations"
-msgstr ""
+msgstr "Administrér integrationer"
 
 #: src/app/integrations.rs
 msgid "Delete input"
-msgstr ""
+msgstr "Slet indgang"
 
 #: src/app/integrations.rs
 msgid "Waiting for the source's inputs"
-msgstr ""
+msgstr "Venter på kildens indgange"
 
 #: src/app/integrations.rs
 msgid "None"
@@ -617,91 +617,91 @@ msgstr "Ingen"
 
 #: src/app/integrations.rs
 msgid "Icon"
-msgstr ""
+msgstr "Ikon"
 
 #: src/app/integrations.rs
 msgid "Colour"
-msgstr ""
+msgstr "Farve"
 
 #: src/app/integrations.rs
 msgid "Set up from a computer"
-msgstr ""
+msgstr "Opsæt fra en computer"
 
 #: src/app/integrations.rs
 msgid "Host"
-msgstr ""
+msgstr "Vært"
 
 #: src/app/integrations.rs
 msgid "Address"
-msgstr ""
+msgstr "Adresse"
 
 #: src/app/integrations.rs
 msgid "WebSocket port"
-msgstr ""
+msgstr "WebSocket-port"
 
 #: src/app/integrations.rs
 msgid "Web server port"
-msgstr ""
+msgstr "Webserverport"
 
 #: src/app/integrations.rs
 msgid "Username"
-msgstr ""
+msgstr "Brugernavn"
 
 #: src/app/integrations.rs
 msgid "Self-signed"
-msgstr ""
+msgstr "Selvsigneret"
 
 #: src/app/integrations.rs
 msgid "Port"
-msgstr ""
+msgstr "Port"
 
 #: src/app/integrations.rs
 msgid "Credential"
-msgstr ""
+msgstr "Legitimation"
 
 #: src/app/integrations.rs
 msgid "Certificate"
-msgstr ""
+msgstr "Certifikat"
 
 #: src/app/integrations.rs
 msgid "Allow self-signed certificate"
-msgstr ""
+msgstr "Tillad selvsigneret certifikat"
 
 #: src/app/integrations.rs
 msgid "Access token"
-msgstr ""
+msgstr "Adgangstoken"
 
 #: src/app/integrations.rs
 msgid "Unknown type"
-msgstr ""
+msgstr "Ukendt type"
 
 #: src/app/integrations.rs
 msgid "From a browser on the same Wi-Fi"
-msgstr ""
+msgstr "Fra en browser på samme Wi-Fi"
 
 #: src/app/integrations.rs
 msgid "Volume and mute"
-msgstr ""
+msgstr "Lydstyrke og lydløs"
 
 #: src/app/integrations.rs
 msgid "The input list"
-msgstr ""
+msgstr "Indgangslisten"
 
 #: src/app/integrations.rs
 msgid "On and off"
-msgstr ""
+msgstr "Tænd og sluk"
 
 #: src/app/integrations.rs
 msgid "Where the voice key sends speech"
-msgstr ""
+msgstr "Hvor stemmetasten sender tale"
 
 #: src/app/integrations.rs
 msgid "Add Home Assistant first"
-msgstr ""
+msgstr "Tilføj først Home Assistant"
 
 #: src/app/integrations.rs
 msgid "Set"
-msgstr ""
+msgstr "Angivet"
 
 #: src/app/integrations.rs
 msgid "Not set"
@@ -709,59 +709,59 @@ msgstr "Ikke angivet"
 
 #: src/app/integrations.rs
 msgid "Needed"
-msgstr ""
+msgstr "Påkrævet"
 
 #: src/app/integrations.rs
 msgid "Type the code the device shows"
-msgstr ""
+msgstr "Indtast koden, som enheden viser"
 
 #: src/app/integrations.rs src/view/keyboard.rs
 msgid "Pair"
-msgstr ""
+msgstr "Parre"
 
 #: src/app/integrations.rs
 msgid "Remove {}"
-msgstr ""
+msgstr "Fjern {}"
 
 #: src/app/integrations.rs
 msgid "Contacting {}…"
-msgstr ""
+msgstr "Kontakter {}…"
 
 #: src/app/integrations.rs
 msgid "Enter the code"
-msgstr ""
+msgstr "Indtast koden"
 
 #: src/app/integrations.rs
 msgid "Checking the code…"
-msgstr ""
+msgstr "Tjekker koden…"
 
 #: src/app/integrations.rs
 msgid "Pair {}"
-msgstr ""
+msgstr "Parre {}"
 
 #: src/app/integrations.rs
 msgid "Remove {}?"
-msgstr ""
+msgstr "Fjern {}?"
 
 #: src/app/integrations.rs
 msgid "volume, inputs and power"
-msgstr ""
+msgstr "lydstyrke, indgange og strøm"
 
 #: src/app/integrations.rs
 msgid "buttons"
-msgstr ""
+msgstr "knapper"
 
 #: src/app/integrations.rs
 msgid "screen"
-msgstr ""
+msgstr "skærm"
 
 #: src/app/integrations.rs
 msgid "power"
-msgstr ""
+msgstr "strøm"
 
 #: src/app/integrations.rs
 msgid "Hidden"
-msgstr ""
+msgstr "Skjult"
 
 #: src/app/integrations.rs
 msgid "Nothing"
@@ -769,139 +769,139 @@ msgstr "Ingen handling"
 
 #: src/app/integrations.rs
 msgid "Show in the list"
-msgstr ""
+msgstr "Vis på listen"
 
 #: src/app/integrations.rs
 msgid "Move up"
-msgstr ""
+msgstr "Flyt op"
 
 #: src/app/integrations.rs
 msgid "Move down"
-msgstr ""
+msgstr "Flyt ned"
 
 #: src/app/integrations.rs
 msgid "Where the buttons go"
-msgstr ""
+msgstr "Hvor knapperne går hen"
 
 #: src/app/integrations.rs
 msgid "Remote"
-msgstr ""
+msgstr "Fjernbetjening"
 
 #: src/app/integrations.rs
 msgid "What the screen shows"
-msgstr ""
+msgstr "Hvad skærmen viser"
 
 #: src/app/integrations.rs
 msgid "Screen"
-msgstr ""
+msgstr "Skærm"
 
 #: src/app/integrations.rs
 msgid "Its own name, shown, in its own place"
-msgstr ""
+msgstr "Eget navn, vist, på sin egen plads"
 
 #: src/app/integrations.rs
 msgid "The source no longer lists it"
-msgstr ""
+msgstr "Kilden viser den ikke længere"
 
 #: src/app/integrations.rs
 msgid "Give it a name first"
-msgstr ""
+msgstr "Giv den først et navn"
 
 #: src/app/integrations.rs
 msgid "Delete {}?"
-msgstr ""
+msgstr "Slet {}?"
 
 #: src/app/integrations.rs
 msgid "{} · offline"
-msgstr ""
+msgstr "{} · offline"
 
 #: src/app/integrations.rs
 msgid "Nothing found"
-msgstr ""
+msgstr "Intet fundet"
 
 #: src/app/integrations.rs
 msgid "Wrong code"
-msgstr ""
+msgstr "Forkert kode"
 
 #: src/app/integrations.rs
 msgid "{} shown"
-msgstr ""
+msgstr "{} vist"
 
 #: src/app/session.rs
 msgid "Set it up first"
-msgstr ""
+msgstr "Opsæt den først"
 
 #: src/app/session.rs
 msgid "Pairing was interrupted"
-msgstr ""
+msgstr "Parringen blev afbrudt"
 
 #: src/app/session.rs src/view/mod.rs
 msgid "Connecting to {}…"
-msgstr ""
+msgstr "Forbinder til {}…"
 
 #: src/app/software.rs
 msgid "Not checked yet"
-msgstr ""
+msgstr "Ikke tjekket endnu"
 
 #: src/app/software.rs
 msgid "Couldn’t check"
-msgstr ""
+msgstr "Kunne ikke tjekke"
 
 #: src/app/software.rs
 msgid "Update available · {}"
-msgstr ""
+msgstr "Opdatering tilgængelig · {}"
 
 #: src/app/software.rs
 msgid "Couldn’t check for updates"
-msgstr ""
+msgstr "Kunne ikke søge efter opdateringer"
 
 #: src/app/software.rs
 msgid "Up to date · checked {}"
-msgstr ""
+msgstr "Opdateret · tjekket {}"
 
 #: src/app/software.rs
 msgid "The download failed"
-msgstr ""
+msgstr "Hentningen mislykkedes"
 
 #: src/app/software.rs
 msgid "The remote would not start the installation"
-msgstr ""
+msgstr "Fjernbetjeningen ville ikke starte installationen"
 
 #: src/app/software.rs
 msgid "Battery too low: installing needs {}% or more"
-msgstr ""
+msgstr "Batteriet er for lavt: installation kræver {}% eller mere"
 
 #: src/app/software.rs
 msgid "The update failed"
-msgstr ""
+msgstr "Opdateringen mislykkedes"
 
 #: src/app/software.rs
 msgid "Step {} of {} · {}%"
-msgstr ""
+msgstr "Trin {} af {} · {}%"
 
 #: src/app/software.rs
 msgid "Downloading · {}%"
-msgstr ""
+msgstr "Henter · {}%"
 
 #: src/app/software.rs
 msgid "Set up"
-msgstr ""
+msgstr "Opsæt"
 
 #: src/app/software.rs
 msgid "Setting up…"
-msgstr ""
+msgstr "Opsætter…"
 
 #: src/app/software.rs
 msgid "Failed · try again"
-msgstr ""
+msgstr "Mislykkedes · prøv igen"
 
 #: src/app/software.rs
 msgid "Battery {}% · installing needs {}% or more"
-msgstr ""
+msgstr "Batteri {}% · installation kræver {}% eller mere"
 
 #: src/app/software.rs
 msgid "{} is not four digits"
-msgstr ""
+msgstr "{} er ikke fire cifre"
 
 #: src/app/swatch.rs
 msgid "Red"
@@ -909,11 +909,11 @@ msgstr "Rød"
 
 #: src/app/swatch.rs
 msgid "Orange"
-msgstr ""
+msgstr "Orange"
 
 #: src/app/swatch.rs
 msgid "Amber"
-msgstr ""
+msgstr "Rav"
 
 #: src/app/swatch.rs
 msgid "Green"
@@ -921,7 +921,7 @@ msgstr "Grøn"
 
 #: src/app/swatch.rs
 msgid "Teal"
-msgstr ""
+msgstr "Blågrøn"
 
 #: src/app/swatch.rs
 msgid "Blue"
@@ -929,91 +929,91 @@ msgstr "Blå"
 
 #: src/app/swatch.rs
 msgid "Indigo"
-msgstr ""
+msgstr "Indigo"
 
 #: src/app/swatch.rs
 msgid "Violet"
-msgstr ""
+msgstr "Violet"
 
 #: src/app/swatch.rs
 msgid "Pink"
-msgstr ""
+msgstr "Pink"
 
 #: src/app/swatch.rs
 msgid "White"
-msgstr ""
+msgstr "Hvid"
 
 #: src/main.rs
 msgid "Disconnected, retrying…"
-msgstr ""
+msgstr "Afbrudt, prøver igen…"
 
 #: src/main.rs
 msgid "Could not erase everything: {}"
-msgstr ""
+msgstr "Kunne ikke slette alt: {}"
 
 #: src/remote/health.rs
 msgid "Wi-Fi disconnected"
-msgstr ""
+msgstr "Wi-Fi afbrudt"
 
 #: src/remote/health.rs
 msgid "{} unreachable"
-msgstr ""
+msgstr "{} kan ikke nås"
 
 #: src/remote/health.rs
 msgid "{}: {}"
-msgstr ""
+msgstr "{}: {}"
 
 #: src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"
-msgstr ""
+msgstr "fjernbetjeningens REST API svarede ikke: {}"
 
 #: src/remote/rest.rs
 msgid "the remote did not accept the PIN"
-msgstr ""
+msgstr "fjernbetjeningen accepterede ikke PIN-koden"
 
 #: src/remote/rest.rs
 msgid "the remote did not allow it (403)"
-msgstr ""
+msgstr "fjernbetjeningen tillod det ikke (403)"
 
 #: src/remote/rest.rs
 msgid "the remote refused it ({} {})"
-msgstr ""
+msgstr "fjernbetjeningen afviste det ({} {})"
 
 #: src/remote/rest.rs
 msgid "the remote answered unexpectedly: {}"
-msgstr ""
+msgstr "fjernbetjeningen svarede uventet: {}"
 
 #: src/remote/selfupdate/mod.rs
 msgid "making {}"
-msgstr ""
+msgstr "laver {}"
 
 #: src/remote/selfupdate/mod.rs
 msgid "the download is damaged (checksum {}, expected {})"
-msgstr ""
+msgstr "hentningen er beskadiget (checksum {}, forventet {})"
 
 #: src/remote/selfupdate/mod.rs
 msgid "downloading {}"
-msgstr ""
+msgstr "henter {}"
 
 #: src/remote/selfupdate/mod.rs
 msgid "writing {}"
-msgstr ""
+msgstr "skriver {}"
 
 #: src/remote/software.rs
 msgid "Could not switch the web configurator on: {}"
-msgstr ""
+msgstr "Kunne ikke tænde webkonfiguratoren: {}"
 
 #: src/remote/software.rs
 msgid "The remote did not restart into the new version"
-msgstr ""
+msgstr "Fjernbetjeningen genstartede ikke i den nye version"
 
 #: src/remote/software.rs
 msgid "The remote did not restart into its stock interface"
-msgstr ""
+msgstr "Fjernbetjeningen genstartede ikke i standardgrænsefladen"
 
 #: src/remote/wifi.rs
 msgid "Signal"
-msgstr ""
+msgstr "Signal"
 
 #: src/remote/wifi.rs
 msgid "IP address"
@@ -1021,47 +1021,47 @@ msgstr "IP-adresse"
 
 #: src/remote/wifi.rs
 msgid "DNS server"
-msgstr ""
+msgstr "DNS-server"
 
 #: src/remote/wifi.rs
 msgid "MAC address"
-msgstr ""
+msgstr "MAC-adresse"
 
 #: src/view/format.rs
 msgid "just now"
-msgstr ""
+msgstr "lige nu"
 
 #: src/view/format.rs
 msgid "{} min ago"
-msgstr ""
+msgstr "for {} min. siden"
 
 #: src/view/format.rs
 msgid "{} h ago"
-msgstr ""
+msgstr "for {} t. siden"
 
 #: src/view/format.rs
 msgid "{} d ago"
-msgstr ""
+msgstr "for {} d. siden"
 
 #: src/view/format.rs
 msgid "{} min"
-msgstr ""
+msgstr "{} min."
 
 #: src/view/format.rs
 msgid "{} s"
-msgstr ""
+msgstr "{} sek."
 
 #: src/view/format.rs
 msgid "ends {}"
-msgstr ""
+msgstr "slutter {}"
 
 #: src/view/format.rs
 msgid "Stereo"
-msgstr ""
+msgstr "Stereo"
 
 #: src/view/format.rs
 msgid "Mono"
-msgstr ""
+msgstr "Mono"
 
 #: src/view/keyboard.rs
 msgid "Done"
@@ -1069,59 +1069,59 @@ msgstr "Færdig"
 
 #: src/view/keyboard.rs
 msgid "Save"
-msgstr ""
+msgstr "Gem"
 
 #: src/view/language.rs
 msgid "Draft translation"
-msgstr ""
+msgstr "Udkast til oversættelse"
 
 #: src/view/language.rs
 msgid "{} · draft translation"
-msgstr ""
+msgstr "{} · udkast til oversættelse"
 
 #: src/view/mod.rs
 msgid "No volume control"
-msgstr ""
+msgstr "Ingen lydstyrkestyring"
 
 #: src/view/mod.rs
 msgid "Set up volume"
-msgstr ""
+msgstr "Opsæt lydstyrke"
 
 #: src/view/mod.rs
 msgid "No inputs found"
-msgstr ""
+msgstr "Ingen indgange fundet"
 
 #: src/view/mod.rs
 msgid "Set up your inputs"
-msgstr ""
+msgstr "Opsæt dine indgange"
 
 #: src/view/mod.rs
 msgid "No power control"
-msgstr ""
+msgstr "Ingen strømstyring"
 
 #: src/view/mod.rs
 msgid "Set up power"
-msgstr ""
+msgstr "Opsæt strøm"
 
 #: src/view/mod.rs
 msgid "No voice assistant"
-msgstr ""
+msgstr "Ingen stemmeassistent"
 
 #: src/view/mod.rs
 msgid "Set up voice"
-msgstr ""
+msgstr "Opsæt stemme"
 
 #: src/view/mod.rs
 msgid "{} in\nMenu › Integrations › {}"
-msgstr ""
+msgstr "{} i\nMenu › Integrationer › {}"
 
 #: src/view/mod.rs
 msgid "Add input"
-msgstr ""
+msgstr "Tilføj indgang"
 
 #: src/view/mod.rs
 msgid "Show inputs"
-msgstr ""
+msgstr "Vis indgange"
 
 #: src/view/mod.rs
 msgid "Connecting"
@@ -1133,67 +1133,67 @@ msgstr "Forbundet"
 
 #: src/view/mod.rs
 msgid "Unreachable"
-msgstr ""
+msgstr "Kan ikke nås"
 
 #: src/view/mod.rs
 msgid "Not set up"
-msgstr ""
+msgstr "Ikke opsat"
 
 #: src/view/mod.rs
 msgid "Needs pairing"
-msgstr ""
+msgstr "Skal parres"
 
 #: src/view/mod.rs
 msgid "Can't connect to {},\nis it online?"
-msgstr ""
+msgstr "Kan ikke forbinde til {},\ner den online?"
 
 #: src/view/mod.rs
 msgid "Finish setting up {}"
-msgstr ""
+msgstr "Gør opsætningen af {} færdig"
 
 #: src/view/mod.rs
 msgid "Assign a source, like an AV receiver,"
-msgstr ""
+msgstr "Tildel en kilde, f.eks. en AV-receiver,"
 
 #: src/view/mod.rs
 msgid "Or make a basic input by hand"
-msgstr ""
+msgstr "Eller lav en simpel indgang manuelt"
 
 #: src/view/mod.rs
 msgid "{}\n\n{}\n(not recommended)"
-msgstr ""
+msgstr "{}\n\n{}\n(anbefales ikke)"
 
 #: src/view/mod.rs
 msgid "Show an input"
-msgstr ""
+msgstr "Vis en indgang"
 
 #: src/view/voice.rs
 msgid "Didn't catch that"
-msgstr ""
+msgstr "Jeg forstod ikke"
 
 #: src/view/voice.rs
 msgid "No answer in time"
-msgstr ""
+msgstr "Intet svar i tide"
 
 #: src/view/voice.rs
 msgid "Voice isn't reachable"
-msgstr ""
+msgstr "Stemme kan ikke nås"
 
 #: src/view/voice.rs
 msgid "The audio didn't come through"
-msgstr ""
+msgstr "Lyden kom ikke igennem"
 
 #: src/view/voice.rs
 msgid "Something went wrong"
-msgstr ""
+msgstr "Noget gik galt"
 
 #: src/view/wifi.rs
 msgid "Saved"
-msgstr ""
+msgstr "Gemte"
 
 #: src/view/wifi.rs
 msgid "Nearby"
-msgstr ""
+msgstr "I nærheden"
 
 #: src/view/wifi.rs
 msgid "Disconnect"
@@ -1201,56 +1201,56 @@ msgstr "Afbryd forbindelsen"
 
 #: src/i18n.rs
 msgid "English"
-msgstr ""
+msgstr "Engelsk"
 
 #: src/i18n.rs
 msgid "Danish"
-msgstr ""
+msgstr "Dansk"
 
 #: src/i18n.rs
 msgid "German"
-msgstr ""
+msgstr "Tysk"
 
 #: src/i18n.rs
 msgid "Swiss German"
-msgstr ""
+msgstr "Schweizertysk"
 
 #: src/i18n.rs
 msgid "Spanish"
-msgstr ""
+msgstr "Spansk"
 
 #: src/i18n.rs
 msgid "French"
-msgstr ""
+msgstr "Fransk"
 
 #: src/i18n.rs
 msgid "Italian"
-msgstr ""
+msgstr "Italiensk"
 
 #: src/i18n.rs
 msgid "Hungarian"
-msgstr ""
+msgstr "Ungarsk"
 
 #: src/i18n.rs
 msgid "Dutch"
-msgstr ""
+msgstr "Nederlandsk"
 
 #: src/i18n.rs
 msgid "Norwegian"
-msgstr ""
+msgstr "Norsk"
 
 #: src/i18n.rs
 msgid "Polish"
-msgstr ""
+msgstr "Polsk"
 
 #: src/i18n.rs
 msgid "Portuguese"
-msgstr ""
+msgstr "Portugisisk"
 
 #: src/i18n.rs
 msgid "Finnish"
-msgstr ""
+msgstr "Finsk"
 
 #: src/i18n.rs
 msgid "Swedish"
-msgstr ""
+msgstr "Svensk"
