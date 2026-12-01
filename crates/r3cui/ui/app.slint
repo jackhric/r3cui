@@ -55,7 +55,7 @@ import { WifiNetworkPage } from "pages/wifi/wifi-network.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
 import { Stage } from "stage/stage.slint";
 import { Theme, Layout, Motion } from "theme.slint";
-import { Capture, Haptic, HomeView, JoinState, NavKey, OnboardKey, PageId } from "types.slint";
+import { Capture, Haptic, HomeView, JoinState, NavKey, OnboardKey, PageId, RemoteModel } from "types.slint";
 
 // What Rust reaches: the types and every global.
 export * from "types.slint";
@@ -390,5 +390,12 @@ export component AppWindow inherits Window {
             root.boot-depth = 0;
             root.booting = false;
         }
+    }
+
+    // The Remote Two's panel is dimmed by the picture itself, as its stock UI does: black over everything, the
+    // darker the lower the brightness.
+    if Sys.model == RemoteModel.remote-two: Rectangle {
+        background: Theme.bg;
+        opacity: (100 - Prefs.brightness) / 100;
     }
 }

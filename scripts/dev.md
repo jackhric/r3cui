@@ -130,6 +130,8 @@ and compare the pictures to see that nothing moved:
 cargo run -p r3cui -- --demo --steps scripts/tour.steps --out <dir>
 ```
 
+`--model ucr2` runs any of these as a Remote Two: its taller screen, its tour text and its haptics.
+
 `scripts/onboarding.steps` walks the first-run tour: every page, then each key held on the Remote's small screen
 (`--onboarding` opens the tour in the demo, and anywhere else to see it again; it films with `--record` like the others). See docs/onboarding.md.
 `scripts/voice.steps` holds the voice key in the demo (listening, thinking, the made-up answer) and taps it

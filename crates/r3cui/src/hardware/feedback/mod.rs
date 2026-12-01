@@ -4,7 +4,8 @@
 //!
 //! The firmware gives the UI a control file for the motor in `UC_HAPTIC_DEV_PATH`; writing an
 //! effect number to it as decimal text plays that effect. The numbers are the DRV2605 ROM
-//! waveform ids (see docs/haptics.md), unverified except 1, 14 and 25.
+//! waveform ids (see docs/haptics.md), unverified except 1, 14 and 25. The Remote Two's motor knows only four
+//! effects, which `Effect::id` picks among there.
 
 mod cue;
 mod device;

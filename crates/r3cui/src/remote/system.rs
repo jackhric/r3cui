@@ -27,7 +27,7 @@ impl System {
         tracing::info!(%power, %charger, "power");
         let battery = power.pointer("/battery/capacity").or(charger.get("capacity")).and_then(Value::as_i64).unwrap_or(100) as i32;
         let supply = |v: &Value| v.get("power_supply").or_else(|| v.pointer("/battery/power_supply")).and_then(Value::as_bool);
-        let follow_power = std::env::var("UC_MODEL").is_ok_and(|m| m == "UCR3") || std::env::var_os("UC_FOLLOW_POWER").is_some();
+        let follow_power = crate::remote::model::on_remote() || std::env::var_os("UC_FOLLOW_POWER").is_some();
         let mut s = Self { battery, charging: on_charger(supply(&power).or_else(|| supply(&charger))).unwrap_or(false), awake: true, follow_power, power_saving: None };
         s.awake = s.is_awake(power.get("mode").and_then(|m| serde_json::from_value(m.clone()).ok()));
         s

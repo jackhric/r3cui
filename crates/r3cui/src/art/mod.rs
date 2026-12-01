@@ -9,7 +9,6 @@ const MAX_IMAGE_BYTES: u64 = 24 << 20;
 const POSTER_SIZE: (u32, u32) = (384, 576);
 const WALL_POSTER_SIZE: (u32, u32) = (136, 204);
 const BACKDROP_SIZE: (u32, u32) = (120, 200);
-const GRAIN_SIZE: (u32, u32) = (480, 800);
 
 /// An address without the login it may carry (`http://name:password@host/...`), and that login as the header that
 /// sends it. The login never goes out in the address, and never into a log.
@@ -86,9 +85,9 @@ pub(crate) fn wall_poster_pixels(img: &image::DynamicImage) -> slint::SharedPixe
     slint::SharedPixelBuffer::clone_from_slice(small.as_raw(), w, h)
 }
 /// Monochrome film grain to lay over the backdrop: white and black specks, mostly transparent.
-/// Drawn once; a fixed seed keeps it the same from run to run.
+/// Drawn once, a speck to a pixel of the screen; a fixed seed keeps it the same from run to run.
 pub(crate) fn grain() -> slint::Image {
-    let (w, h) = GRAIN_SIZE;
+    let (w, h) = crate::remote::model::get().screen();
     let mut buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(w, h);
     let mut x: u32 = 0x9E37_79B9;
     for p in buf.make_mut_slice() {
