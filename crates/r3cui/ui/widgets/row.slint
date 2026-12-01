@@ -86,7 +86,8 @@ export component Row inherits Rectangle {
     }
     label-text := Text {
         x: root.lead;
-        y: root.choice.detail == "" ? (parent.height - self.height) / 2 : parent.height / 2 - self.height + 2px;
+        // With a detail under it, the two lines together are centred, so they sit level with the mark and the chevron.
+        y: root.choice.detail == "" ? (parent.height - self.height) / 2 : (parent.height - self.height - detail-text.height) / 2;
         width: root.edge - root.lead - (root.choice.value == "" ? 0px : value-text.width + Layout.value-gap);
         overflow: elide;
         text: root.choice.label;
@@ -100,7 +101,7 @@ export component Row inherits Rectangle {
     detail-text := Text {
         visible: root.choice.detail != "";
         x: root.lead;
-        y: parent.height / 2 + 2px;
+        y: label-text.y + label-text.height;
         width: root.edge - root.lead - (root.choice.value == "" ? 0px : value-text.width + Layout.value-gap);
         overflow: elide;
         text: root.choice.detail;
