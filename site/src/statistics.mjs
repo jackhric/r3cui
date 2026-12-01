@@ -2,8 +2,14 @@
 // this one website, so pages show up there by path (/r3cui/, /decky-toolkit/, /boilerRomM/, ...).
 // Used by Starlight's `head` config (docs pages) and by components/Statistics.astro (the landing page).
 // Production builds only; `data-domains` also keeps any other host out of the numbers.
-const origin = 'https://stats.omnosoftware.com';
+export const origin = 'https://stats.omnosoftware.com';
 const websiteId = '8cda325e-240c-4aa8-9b86-25c3cddbda05';
+// How long the privacy notice (docs/privacy) promises statistics are kept. True only while the server deletes
+// what is older: Umami keeps everything unless told otherwise.
+export const RETENTION_MONTHS = 12;
+
+// Who to write to about any of it.
+export const CONTACT = 'hi@jackhric.com';
 
 const tracker = { defer: true, src: `${origin}/getinfo.js`, 'data-website-id': websiteId, 'data-domains': 'jackhric.github.io' };
 

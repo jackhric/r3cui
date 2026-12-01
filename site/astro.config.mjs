@@ -38,7 +38,7 @@ export default defineConfig({
         { tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', title: 'r3cui for AI assistants', href: '/r3cui/llms.txt' } },
       ],
       sidebar: [
-        { label: 'Start here', items: ['docs', 'docs/getting-started', 'docs/faq'] },
+        { label: 'Start here', items: ['docs', 'docs/getting-started', 'docs/faq', 'docs/privacy'] },
         {
           label: 'User guide',
           items: ['docs/guide/how-it-works', 'docs/guide/keys', 'docs/guide/integrations', 'docs/guide/global-control', 'docs/guide/inputs',
