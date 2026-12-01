@@ -5,11 +5,10 @@
 const origin = 'https://stats.omnosoftware.com';
 const websiteId = '8cda325e-240c-4aa8-9b86-25c3cddbda05';
 
+const tracker = { defer: true, src: `${origin}/getinfo.js`, 'data-website-id': websiteId, 'data-domains': 'jackhric.github.io' };
+
 export const statisticsHead = [
-  {
-    tag: 'script',
-    attrs: { defer: true, src: `${origin}/getinfo.js`, 'data-website-id': websiteId, 'data-domains': 'jackhric.github.io' },
-  },
+  { tag: 'script', attrs: tracker },
   {
     tag: 'script',
     attrs: {
@@ -22,3 +21,7 @@ export const statisticsHead = [
     },
   },
 ];
+
+// The web installer, where a PIN and the remote's address are typed: the tracker alone, never the recorder. It reports
+// the page without its query or hash, and installer/stats.mjs's `beforeSend` (named here) has the last word on what goes.
+export const installerStatistics = { ...tracker, 'data-exclude-search': 'true', 'data-exclude-hash': 'true', 'data-before-send': 'r3cuiBeforeSend' };
