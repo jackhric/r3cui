@@ -2,6 +2,7 @@
 //! the remote or taking r3cui off. What to show of it is `app::software`.
 
 use crate::app::software::Access;
+use crate::i18n;
 use crate::remote::rest::Rest;
 use crate::remote::selfupdate::{self, Release};
 use crate::InstallPhase;
@@ -83,7 +84,7 @@ pub(crate) async fn grant(core: &Core, access: &Access) -> Result<(), String> {
             tracing::warn!("{RESTORE_MARKER}: {e}");
         }
     }
-    set_web(core, Some(&access.pin)).await.map_err(|e| format!("Could not switch the web configurator on: {e}"))
+    set_web(core, Some(&access.pin)).await.map_err(|e| i18n::trf("Could not switch the web configurator on: {}", &[&e]))
 }
 
 /// Puts the web configurator back as it was before `grant`.
@@ -118,7 +119,7 @@ pub(crate) async fn install_r3(core: &Core, release: Release, access: Access, pr
     sent?;
     progress(InstallPhase::Restart, INSTALL_SHARE);
     tokio::time::sleep(RESTART_WAIT).await;
-    Err("The remote did not restart into the new version".into())
+    Err(i18n::tr("The remote did not restart into the new version").into())
 }
 
 async fn send_archive(release: &Release, archive: &Path, access: &Access, progress: &Progress) -> Result<(), String> {
@@ -142,7 +143,7 @@ pub(crate) async fn uninstall(core: &Core, access: Access) -> Result<(), String>
     revoke(core, &access).await;
     result?;
     tokio::time::sleep(RESTART_WAIT).await;
-    Err("The remote did not restart into its stock interface".into())
+    Err(i18n::tr("The remote did not restart into its stock interface").into())
 }
 
 async fn remove_ui(access: &Access) -> Result<(), String> {

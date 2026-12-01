@@ -5,7 +5,7 @@ use super::scene::Scene;
 use crate::command::open_keyboard;
 use crate::view::screen::Screen;
 use crate::NavKey as N;
-use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinFail, JoinState, Kb, Onboard, OnboardStep, PageId, Picker, Power, Sys, Wifi};
+use crate::{AppWindow, Capture, Control, Fx, InputKind, JoinFail, JoinState, Kb, Onboard, OnboardStep, PageId, Picker, Power, PowerSaving, PowerSetting, Sys, Wifi};
 use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, START_INPUT, WIFI_HOME, XBOX};
 use slint::{ComponentHandle, Model as _};
 use std::time::Duration;
@@ -91,6 +91,10 @@ pub(super) const STEPS: &[Step] = &[
     ("07d-menu-kodi", |_, m| m.input = KODI.into()),
     ("08-menu-hardware", |app, _| app.go_to(PageId::Hardware, 0)),
     ("08b-display", |app, _| app.go_to(PageId::Display, 0)),
+    ("08b-display-sleep", |app, _| {
+        app.global::<PowerSaving>().set_setting(PowerSetting::Sleep);
+        app.go_to(PageId::PowerChoice, app.global::<PowerSaving>().get_sleep().current);
+    }),
     ("08c-sound", |app, _| app.go_to(PageId::Sound, 0)),
     ("09-menu-power", |app, _| {
         app.go_to(PageId::Menu, 0);

@@ -1,5 +1,6 @@
 //! Text for the screen: times, volume, audio codecs and channel layouts, input and codec logos.
 
+use crate::i18n;
 use crate::{AppWindow, Codecs, FormatMark, Logos};
 use slint::{ComponentHandle, SharedString};
 
@@ -24,10 +25,10 @@ pub(crate) fn band_label(band: &str) -> Option<&'static str> {
 pub(crate) fn ago(since: std::time::Duration) -> String {
     let secs = since.as_secs();
     match secs {
-        0..=59 => "just now".into(),
-        60..=3599 => format!("{} min ago", secs / 60),
-        3600..=86399 => format!("{} h ago", secs / 3600),
-        _ => format!("{} d ago", secs / 86400),
+        0..=59 => i18n::tr("just now").into(),
+        60..=3599 => i18n::trf("{} min ago", &[&(secs / 60)]),
+        3600..=86399 => i18n::trf("{} h ago", &[&(secs / 3600)]),
+        _ => i18n::trf("{} d ago", &[&(secs / 86400)]),
     }
 }
 /// "2026-11-20T09:00:00Z" → "Nov 20, 2026"; nothing for a date it cannot read.
@@ -47,9 +48,9 @@ pub(crate) fn size_label(bytes: u64) -> String {
 }
 pub(crate) fn duration_label(secs: i64) -> String {
     if secs >= 60 && secs % 60 == 0 {
-        format!("{} min", secs / 60)
+        i18n::trf("{} min", &[&(secs / 60)])
     } else {
-        format!("{secs} s")
+        i18n::trf("{} s", &[&secs])
     }
 }
 /// 4328 → "1:12:08", 548.9 → "9:08": whole seconds gone, as Kodi counts them.
@@ -72,7 +73,7 @@ pub(crate) fn playback_times(position: f64, duration: f64, now: chrono::DateTime
     PlaybackTimes {
         elapsed: clock(position),
         left: format!("−{}", clock(left.ceil())),
-        ends_at: (now + chrono::Duration::seconds(left as i64)).format("ends %H:%M").to_string(),
+        ends_at: i18n::trf("ends {}", &[&(now + chrono::Duration::seconds(left as i64)).format("%H:%M")]),
     }
 }
 /// The badge for Kodi's audio stream: a logo id and what the logo does not already say. The
@@ -136,17 +137,17 @@ pub(crate) fn codec_badge(stream: &str) -> (&'static str, String) {
 pub(crate) fn channels(s: &str) -> String {
     let words: Vec<&str> = s.split_whitespace().collect();
     if let Some(layout) = words.iter().find(|w| w.len() == 3 && w.as_bytes()[1] == b'.' && w.chars().all(|c| c.is_ascii_digit() || c == '.')) {
-        return if *layout == "2.0" { "Stereo".into() } else { layout.to_string() };
+        return if *layout == "2.0" { i18n::tr("Stereo").into() } else { layout.to_string() };
     }
     if words.contains(&"stereo") {
-        return "Stereo".into();
+        return i18n::tr("Stereo").into();
     }
     if words.contains(&"mono") {
-        return "Mono".into();
+        return i18n::tr("Mono").into();
     }
     match words.windows(2).find(|w| w[1].starts_with("channel")).and_then(|w| w[0].parse::<u32>().ok()) {
-        Some(1) => "Mono".into(),
-        Some(2) => "Stereo".into(),
+        Some(1) => i18n::tr("Mono").into(),
+        Some(2) => i18n::tr("Stereo").into(),
         Some(n @ 3..=8) => format!("{}.1", n - 1),
         _ => String::new(),
     }

@@ -3,14 +3,15 @@ export global Prefs {
     out property <int> brightness-row: 0;
     out property <int> auto-row: 1;
     out property <int> screen-off-row: 2;
-    out property <int> display-rows: 3;
+    out property <int> sleep-row: 3;
+    out property <int> wake-row: 4;
+    out property <int> display-rows: 5;
     // The Sound & Haptics page's.
     out property <int> sound-row: 0;
     out property <int> haptics-row: 1;
     out property <int> sound-rows: 2;
     in-out property <int> brightness: 90;
     in-out property <bool> auto-brightness: true;
-    in property <string> screen-off-after;
     // r3cui's own switches, kept between launches.
     in-out property <bool> sound-on;
     in-out property <bool> haptics-on: true;

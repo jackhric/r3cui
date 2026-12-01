@@ -4,6 +4,7 @@
 pub(crate) mod health;
 pub(crate) mod link;
 pub(crate) mod logshare;
+pub(crate) mod power_saving;
 pub(crate) mod rest;
 pub(crate) mod selfupdate;
 pub(crate) mod software;

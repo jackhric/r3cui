@@ -5,14 +5,14 @@ import { HoldPage } from "../../widgets/hold-page.slint";
 
 export component ResetPage inherits HoldPage {
     page: PageId.reset;
-    title: "Reset r3cui";
+    title: @tr("Reset r3cui");
     glyph: Icons.restart;
-    hold-prompt: "Hold OK to reset";
-    working-prompt: "Resetting…";
+    hold-prompt: @tr("Hold OK to reset");
+    working-prompt: @tr("Resetting…");
     notes: [
-        "Integrations, inputs, the sound and haptics switches and the configurator key are erased.",
-        "r3cui starts over with the first-run tour.",
-        "The remote's own settings, Wi-Fi and activities stay as they are.",
+        @tr("Integrations, inputs, the sound and haptics switches and the configurator key are erased."),
+        @tr("r3cui starts over with the first-run tour."),
+        @tr("The remote's own settings, Wi-Fi and activities stay as they are."),
     ];
     error: Software.reset-error;
     confirmed => { Software.reset(); }

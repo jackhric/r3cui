@@ -43,6 +43,8 @@ import { ShareLogsPage } from "pages/system/share-logs.slint";
 import { WebConfigPage } from "pages/system/web-config.slint";
 import { SoundPage } from "pages/sound.slint";
 import { TracksPage } from "pages/tracks.slint";
+import { LanguagePage } from "pages/language.slint";
+import { PowerChoicePage } from "pages/power-choice.slint";
 import { JoinFailedPage } from "pages/wifi/join-failed.slint";
 import { JoinOverlay } from "overlays/join.slint";
 import { WifiConnectPage } from "pages/wifi/wifi-connect.slint";
@@ -76,6 +78,8 @@ export { Playback } from "globals/playback.slint";
 export { Power } from "globals/power.slint";
 export { Prefs } from "globals/prefs.slint";
 export { Software } from "globals/software.slint";
+export { Lang } from "globals/lang.slint";
+export { PowerSaving } from "globals/power-saving.slint";
 export { Sys } from "globals/sys.slint";
 export { Tracks } from "globals/tracks.slint";
 export { Configurator } from "globals/configurator.slint";
@@ -327,6 +331,8 @@ export component AppWindow inherits Window {
                 LabPage { }
                 JoinFailedPage { }
                 TracksPage { }
+                LanguagePage { }
+                PowerChoicePage { }
                 OnboardingPage { }
             }
 

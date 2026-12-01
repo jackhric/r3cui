@@ -2,6 +2,7 @@
 //! produces. What is being typed (`InputKind`) picks the quick keys above the keys, the extra key beside space, the
 //! action key and whether the text is masked.
 
+use crate::i18n;
 use crate::{InputKind, KeyStyle, NavKey};
 
 const DIGITS: &str = "1234567890";
@@ -104,11 +105,11 @@ pub enum Action {
 impl Action {
     pub fn label(self) -> &'static str {
         match self {
-            Action::Join => "Join",
-            Action::Done => "Done",
-            Action::Next => "Next",
-            Action::Save => "Save",
-            Action::Pair => "Pair",
+            Action::Join => i18n::tr("Join"),
+            Action::Done => i18n::tr("Done"),
+            Action::Next => i18n::tr("Next"),
+            Action::Save => i18n::tr("Save"),
+            Action::Pair => i18n::tr("Pair"),
         }
     }
 

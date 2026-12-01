@@ -1,0 +1,1284 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: r3cui\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: hu_HU\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint src/app/integrations.rs
+msgid "Integrations"
+msgstr "Integrációk"
+
+#: ui/globals/hardware.slint ui/pages/display.slint
+msgid "Display & Lighting"
+msgstr "Képernyő és világítás"
+
+#: ui/globals/hardware.slint ui/pages/sound.slint
+msgid "Sound & Haptics"
+msgstr "Hang és rezgés"
+
+#: ui/globals/menu.slint ui/pages/wifi/wifi.slint
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: ui/globals/menu.slint ui/pages/hardware.slint
+msgid "Hardware"
+msgstr "Hardver"
+
+#: ui/globals/menu.slint ui/pages/language.slint
+msgid "Language"
+msgstr "Nyelv"
+
+#: ui/globals/menu.slint ui/pages/system/system.slint
+msgid "System"
+msgstr "Rendszer"
+
+#: ui/globals/menu.slint
+msgid "r3cui {}"
+msgstr "r3cui {}"
+
+#: ui/globals/menu.slint
+msgid "New"
+msgstr "Új"
+
+#: ui/globals/onboard.slint
+msgid "Try it first. Next opens when it works."
+msgstr "Próbáld ki előbb. Ha sikerül, a Következő megnyílik."
+
+#: ui/globals/onboard.slint
+msgid "Let go too early and it cancels. Keep holding."
+msgstr "Ha túl korán elengeded, megszakad. Tartsd tovább."
+
+#: ui/globals/onboard.slint
+msgid "That was a tap. Hold it instead."
+msgstr "Ez csak koppintás volt. Tartsd lenyomva."
+
+#: ui/globals/onboard.slint
+msgid "Let go early and it cancels. Keep holding."
+msgstr "Ha korán elengeded, megszakad. Tartsd tovább."
+
+#: ui/globals/power-saving.slint
+msgid "Screen off after"
+msgstr "Képernyő kikapcsolása"
+
+#: ui/globals/power-saving.slint
+msgid "Sleep after"
+msgstr "Alvó mód"
+
+#: ui/globals/power-saving.slint
+msgid "Wake on pick-up"
+msgstr "Ébresztés felemeléskor"
+
+#: ui/globals/sys.slint
+msgid "Connecting…"
+msgstr "Csatlakozás…"
+
+#: ui/globals/wifi.slint src/view/keyboard.rs
+msgid "Join"
+msgstr "Csatlakozás"
+
+#: ui/globals/wifi.slint src/view/wifi.rs
+msgid "Forget this network"
+msgstr "Hálózat elfelejtése"
+
+#: ui/globals/wifi.slint
+msgid "Forget {}"
+msgstr "Elfelejtés: {}"
+
+#: ui/globals/wifi.slint ui/overlays/join.slint src/app/integrations.rs
+msgid "Cancel"
+msgstr "Mégse"
+
+#: ui/overlays/charge-card.slint
+msgid "{}% Charged"
+msgstr "{}% töltve"
+
+#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint src/app/integrations.rs src/view/mod.rs
+msgid "Inputs"
+msgstr "Bemenetek"
+
+#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
+msgid "Menu"
+msgstr "Menü"
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+msgid "Off"
+msgstr "Ki"
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+msgid "On"
+msgstr "Be"
+
+#: ui/overlays/hold.slint ui/widgets/mini-screen.slint
+msgid "Hold to turn off"
+msgstr "Tartsd a kikapcsoláshoz"
+
+#: ui/overlays/hold.slint ui/widgets/mini-screen.slint
+msgid "Hold to turn on"
+msgstr "Tartsd a bekapcsoláshoz"
+
+#: ui/overlays/join.slint
+msgid "Joining"
+msgstr "Csatlakozás"
+
+#: ui/overlays/power.slint ui/pages/system/fw-installing.slint
+msgid "Restart"
+msgstr "Újraindítás"
+
+#: ui/overlays/power.slint
+msgid "Shut down"
+msgstr "Leállítás"
+
+#: ui/overlays/voice-screen.slint
+msgid "“{}”"
+msgstr "„{}”"
+
+#: ui/pages/display.slint
+msgid "Brightness"
+msgstr "Fényerő"
+
+#: ui/pages/display.slint src/app/integrations.rs
+msgid "Automatic"
+msgstr "Automatikus"
+
+#: ui/pages/display.slint
+msgid "Auto brightness"
+msgstr "Automatikus fényerő"
+
+#: ui/pages/keyboard.slint
+msgid "Wrong password"
+msgstr "Hibás jelszó"
+
+#: ui/pages/keyboard.slint src/app/integrations.rs
+msgid "Password"
+msgstr "Jelszó"
+
+#: ui/pages/onboarding/global-control.slint src/app/integrations.rs src/view/mod.rs
+msgid "Global control"
+msgstr "Globális vezérlés"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
+msgstr "Válaszd ki a szobádat vezérlő eszközt, általában a vevőt vagy a tévét. Így négy dolog bármelyik képernyőről működik."
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+msgid "Volume"
+msgstr "Hangerő"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys, or slide the touch strip."
+msgstr "A + és - gombok, vagy húzd az érintősávot."
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold Home, then pick one."
+msgstr "Tartsd lenyomva a Home gombot, majd válassz."
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+msgid "Power"
+msgstr "Be/ki"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold Power to turn it on or off."
+msgstr "Tartsd lenyomva a Power gombot a be- és kikapcsoláshoz."
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+msgid "Voice"
+msgstr "Hang"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold the voice key and talk."
+msgstr "Tartsd lenyomva a Hang gombot, és beszélj."
+
+#: ui/pages/onboarding/integrations.slint
+msgid "r3cui has its own integrations"
+msgstr "Az r3cui saját integrációkat használ"
+
+#: ui/pages/onboarding/integrations.slint
+msgid "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone."
+msgstr "Maga beszél az eszközeiddel. Már nem használja az Unfolded Circle integrációit, csak a saját hídját a mikrofonhoz."
+
+#: ui/pages/onboarding/integrations.slint
+msgid "More on the way"
+msgstr "Hamarosan több"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Home"
+msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold Menu"
+msgstr "Tartsd a Menu gombot"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Home"
+msgstr "Tartsd a Home gombot"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Press + or -"
+msgstr "Nyomd a + vagy - gombot"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Power"
+msgstr "Tartsd a Power gombot"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Voice and talk"
+msgstr "Tartsd a Hang gombot, és beszélj"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Done. Next is open."
+msgstr "Kész. A Következő nyitva."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Half a second opens r3cui's menu."
+msgstr "Fél másodperc után megnyílik a menü."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Half a second opens your inputs."
+msgstr "Fél másodperc után megnyílnak a bemenetek."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Or slide along the touch strip."
+msgstr "Vagy húzd végig az érintősávot."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold until the ring is full."
+msgstr "Tartsd, amíg a gyűrű meg nem telik."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Let go when you are done. A simulation: nothing is recorded."
+msgstr "Ha kész vagy, engedd el. Csak szimuláció: semmi sem rögzül."
+
+#: ui/pages/onboarding/setup.slint
+msgid "Set up your integrations"
+msgstr "Állítsd be az integrációkat"
+
+#: ui/pages/onboarding/setup.slint
+msgid "Nothing is connected yet. Add your devices once, then pick them for each key."
+msgstr "Még nincs semmi csatlakoztatva. Add hozzá az eszközeidet egyszer, majd válaszd ki őket az egyes gombokhoz."
+
+#: ui/pages/onboarding/setup.slint src/app/integrations.rs
+msgid "Add integration"
+msgstr "Integráció hozzáadása"
+
+#: ui/pages/onboarding.slint
+msgid "Back"
+msgstr "Vissza"
+
+#: ui/pages/onboarding.slint
+msgid "Skip"
+msgstr "Kihagyás"
+
+#: ui/pages/onboarding.slint src/view/keyboard.rs
+msgid "Next"
+msgstr "Következő"
+
+#: ui/pages/onboarding.slint
+msgid "Set up integrations"
+msgstr "Integrációk beállítása"
+
+#: ui/pages/onboarding.slint
+msgid "Continue without setting up"
+msgstr "Folytatás beállítás nélkül"
+
+#: ui/pages/sound.slint
+msgid "Off in the remote's own settings"
+msgstr "A távirányító saját beállításaiban kikapcsolva"
+
+#: ui/pages/sound.slint
+msgid "Sound"
+msgstr "Hang"
+
+#: ui/pages/sound.slint
+msgid "Haptics"
+msgstr "Rezgés"
+
+#: ui/pages/system/configurator.slint
+msgid "Configurator"
+msgstr "Konfigurátor"
+
+#: ui/pages/system/configurator.slint
+msgid "Set up integrations and control this remote from a computer on the same Wi-Fi."
+msgstr "Állíts be integrációkat és vezéreld a távirányítót számítógépről, ugyanazon a Wi-Fi-n."
+
+#: ui/pages/system/configurator.slint src/app/integrations.rs
+msgid "Key"
+msgstr "Kulcs"
+
+#: ui/pages/system/configurator.slint
+msgid "r3ctl {}"
+msgstr "r3ctl {}"
+
+#: ui/pages/system/configurator.slint
+msgid "Someone is connected"
+msgstr "Valaki csatlakozott"
+
+#: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
+msgid "Turn off"
+msgstr "Kikapcsolás"
+
+#: ui/pages/system/configurator.slint
+msgid "Turn on"
+msgstr "Bekapcsolás"
+
+#: ui/pages/system/configurator.slint
+msgid "New key"
+msgstr "Új kulcs"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Downloading"
+msgstr "Letöltés folyamatban"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint src/app/software.rs
+msgid "Restarting"
+msgstr "Újraindítás folyamatban"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Installing"
+msgstr "Telepítés folyamatban"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/fw-update.slint ui/pages/system/r3-installing.slint
+msgid "Download"
+msgstr "Letöltés"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Install"
+msgstr "Telepítés"
+
+#: ui/pages/system/fw-installing.slint
+msgid "Keep the remote docked until it restarts."
+msgstr "Hagyd dokkolva a távirányítót az újraindulásig."
+
+#: ui/pages/system/fw-installing.slint
+msgid "Buttons are off while it installs."
+msgstr "A gombok telepítés közben ki vannak kapcsolva."
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Firmware update"
+msgstr "Firmware-frissítés"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Firmware"
+msgstr "Firmware"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
+msgid "What’s new"
+msgstr "Újdonságok"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint src/app/software.rs
+msgid "Checking…"
+msgstr "Keresés…"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Check for updates"
+msgstr "Frissítések keresése"
+
+#: ui/pages/system/fw-update.slint
+msgid "then install"
+msgstr "majd telepítés"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
+msgid "Not now"
+msgstr "Most nem"
+
+#: ui/pages/system/r3-installing.slint
+msgid "Restart r3cui"
+msgstr "r3cui újraindítása"
+
+#: ui/pages/system/r3-installing.slint
+msgid "The screen goes dark for a moment."
+msgstr "A képernyő egy pillanatra elsötétül."
+
+#: ui/pages/system/r3-update.slint
+msgid "Update r3cui"
+msgstr "r3cui frissítése"
+
+#: ui/pages/system/r3-update.slint
+msgid "Scan for the release notes"
+msgstr "Olvasd be a kiadási jegyzetekért"
+
+#: ui/pages/system/r3-update.slint
+msgid "Install update"
+msgstr "Frissítés telepítése"
+
+#: ui/pages/system/reset.slint
+msgid "Reset r3cui"
+msgstr "r3cui visszaállítása"
+
+#: ui/pages/system/reset.slint
+msgid "Hold OK to reset"
+msgstr "Tartsd az OK-t a visszaállításhoz"
+
+#: ui/pages/system/reset.slint
+msgid "Resetting…"
+msgstr "Visszaállítás…"
+
+#: ui/pages/system/reset.slint
+msgid "Integrations, inputs, the sound and haptics switches and the configurator key are erased."
+msgstr "Az integrációk, bemenetek, a hang- és rezgéskapcsolók, valamint a konfigurátorkulcs törlődnek."
+
+#: ui/pages/system/reset.slint
+msgid "r3cui starts over with the first-run tour."
+msgstr "Az r3cui az első indítási bemutatóval kezd újra."
+
+#: ui/pages/system/reset.slint
+msgid "The remote's own settings, Wi-Fi and activities stay as they are."
+msgstr "A távirányító saját beállításai, a Wi-Fi és az aktivitások változatlanok maradnak."
+
+#: ui/pages/system/system.slint
+msgid "Update to {}"
+msgstr "Frissítés: {}"
+
+#: ui/pages/system/system.slint
+msgid "Up to date"
+msgstr "Naprakész"
+
+#: ui/pages/system/system.slint
+msgid "Configure"
+msgstr "Beállítás"
+
+#: ui/pages/system/system.slint ui/pages/system/web-config.slint
+msgid "Web configurator"
+msgstr "Webes konfigurátor"
+
+#: ui/pages/system/system.slint src/app/integrations.rs
+msgid "Reset"
+msgstr "Visszaállítás"
+
+#: ui/pages/system/system.slint
+msgid "Uninstall"
+msgstr "Eltávolítás"
+
+#: ui/pages/system/uninstall.slint
+msgid "Uninstall r3cui"
+msgstr "r3cui eltávolítása"
+
+#: ui/pages/system/uninstall.slint
+msgid "Hold OK to uninstall"
+msgstr "Tartsd az OK-t az eltávolításhoz"
+
+#: ui/pages/system/uninstall.slint
+msgid "Uninstalling…"
+msgstr "Eltávolítás…"
+
+#: ui/pages/system/uninstall.slint
+msgid "r3cui and its settings are erased, integration tokens included."
+msgstr "Az r3cui és beállításai törlődnek, az integrációs tokenekkel együtt."
+
+#: ui/pages/system/uninstall.slint
+msgid "The remote restarts into its stock interface."
+msgstr "A távirányító az eredeti felülettel indul újra."
+
+#: ui/pages/system/uninstall.slint
+msgid "Your activities, Wi-Fi and core settings stay as they are."
+msgstr "Az aktivitások, a Wi-Fi és a rendszerbeállítások változatlanok maradnak."
+
+#: ui/pages/system/uninstall.slint
+msgid "The warranty flag set when r3cui was installed stays set."
+msgstr "A telepítéskor beállított garanciajelző megmarad."
+
+#: ui/pages/system/web-config.slint
+msgid "PIN"
+msgstr "PIN"
+
+#: ui/pages/system/web-config.slint
+msgid "Same Wi-Fi as the remote · user web-configurator"
+msgstr "Ugyanaz a Wi-Fi, mint a távirányítón · felhasználó: web-configurator"
+
+#: ui/pages/system/web-config.slint
+msgid "New PIN"
+msgstr "Új PIN"
+
+#: ui/pages/tracks.slint ui/stage/playing-screen.slint
+msgid "Audio"
+msgstr "Hang"
+
+#: ui/pages/tracks.slint ui/stage/playing-screen.slint
+msgid "Subtitles"
+msgstr "Feliratok"
+
+#: ui/pages/tracks.slint src/app/integrations.rs
+msgid "Loading…"
+msgstr "Betöltés…"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Couldn’t find {}"
+msgstr "Nem található: {}"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Couldn’t join {}"
+msgstr "Nem sikerült csatlakozni: {}"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "It may be out of range or switched off."
+msgstr "Lehet, hogy hatókörön kívül van, vagy ki van kapcsolva."
+
+#: ui/pages/wifi/join-failed.slint
+msgid "The network didn’t answer in time."
+msgstr "A hálózat nem válaszolt időben."
+
+#: ui/pages/wifi/join-failed.slint
+msgid "The remote couldn’t start joining it."
+msgstr "A távirányító nem tudta elindítani a csatlakozást."
+
+#: ui/pages/wifi/join-failed.slint src/app/integrations.rs
+msgid "Try again"
+msgstr "Újrapróbálkozás"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Edit password"
+msgstr "Jelszó szerkesztése"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Choose another network"
+msgstr "Másik hálózat választása"
+
+#: ui/pages/wifi/wifi-connect.slint ui/pages/wifi/wifi.slint
+msgid "Connect"
+msgstr "Csatlakozás"
+
+#: ui/pages/wifi/wifi-connect.slint
+msgid "Scanning…"
+msgstr "Keresés…"
+
+#: ui/pages/wifi/wifi-connect.slint
+msgid "No networks found"
+msgstr "Nem található hálózat"
+
+#: ui/pages/wifi/wifi-details.slint
+msgid "Connection"
+msgstr "Kapcsolat"
+
+#: ui/pages/wifi/wifi-forget.slint
+msgid "Forget {}?"
+msgstr "Elfelejted: {}?"
+
+#: ui/pages/wifi/wifi.slint
+msgid "Not connected"
+msgstr "Nincs csatlakoztatva"
+
+#: ui/pages/wifi/wifi.slint
+msgid "Settings"
+msgstr "Beállítások"
+
+#: ui/pages/wifi/wifi.slint
+msgid "Band"
+msgstr "Sáv"
+
+#: ui/stage/playing-screen.slint
+msgid "{}  ·  paused"
+msgstr "{}  ·  szüneteltetve"
+
+#: ui/stage/playing-screen.slint
+msgid "{}  ·  {}"
+msgstr "{}  ·  {}"
+
+#: ui/widgets/hold-page.slint
+msgid "Back cancels"
+msgstr "A Back megszakítja"
+
+#: ui/widgets/hold-page.slint
+msgid "Keep the remote powered."
+msgstr "Tartsd áram alatt a távirányítót."
+
+#: ui/widgets/mini-screen.slint
+msgid "Turn off the lights"
+msgstr "Kapcsold le a világítást"
+
+#: ui/widgets/mini-screen.slint
+msgid "Done. The lights are off."
+msgstr "Kész. A világítás ki van kapcsolva."
+
+#: src/app/integrations.rs
+msgid "Pairing code"
+msgstr "Párosítási kód"
+
+#: src/app/integrations.rs
+msgid "Name"
+msgstr "Név"
+
+#: src/app/integrations.rs
+msgid "Shown on the device"
+msgstr "Az eszközön látható"
+
+#: src/app/integrations.rs
+msgid "Wrong code, try again"
+msgstr "Hibás kód, próbáld újra"
+
+#: src/app/integrations.rs
+msgid "Manage integrations"
+msgstr "Integrációk kezelése"
+
+#: src/app/integrations.rs
+msgid "Delete input"
+msgstr "Bemenet törlése"
+
+#: src/app/integrations.rs
+msgid "Waiting for the source's inputs"
+msgstr "Várakozás a forrás bemeneteire"
+
+#: src/app/integrations.rs
+msgid "None"
+msgstr "Nincs"
+
+#: src/app/integrations.rs
+msgid "Icon"
+msgstr "Ikon"
+
+#: src/app/integrations.rs
+msgid "Colour"
+msgstr "Szín"
+
+#: src/app/integrations.rs
+msgid "Set up from a computer"
+msgstr "Beállítás számítógépről"
+
+#: src/app/integrations.rs
+msgid "Host"
+msgstr "Gazdagép"
+
+#: src/app/integrations.rs
+msgid "Address"
+msgstr "Cím"
+
+#: src/app/integrations.rs
+msgid "WebSocket port"
+msgstr "WebSocket-port"
+
+#: src/app/integrations.rs
+msgid "Web server port"
+msgstr "Webszerver-port"
+
+#: src/app/integrations.rs
+msgid "Username"
+msgstr "Felhasználónév"
+
+#: src/app/integrations.rs
+msgid "Self-signed"
+msgstr "Önaláírt"
+
+#: src/app/integrations.rs
+msgid "Port"
+msgstr "Port"
+
+#: src/app/integrations.rs
+msgid "Credential"
+msgstr "Hitelesítő adat"
+
+#: src/app/integrations.rs
+msgid "Certificate"
+msgstr "Tanúsítvány"
+
+#: src/app/integrations.rs
+msgid "Allow self-signed certificate"
+msgstr "Önaláírt tanúsítvány engedélyezése"
+
+#: src/app/integrations.rs
+msgid "Access token"
+msgstr "Hozzáférési token"
+
+#: src/app/integrations.rs
+msgid "Unknown type"
+msgstr "Ismeretlen típus"
+
+#: src/app/integrations.rs
+msgid "From a browser on the same Wi-Fi"
+msgstr "Böngészőből, ugyanazon a Wi-Fi-n"
+
+#: src/app/integrations.rs
+msgid "Volume and mute"
+msgstr "Hangerő és némítás"
+
+#: src/app/integrations.rs
+msgid "The input list"
+msgstr "A bemenetek listája"
+
+#: src/app/integrations.rs
+msgid "On and off"
+msgstr "Be- és kikapcsolás"
+
+#: src/app/integrations.rs
+msgid "Where the voice key sends speech"
+msgstr "Hová küldi a Hang gomb a beszédet"
+
+#: src/app/integrations.rs
+msgid "Add Home Assistant first"
+msgstr "Előbb add hozzá a Home Assistantot"
+
+#: src/app/integrations.rs
+msgid "Set"
+msgstr "Beállítva"
+
+#: src/app/integrations.rs
+msgid "Not set"
+msgstr "Nincs beállítva"
+
+#: src/app/integrations.rs
+msgid "Needed"
+msgstr "Szükséges"
+
+#: src/app/integrations.rs
+msgid "Type the code the device shows"
+msgstr "Írd be az eszközön látható kódot"
+
+#: src/app/integrations.rs src/view/keyboard.rs
+msgid "Pair"
+msgstr "Párosítás"
+
+#: src/app/integrations.rs
+msgid "Remove {}"
+msgstr "Eltávolítás: {}"
+
+#: src/app/integrations.rs
+msgid "Contacting {}…"
+msgstr "Kapcsolódás: {}…"
+
+#: src/app/integrations.rs
+msgid "Enter the code"
+msgstr "Add meg a kódot"
+
+#: src/app/integrations.rs
+msgid "Checking the code…"
+msgstr "Kód ellenőrzése…"
+
+#: src/app/integrations.rs
+msgid "Pair {}"
+msgstr "Párosítás: {}"
+
+#: src/app/integrations.rs
+msgid "Remove {}?"
+msgstr "Eltávolítod: {}?"
+
+#: src/app/integrations.rs
+msgid "volume, inputs and power"
+msgstr "hangerő, bemenetek és be/ki"
+
+#: src/app/integrations.rs
+msgid "buttons"
+msgstr "gombok"
+
+#: src/app/integrations.rs
+msgid "screen"
+msgstr "képernyő"
+
+#: src/app/integrations.rs
+msgid "power"
+msgstr "be/ki"
+
+#: src/app/integrations.rs
+msgid "Hidden"
+msgstr "Rejtett"
+
+#: src/app/integrations.rs
+msgid "Nothing"
+msgstr "Nincs művelet"
+
+#: src/app/integrations.rs
+msgid "Show in the list"
+msgstr "Megjelenítés a listában"
+
+#: src/app/integrations.rs
+msgid "Move up"
+msgstr "Feljebb"
+
+#: src/app/integrations.rs
+msgid "Move down"
+msgstr "Lejjebb"
+
+#: src/app/integrations.rs
+msgid "Where the buttons go"
+msgstr "Hová mennek a gombok"
+
+#: src/app/integrations.rs
+msgid "Remote"
+msgstr "Távirányító"
+
+#: src/app/integrations.rs
+msgid "What the screen shows"
+msgstr "Mit mutat a képernyő"
+
+#: src/app/integrations.rs
+msgid "Screen"
+msgstr "Képernyő"
+
+#: src/app/integrations.rs
+msgid "Its own name, shown, in its own place"
+msgstr "Saját név, megjelenítve, a saját helyén"
+
+#: src/app/integrations.rs
+msgid "The source no longer lists it"
+msgstr "A forrás már nem sorolja fel"
+
+#: src/app/integrations.rs
+msgid "Give it a name first"
+msgstr "Előbb adj neki nevet"
+
+#: src/app/integrations.rs
+msgid "Delete {}?"
+msgstr "Törlöd: {}?"
+
+#: src/app/integrations.rs
+msgid "{} · offline"
+msgstr "{} · offline"
+
+#: src/app/integrations.rs
+msgid "Nothing found"
+msgstr "Nincs találat"
+
+#: src/app/integrations.rs
+msgid "Wrong code"
+msgstr "Hibás kód"
+
+#: src/app/integrations.rs
+msgid "{} shown"
+msgstr "{} megjelenítve"
+
+#: src/app/session.rs
+msgid "Set it up first"
+msgstr "Előbb állítsd be"
+
+#: src/app/session.rs
+msgid "Pairing was interrupted"
+msgstr "A párosítás megszakadt"
+
+#: src/app/session.rs src/view/mod.rs
+msgid "Connecting to {}…"
+msgstr "Csatlakozás: {}…"
+
+#: src/app/software.rs
+msgid "Not checked yet"
+msgstr "Még nincs ellenőrizve"
+
+#: src/app/software.rs
+msgid "Couldn’t check"
+msgstr "Nem sikerült ellenőrizni"
+
+#: src/app/software.rs
+msgid "Update available · {}"
+msgstr "Frissítés érhető el · {}"
+
+#: src/app/software.rs
+msgid "Couldn’t check for updates"
+msgstr "A frissítések keresése nem sikerült"
+
+#: src/app/software.rs
+msgid "Up to date · checked {}"
+msgstr "Naprakész · ellenőrizve: {}"
+
+#: src/app/software.rs
+msgid "The download failed"
+msgstr "A letöltés nem sikerült"
+
+#: src/app/software.rs
+msgid "The remote would not start the installation"
+msgstr "A távirányító nem indította el a telepítést"
+
+#: src/app/software.rs
+msgid "Battery too low: installing needs {}% or more"
+msgstr "Az akku túl gyenge: a telepítéshez legalább {}% kell"
+
+#: src/app/software.rs
+msgid "The update failed"
+msgstr "A frissítés nem sikerült"
+
+#: src/app/software.rs
+msgid "Step {} of {} · {}%"
+msgstr "{}. lépés / {} · {}%"
+
+#: src/app/software.rs
+msgid "Downloading · {}%"
+msgstr "Letöltés · {}%"
+
+#: src/app/software.rs
+msgid "Set up"
+msgstr "Beállítás"
+
+#: src/app/software.rs
+msgid "Setting up…"
+msgstr "Beállítás…"
+
+#: src/app/software.rs
+msgid "Failed · try again"
+msgstr "Sikertelen · próbáld újra"
+
+#: src/app/software.rs
+msgid "Battery {}% · installing needs {}% or more"
+msgstr "Akku {}% · a telepítéshez legalább {}% kell"
+
+#: src/app/software.rs
+msgid "{} is not four digits"
+msgstr "{} nem négy számjegy"
+
+#: src/app/swatch.rs
+msgid "Red"
+msgstr "Piros"
+
+#: src/app/swatch.rs
+msgid "Orange"
+msgstr "Narancs"
+
+#: src/app/swatch.rs
+msgid "Amber"
+msgstr "Borostyán"
+
+#: src/app/swatch.rs
+msgid "Green"
+msgstr "Zöld"
+
+#: src/app/swatch.rs
+msgid "Teal"
+msgstr "Pávakék"
+
+#: src/app/swatch.rs
+msgid "Blue"
+msgstr "Kék"
+
+#: src/app/swatch.rs
+msgid "Indigo"
+msgstr "Indigó"
+
+#: src/app/swatch.rs
+msgid "Violet"
+msgstr "Ibolya"
+
+#: src/app/swatch.rs
+msgid "Pink"
+msgstr "Rózsaszín"
+
+#: src/app/swatch.rs
+msgid "White"
+msgstr "Fehér"
+
+#: src/main.rs
+msgid "Disconnected, retrying…"
+msgstr "Nincs kapcsolat, újrapróbálkozás…"
+
+#: src/main.rs
+msgid "Could not erase everything: {}"
+msgstr "Nem sikerült mindent törölni: {}"
+
+#: src/remote/health.rs
+msgid "Wi-Fi disconnected"
+msgstr "A Wi-Fi nincs csatlakoztatva"
+
+#: src/remote/health.rs
+msgid "{} unreachable"
+msgstr "Nem elérhető: {}"
+
+#: src/remote/health.rs
+msgid "{}: {}"
+msgstr "{}: {}"
+
+#: src/remote/power_saving.rs
+msgid "Never"
+msgstr "Soha"
+
+#: src/remote/power_saving.rs
+msgid "Low"
+msgstr "Alacsony"
+
+#: src/remote/power_saving.rs
+msgid "Medium"
+msgstr "Közepes"
+
+#: src/remote/power_saving.rs
+msgid "High"
+msgstr "Magas"
+
+#: src/remote/power_saving.rs
+msgid "{} h"
+msgstr "{} óra"
+
+#: src/remote/rest.rs
+msgid "the remote's REST API did not answer: {}"
+msgstr "a távirányító REST API-ja nem válaszolt: {}"
+
+#: src/remote/rest.rs
+msgid "the remote did not accept the PIN"
+msgstr "a távirányító nem fogadta el a PIN-t"
+
+#: src/remote/rest.rs
+msgid "the remote did not allow it (403)"
+msgstr "a távirányító nem engedte (403)"
+
+#: src/remote/rest.rs
+msgid "the remote refused it ({} {})"
+msgstr "a távirányító elutasította ({} {})"
+
+#: src/remote/rest.rs
+msgid "the remote answered unexpectedly: {}"
+msgstr "a távirányító váratlanul válaszolt: {}"
+
+#: src/remote/selfupdate/mod.rs
+msgid "making {}"
+msgstr "létrehozás: {}"
+
+#: src/remote/selfupdate/mod.rs
+msgid "the download is damaged (checksum {}, expected {})"
+msgstr "a letöltés sérült (ellenőrzőösszeg: {}, várt: {})"
+
+#: src/remote/selfupdate/mod.rs
+msgid "downloading {}"
+msgstr "letöltés: {}"
+
+#: src/remote/selfupdate/mod.rs
+msgid "writing {}"
+msgstr "írás: {}"
+
+#: src/remote/software.rs
+msgid "Could not switch the web configurator on: {}"
+msgstr "Nem sikerült bekapcsolni a webes konfigurátort: {}"
+
+#: src/remote/software.rs
+msgid "The remote did not restart into the new version"
+msgstr "A távirányító nem indult újra az új verzióval"
+
+#: src/remote/software.rs
+msgid "The remote did not restart into its stock interface"
+msgstr "A távirányító nem indult újra az eredeti felülettel"
+
+#: src/remote/wifi.rs
+msgid "Signal"
+msgstr "Jel"
+
+#: src/remote/wifi.rs
+msgid "IP address"
+msgstr "IP-cím"
+
+#: src/remote/wifi.rs
+msgid "DNS server"
+msgstr "DNS-kiszolgáló"
+
+#: src/remote/wifi.rs
+msgid "MAC address"
+msgstr "MAC-cím"
+
+#: src/view/format.rs
+msgid "just now"
+msgstr "most"
+
+#: src/view/format.rs
+msgid "{} min ago"
+msgstr "{} perce"
+
+#: src/view/format.rs
+msgid "{} h ago"
+msgstr "{} órája"
+
+#: src/view/format.rs
+msgid "{} d ago"
+msgstr "{} napja"
+
+#: src/view/format.rs
+msgid "{} min"
+msgstr "{} perc"
+
+#: src/view/format.rs
+msgid "{} s"
+msgstr "{} mp"
+
+#: src/view/format.rs
+msgid "ends {}"
+msgstr "vége: {}"
+
+#: src/view/format.rs
+msgid "Stereo"
+msgstr "Sztereó"
+
+#: src/view/format.rs
+msgid "Mono"
+msgstr "Mono"
+
+#: src/view/keyboard.rs
+msgid "Done"
+msgstr "Kész"
+
+#: src/view/keyboard.rs
+msgid "Save"
+msgstr "Mentés"
+
+#: src/view/language.rs
+msgid "Draft translation"
+msgstr "Előzetes fordítás"
+
+#: src/view/language.rs
+msgid "{} · draft translation"
+msgstr "{} · előzetes fordítás"
+
+#: src/view/mod.rs
+msgid "No volume control"
+msgstr "Nincs hangerőszabályzás"
+
+#: src/view/mod.rs
+msgid "Set up volume"
+msgstr "Hangerő beállítása"
+
+#: src/view/mod.rs
+msgid "No inputs found"
+msgstr "Nem található bemenet"
+
+#: src/view/mod.rs
+msgid "Set up your inputs"
+msgstr "Állítsd be a bemeneteket"
+
+#: src/view/mod.rs
+msgid "No power control"
+msgstr "Nincs be/ki vezérlés"
+
+#: src/view/mod.rs
+msgid "Set up power"
+msgstr "Be/ki beállítása"
+
+#: src/view/mod.rs
+msgid "No voice assistant"
+msgstr "Nincs hangasszisztens"
+
+#: src/view/mod.rs
+msgid "Set up voice"
+msgstr "Hang beállítása"
+
+#: src/view/mod.rs
+msgid "{} in\nMenu › Integrations › {}"
+msgstr "{}: \nMenü › Integrációk › {}"
+
+#: src/view/mod.rs
+msgid "Add input"
+msgstr "Bemenet hozzáadása"
+
+#: src/view/mod.rs
+msgid "Show inputs"
+msgstr "Bemenetek megjelenítése"
+
+#: src/view/mod.rs
+msgid "Connecting"
+msgstr "Csatlakozás folyamatban"
+
+#: src/view/mod.rs
+msgid "Connected"
+msgstr "Csatlakoztatva"
+
+#: src/view/mod.rs
+msgid "Unreachable"
+msgstr "Nem elérhető"
+
+#: src/view/mod.rs
+msgid "Not set up"
+msgstr "Nincs beállítva"
+
+#: src/view/mod.rs
+msgid "Needs pairing"
+msgstr "Párosítás szükséges"
+
+#: src/view/mod.rs
+msgid "Can't connect to {},\nis it online?"
+msgstr "Nem lehet csatlakozni: {},\nonline van?"
+
+#: src/view/mod.rs
+msgid "Finish setting up {}"
+msgstr "Fejezd be a beállítást: {}"
+
+#: src/view/mod.rs
+msgid "Assign a source, like an AV receiver,"
+msgstr "Rendelj hozzá egy forrást, például AV-vevőt,"
+
+#: src/view/mod.rs
+msgid "Or make a basic input by hand"
+msgstr "Vagy hozz létre egy alap bemenetet kézzel"
+
+#: src/view/mod.rs
+msgid "{}\n\n{}\n(not recommended)"
+msgstr "{}\n\n{}\n(nem ajánlott)"
+
+#: src/view/mod.rs
+msgid "Show an input"
+msgstr "Bemenet megjelenítése"
+
+#: src/view/voice.rs
+msgid "Didn't catch that"
+msgstr "Nem értettem"
+
+#: src/view/voice.rs
+msgid "No answer in time"
+msgstr "Nem jött válasz időben"
+
+#: src/view/voice.rs
+msgid "Voice isn't reachable"
+msgstr "A hang nem érhető el"
+
+#: src/view/voice.rs
+msgid "The audio didn't come through"
+msgstr "A hang nem érkezett meg"
+
+#: src/view/voice.rs
+msgid "Something went wrong"
+msgstr "Valami elromlott"
+
+#: src/view/wifi.rs
+msgid "Saved"
+msgstr "Mentett"
+
+#: src/view/wifi.rs
+msgid "Nearby"
+msgstr "Közelben"
+
+#: src/view/wifi.rs
+msgid "Disconnect"
+msgstr "Kapcsolat bontása"
+
+#: src/i18n.rs
+msgid "English"
+msgstr "Angol"
+
+#: src/i18n.rs
+msgid "Danish"
+msgstr "Dán"
+
+#: src/i18n.rs
+msgid "German"
+msgstr "Német"
+
+#: src/i18n.rs
+msgid "Swiss German"
+msgstr "Svájci német"
+
+#: src/i18n.rs
+msgid "Spanish"
+msgstr "Spanyol"
+
+#: src/i18n.rs
+msgid "French"
+msgstr "Francia"
+
+#: src/i18n.rs
+msgid "Italian"
+msgstr "Olasz"
+
+#: src/i18n.rs
+msgid "Hungarian"
+msgstr "Magyar"
+
+#: src/i18n.rs
+msgid "Dutch"
+msgstr "Holland"
+
+#: src/i18n.rs
+msgid "Norwegian"
+msgstr "Norvég"
+
+#: src/i18n.rs
+msgid "Polish"
+msgstr "Lengyel"
+
+#: src/i18n.rs
+msgid "Portuguese"
+msgstr "Portugál"
+
+#: src/i18n.rs
+msgid "Finnish"
+msgstr "Finn"
+
+#: src/i18n.rs
+msgid "Swedish"
+msgstr "Svéd"

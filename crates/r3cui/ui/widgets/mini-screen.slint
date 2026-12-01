@@ -70,7 +70,7 @@ export component MiniScreen inherits Rectangle {
         muted: Onboard.mini-muted;
     }
     if Onboard.mini == MiniView.menu: ChoiceList {
-        title: "Menu";
+        title: @tr("Menu");
         rows: Menu.rows;
         focused-row: Onboard.mini-focus;
         action: Icons.power;
@@ -93,8 +93,8 @@ export component MiniScreen inherits Rectangle {
         progress: root.eased;
         tint: Onboard.held == OnboardKey.power ? Theme.off : Theme.accent;
         icon: root.mark;
-        label: Onboard.held == OnboardKey.home ? "Inputs" : Onboard.held == OnboardKey.menu ? "Menu"
-            : Onboard.mini == MiniView.off ? "Hold to turn on" : "Hold to turn off";
+        label: Onboard.held == OnboardKey.home ? @tr("Inputs") : Onboard.held == OnboardKey.menu ? @tr("Menu")
+            : Onboard.mini == MiniView.off ? @tr("Hold to turn on") : @tr("Hold to turn off");
     }
     if Onboard.volume-shown: Rectangle {
         background: Theme.veil;
@@ -111,8 +111,8 @@ export component MiniScreen inherits Rectangle {
         background: Theme.veil;
         VoiceScreen {
             stage: Onboard.voice;
-            heard: "Turn off the lights";
-            answer: Onboard.voice == VoiceStage.answered ? "Done. The lights are off." : "";
+            heard: @tr("Turn off the lights");
+            answer: Onboard.voice == VoiceStage.answered ? @tr("Done. The lights are off.") : "";
             aurora: Sample.aurora;
         }
     }

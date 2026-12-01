@@ -8,9 +8,9 @@ import { Layer } from "../../widgets/layer.slint";
 export component WifiConnectPage inherits Layer {
     page: PageId.wifi-connect;
     ChoiceList {
-        title: "Connect";
+        title: @tr("Connect");
         rows: Wifi.choices;
-        empty: Wifi.scanning ? "Scanning…" : "No networks found";
+        empty: Wifi.scanning ? @tr("Scanning…") : @tr("No networks found");
         focused-row: Nav.focus;
         action: Icons.restart;
         action-focused: Nav.focus == Nav.header-action;

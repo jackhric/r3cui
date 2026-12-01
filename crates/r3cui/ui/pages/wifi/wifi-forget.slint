@@ -7,7 +7,7 @@ import { Layer } from "../../widgets/layer.slint";
 export component WifiForgetPage inherits Layer {
     page: PageId.wifi-forget;
     ChoiceList {
-        title: "Forget " + Wifi.forget-name + "?";
+        title: @tr("Forget {}?", Wifi.forget-name);
         rows: Wifi.forget-choices;
         focused-row: Nav.focus;
         pick(i) => { Nav.activate(i); }
