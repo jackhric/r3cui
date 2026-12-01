@@ -98,12 +98,14 @@ const fonts = `
   button:disabled { opacity: 0.4; cursor: not-allowed; }
   .error { margin: 0; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; color: var(--text); font-size: 14px; }
   .access { margin: 0; font-size: 13px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--ground); }
+  .access.asking { display: flex; flex-direction: column; gap: 4px; border-color: var(--accent); color: var(--text); font-size: 14px; padding: 14px; animation: pulse 1.3s ease-out infinite; box-shadow: 0 0 0 0 var(--accent); }
+  .access.asking strong { font-weight: 600; font-size: 15px; }
   .access.ok { border-color: color-mix(in srgb, var(--good) 45%, transparent); color: var(--text); }
-  .access b, .browsers b { color: var(--text); font-weight: 600; }
+  .access b, .blocked b { color: var(--text); font-weight: 600; }
   .browsers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .browsers.denied { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--accent); border-radius: 12px; background: var(--ground); }
-  .browsers.denied strong { font-weight: 600; }
-  .browsers.denied p { font-size: 13px; }
+  .blocked { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--accent); border-radius: 12px; background: var(--ground); }
+  .blocked strong { font-weight: 600; }
+  .blocked p { font-size: 13px; }
   .browsers li a { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 8px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground);
     color: var(--text); text-decoration: none; font-size: 15px; font-weight: 500; transition: border-color 0.2s ease, transform 0.15s ease; }
   .browsers li a:hover { border-color: var(--dim); transform: translateY(-2px); }
@@ -191,6 +193,7 @@ const fonts = `
   if (practice) CONFIG.version = '0.0.0';
   const LOGO = '<svg class="wordmark" viewBox="0 0 32.495018 11.46385" role="img" aria-label="r3cui">' + document.querySelector('header .wordmark').innerHTML + '</svg>';
   const USER = 'web-configurator';
+  const SCRIPT = 'https://github.com/jackhric/r3cui#getting-started';
   const TIMEOUT = 8000;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -205,13 +208,21 @@ const fonts = `
   const base = () => 'http://' + state.host + '/api/system/install/ui';
   const auth = () => ({ Authorization: 'Basic ' + btoa(USER + ':' + state.pin) });
   class Refused extends Error {}
+  // A request's deadline. While the browser's question is open it is the person who is being waited for, not the remote.
+  const ASKING = 60000;
+  function deadline() {
+    const stop = new AbortController(), began = Date.now();
+    const tick = () => state.access === 'prompt' && Date.now() - began < ASKING ? setTimeout(tick, 250) : setTimeout(() => stop.abort(), TIMEOUT);
+    tick();
+    return stop.signal;
+  }
   async function call(method, query = '', body) {
     let res;
-    try { res = await fetch(base() + query, { method, headers: auth(), body, targetAddressSpace: 'local', signal: AbortSignal.timeout(TIMEOUT) }); }
+    try { res = await fetch(base() + query, { method, headers: auth(), body, targetAddressSpace: 'local', signal: deadline() }); }
     catch {
       // A refused PIN comes back without the headers a page needs to read it, so it looks like no answer at all.
       // A request that asks to read nothing tells the two apart.
-      const there = await fetch('http://' + state.host + '/api/pub/version', { mode: 'no-cors', targetAddressSpace: 'local', signal: AbortSignal.timeout(TIMEOUT) }).then(() => true, () => false);
+      const there = await fetch('http://' + state.host + '/api/pub/version', { mode: 'no-cors', targetAddressSpace: 'local', signal: deadline() }).then(() => true, () => false);
       throw there ? new Refused() : new Error('unreachable');
     }
     if (res.status === 401) throw new Refused();
@@ -390,12 +401,11 @@ const fonts = `
     { name: 'Chrome', href: 'https://www.google.com/chrome/', logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMCAtMTAgMjc2IDI3NiI+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMTQ1IiB4Mj0iMzQiIHkxPSIyNTMiIHkyPSI2MSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzFlOGUzZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzM0YTg1MyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMTExIiB4Mj0iMjIyIiB5MT0iMjU0IiB5Mj0iNjIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmY2M5MzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmYmJjMDQiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYyIgeDE9IjE3IiB4Mj0iMjM5IiB5MT0iODAiIHkyPSI4MCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Q5MzAyNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VhNDMzNSIvPjwvbGluZWFyR3JhZGllbnQ+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSI2NCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9InVybCgjYSkiIGQ9Ik05NiAxODMuNEE2My43IDYzLjcgMCAwIDEgNzIuNiAxNjBMMTcuMiA2NEExMjggMTI4IDAgMCAwIDEyOCAyNTZsNTUuNC05NkE2NCA2NCAwIDAgMSA5NiAxODMuNFoiLz48cGF0aCBmaWxsPSJ1cmwoI2IpIiBkPSJNMTkyIDEyOGE2My43IDYzLjcgMCAwIDEtOC42IDMyTDEyOCAyNTZBMTI4IDEyOCAwIDAgMCAyMzguOSA2NGgtMTExYTY0IDY0IDAgMCAxIDY0IDY0WiIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyOCIgcj0iNTIiIGZpbGw9IiMxYTczZTgiLz48cGF0aCBmaWxsPSJ1cmwoI2MpIiBkPSJNOTYgNzIuNmE2My43IDYzLjcgMCAwIDEgMzItOC42aDExMC44YTEyOCAxMjggMCAwIDAtMjIxLjcgMGw1NS41IDk2QTY0IDY0IDAgMCAxIDk2IDcyLjZaIi8+PC9zdmc+' },
     { name: 'Edge', href: 'https://www.microsoft.com/edge', logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOng9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHZpZXdCb3g9IjAgMCAyNzYwMCAyNzYwMCI+PGxpbmVhckdyYWRpZW50IGlkPSJhIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIvPjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjY4NzAiIHgyPSIyNDcwNCIgeTE9IjE4NzA1IiB5Mj0iMTg3MDUiIHg6aHJlZj0iI2EiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBjNTlhNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzExNGE4YiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJjIiB4MT0iMTYyNzIiIHgyPSI1MTMzIiB5MT0iMTA5NjgiIHkyPSIyMzEwMiIgeDpocmVmPSIjYSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5ZGUyIi8+PHN0b3Agb2Zmc2V0PSIuMTYiIHN0b3AtY29sb3I9IiMxNTk1ZGYiLz48c3RvcCBvZmZzZXQ9Ii42NyIgc3RvcC1jb2xvcj0iIzA2ODBkNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwNzhkNCIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJkIiBjeD0iMTY3MjAiIGN5PSIxODc0NyIgcj0iOTUzOCIgeDpocmVmPSIjYSI+PHN0b3Agb2Zmc2V0PSIuNzIiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjk1IiBzdG9wLW9wYWNpdHk9Ii41MyIvPjxzdG9wIG9mZnNldD0iMSIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJlIiBjeD0iNzEzMCIgY3k9IjE5ODY2IiByPSIxNDMyNCIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCguMTQ4NDMgLS45ODg5MiAuNzk2ODggLjExOTYgLTg3NTkgMjU1NDIpIiB4OmhyZWY9IiNhIj48c3RvcCBvZmZzZXQ9Ii43NiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuOTUiIHN0b3Atb3BhY2l0eT0iLjUiLz48c3RvcCBvZmZzZXQ9IjEiLz48L3JhZGlhbEdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iZiIgY3g9IjI1MjMiIGN5PSI0NjgwIiByPSIyMDI0MyIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgtLjAzNzE1IC45OTkzMSAtMi4xMjgzNiAtLjA3OTEzIDEzNTc5IDM1MzApIiB4OmhyZWY9IiNhIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzNWMxZjEiLz48c3RvcCBvZmZzZXQ9Ii4xMSIgc3RvcC1jb2xvcj0iIzM0YzFlZCIvPjxzdG9wIG9mZnNldD0iLjIzIiBzdG9wLWNvbG9yPSIjMmZjMmRmIi8+PHN0b3Agb2Zmc2V0PSIuMzEiIHN0b3AtY29sb3I9IiMyYmMzZDIiLz48c3RvcCBvZmZzZXQ9Ii42NyIgc3RvcC1jb2xvcj0iIzM2Yzc1MiIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iMjQyNDciIGN5PSI3NzU4IiByPSI5NzM0IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KC4yODEwOSAuOTU5NjggLS43ODM1MyAuMjI5NDkgMjQ1MTAgLTE2MjkyKSIgeDpocmVmPSIjYSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNjZlYjZlIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjZlYjZlIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxwYXRoIGlkPSJoIiBkPSJNMjQxMDUgMjAwNTNhOTM0NSA5MzQ1IDAgMDEtMTA1MyA0NzIgMTAyMDIgMTAyMDIgMCAwMS0zNTkwIDY0NmMtNDczMiAwLTg4NTUtMzI1NS04ODU1LTc0MzIgMC0xMTc1IDY4MC0yMTkzIDE2NDMtMjcyOS00MjgwIDE4MC01MzgwIDQ2NDAtNTM4MCA3MjUzIDAgNzM4NyA2ODEwIDgxMzcgODI3NiA4MTM3IDc5MSAwIDE5ODQtMjMwIDI3MDQtNDU2bDEzMC00NGExMjgzNCAxMjgzNCAwIDAwNjY2MC01MjgyYzIyMC0zNTAtMTY4LTc1Ny01MzUtNTY1eiIvPjxwYXRoIGlkPSJpIiBkPSJNMTE1NzEgMjUxNDFhNzkxMyA3OTEzIDAgMDEtMjI3My0yMTM3IDgxNDUgODE0NSAwIDAxLTE1MTQtNDc0MCA4MDkzIDgwOTMgMCAwMTMwOTMtNjM5NSA4MDgyIDgwODIgMCAwMTEzNzMtODU5YzMxMi0xNDggODQ2LTQxNCAxNTU0LTQwNGEzMjM2IDMyMzYgMCAwMTI1NjkgMTI5NyAzMTg0IDMxODQgMCAwMTYzNiAxODY2YzAtMjEgMjQ0Ni03OTYwLTgwMDUtNzk2MC00MzkwIDAtODAwNCA0MTY2LTgwMDQgNzgyMCAwIDIzMTkgNTM4IDQxNzAgMTIxMiA1NjA0YTEyODMzIDEyODMzIDAgMDA3Njg0IDY3NTcgMTI3OTUgMTI3OTUgMCAwMDM5MDggNjEwYzE0MTQgMCAyNzc0LTIzMyA0MDQ1LTY1NmE3NTc1IDc1NzUgMCAwMS02Mjc4LTgwM3oiLz48cGF0aCBpZD0iaiIgZD0iTTE2MjMxIDE1ODg2Yy04MCAxMDUtMzMwIDI1MC0zMzAgNTY2IDAgMjYwIDE3MCA1MTIgNDcyIDcyMyAxNDM4IDEwMDMgNDE0OSA4NjggNDE1NiA4NjhhNTk1NCA1OTU0IDAgMDAzMDI3LTgzOSA2MTQ3IDYxNDcgMCAwMDExMzMtODUwIDYxODAgNjE4MCAwIDAwMTkxMC00NDM3YzI2LTIyNDItNzk2LTM3MzItMTEzMy00MzkyLTIxMjAtNDE0MS02Njk0LTY1MjUtMTE2NjgtNjUyNS03MDExIDAtMTI3MDMgNTYzNS0xMjc5OCAxMjYyMCA0Ny0zNjU0IDM2NzktNjYwNSA3OTk2LTY2MDUgMzUwIDAgMjM0NiAzNCA0MjAwIDEwMDcgMTYzNCA4NTggMjQ5MCAxODk0IDMwODYgMjkyMSA2MTggMTA2NyA3MjggMjQxNSA3MjggMjk1MnMtMjcxIDEzMzMtNzgwIDE5OTB6Ii8+PHVzZSBmaWxsPSJ1cmwoI2IpIiB4OmhyZWY9IiNoIi8+PHVzZSBmaWxsPSJ1cmwoI2QpIiBvcGFjaXR5PSIuMzUiIHg6aHJlZj0iI2giLz48dXNlIGZpbGw9InVybCgjYykiIHg6aHJlZj0iI2kiLz48dXNlIGZpbGw9InVybCgjZSkiIG9wYWNpdHk9Ii40IiB4OmhyZWY9IiNpIi8+PHVzZSBmaWxsPSJ1cmwoI2YpIiB4OmhyZWY9IiNqIi8+PHVzZSBmaWxsPSJ1cmwoI2cpIiB4OmhyZWY9IiNqIi8+PC9zdmc+' },
   ];
+  // The browser only asks once the page reaches for the remote, so the alert comes up with Connect.
   function accessView() {
     if (state.access === 'granted') return '<p class="access ok" data-k="access">Your browser lets this page reach devices on your network.</p>';
-    if (state.access === 'prompt') return '<p class="access" data-k="access">When you press Connect, your browser asks to let this page reach devices on your network. Choose <b>Allow</b>.</p>';
-    if (state.access === 'denied') return `<div class="browsers denied" data-k="access"><strong>Your browser is blocking local network access for this page</strong>
-      <p>Click the site settings icon at the left of the address bar, set <b>Local network access</b> to Allow, then reload this page.</p></div>`;
-    return '';
+    if (state.busy) return '<p class="access asking" role="alert" data-k="access"><strong>Your browser is asking for permission</strong><span>Choose <b>Allow</b> in the box it shows, so this page can reach your remote.</span></p>';
+    return '<p class="access" data-k="access">When you press Connect, your browser asks to let this page reach devices on your network. Choose <b>Allow</b>.</p>';
   }
   // Asks the browser, without a prompt, whether this page may reach the local network. Chrome and Edge answer;
   // Firefox and Safari have no such permission to ask about.
@@ -411,11 +421,20 @@ const fonts = `
   }
 
   const views = {
-    1: () => state.access === 'unknown' ? `
+    1: () => state.access === 'checking' ? `
+      <h1>Checking your browser</h1>
+      <p><span class="spin"></span>Finding out whether this page may reach devices on your network.</p>` : state.access === 'unknown' ? `
       <h1>Open this page in a supported browser</h1>
       <p>This browser can’t tell the page whether it may reach devices on your network, so it can’t install r3cui. Open this page in one of these:</p>
       <ul class="browsers">${BROWSERS.map(b => `<li><a href="${b.href}" target="_blank" rel="noopener"><img src="${b.logo}" alt="" width="56" height="56"><span>${b.name}</span></a></li>`).join('')}</ul>
-      <p>Or use the <a href="https://github.com/jackhric/r3cui#getting-started">install script</a> from a terminal.</p>` : `
+      <p>Or use the <a href="${SCRIPT}">install script</a> from a terminal.</p>` : state.access === 'denied' ? `
+      <h1>Your browser is blocking this page</h1>
+      <p>The installer talks to your remote over your own network, and your browser has that switched off for this page.</p>
+      <div class="blocked">
+        <strong>Local network access is blocked</strong>
+        <p>Click the site settings icon at the left of the address bar, set <b>Local network access</b> to Allow, then reload this page.</p>
+      </div>
+      <p>Or use the <a href="${SCRIPT}">install script</a> from a terminal.</p>` : `
       <h1>Find your remote</h1>
       <p>Your remote and this device must be on the same Wi-Fi. The address and the PIN are both in Unfolded Circle’s UI settings.</p>
       ${accessView()}
@@ -474,7 +493,7 @@ const fonts = `
   function render() {
     [...$('rail').children].forEach((li, i) => { li.className = i + 1 < state.step || state.finished ? 'done' : i + 1 === state.step ? 'now' : ''; li.toggleAttribute('aria-current', i + 1 === state.step); });
     // An install only moves its bar and its stages, so their animations run on; anything else redraws the card.
-    const view = state.step + '/' + state.finished;
+    const view = state.step + '/' + state.finished + '/' + (state.step !== 1 ? '' : state.access === 'prompt' || state.access === 'granted' ? 'form' : state.access);
     if (view === shown && state.step === 4 && !state.finished && !state.error && $('bar')) {
       const done = Math.round(state.progress * 100);
       $('bar').setAttribute('aria-valuenow', done); $('bar').firstElementChild.style.width = done + '%';
