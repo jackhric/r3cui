@@ -23,7 +23,7 @@ export component ChargeCard inherits Overlay {
 
     Rectangle {
         x: 122px;
-        y: 300px;
+        y: Layout.centring + 300px;
         width: 236px;
         height: 104px;
         opacity: battery.value;
@@ -54,7 +54,7 @@ export component ChargeCard inherits Overlay {
         }
     }
     HorizontalLayout {
-        y: 428px + (1 - level.value) * Layout.gap-s;
+        y: Layout.centring + 428px + (1 - level.value) * Layout.gap-s;
         height: Type.headline * 1.2;
         alignment: center;
         opacity: level.value;

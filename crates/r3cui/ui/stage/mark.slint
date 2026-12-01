@@ -26,7 +26,7 @@ export component MarkView inherits Rectangle {
         background: @linear-gradient(180deg, #000000 0%, #000000 30%, #00000000 100%);
     }
     Rectangle {
-        y: 630px;
+        y: Layout.screen-h - self.height;
         height: 170px;
         background: @linear-gradient(180deg, #00000000 0%, #000000 55%, #000000 100%);
     }
@@ -41,7 +41,7 @@ export component MarkView inherits Rectangle {
     // While the input is still switching, a faint sheen sweeps across the mark.
     property <float> sheen: mod(animation-tick() / 1400ms, 1.0) * 1.6 - 0.3;
     if !root.no-inputs: Path {
-        y: 330px;
+        y: Layout.centring + 330px;
         width: 140px;
         height: 140px;
         viewbox-width: 24;
@@ -56,7 +56,7 @@ export component MarkView inherits Rectangle {
     }
     // The app in front on the input's screen, under the mark.
     if Control.app != "" && !root.no-inputs: Text {
-        y: 490px;
+        y: Layout.centring + 490px;
         width: Layout.screen-w;
         horizontal-alignment: center;
         text: Control.app;
@@ -66,7 +66,7 @@ export component MarkView inherits Rectangle {
     }
     // An input with no mark of its own needs its name to be told apart.
     if Control.input != "" && Control.input-generic && Control.app == "" && !root.no-inputs: Text {
-        y: 490px;
+        y: Layout.centring + 490px;
         width: Layout.screen-w;
         horizontal-alignment: center;
         text: Control.input;
@@ -76,13 +76,13 @@ export component MarkView inherits Rectangle {
     if Control.inputs.length > 0: TouchArea {
         mouse-cursor: Theme.cursor;
         x: 140px;
-        y: 300px;
+        y: Layout.centring + 300px;
         width: 200px;
         height: 200px;
         clicked => { Nav.go(PageId.inputs, Control.input-index); }
     }
     if Health.warning != "": WarningRow {
-        y: 540px;
+        y: Layout.centring + 540px;
         message: Health.warning;
         tapped => {
             Cfg.open();
@@ -90,7 +90,7 @@ export component MarkView inherits Rectangle {
         }
     }
     if Control.has-volume: VolumeChip {
-        y: 700px;
+        y: Layout.screen-h - 100px;
         height: 40px;
         size: 32px;
         volume: Control.volume;

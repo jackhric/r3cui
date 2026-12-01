@@ -53,7 +53,7 @@ export component Stage inherits Rectangle {
     }
 
     if !Sys.connected: Text {
-        y: 772px;
+        y: Layout.screen-h - 28px;
         width: Layout.screen-w;
         horizontal-alignment: center;
         text: Sys.status;

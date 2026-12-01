@@ -44,6 +44,10 @@ export global Theme {
 export global Layout {
     out property <length> screen-w: Sys.screen-w;
     out property <length> screen-h: Sys.screen-h;
+    // The stage and the full-screen overlays are drawn for the Remote 3's 800 high. On the taller Remote Two what is
+    // drawn round the middle moves down by `centring`, half the extra height, and what sits on the bottom edge is
+    // measured up from `screen-h`.
+    out property <length> centring: (Layout.screen-h - 800px) / 2;
     out property <length> margin: 40px;
     out property <length> content-w: 400px;
     out property <length> navbar-h: 64px;
