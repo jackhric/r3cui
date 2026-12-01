@@ -232,6 +232,7 @@ key back
 wait 700
 snap 26-back-to-menu-system
 key down
+key down
 key ok
 wait 700
 key ok
@@ -242,6 +243,7 @@ wait 500
 key back
 wait 700
 snap 29-back-to-menu-lab
+key up
 key up
 key up
 key up
@@ -299,6 +301,14 @@ snap 39b-configurator
 page language
 wait 900
 snap 39c-language
+page statistics
+wait 900
+snap 39d-statistics
+key ok
+wait 400
+snap 39e-statistics-on
+key ok
+wait 400
 page share-logs
 wait 900
 snap 39c-share-logs

@@ -421,6 +421,17 @@ impl Session<'_> {
         }
     }
 
+    /// The type ids of the integrations in use that cannot reach their devices.
+    fn down_in_use(&self) -> Vec<String> {
+        let host = &self.front.host;
+        let current = self.front.current();
+        host.statuses()
+            .into_iter()
+            .filter(|(id, _, status)| status.health == Health::Down && host.in_use(id, current.as_ref()))
+            .filter_map(|(id, _, _)| host.modules().drivers.get(&id).map(|d| d.kind.clone()))
+            .collect()
+    }
+
     fn model(&self, current: Option<&Input>, stage: &Stage) -> Model {
         let host = &self.front.host;
         let g = self.front.global.view(host);
@@ -515,6 +526,7 @@ pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::Unbou
     let cfg = crate::coreapi::Config::from_env()?;
     set_status(weak, false, i18n::trf("Connecting to {}…", &[&cfg.url]));
     let (core, events) = crate::coreapi::connect(cfg).await?;
+    crate::statistics::core(true);
     let (mut system, wifi) = tokio::join!(System::load(&core), Wifi::load(&core));
     system.power_saving = load_settings(weak, &core).await;
     if let Err(e) = core.announce_ui(&crate::remote::selfupdate::current_version().to_string()).await {
@@ -587,6 +599,9 @@ pub(crate) async fn serve(
                     let _ = later_tx.send(Later::Joined(Outcome::TimedOut));
                 }
                 software::run(session.front.software.tick(Instant::now()), &link, &later_tx, weak);
+                if crate::statistics::enabled() {
+                    crate::statistics::tick(session.system.awake, !session.wifi.ssid.is_empty(), &session.down_in_use());
+                }
                 session.show(weak);
             }
             Ok(()) = changes.changed() => {
@@ -648,7 +663,12 @@ pub(crate) async fn serve(
                         let effect = front.settings.pair_checked(checked, &front.host);
                         session.run(weak, effect, &later_tx);
                     }
-                    Later::Software(event) => software::run(session.front.software.on_event(event, Instant::now()), &link, &later_tx, weak),
+                    Later::Software(event) => {
+                        if matches!(event, software::Event::R3Failed(_)) {
+                            crate::statistics::failed(crate::statistics::Problem::UpdateFailed);
+                        }
+                        software::run(session.front.software.on_event(event, Instant::now()), &link, &later_tx, weak);
+                    }
                     Later::SendVolume => {
                         let send = volume_gate.due(Instant::now());
                         pace(&mut volume_gate, send, &session.front.host);
