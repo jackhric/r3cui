@@ -73,6 +73,8 @@ export component Keys inherits Rectangle {
     // Not buttons: where the tour is in its five tasks, and which are done.
     for name[i] in root.names: Row {
         x: root.col-x;
+        // The row starts at the column, so its label stops that much sooner: a long name ends in an ellipsis on screen.
+        trailing: root.col-x;
         y: Layout.screen-h - Layout.bottom-inset - Layout.row-compact - Layout.gap-m - (root.names.length - i) * Layout.row-compact;
         size: RowSize.compact;
         choice: { label: name };
