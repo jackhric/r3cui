@@ -9,7 +9,7 @@ export component VolumeOverlay inherits Overlay {
     shown: Control.volume-overlay && (Control.power-on || Control.volume-notice.shown);
 
     if !Control.volume-notice.shown: Glyph {
-        y: 198px;
+        y: Layout.centring + 198px;
         size: 52px;
         commands: Icons.muted;
         opacity: Control.muted ? 1 : 0;
@@ -18,7 +18,7 @@ export component VolumeOverlay inherits Overlay {
     if !Control.volume-notice.shown: VolumeReadout {
         y: 0;
         height: Layout.screen-h;
-        top: 270px;
+        top: Layout.centring + 270px;
         volume: Control.volume;
         volume-db: Control.volume-db;
         muted: Control.muted;
