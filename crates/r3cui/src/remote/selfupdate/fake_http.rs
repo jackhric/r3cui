@@ -116,7 +116,9 @@ fn serve(mut stream: TcpStream, routes: &[Canned], seen: &Mutex<Vec<Seen>>) {
         }
     }
     let path = target.split('?').next().unwrap_or_default();
-    let route = routes.iter().find(|r| r.method == method && r.path == path);
+    // A route that spells out a query answers only that query, ahead of one for the bare path.
+    let mut matching = routes.iter().filter(|r| r.method == method);
+    let route = matching.clone().find(|r| r.path == target).or_else(|| matching.find(|r| r.path == path));
     seen.lock().unwrap().push(Seen { method, target: target.clone(), headers, body });
     let (status, body) = route.map_or((404, Vec::new()), |r| (r.status, r.body.clone()));
     let _ = write!(stream, "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());

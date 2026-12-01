@@ -1,0 +1,132 @@
+import { Nav } from "../../globals/nav.slint";
+import { Software } from "../../globals/software.slint";
+import { Theme, Layout, Type } from "../../theme.slint";
+import { PageId, ShareState } from "../../types.slint";
+import { Caption } from "../../widgets/caption.slint";
+import { Layer } from "../../widgets/layer.slint";
+import { PageBody, Gap, Spring, Inset } from "../../widgets/page-body.slint";
+import { PageHeader } from "../../widgets/page-header.slint";
+import { Row } from "../../widgets/row.slint";
+import { Spinner } from "../../widgets/spinner.slint";
+
+// The logs, uploaded for someone helping to read: what goes and who can read it, then the link as a QR code.
+export component ShareLogsPage inherits Layer {
+    page: PageId.share-logs;
+    property <bool> asking: Software.share-state == ShareState.idle || Software.share-state == ShareState.failed;
+
+    PageHeader {
+        title: "Share logs";
+        back => { Nav.back(); }
+    }
+    if root.asking: PageBody {
+        Gap { size: Layout.gap-l; }
+        Inset {
+            Text {
+                wrap: word-wrap;
+                text: "Uploads r3cui’s recent logs to dpaste.org, so someone helping you can read them. Addresses, logins and keys are taken out first.";
+                font-size: Type.body;
+                color: Theme.text-dim;
+            }
+        }
+        Gap { size: Layout.gap-m; }
+        Inset {
+            Text {
+                wrap: word-wrap;
+                text: "Anyone with the link can read them for 7 days.";
+                font-size: Type.body;
+                color: Theme.t2;
+            }
+        }
+        Spring { }
+        if Software.share-error != "": Inset {
+            Text {
+                wrap: word-wrap;
+                text: Software.share-error;
+                font-size: Type.body;
+                color: Theme.off;
+            }
+        }
+        Gap { size: Layout.gap-m; }
+        Row {
+            top-line: true;
+            bottom-line: true;
+            choice: { label: "Upload r3cui’s logs" };
+            focused: Nav.focus == 0;
+            tapped => { Nav.activate(0); }
+        }
+        Row {
+            bottom-line: true;
+            choice: { label: "Upload with the core’s log too" };
+            focused: Nav.focus == 1;
+            tapped => { Nav.activate(1); }
+        }
+    }
+    if Software.share-state == ShareState.working: PageBody {
+        Spring { }
+        HorizontalLayout {
+            alignment: center;
+            Spinner {
+                size: Layout.status-mark;
+                tint: Theme.accent;
+                ring: Theme.track;
+            }
+        }
+        Gap { size: Layout.gap-xl; }
+        Text {
+            horizontal-alignment: center;
+            text: "Uploading the logs…";
+            font-size: Type.body;
+            color: Theme.text-dim;
+        }
+        Spring { }
+    }
+    if Software.share-state == ShareState.done: PageBody {
+        Gap { size: Layout.gap-l; }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: Layout.qr;
+                height: Layout.qr;
+                HorizontalLayout {
+                    alignment: center;
+                    VerticalLayout {
+                        alignment: center;
+                        Image {
+                            width: self.source.width * 1px;
+                            height: self.source.height * 1px;
+                            source: Software.share-qr;
+                            image-rendering: pixelated;
+                        }
+                    }
+                }
+            }
+        }
+        Gap { size: Layout.gap-l; }
+        Inset {
+            VerticalLayout {
+                spacing: Layout.gap-s;
+                Caption { text: "Scan to open the logs"; }
+                Text {
+                    text: Software.share-link;
+                    font-size: Type.body;
+                    color: Theme.text;
+                    overflow: elide;
+                }
+                Text {
+                    wrap: word-wrap;
+                    text: "Send this link to whoever is helping. It stops working in 7 days.";
+                    font-size: Type.body;
+                    color: Theme.text-dim;
+                }
+            }
+        }
+        Spring { }
+        Row {
+            top-line: true;
+            bottom-line: true;
+            choice: { label: "Done" };
+            focused: true;
+            tapped => { Nav.activate(0); }
+        }
+    }
+}

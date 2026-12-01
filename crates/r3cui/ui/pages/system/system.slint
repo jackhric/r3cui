@@ -18,7 +18,10 @@ export component SystemPage inherits Layer {
 
     PageHeader {
         title: @tr("System");
+        action: Icons.document;
+        action-focused: Nav.focus == Nav.header-action;
         back => { Nav.back(); }
+        act => { Nav.activate(Nav.header-action); }
     }
     PageBody {
         Gap { size: Layout.gap-l; }

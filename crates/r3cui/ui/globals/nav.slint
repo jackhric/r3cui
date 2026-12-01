@@ -1,4 +1,4 @@
-import { Capture, Dest, Haptic, JoinState, KbPurpose, MenuItem, PageId, PowerSetting, UpdateState } from "../types.slint";
+import { Capture, Dest, Haptic, JoinState, KbPurpose, MenuItem, PageId, PowerSetting, ShareState, UpdateState } from "../types.slint";
 import { Cfg } from "cfg.slint";
 import { Control } from "control.slint";
 import { Fx } from "fx.slint";
@@ -26,7 +26,7 @@ export global Nav {
             : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound ? 3
             : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing || p == PageId.power-choice ? 4
             : p == PageId.join-failed || p == PageId.wifi-forget ? 5
-            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.configurator ? 3
+            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.configurator || p == PageId.share-logs ? 3
             : 2
     }
     pure public function shows-menu(p: PageId) -> bool {
@@ -41,7 +41,7 @@ export global Nav {
     // The focus on a page header's round button (the menu's power, the scan's refresh), above the first row.
     out property <int> header-action: -1;
     pure function has-header-action() -> bool {
-        Nav.page == PageId.menu || Nav.page == PageId.wifi-connect
+        Nav.page == PageId.menu || Nav.page == PageId.wifi-connect || Nav.page == PageId.system
     }
     // The first row a page's focus can rest on.
     pure function first-row() -> int {
@@ -132,6 +132,9 @@ export global Nav {
         if (p == PageId.reset) {
             return { page: PageId.system, focus: Software.reset-row };
         }
+        if (p == PageId.share-logs) {
+            return { page: PageId.system, focus: Nav.header-action };
+        }
         return { page: PageId.home, focus: 0 };
     }
 
@@ -189,6 +192,7 @@ export global Nav {
             : Nav.page == PageId.system ? Software.system-rows
             : Nav.page == PageId.fw-update && Software.fw-state == UpdateState.available ? 2
             : Nav.page == PageId.r3-update || Nav.page == PageId.web-config ? 2
+            : Nav.page == PageId.share-logs ? (Software.share-state == ShareState.idle || Software.share-state == ShareState.failed ? 2 : 1)
             : Nav.page == PageId.configurator ? (Configurator.on ? 2 : 1)
             : 1
     }
@@ -210,7 +214,7 @@ export global Nav {
     public function move(d: int) {
         if (Nav.in-grid()) {
             Nav.focus = d < 0 ? Cfg.tiles[Nav.focus].up : Cfg.tiles[Nav.focus].down;
-        } else if (Nav.has-header-action() && (Nav.focus == Nav.header-action || (Nav.focus == 0 && d < 0))) {
+        } else if (Nav.has-header-action() && (Nav.focus == Nav.header-action || (Nav.focus < Nav.columns() && d < 0))) {
             Nav.focus = d < 0 ? Nav.header-action : 0;
         } else if (Nav.focus < Nav.tiles()) {
             Nav.focus = Nav.focus + d * Nav.columns() < 0 ? Nav.focus : min(Nav.focus + d * Nav.columns(), Nav.tiles());
@@ -387,6 +391,9 @@ export global Nav {
         } else if (Nav.has-header-action() && i == Nav.header-action) {
             if (Nav.page == PageId.menu) {
                 Power.open();
+            } else if (Nav.page == PageId.system) {
+                Software.share-opened();
+                Nav.go(PageId.share-logs, 0);
             } else if (!Wifi.scanning) {
                 Wifi.scan();
             }
@@ -440,6 +447,12 @@ export global Nav {
                 }
             } else if (Nav.page == PageId.system) {
                 Nav.activate-system(i);
+            } else if (Nav.page == PageId.share-logs) {
+                if (Software.share-state == ShareState.done) {
+                    Nav.back();
+                } else if (Software.share-state != ShareState.working) {
+                    Software.share-logs(i == 1);
+                }
             } else if (Nav.page == PageId.r3-update) {
                 if (i == 0) {
                     Software.install-r3();

@@ -51,6 +51,8 @@ export enum PageId {
     language,
     // The Display page's power-saving pickers, one at a time (`PowerSaving.setting`).
     power-choice,
+    // Upload the logs and show their link.
+    share-logs,
     // The first-run tour.
     onboarding,
 }
@@ -79,6 +81,14 @@ export enum UninstallState {
 }
 
 // r3cui's voice integration on the remote: what the System page's voice tile shows.
+// Sharing the logs: asked, uploading, the link to show, or what went wrong.
+export enum ShareState {
+    idle,
+    working,
+    done,
+    failed,
+}
+
 export enum VoiceSetup {
     unknown,
     // Not installed, or installed but not the remote's voice assistant.

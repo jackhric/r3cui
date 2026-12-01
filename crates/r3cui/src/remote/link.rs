@@ -228,6 +228,32 @@ impl Link {
         }
     }
 
+    /// Whether the r3cui bridge on the remote is not the one this r3cui carries.
+    pub(crate) async fn bridge_outdated(&self) -> Result<bool, String> {
+        match self {
+            Self::Core(core) => voicesetup::outdated(core).await,
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(false),
+        }
+    }
+
+    pub(crate) async fn update_bridge(&self, access: Access) -> Result<(), String> {
+        match self {
+            Self::Core(core) => voicesetup::update(core, access).await,
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(()),
+        }
+    }
+
+    /// Uploads the logs; returns the paste's link. The demo has none to share and says so.
+    pub(crate) async fn share_logs(&self, access: Access, core_log: bool) -> Result<String, String> {
+        match self {
+            Self::Core(core) => crate::remote::logshare::share(core, access, core_log).await,
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Err("The demo has no logs to share.".into()),
+        }
+    }
+
     pub(crate) async fn install_voice(&self, access: Access) -> Result<(), String> {
         match self {
             Self::Core(core) => voicesetup::install(core, access).await,

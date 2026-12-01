@@ -108,7 +108,7 @@ another language, as the remote's own setting would: take the tour in it to see 
 that `r3ctl` sends over the network (docs/configurator.md), with `snap <name>`, `type-file <path>` and `quit` for files
 only. `key ok` taps a hard key, `kbtap Done` an on-screen keyboard key, `page <name>` opens a page by name (the names `--page <name>`
 takes), `awake` puts away the charger card the simulator always shows. A line finishes before the next begins.
-`scripts/tour.steps` visits every page and overlay (76 pictures): run it before and after a change to the Slint files
+`scripts/tour.steps` visits every page and overlay (77 pictures): run it before and after a change to the Slint files
 and compare the pictures to see that nothing moved:
 
 ```sh

@@ -299,6 +299,9 @@ snap 39b-configurator
 page language
 wait 900
 snap 39c-language
+page share-logs
+wait 900
+snap 39c-share-logs
 page uninstall
 wait 900
 snap 40-uninstall

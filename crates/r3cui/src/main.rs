@@ -205,6 +205,9 @@ fn main() -> anyhow::Result<()> {
         software.on_web_off(act(|| Action::WebOff));
         software.on_uninstall(act(|| Action::Uninstall));
         software.on_install_voice(act(|| Action::InstallVoice));
+        software.on_share_opened(act(|| Action::ShareOpened));
+        let tx = act_tx.clone();
+        software.on_share_logs(move |core| drop(tx.send(UiAction::Software(Action::ShareLogs { core }))));
         let tx = act_tx.clone();
         app.global::<Lang>().on_pick(move |i| drop(tx.send(UiAction::Language(i.max(0) as usize))));
     }
