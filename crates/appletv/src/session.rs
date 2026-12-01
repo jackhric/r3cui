@@ -7,6 +7,7 @@ use crate::endpoint::Endpoint;
 use crate::error::{Error, Result};
 use crate::opack::Value;
 use crate::pairing::dial;
+use crate::playing::NowPlaying;
 use crate::protocol::{button, event, frame, key, kind, name, request, Attention, HidCommand, MediaCommand, TV_REMOTE_PROTOCOL, TV_REMOTE_SERVICE};
 use crate::state::{Link, TvState};
 use crate::verify::verify;
@@ -14,7 +15,7 @@ use r3cui_sdk::ws::Backoff;
 use socket2::{SockRef, TcpKeepalive};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 use tokio::net::TcpStream;
 use tokio::sync::{mpsc, watch};
 
@@ -33,6 +34,7 @@ const CLIENT_VERSION: &str = "170.18";
 enum Command {
     Press(HidCommand),
     Media(MediaCommand),
+    Skip(i32),
     Launch(String),
 }
 
@@ -55,7 +57,7 @@ pub fn connect(endpoint: impl Into<Endpoint>, credentials: &Credentials) -> Appl
 
 impl AppleTvHandle {
     pub fn state(&self) -> TvState {
-        *self.state.borrow()
+        self.state.borrow().clone()
     }
 
     pub fn watch(&self) -> watch::Receiver<TvState> {
@@ -69,6 +71,11 @@ impl AppleTvHandle {
 
     pub fn media(&self, command: MediaCommand) -> Result<()> {
         self.send(Command::Media(command))
+    }
+
+    /// Moves what is playing on by so many seconds, or back.
+    pub fn skip(&self, seconds: i32) -> Result<()> {
+        self.send(Command::Skip(seconds))
     }
 
     /// Opens an app by its bundle identifier (`com.netflix.Netflix`), or a URL in whichever app claims it.
@@ -118,7 +125,7 @@ async fn follow(endpoint: &mut Endpoint, credentials: &Credentials, state: &watc
     };
     endpoint.last_port = Some(port);
     keep_alive(&tcp);
-    let mut session = Session { channel: Channel::new(tcp), next_xid: u64::from(u16::from_le_bytes(crate::crypto::random())), waiting: HashMap::new(), state };
+    let mut session = Session { channel: Channel::new(tcp), next_xid: u64::from(u16::from_le_bytes(crate::crypto::random())), waiting: HashMap::new(), now_playing: NowPlaying::default(), state };
     let (commands, mut queued) = mpsc::unbounded_channel();
     let result: Result<()> = async {
         verify(&mut session.channel, credentials).await?;
@@ -144,6 +151,7 @@ struct Session<'a> {
     next_xid: u64,
     /// Requests not waited for, by transaction: what they asked, to make sense of the answer.
     waiting: HashMap<u64, &'static str>,
+    now_playing: NowPlaying,
     state: &'a watch::Sender<TvState>,
 }
 
@@ -218,13 +226,16 @@ impl Session<'_> {
         }
         // Some tvOS builds never answer this one, so it is not waited for; the events below tell the same.
         self.ask(name::FETCH_ATTENTION, content([])).await?;
-        for status in [name::SYSTEM_STATUS, name::TV_SYSTEM_STATUS] {
-            self.tell(name::INTEREST, content([(key::REGISTER_EVENTS, Value::Array(vec![Value::from(status)]))])).await?;
+        for wanted in [name::SYSTEM_STATUS, name::TV_SYSTEM_STATUS, name::NOW_PLAYING] {
+            self.tell(name::INTEREST, content([(key::REGISTER_EVENTS, Value::Array(vec![Value::from(wanted)]))])).await?;
         }
+        // The TV answers this with nothing, and then sends what is playing as an event.
+        self.ask(name::FETCH_NOW_PLAYING, content([])).await?;
         Ok(())
     }
 
-    /// Takes in a message that nobody is waiting for: a power-state event, or the answer to an `ask`.
+    /// Takes in a message that nobody is waiting for: an event (the power state, what is playing), or the answer
+    /// to an `ask`.
     fn take(&mut self, message: &Value) {
         let body = message.get(key::CONTENT);
         let attention = || body.and_then(|c| c.get(key::STATE)).and_then(Value::as_u64).and_then(Attention::from_code);
@@ -233,6 +244,8 @@ impl Session<'_> {
                 let event = message.get(key::NAME).and_then(Value::as_str).unwrap_or_default();
                 if event == name::SYSTEM_STATUS || event == name::TV_SYSTEM_STATUS {
                     self.set_attention(attention());
+                } else if event == name::NOW_PLAYING {
+                    self.set_playing(body.and_then(|c| c.get(key::NOW_PLAYING_INFO)).and_then(Value::as_data));
                 }
             }
             Some(kind::RESPONSE) => {
@@ -253,6 +266,17 @@ impl Session<'_> {
         }
     }
 
+    fn set_playing(&mut self, archive: Option<&[u8]>) {
+        let Some(archive) = archive else { return };
+        match self.now_playing.apply(archive, Instant::now(), SystemTime::now()) {
+            Ok(()) => {
+                let playing = self.now_playing.playing();
+                self.state.send_if_modified(|s| std::mem::replace(&mut s.playing, playing.clone()) != playing);
+            }
+            Err(e) => tracing::debug!("appletv: what is playing could not be read: {e}"),
+        }
+    }
+
     async fn perform(&mut self, command: Command) -> Result<()> {
         match command {
             Command::Press(hid) => {
@@ -264,6 +288,9 @@ impl Session<'_> {
             }
             Command::Media(media) => {
                 self.ask(name::MEDIA, content([(key::MEDIA_COMMAND, Value::Int(media.code()))])).await?;
+            }
+            Command::Skip(seconds) => {
+                self.ask(name::MEDIA, content([(key::MEDIA_COMMAND, Value::Int(MediaCommand::SkipBy.code())), (key::SKIP_SECONDS, Value::Float(f64::from(seconds)))])).await?;
             }
             Command::Launch(target) => {
                 let by = if target.contains("://") { key::URL } else { key::BUNDLE_ID };
