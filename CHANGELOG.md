@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/jackhric/r3cui/compare/v0.3.1...v0.4.0) (2026-12-01)
+
+
+### Features
+
+* **i18n:** a Language page, and r3cui in the 13 languages of Unfolded Circle's UI ([#23](https://github.com/jackhric/r3cui/issues/23)) ([97de415](https://github.com/jackhric/r3cui/commit/97de41594c010df955bb18286579b1989a35f573))
+* **site:** the web installer is the first way to install ([#26](https://github.com/jackhric/r3cui/issues/26)) ([5dac511](https://github.com/jackhric/r3cui/commit/5dac51161bf4b9cbf84584c4f324d738002d6096))
+* **system:** share the logs from the System page as a link and QR code ([#22](https://github.com/jackhric/r3cui/issues/22)) ([f2adbe4](https://github.com/jackhric/r3cui/commit/f2adbe459933d0f956a66382bb8a63d1c0fae994))
+
+
+### Bug Fixes
+
+* **onboarding:** the tour's sample aurora stops drawing while the screen is dark ([#25](https://github.com/jackhric/r3cui/issues/25)) ([866c6a0](https://github.com/jackhric/r3cui/commit/866c6a0ac5e0e263cc95e0623698d65366a6def1))
+
 ## [0.3.1](https://github.com/jackhric/r3cui/compare/v0.3.0...v0.3.1) (2026-11-30)
 
 
