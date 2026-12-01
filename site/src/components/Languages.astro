@@ -13,9 +13,16 @@ const us = () => {
   for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) s += `<circle cx="${1 + c * 2 + (r % 2 ? 1 : 0)}" cy="${0.75 + r * 1.15}" r="0.32" fill="#fff"/>`;
   return s;
 };
+const uk = () =>
+  R(0, 0, 30, 20, '#012169') + '<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/>'
+  + R(12, 0, 6, 20, '#fff') + R(0, 7, 30, 6, '#fff') + R(13.2, 0, 3.6, 20, '#c8102e') + R(0, 8.2, 30, 3.6, '#c8102e');
+// English is both, split by a slash from corner to corner: the US above it, where its stars are, the UK below.
+const english = () =>
+  '<clipPath id="flag-us"><path d="M0 0H30L0 20Z"/></clipPath><clipPath id="flag-uk"><path d="M30 0V20H0Z"/></clipPath>'
+  + `<g clip-path="url(#flag-uk)">${uk()}</g><g clip-path="url(#flag-us)">${us()}</g>`;
 
 const languages = [
-  { code: 'en', name: 'English', flag: us() },
+  { code: 'en', name: 'English', flag: english() },
   { code: 'da', name: 'Dansk', flag: cross(9.5, 8.5, 3, '#c8102e', '#fff') },
   { code: 'de', name: 'Deutsch', flag: h(['#000', '#dd0000', '#ffce00']) },
   { code: 'de-CH', name: 'Deutsch (Schweiz)', flag: R(0, 0, 30, 20, '#da291c') + R(13.25, 4, 3.5, 12, '#fff') + R(9, 8.25, 12, 3.5, '#fff') },
