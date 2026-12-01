@@ -6,11 +6,11 @@
       "data": {
         "version": "0.4.0"
       },
-      "hostname": "r3cui-remote",
+      "hostname": "r3cui.local",
       "id": "00000000000000000000000000000000",
       "name": "r3cui-active",
       "url": "/remote",
-      "website": "8cda325e-240c-4aa8-9b86-25c3cddbda05"
+      "website": "40f3a54a-4d26-48a9-aaea-9bf12f9ef426"
     },
     "type": "event"
   },

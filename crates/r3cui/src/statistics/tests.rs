@@ -179,8 +179,8 @@ fn the_request_is_exactly_umamis() {
         serde_json::json!({
             "type": "event",
             "payload": {
-                "website": "8cda325e-240c-4aa8-9b86-25c3cddbda05",
-                "hostname": "r3cui-remote",
+                "website": "40f3a54a-4d26-48a9-aaea-9bf12f9ef426",
+                "hostname": "r3cui.local",
                 "url": "/remote",
                 "name": "r3cui-active",
                 "id": id,
