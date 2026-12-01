@@ -37,14 +37,31 @@ fn unescape(s: &str) -> Vec<u8> {
     out
 }
 
-/// The address as a log may show it: without its login.
+/// How an image handed over whole is addressed, in place of somewhere to fetch it: `data:<type>;base64,<bytes>`.
+const DATA_SCHEME: &str = "data:";
+const DATA_ENCODING: &str = ";base64,";
+
+/// The address as a log may show it: without its login, and without the image if it is one.
 pub(crate) fn shown(url: &str) -> String {
+    if url.starts_with(DATA_SCHEME) {
+        return format!("{DATA_SCHEME}({} characters)", url.len());
+    }
     login(url).0
 }
 
-/// Plain HTTP only: Kodi serves its artwork from its own web server on the LAN.
+fn embedded(url: &str) -> Option<anyhow::Result<Vec<u8>>> {
+    use base64::Engine;
+    let (_, encoded) = url.strip_prefix(DATA_SCHEME)?.split_once(DATA_ENCODING)?;
+    Some(base64::engine::general_purpose::STANDARD.decode(encoded).map_err(Into::into))
+}
+
+/// Plain HTTP (Kodi serves its artwork from its own web server on the LAN), or the image itself in a `data:`
+/// address.
 pub(crate) fn fetch_image(url: &str) -> anyhow::Result<image::DynamicImage> {
     use std::io::Read;
+    if let Some(bytes) = embedded(url) {
+        return Ok(image::load_from_memory(&bytes?)?);
+    }
     let (url, login) = login(url);
     let mut request = ureq::get(&url).timeout(FETCH_TIMEOUT);
     if let Some(login) = &login {
@@ -111,5 +128,18 @@ mod tests {
         assert_eq!(header.as_deref(), Some("Basic a29kaTpwQHNzOndvcmQ="));
         assert_eq!(login("http://10.0.0.5:8080/image/x"), ("http://10.0.0.5:8080/image/x".to_string(), None));
         assert_eq!(shown("http://kodi:secret@host/x"), "http://host/x");
+        assert_eq!(shown("data:image;base64,AAAA"), "data:(22 characters)");
+    }
+
+    #[test]
+    fn an_image_handed_over_whole_is_read_without_fetching() {
+        use base64::Engine;
+        let jpeg = include_bytes!("../../ui/assets/onboarding/matrix-poster.jpg");
+        let address = format!("data:image;base64,{}", base64::engine::general_purpose::STANDARD.encode(jpeg));
+        let direct = image::load_from_memory(jpeg).unwrap();
+        let read = fetch_image(&address).unwrap();
+        assert_eq!((read.width(), read.height()), (direct.width(), direct.height()));
+        assert!(fetch_image("data:image;base64,not base64!").is_err());
+        assert!(fetch_image("data:image;base64,AAAA").is_err(), "bytes that are no image");
     }
 }

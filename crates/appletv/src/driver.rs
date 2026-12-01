@@ -1,6 +1,5 @@
-//! The Apple TV driver, on r3cui's own client (`crates/appletv`): the box's buttons in an input's remote slot, and
-//! its sleep and wake as global power. Companion Link does not say which app is in front, so it fills no screen
-//! slot.
+//! The Apple TV driver, on r3cui's own client (`crates/appletv`): the box's buttons in an input's remote slot, what
+//! it is playing on its screen slot, and its sleep and wake as global power.
 
 use crate::{connect, AppleTvHandle, Credentials, Endpoint, HidCommand, Link, MediaCommand, TvState, CODE_LEN};
 use r3cui_sdk::api::*;
@@ -30,7 +29,7 @@ pub static SPEC: Spec = Spec {
         Field { key: field::CREDENTIALS, label: "Credentials", kind: FieldKind::Credential, required: false, default: None },
         Field { key: field::PORT, label: "Port", kind: FieldKind::Credential, required: false, default: None },
     ],
-    provides: Provides { global: false, remote: true, ui: false, power: true, voice: false },
+    provides: Provides { global: false, remote: true, ui: true, power: true, voice: false },
     address: Some(field::HOST),
     pairing: Some(CodePairing { code_len: CODE_LEN }),
 };
@@ -41,6 +40,7 @@ pub const INTEGRATION: r3cui_sdk::Integration = r3cui_sdk::Integration { spec: &
 pub struct AppleTv {
     status: watch::Receiver<Status>,
     remote: mpsc::UnboundedSender<RemoteKey>,
+    ui: UiPort,
     power: PowerPort,
     endpoint: Option<Endpoint>,
 }
@@ -54,8 +54,9 @@ impl AppleTv {
     /// Starts on a given endpoint, which may name its port, with the credentials as they are stored.
     pub fn at(endpoint: Option<Endpoint>, credentials: Option<String>) -> Self {
         let (remote, mut keys) = mpsc::unbounded_channel();
+        let (stage, mut ui_intents, ui) = port(Stage::default());
         let (power_view, mut power_intents, power) = port(None);
-        let this = |status| Self { status, remote: remote.clone(), power: power.clone(), endpoint: endpoint.clone() };
+        let this = |status| Self { status, remote: remote.clone(), ui: ui.clone(), power: power.clone(), endpoint: endpoint.clone() };
         let Some(at) = endpoint.clone() else { return this(watch::channel(Status::with(Health::NotSetUp, "Address missing")).1) };
         let Some(stored) = credentials else { return this(watch::channel(Status::new(Health::NotPaired)).1) };
         let credentials: Credentials = match stored.parse() {
@@ -68,6 +69,7 @@ impl AppleTv {
         let tv = connect(at, &credentials);
         let (status_tx, status) = watch::channel(Status::new(Health::Connecting));
         follow(tv.watch(), status_tx, |s: &TvState| status_of(s.link));
+        follow(tv.watch(), stage, stage_of);
         follow(tv.watch(), power_view, |s: &TvState| s.on().filter(|_| s.link == Link::Up).map(|on| Power { on }));
         tokio::spawn({
             let tv = tv.clone();
@@ -75,6 +77,19 @@ impl AppleTv {
                 while let Some(key) = keys.recv().await {
                     if let Some(action) = action(key) {
                         act(&tv, action);
+                    }
+                }
+            }
+        });
+        tokio::spawn({
+            let tv = tv.clone();
+            async move {
+                while let Some(intent) = ui_intents.recv().await {
+                    match intent {
+                        UiIntent::PlayPause => act(&tv, Action::Press(HidCommand::PlayPause)),
+                        UiIntent::Seek(by) => act(&tv, Action::Skip(by)),
+                        // The box picks its own audio and subtitles, and plays on whether or not it is watched.
+                        UiIntent::Audio(_) | UiIntent::Subtitle(_) | UiIntent::Shown(_) => {}
                     }
                 }
             }
@@ -100,6 +115,10 @@ impl Driver for AppleTv {
 
     fn remote(&self) -> Option<mpsc::UnboundedSender<RemoteKey>> {
         Some(self.remote.clone())
+    }
+
+    fn ui(&self) -> Option<UiPort> {
+        Some(self.ui.clone())
     }
 
     fn power(&self, _target: &str) -> Option<PowerPort> {
@@ -137,12 +156,14 @@ fn failed(e: &dyn std::fmt::Display) -> PairError {
 enum Action {
     Press(HidCommand),
     Media(MediaCommand),
+    Skip(i32),
 }
 
 fn act(tv: &AppleTvHandle, action: Action) {
     let sent = match action {
         Action::Press(button) => tv.press(button),
         Action::Media(command) => tv.media(command),
+        Action::Skip(seconds) => tv.skip(seconds),
     };
     if let Err(e) = sent {
         tracing::warn!("appletv {action:?}: {e}");
@@ -156,6 +177,72 @@ fn status_of(link: Link) -> Status {
         Link::NotPaired => Health::NotPaired,
         Link::Down => Health::Down,
     })
+}
+
+/// What is playing while the box is awake, under the name of the app playing it. The picture travels as a `data:`
+/// address: the box hands over the image itself, not somewhere to fetch it.
+fn stage_of(s: &TvState) -> Stage {
+    let Some(playing) = s.playing.as_ref().filter(|_| s.on() != Some(false)) else { return Stage::default() };
+    let app = playing.app.as_deref().map(app_name);
+    let media = Media {
+        title: playing.title.clone(),
+        subtitle: app.clone().unwrap_or_default(),
+        paused: playing.paused,
+        position: playing.position,
+        measured_at: playing.measured_at,
+        total: playing.total,
+        format: String::new(),
+        poster: playing.artwork.as_deref().map(data_address).unwrap_or_default(),
+        backdrop: String::new(),
+        audio: Vec::new(),
+        audio_current: None,
+        subtitles: Vec::new(),
+        subtitle_current: None,
+    };
+    Stage { media: Some(media), app: app.map(|name| App { name }), ..Stage::default() }
+}
+
+const DATA_PREFIX: &str = "data:image;base64,";
+
+fn data_address(image: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(DATA_PREFIX.len() + image.len().div_ceil(3) * 4);
+    out.push_str(DATA_PREFIX);
+    for chunk in image.chunks(3) {
+        let bits = chunk.iter().fold(0u32, |n, b| (n << 8) | u32::from(*b)) << (8 * (3 - chunk.len()));
+        for i in 0..4 {
+            let symbol = ALPHABET[(bits >> (18 - 6 * i)) as usize & 0x3F] as char;
+            out.push(if i <= chunk.len() { symbol } else { '=' });
+        }
+    }
+    out
+}
+
+const APPS: &[(&str, &str)] = &[
+    ("com.apple.TVWatchList", "Apple TV"),
+    ("com.apple.TVMusic", "Music"),
+    ("com.apple.TVPhotos", "Photos"),
+    ("com.apple.podcasts", "Podcasts"),
+    ("com.apple.TVAirPlay", "AirPlay"),
+    ("com.netflix.Netflix", "Netflix"),
+    ("com.google.ios.youtube", "YouTube"),
+    ("com.disney.disneyplus", "Disney+"),
+    ("com.amazon.aiv.AIVApp", "Prime Video"),
+    ("com.plexapp.plex", "Plex"),
+    ("com.spotify.client", "Spotify"),
+    ("tv.twitch", "Twitch"),
+    ("org.jellyfin.swiftfin", "Jellyfin"),
+    ("com.firecore.infuse", "Infuse"),
+];
+
+/// An app as a person names it: the known ones by their name, any other by the last part of its identifier.
+fn app_name(bundle: &str) -> String {
+    if let Some((_, name)) = APPS.iter().find(|(b, _)| *b == bundle) {
+        return (*name).to_string();
+    }
+    let last = bundle.rsplit('.').next().unwrap_or(bundle);
+    let mut chars = last.chars();
+    chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
 }
 
 /// The Siri Remote has two buttons where r3cui has Back and Menu: its Back is the box's Menu, and r3cui's Menu
@@ -182,7 +269,7 @@ fn action(key: RemoteKey) -> Option<Action> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::FakeAppleTv;
+    use crate::testing::{FakeAppleTv, FakePlaying};
     use crate::Attention;
     use r3cui_sdk::testing::until;
     use std::time::Duration;
@@ -263,6 +350,56 @@ mod tests {
         tv.set_attention(Attention::Asleep);
         until(&mut view, |p| *p == Some(Power { on: false })).await;
         assert_eq!(tv.presses(), [HidCommand::Sleep, HidCommand::Wake]);
+    }
+
+    #[test]
+    fn apps_are_named_as_people_know_them() {
+        assert_eq!(app_name("com.netflix.Netflix"), "Netflix");
+        assert_eq!(app_name("com.apple.TVWatchList"), "Apple TV");
+        assert_eq!(app_name("com.example.weatherbox"), "Weatherbox");
+    }
+
+    #[test]
+    fn a_picture_becomes_a_data_address() {
+        assert_eq!(data_address(b"Man"), "data:image;base64,TWFu");
+        assert_eq!(data_address(b"Ma"), "data:image;base64,TWE=");
+        assert_eq!(data_address(b"M"), "data:image;base64,TQ==");
+        assert_eq!(data_address(&[0xFB, 0xFF, 0xFE]), "data:image;base64,+//+");
+    }
+
+    #[tokio::test]
+    async fn the_screen_shows_what_is_playing_while_the_box_is_awake() {
+        let (tv, credentials) = paired().await;
+        let d = driver(&tv, &credentials).await;
+        let mut stage = d.ui().unwrap().view.clone();
+        assert_eq!(*stage.borrow(), Stage::default());
+        tv.play(FakePlaying { title: "Severance".into(), app: "com.apple.TVWatchList".into(), total_seconds: 3000.0, position_seconds: 60.0, paused: false, artwork: Some(b"Man".to_vec()) });
+        until(&mut stage, |s| s.media.is_some()).await;
+        let shown = stage.borrow().clone();
+        let media = shown.media.unwrap();
+        assert_eq!((media.title.as_str(), media.subtitle.as_str(), media.paused, media.total), ("Severance", "Apple TV", false, Duration::from_secs(3000)));
+        assert_eq!(media.poster, "data:image;base64,TWFu");
+        assert_eq!(shown.app, Some(App { name: "Apple TV".into() }));
+
+        tv.set_paused(true);
+        until(&mut stage, |s| s.media.as_ref().is_some_and(|m| m.paused)).await;
+        tv.set_attention(Attention::Asleep);
+        until(&mut stage, |s| *s == Stage::default()).await;
+        tv.set_attention(Attention::Awake);
+        until(&mut stage, |s| s.media.is_some()).await;
+        tv.stop();
+        until(&mut stage, |s| *s == Stage::default()).await;
+    }
+
+    #[tokio::test]
+    async fn the_screens_play_and_seek_reach_the_box() {
+        let (tv, credentials) = paired().await;
+        let d = driver(&tv, &credentials).await;
+        let ui = d.ui().unwrap();
+        ui.send(UiIntent::PlayPause);
+        ui.send(UiIntent::Seek(-15));
+        ui.send(UiIntent::Shown(true));
+        eventually("the screen's commands", || tv.presses() == [HidCommand::PlayPause] && tv.skips() == [-15.0]).await;
     }
 
     #[tokio::test]

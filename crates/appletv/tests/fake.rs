@@ -1,4 +1,4 @@
-use appletv::testing::{FakeAppleTv, FakeOptions};
+use appletv::testing::{FakeAppleTv, FakeOptions, FakePlaying};
 use appletv::{connect, pair, AppleTvHandle, Attention, Credentials, Error, HidCommand, Link, MediaCommand, TvState};
 use std::time::Duration;
 
@@ -18,7 +18,7 @@ async fn paired(tv: &FakeAppleTv) -> Credentials {
 
 async fn until(handle: &AppleTvHandle, wanted: impl Fn(&TvState) -> bool) -> TvState {
     let mut state = handle.watch();
-    let reached = *tokio::time::timeout(WAIT, state.wait_for(|s| wanted(s))).await.expect("the state never got there").unwrap();
+    let reached = tokio::time::timeout(WAIT, state.wait_for(|s| wanted(s))).await.expect("the state never got there").unwrap().clone();
     reached
 }
 
@@ -97,6 +97,43 @@ async fn the_power_state_arrives_and_follows_the_tv() {
     handle.press(HidCommand::Sleep).unwrap();
     until(&handle, |s| s.attention == Some(Attention::Asleep)).await;
     assert_eq!(tv.presses(), [HidCommand::Wake, HidCommand::Sleep]);
+}
+
+fn episode() -> FakePlaying {
+    FakePlaying { title: "Severance".into(), app: "com.apple.TVWatchList".into(), total_seconds: 3000.0, position_seconds: 600.0, paused: false, artwork: Some(vec![0xFF, 0xD8, 0xFF, 1, 2, 3]) }
+}
+
+#[tokio::test]
+async fn what_is_playing_arrives_on_connecting_and_follows_the_tv() {
+    let tv = FakeAppleTv::start().await;
+    tv.play(episode());
+    let handle = ready(&tv).await;
+    let playing = until(&handle, |s| s.playing.is_some()).await.playing.unwrap();
+    assert_eq!((playing.title.as_str(), playing.app.as_deref(), playing.paused), ("Severance", Some("com.apple.TVWatchList"), false));
+    assert_eq!(playing.total, Duration::from_secs(3000));
+    assert!((600.0..605.0).contains(&playing.position.as_secs_f64()), "{:?}", playing.position);
+    assert_eq!(playing.artwork.as_deref(), Some(&[0xFF, 0xD8, 0xFF, 1, 2, 3][..]));
+
+    tv.set_paused(true);
+    let paused = until(&handle, |s| s.playing.as_ref().is_some_and(|p| p.paused)).await.playing.unwrap();
+    assert_eq!((paused.title.as_str(), paused.artwork.is_some()), ("Severance", true), "a pause keeps the item and its picture");
+
+    tv.play(FakePlaying { title: "Slow Horses".into(), artwork: None, ..episode() });
+    let next = until(&handle, |s| s.playing.as_ref().is_some_and(|p| p.title == "Slow Horses")).await.playing.unwrap();
+    assert_eq!(next.artwork, None);
+
+    tv.stop();
+    until(&handle, |s| s.playing.is_none()).await;
+}
+
+#[tokio::test]
+async fn a_skip_reaches_the_tv_in_seconds_either_way() {
+    let tv = FakeAppleTv::start().await;
+    let handle = ready(&tv).await;
+    handle.skip(30).unwrap();
+    handle.skip(-10).unwrap();
+    eventually("the skips", || tv.skips() == [30.0, -10.0]).await;
+    assert!(tv.media().is_empty());
 }
 
 #[tokio::test]
