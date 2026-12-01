@@ -1,9 +1,9 @@
 ---
 // The experimental web installer: the calls install.sh makes, from a page. The remote's API lets any site call it with
 // the PIN; a browser may still refuse to let an HTTPS page reach a local address, which is why this is experimental.
-// It is always dark. This page is where a PIN is typed, so its statistics are the
-// pageview and one event per install, built in installer/stats.mjs from the version alone, never the address or PIN.
-import { installerStatistics } from '../statistics.mjs';
+// It is always dark. Its statistics are the pageview, one event per install built in installer/stats.mjs from the version
+// alone, and its sessions, in which every input, and every place the remote's address is shown, is masked.
+import { installerSessions, installerStatistics, MASKED } from '../statistics.mjs';
 import inter400 from '../../../crates/r3cui/ui/assets/fonts/Inter-400.ttf?url';
 import inter500 from '../../../crates/r3cui/ui/assets/fonts/Inter-500.ttf?url';
 import mono500 from '../../../crates/r3cui/ui/assets/fonts/JetBrainsMono-500.ttf?url';
@@ -28,6 +28,7 @@ const fonts = `
   Object.assign(window, { r3cuiBeforeSend: beforeSend, r3cuiStats: { installed, failed } });
 </script>
 {import.meta.env.PROD && <script is:inline {...installerStatistics}></script>}
+{import.meta.env.PROD && <script is:inline {...installerSessions}></script>}
 <style set:html={fonts}></style>
 <style is:inline>
   /* Always dark, whatever the viewer's theme: the installer wears the remote's own look.
@@ -191,7 +192,7 @@ const fonts = `
   <main class="card" id="card" aria-live="polite"></main>
   <footer>Prefer a terminal? The <a href="https://github.com/jackhric/r3cui#getting-started">install script</a> does the same thing. r3cui isn’t made or supported by Unfolded Circle. <a href={base + 'docs/privacy/'}>Privacy</a></footer>
 </div>
-<script is:inline>
+<script is:inline define:vars={{ MASKED }}>
 (() => {
   // The deploy puts the latest release beside this page: r3cui.tar.gz and release.json (its version). Without them
   // (a local build), the page asks for the file. ?practice walks through the steps without a remote.
@@ -275,7 +276,7 @@ const fonts = `
   const tried = () => (state.file || !CONFIG.archive ? 'custom' : CONFIG.version);
 
   const why = e => e instanceof Refused ? 'The remote refused that PIN. Check the web configurator PIN in Unfolded Circle’s UI settings and try again.'
-    : e.message === 'unreachable' ? 'No answer from ' + esc(state.host) + '. Check the address, and that this device is on the same Wi-Fi as the remote. If your browser asks to let this page reach devices on your local network, allow it. Chrome and Edge work best; Firefox and Safari may block the connection.'
+    : e.message === 'unreachable' ? 'No answer from <span class="' + MASKED + '">' + esc(state.host) + '</span>. Check the address, and that this device is on the same Wi-Fi as the remote. If your browser asks to let this page reach devices on your local network, allow it. Chrome and Edge work best; Firefox and Safari may block the connection.'
     : esc(e.message);
 
   // Unfolded Circle's mark, cropped to itself so it stands as tall as a capital.
@@ -469,7 +470,7 @@ const fonts = `
       return `
       <h1>Here’s what’s on your remote</h1>
       <dl class="facts">
-        <dt>Remote</dt><dd>${esc(state.host)}</dd>
+        <dt>Remote</dt><dd class="${MASKED}">${esc(state.host)}</dd>
         <dt>Running now</dt><dd>${installedLine(s)}</dd>
         <dt>This will install</dt><dd>${LOGO} ${esc(target())}</dd>
       </dl>
