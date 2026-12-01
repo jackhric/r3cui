@@ -84,15 +84,15 @@ msgid "Wake on pick-up"
 msgstr "Riattiva quando sollevato"
 
 #: ui/globals/statistics.slint
-msgid "Once a day: r3cui's version, a random ID, and the kind of any failure."
+msgid "If enabled, statistics are sent once a day when the remote is on. A heartbeat for active usage and current version, as well as any errors that may come up in r3cui so I can act on them fast and make r3cui better."
 msgstr ""
 
 #: ui/globals/statistics.slint
-msgid "Nothing personal: no names, addresses or what you watch."
+msgid "The information is anonymized and aggregated. Nothing except for the heartbeat and errors are sent from your remote."
 msgstr ""
 
 #: ui/globals/statistics.slint
-msgid "Questions or concerns? Write to me at {}"
+msgid "If you have any questions or concerns, reach out to me personally:"
 msgstr ""
 
 #: ui/globals/sys.slint

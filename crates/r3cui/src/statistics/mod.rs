@@ -30,8 +30,9 @@ const EARLIEST_DAY: i64 = 20_454;
 const SECONDS_PER_DAY: u64 = 86_400;
 /// The install ID as the log shows it: the logs can be shared by a public link (System → share logs).
 pub(crate) const LOGGED_ID: &str = "<install ID>";
-/// The side, in pixels, of the privacy notice's code on the tour page and Menu → Statistics.
-pub(crate) const NOTICE_QR: u32 = 144;
+/// The side, in pixels, of the privacy notice's code on the tour page and Menu → Statistics: `Layout.qr`, as the
+/// app's other codes are.
+pub(crate) const NOTICE_QR: u32 = 176;
 
 /// A statistics server: the request body for an event, and sending it.
 pub(crate) trait Backend: Send + 'static {

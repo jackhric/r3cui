@@ -19,24 +19,33 @@ export component StatisticsPage inherits Layer {
         Gap { size: Layout.gap-l; }
         Inset {
             VerticalLayout {
-                spacing: Layout.gap-m;
+                spacing: Layout.gap-s;
                 Text {
                     wrap: word-wrap;
+                    horizontal-alignment: center;
                     text: Statistics.sent;
                     font-size: Type.body;
                     color: Theme.text-dim;
                 }
                 Text {
                     wrap: word-wrap;
+                    horizontal-alignment: center;
                     text: Statistics.never;
                     font-size: Type.small;
                     color: Theme.t2;
                 }
                 Text {
                     wrap: word-wrap;
+                    horizontal-alignment: center;
                     text: Statistics.contact;
                     font-size: Type.small;
                     color: Theme.t2;
+                }
+                Text {
+                    horizontal-alignment: center;
+                    text: Statistics.address;
+                    font-size: Type.body;
+                    color: Theme.text;
                 }
             }
         }
