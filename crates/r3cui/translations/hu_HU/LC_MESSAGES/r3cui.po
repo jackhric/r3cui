@@ -165,15 +165,15 @@ msgstr "A + és - gombok, vagy húzd az érintősávot."
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
-msgstr "Tartsd lenyomva az Otthon gombot, majd válassz."
+msgstr "Tartsd lenyomva a Home gombot, majd válassz."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Energia"
+msgstr "Be/ki"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
-msgstr "Tartsd lenyomva az Energia gombot a be- és kikapcsoláshoz."
+msgstr "Tartsd lenyomva a Power gombot a be- és kikapcsoláshoz."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Voice"
@@ -197,15 +197,15 @@ msgstr "Hamarosan több"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
-msgstr "Otthon"
+msgstr "Home"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
-msgstr "Tartsd a Menü gombot"
+msgstr "Tartsd a Menu gombot"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Home"
-msgstr "Tartsd az Otthon gombot"
+msgstr "Tartsd a Home gombot"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Press + or -"
@@ -213,7 +213,7 @@ msgstr "Nyomd a + vagy - gombot"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Power"
-msgstr "Tartsd az Energia gombot"
+msgstr "Tartsd a Power gombot"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Voice and talk"
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "A Vissza megszakítja"
+msgstr "A Back megszakítja"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."
@@ -745,7 +745,7 @@ msgstr "Eltávolítod: {}?"
 
 #: src/app/integrations.rs
 msgid "volume, inputs and power"
-msgstr "hangerő, bemenetek és energia"
+msgstr "hangerő, bemenetek és be/ki"
 
 #: src/app/integrations.rs
 msgid "buttons"
@@ -757,7 +757,7 @@ msgstr "képernyő"
 
 #: src/app/integrations.rs
 msgid "power"
-msgstr "energia"
+msgstr "be/ki"
 
 #: src/app/integrations.rs
 msgid "Hidden"
@@ -1097,11 +1097,11 @@ msgstr "Állítsd be a bemeneteket"
 
 #: src/view/mod.rs
 msgid "No power control"
-msgstr "Nincs energiavezérlés"
+msgstr "Nincs be/ki vezérlés"
 
 #: src/view/mod.rs
 msgid "Set up power"
-msgstr "Energia beállítása"
+msgstr "Be/ki beállítása"
 
 #: src/view/mod.rs
 msgid "No voice assistant"

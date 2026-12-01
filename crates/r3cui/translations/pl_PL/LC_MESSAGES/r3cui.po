@@ -169,7 +169,7 @@ msgstr "Przytrzymaj Home i wybierz wejście."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Energia"
+msgstr "Zasilanie"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Wstecz anuluje"
+msgstr "Back anuluje"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."

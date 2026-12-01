@@ -12,6 +12,9 @@ use crate::remote::wifi::{self, Attempt, Found, Request, Wifi};
 use std::time::Duration;
 use tokio::sync::mpsc::UnboundedSender;
 
+#[cfg(feature = "demo")]
+const DEMO_LANGUAGE_ENV: &str = "R3CUI_LANGUAGE";
+
 #[derive(Clone)]
 pub(crate) enum Link {
     Core(crate::coreapi::Core),
@@ -197,12 +200,13 @@ impl Link {
         }
     }
 
-    /// The remote's own language, which r3cui follows; the demo speaks English.
+    /// The remote's own language, which r3cui follows. The demo speaks English, or `R3CUI_LANGUAGE` (`de_DE`), so the
+    /// tour can be taken in each language.
     pub(crate) async fn language(&self) -> Result<String, String> {
         match self {
             Self::Core(core) => core.call(&crate::coreapi::GetLocalizationCfg {}).await.map(|c| c.language_code).map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
-            Self::Demo(_) => Ok(crate::i18n::LANGUAGES[0].code.to_string()),
+            Self::Demo(_) => Ok(std::env::var(DEMO_LANGUAGE_ENV).unwrap_or_else(|_| crate::i18n::LANGUAGES[0].code.to_string())),
         }
     }
 

@@ -98,7 +98,8 @@ and use `type-file <path>` in the steps, which types the file's text when the st
 to connect to: an in-memory setup (`app::demo::integration::modules()`) puts the Demo driver behind global volume and source
 and every input's remote, and behind Kodi's screen, and a made-up remote stands in for the core (battery, Wi-Fi to
 join; keys `c` charger, `z` asleep, `x` every driver down). Nothing is written to `config/`. All the made-up values
-are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same ones.
+are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same ones. `R3CUI_LANGUAGE=de_DE` starts it in
+another language, as the remote's own setting would: take the tour in it to see that the longer words still fit.
 
 ## Driving the live app
 

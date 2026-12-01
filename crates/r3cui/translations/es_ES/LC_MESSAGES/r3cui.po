@@ -169,7 +169,7 @@ msgstr "Mantén Home y elige una."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Power"
+msgstr "Encendido"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Atrás cancela"
+msgstr "Back cancela"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."
@@ -745,7 +745,7 @@ msgstr "¿Quitar {}?"
 
 #: src/app/integrations.rs
 msgid "volume, inputs and power"
-msgstr "volumen, entradas y energía"
+msgstr "volumen, entradas y encendido"
 
 #: src/app/integrations.rs
 msgid "buttons"
@@ -757,7 +757,7 @@ msgstr "pantalla"
 
 #: src/app/integrations.rs
 msgid "power"
-msgstr "energía"
+msgstr "encendido"
 
 #: src/app/integrations.rs
 msgid "Hidden"
@@ -1097,11 +1097,11 @@ msgstr "Configura tus entradas"
 
 #: src/view/mod.rs
 msgid "No power control"
-msgstr "Sin control de energía"
+msgstr "Sin control de encendido"
 
 #: src/view/mod.rs
 msgid "Set up power"
-msgstr "Configurar energía"
+msgstr "Configurar encendido"
 
 #: src/view/mod.rs
 msgid "No voice assistant"

@@ -165,15 +165,15 @@ msgstr "Tastene + og -, eller sveip på berøringsstripen."
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
-msgstr "Hold Hjem, og velg en."
+msgstr "Hold Home, og velg en."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Energi"
+msgstr "Strøm"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
-msgstr "Hold Strøm for å slå på eller av."
+msgstr "Hold Power for å slå på eller av."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Voice"
@@ -197,15 +197,15 @@ msgstr "Mer på vei"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
-msgstr "Hjem"
+msgstr "Home"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
-msgstr "Hold Meny"
+msgstr "Hold Menu"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Home"
-msgstr "Hold Hjem"
+msgstr "Hold Home"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Press + or -"
@@ -213,7 +213,7 @@ msgstr "Trykk på + eller -"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Power"
-msgstr "Hold Strøm"
+msgstr "Hold Power"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Voice and talk"
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Tilbake avbryter"
+msgstr "Back avbryter"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."

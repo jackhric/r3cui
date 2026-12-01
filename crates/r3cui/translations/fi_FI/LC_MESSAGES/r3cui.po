@@ -165,7 +165,7 @@ msgstr "Näppäimet + ja - tai liu’uta kosketuspalkkia."
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
-msgstr "Pidä Koti-näppäintä pohjassa ja valitse."
+msgstr "Pidä Home-näppäintä pohjassa ja valitse."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
@@ -173,7 +173,7 @@ msgstr "Virranhallinta"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
-msgstr "Käynnistä tai sammuta pitämällä Virta-näppäintä pohjassa."
+msgstr "Käynnistä tai sammuta pitämällä Power-näppäintä pohjassa."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Voice"
@@ -197,15 +197,15 @@ msgstr "Lisää tulossa"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
-msgstr "Kotona"
+msgstr "Home"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
-msgstr "Pidä Valikkoa pohjassa"
+msgstr "Pidä Menu-näppäintä pohjassa"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Home"
-msgstr "Pidä Koti-näppäintä pohjassa"
+msgstr "Pidä Home-näppäintä pohjassa"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Press + or -"
@@ -213,7 +213,7 @@ msgstr "Paina + tai -"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Power"
-msgstr "Pidä Virtaa pohjassa"
+msgstr "Pidä Power-näppäintä pohjassa"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Voice and talk"
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Takaisin peruuttaa"
+msgstr "Back peruuttaa"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."

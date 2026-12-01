@@ -169,7 +169,7 @@ msgstr "Tieni premuto Home, poi scegli."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Power"
+msgstr "Accensione"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Indietro annulla"
+msgstr "Back annulla"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."

@@ -165,15 +165,15 @@ msgstr "Die Tasten + und - oder über den Touchstreifen wischen."
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
-msgstr "Halte Zuhause und wähle einen."
+msgstr "Halte Home gedrückt und wähle dann eins."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Energie"
+msgstr "Ein/Aus"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
-msgstr "Halte Energie zum Ein- oder Ausschalten."
+msgstr "Halte Power gedrückt, um es ein- oder auszuschalten."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Voice"
@@ -197,15 +197,15 @@ msgstr "Weitere folgen"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
-msgstr "Zuhause"
+msgstr "Home"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
-msgstr "Menü halten"
+msgstr "Menu halten"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Home"
-msgstr "Zuhause halten"
+msgstr "Home halten"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Press + or -"
@@ -213,7 +213,7 @@ msgstr "+ oder - drücken"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Power"
-msgstr "Energie halten"
+msgstr "Power halten"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Voice and talk"
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Zurück bricht ab"
+msgstr "Back bricht ab"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."
@@ -745,7 +745,7 @@ msgstr "{} entfernen?"
 
 #: src/app/integrations.rs
 msgid "volume, inputs and power"
-msgstr "Lautstärke, Eingänge und Energie"
+msgstr "Lautstärke, Eingänge und Ein/Aus"
 
 #: src/app/integrations.rs
 msgid "buttons"
@@ -757,7 +757,7 @@ msgstr "Bildschirm"
 
 #: src/app/integrations.rs
 msgid "power"
-msgstr "Energie"
+msgstr "Ein/Aus"
 
 #: src/app/integrations.rs
 msgid "Hidden"

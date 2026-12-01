@@ -169,7 +169,7 @@ msgstr "Mantém Home premido e escolhe uma."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Energia"
+msgstr "Alimentação"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
@@ -389,7 +389,7 @@ msgstr "Atualizar o r3cui"
 
 #: ui/pages/system/r3-update.slint
 msgid "Scan for the release notes"
-msgstr "Digitaliza para ver as notas da versão"
+msgstr "Lê o código para ver as notas da versão"
 
 #: ui/pages/system/r3-update.slint
 msgid "Install update"
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Voltar cancela"
+msgstr "Back cancela"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."
@@ -745,7 +745,7 @@ msgstr "Remover {}?"
 
 #: src/app/integrations.rs
 msgid "volume, inputs and power"
-msgstr "volume, entradas e energia"
+msgstr "volume, entradas e alimentação"
 
 #: src/app/integrations.rs
 msgid "buttons"
@@ -757,7 +757,7 @@ msgstr "ecrã"
 
 #: src/app/integrations.rs
 msgid "power"
-msgstr "energia"
+msgstr "alimentação"
 
 #: src/app/integrations.rs
 msgid "Hidden"
@@ -1097,11 +1097,11 @@ msgstr "Configura as tuas entradas"
 
 #: src/view/mod.rs
 msgid "No power control"
-msgstr "Sem controlo de energia"
+msgstr "Sem controlo de alimentação"
 
 #: src/view/mod.rs
 msgid "Set up power"
-msgstr "Configurar energia"
+msgstr "Configurar alimentação"
 
 #: src/view/mod.rs
 msgid "No voice assistant"

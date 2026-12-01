@@ -165,15 +165,15 @@ msgstr "De toetsen + en - of veeg over de aanraakstrook."
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
-msgstr "Houd Thuis ingedrukt en kies er een."
+msgstr "Houd Home ingedrukt en kies er een."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr "Energie"
+msgstr "Aan/uit"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
-msgstr "Houd Energie ingedrukt om aan of uit te zetten."
+msgstr "Houd Power ingedrukt om aan of uit te zetten."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Voice"
@@ -197,7 +197,7 @@ msgstr "Er komen er meer"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
-msgstr "Thuis"
+msgstr "Home"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
@@ -205,7 +205,7 @@ msgstr "Houd Menu ingedrukt"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Home"
-msgstr "Houd Thuis ingedrukt"
+msgstr "Houd Home ingedrukt"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Press + or -"
@@ -213,7 +213,7 @@ msgstr "Druk op + of -"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Power"
-msgstr "Houd Energie ingedrukt"
+msgstr "Houd Power ingedrukt"
 
 #: ui/pages/onboarding/keys.slint
 msgid "Hold Voice and talk"
@@ -569,7 +569,7 @@ msgstr "{}  ·  {}"
 
 #: ui/widgets/hold-page.slint
 msgid "Back cancels"
-msgstr "Terug annuleert"
+msgstr "Back annuleert"
 
 #: ui/widgets/hold-page.slint
 msgid "Keep the remote powered."
@@ -745,7 +745,7 @@ msgstr "{} verwijderen?"
 
 #: src/app/integrations.rs
 msgid "volume, inputs and power"
-msgstr "volume, ingangen en stroom"
+msgstr "volume, ingangen en aan/uit"
 
 #: src/app/integrations.rs
 msgid "buttons"
