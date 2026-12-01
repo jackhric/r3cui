@@ -6,6 +6,7 @@ pub(crate) mod format;
 pub(crate) mod grid;
 pub(crate) mod idle;
 pub(crate) mod keyboard;
+pub(crate) mod language;
 pub(crate) mod lava;
 pub(crate) mod library;
 pub(crate) mod qr;

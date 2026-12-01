@@ -12,6 +12,7 @@ import { Configurator } from "configurator.slint";
 import { Software } from "software.slint";
 import { Tracks } from "tracks.slint";
 import { Wifi } from "wifi.slint";
+import { Lang } from "lang.slint";
 
 export global Nav {
     in-out property <PageId> page: PageId.home;
@@ -98,6 +99,9 @@ export global Nav {
         if (p == PageId.system) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.system) };
         }
+        if (p == PageId.language) {
+            return { page: PageId.menu, focus: Menu.row(MenuItem.language) };
+        }
         if (p == PageId.r3-update || p == PageId.r3-installing) {
             return { page: PageId.system, focus: Software.action-row };
         }
@@ -167,6 +171,7 @@ export global Nav {
             : Nav.page == PageId.wifi-network || Nav.page == PageId.wifi-forget ? 2
             : Nav.page == PageId.join-failed ? Wifi.other-row + 1
             : Nav.page == PageId.tracks ? Tracks.rows.length
+            : Nav.page == PageId.language ? Lang.rows.length
             : Nav.page == PageId.feedback-lab ? Lab.rows.length
             : Nav.page == PageId.system ? Software.system-rows
             : Nav.page == PageId.fw-update && Software.fw-state == UpdateState.available ? 2
@@ -234,6 +239,8 @@ export global Nav {
             Nav.go(PageId.integrations, 0);
         } else if (i == Menu.row(MenuItem.hardware)) {
             Nav.go(PageId.hardware, 0);
+        } else if (i == Menu.row(MenuItem.language)) {
+            Nav.go(PageId.language, Lang.current-row);
         } else if (i == Menu.row(MenuItem.system)) {
             Software.opened();
             Nav.go(PageId.system, 0);
@@ -378,6 +385,9 @@ export global Nav {
             } else if (i == Hardware.sound-row) {
                 Nav.go(PageId.sound, 0);
             }
+        } else if (Nav.page == PageId.language) {
+            Fx.haptic(Haptic.select);
+            Lang.pick(i);
         } else if (Nav.page == PageId.tracks) {
             if (i < Tracks.rows.length) {
                 Tracks.pick(Tracks.picker, i);

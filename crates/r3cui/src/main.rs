@@ -8,6 +8,7 @@ mod art;
 mod command;
 mod coreapi;
 mod hardware;
+mod i18n;
 mod configurator;
 mod host;
 mod input;
@@ -204,6 +205,8 @@ fn main() -> anyhow::Result<()> {
         software.on_web_off(act(|| Action::WebOff));
         software.on_uninstall(act(|| Action::Uninstall));
         software.on_install_voice(act(|| Action::InstallVoice));
+        let tx = act_tx.clone();
+        app.global::<Lang>().on_pick(move |i| drop(tx.send(UiAction::Language(i.max(0) as usize))));
     }
     app.global::<Control>().on_power_action({
         let tx = act_tx.clone();

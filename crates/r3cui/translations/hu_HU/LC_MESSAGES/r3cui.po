@@ -1,0 +1,76 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: r3cui\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: hu_HU\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ui/pages/language.slint
+msgid "Language"
+msgstr ""
+
+#: src/view/language.rs
+msgid "Draft translation"
+msgstr ""
+
+#: src/view/language.rs
+msgid "{} · draft translation"
+msgstr ""
+
+#: src/i18n.rs
+msgid "English"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Danish"
+msgstr ""
+
+#: src/i18n.rs
+msgid "German"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Swiss German"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Spanish"
+msgstr ""
+
+#: src/i18n.rs
+msgid "French"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Italian"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Hungarian"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Dutch"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Norwegian"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Polish"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Portuguese"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Finnish"
+msgstr ""
+
+#: src/i18n.rs
+msgid "Swedish"
+msgstr ""

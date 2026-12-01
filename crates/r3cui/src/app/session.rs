@@ -263,6 +263,7 @@ impl Session<'_> {
         self.sync_poster(weak, stage.media.as_ref());
         show_settings(weak, self.front.settings.page(&self.front.host));
         show_software(weak, self.front.software.view(Instant::now(), self.system.battery));
+        crate::view::language::show(weak);
         render(weak, &m);
     }
 
@@ -541,6 +542,15 @@ pub(crate) async fn serve(
     let overlay = Arc::new(AtomicU64::new(0));
     let (later_tx, mut later_rx) = mpsc::unbounded_channel::<Later>();
     software::run(session.front.software.on_connect(Instant::now()), &link, &later_tx, weak);
+    {
+        let (link, later) = (link.clone(), later_tx.clone());
+        tokio::spawn(async move {
+            match link.language().await {
+                Ok(code) => drop(later.send(Later::Language(code))),
+                Err(e) => tracing::warn!("the remote's language: {e}"),
+            }
+        });
+    }
     let keys = link.backlight();
     let refresh_wifi = |delay: Duration| {
         let (link, tx) = (link.clone(), later_tx.clone());
@@ -605,6 +615,11 @@ pub(crate) async fn serve(
                         session.voice_do(&link, &later_tx, todo);
                     }
                     Later::Wifi(found) => session.wifi.found(found),
+                    // A language r3cui has no words for keeps the one it speaks.
+                    Later::Language(code) => match crate::i18n::find(&code) {
+                        Some(index) => crate::view::language::speak(weak, index),
+                        None => tracing::info!("the remote speaks {code}, which r3cui does not"),
+                    },
                     Later::Targets { driver, kind, targets } => {
                         let front = &mut *session.front;
                         if front.settings.targets_loaded(&driver, kind, targets) {
@@ -816,6 +831,15 @@ pub(crate) async fn serve(
                     UiAction::Integrations(action) => session.settings(weak, action, &later_tx),
                     UiAction::Reset => front.reset(),
                     UiAction::Software(action) => software::run(front.software.act(action, Instant::now()), &link, &later_tx, weak),
+                    UiAction::Language(index) => {
+                        crate::view::language::speak(weak, index);
+                        let (link, code) = (link.clone(), crate::i18n::LANGUAGES[crate::i18n::current()].code);
+                        tokio::spawn(async move {
+                            if let Err(e) = link.set_language(code).await {
+                                tracing::warn!("setting the remote's language to {code}: {e}");
+                            }
+                        });
+                    }
                     UiAction::Web(call, reply) => {
                         let _ = reply.send(front.web(call));
                     }

@@ -1,0 +1,11 @@
+import { Choice } from "../types.slint";
+
+// The languages r3cui speaks, as Rust lists them (`view::language`): the current one ticked, a draft translation said
+// so under its name.
+export global Lang {
+    in property <[Choice]> rows;
+    // The current language's own name, for the menu's line.
+    in property <string> current;
+    in property <int> current-row;
+    callback pick(row: int);
+}

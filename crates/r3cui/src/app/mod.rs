@@ -66,6 +66,8 @@ pub(crate) enum UiAction {
     VoiceKey { down: bool },
     VoiceDismiss,
     Software(software::Action),
+    /// A row of the Language page: the language to speak, by its place in `i18n::LANGUAGES`.
+    Language(usize),
     /// r3cui's data has been wiped: start over from what is left.
     Reset,
     /// A browser's request to the web configurator, answered on `reply`.
@@ -103,4 +105,6 @@ pub(crate) enum Later {
     VoiceEndDue(u32),
     /// The voice key has been held long enough for the core to record.
     VoiceStartDue(u32),
+    /// The remote's language, as the core spells it.
+    Language(String),
 }

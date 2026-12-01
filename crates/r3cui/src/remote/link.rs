@@ -197,6 +197,24 @@ impl Link {
         }
     }
 
+    /// The remote's own language, which r3cui follows; the demo speaks English.
+    pub(crate) async fn language(&self) -> Result<String, String> {
+        match self {
+            Self::Core(core) => core.call(&crate::coreapi::GetLocalizationCfg {}).await.map(|c| c.language_code).map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(crate::i18n::LANGUAGES[0].code.to_string()),
+        }
+    }
+
+    /// Makes `code` the remote's language too, so its other screens agree with r3cui.
+    pub(crate) async fn set_language(&self, code: &str) -> Result<(), String> {
+        match self {
+            Self::Core(core) => core.call(&crate::coreapi::SetLanguage { language_code: code.to_string() }).await.map(drop).map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(()),
+        }
+    }
+
     pub(crate) async fn install_voice(&self, access: Access) -> Result<(), String> {
         match self {
             Self::Core(core) => voicesetup::install(core, access).await,

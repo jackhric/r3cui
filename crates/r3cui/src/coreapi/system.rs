@@ -121,6 +121,33 @@ impl Request for GetVersion {
     type Reply = VersionInfo;
 }
 
+/// `get_localization_cfg`: the remote's language, among its other regional settings.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct GetLocalizationCfg {}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+pub struct LocalizationCfg {
+    /// `en_US`, `de_CH`, `de`.
+    #[serde(default)]
+    pub language_code: String,
+}
+
+impl Request for GetLocalizationCfg {
+    const MSG: &'static str = messages::GET_LOCALIZATION_CFG;
+    type Reply = LocalizationCfg;
+}
+
+/// `set_localization_cfg` with the language alone: the other settings keep their values.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SetLanguage {
+    pub language_code: String,
+}
+
+impl Request for SetLanguage {
+    const MSG: &'static str = messages::SET_LOCALIZATION_CFG;
+    type Reply = LocalizationCfg;
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SetUiInfo {
     pub version: String,
