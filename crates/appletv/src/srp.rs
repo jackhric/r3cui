@@ -168,7 +168,7 @@ mod tests {
 
     fn bytes(name: &str) -> Vec<u8> {
         let value = reference()[name];
-        unhex(&if value.len() % 2 == 0 { value.to_string() } else { format!("0{value}") }).unwrap()
+        unhex(&if value.len().is_multiple_of(2) { value.to_string() } else { format!("0{value}") }).unwrap()
     }
 
     #[test]

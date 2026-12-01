@@ -92,6 +92,19 @@ keyboard with an error). Then give the driver to an input's Remote and Screen sl
 The code depends on the client certificate, so a steps file cannot hold it: write it to a file as the fake prints it
 and use `type-file <path>` in the steps, which types the file's text when the step comes.
 
+## A stand-in Apple TV
+
+```sh
+cargo run -p appletv --features testing --example fake-appletv   # 127.0.0.1:49153; prints each pairing code and press
+```
+
+In Settings → Integrations choose Add integration → Apple TV and set Address to `127.0.0.1:49153` (a real box is
+asked for its port; the fake is not): pairing starts at once and the fake prints `pairing code: NNNN`. Type it and
+press Pair; after a wrong one the fake prints a new code. Then give the driver to an input's Remote slot and, if you
+like, to Power under Global control. The code is random, so in a steps file use `type-file <path>` as for Android TV.
+
+`scripts/appletv-interop.sh` checks the client and the fake against pyatv (`docs/appletv-client.md`).
+
 ## The demo
 
 `cargo run -p r3cui -- --demo` (or `UC_DEMO=1`, or `--record` without `--live`) runs the real session with nothing
