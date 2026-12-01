@@ -8,6 +8,7 @@ const CARRIED: &[Integration] = &[
     homeassistant::driver::INTEGRATION,
     kodi::driver::INTEGRATION,
     androidtv::driver::INTEGRATION,
+    appletv::driver::INTEGRATION,
     #[cfg(feature = "demo")]
     crate::app::demo::integration::INTEGRATION,
 ];

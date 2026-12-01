@@ -1,0 +1,294 @@
+//! The Apple TV driver, on r3cui's own client (`crates/appletv`): the box's buttons in an input's remote slot, and
+//! its sleep and wake as global power. Companion Link does not say which app is in front, so it fills no screen
+//! slot.
+
+use crate::{connect, AppleTvHandle, Credentials, Endpoint, HidCommand, Link, MediaCommand, TvState, CODE_LEN};
+use r3cui_sdk::api::*;
+use r3cui_sdk::run::follow;
+use r3cui_sdk::DriverEntry;
+use std::future::Future;
+use std::pin::Pin;
+use tokio::sync::{mpsc, watch};
+
+pub mod field {
+    pub const HOST: &str = "host";
+    pub const CREDENTIALS: &str = "credentials";
+    /// The Companion port found at pairing, for when the TV is too asleep to be asked.
+    pub const PORT: &str = "port";
+}
+
+/// What the box lists the paired remote as.
+const CLIENT_NAME: &str = "r3cui";
+
+pub static SPEC: Spec = Spec {
+    id: "appletv",
+    name: "Apple TV",
+    // The box seen from the front, lettered "tv".
+    icon: "M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM5 5.5A1.5 1.5 0 0 0 3.5 7v10A1.5 1.5 0 0 0 5 18.5h14a1.5 1.5 0 0 0 1.5-1.5V7A1.5 1.5 0 0 0 19 5.5zM7.5 8H9v2h1.5v1.5H9V16H7.5v-4.5H6V10h1.5zM12 10h1.6l1.9 4.2 1.9-4.2H19l-2.8 6h-1.4z",
+    fields: &[
+        Field { key: field::HOST, label: "Address", kind: FieldKind::Text, required: true, default: None },
+        Field { key: field::CREDENTIALS, label: "Credentials", kind: FieldKind::Credential, required: false, default: None },
+        Field { key: field::PORT, label: "Port", kind: FieldKind::Credential, required: false, default: None },
+    ],
+    provides: Provides { global: false, remote: true, ui: false, power: true, voice: false },
+    address: Some(field::HOST),
+    pairing: Some(CodePairing { code_len: CODE_LEN }),
+};
+
+/// What the app lists to carry this integration.
+pub const INTEGRATION: r3cui_sdk::Integration = r3cui_sdk::Integration { spec: &SPEC, start: |e| std::sync::Arc::new(AppleTv::start(e)) };
+
+pub struct AppleTv {
+    status: watch::Receiver<Status>,
+    remote: mpsc::UnboundedSender<RemoteKey>,
+    power: PowerPort,
+    endpoint: Option<Endpoint>,
+}
+
+impl AppleTv {
+    pub fn start(entry: &DriverEntry) -> Self {
+        let last_port = entry.text(field::PORT).and_then(|p| p.parse().ok());
+        Self::at(entry.text(field::HOST).map(|host| Endpoint::from(host).with_last_port(last_port)), entry.text(field::CREDENTIALS))
+    }
+
+    /// Starts on a given endpoint, which may name its port, with the credentials as they are stored.
+    pub fn at(endpoint: Option<Endpoint>, credentials: Option<String>) -> Self {
+        let (remote, mut keys) = mpsc::unbounded_channel();
+        let (power_view, mut power_intents, power) = port(None);
+        let this = |status| Self { status, remote: remote.clone(), power: power.clone(), endpoint: endpoint.clone() };
+        let Some(at) = endpoint.clone() else { return this(watch::channel(Status::with(Health::NotSetUp, "Address missing")).1) };
+        let Some(stored) = credentials else { return this(watch::channel(Status::new(Health::NotPaired)).1) };
+        let credentials: Credentials = match stored.parse() {
+            Ok(credentials) => credentials,
+            Err(e) => {
+                tracing::warn!("appletv {}: {e}", at.host);
+                return this(watch::channel(Status::with(Health::NotPaired, "Credentials unusable")).1);
+            }
+        };
+        let tv = connect(at, &credentials);
+        let (status_tx, status) = watch::channel(Status::new(Health::Connecting));
+        follow(tv.watch(), status_tx, |s: &TvState| status_of(s.link));
+        follow(tv.watch(), power_view, |s: &TvState| s.on().filter(|_| s.link == Link::Up).map(|on| Power { on }));
+        tokio::spawn({
+            let tv = tv.clone();
+            async move {
+                while let Some(key) = keys.recv().await {
+                    if let Some(action) = action(key) {
+                        act(&tv, action);
+                    }
+                }
+            }
+        });
+        tokio::spawn(async move {
+            // Sleep and wake are each their own command, so there is no state to compare before sending one.
+            while let Some(PowerIntent::Set(on)) = power_intents.recv().await {
+                act(&tv, Action::Press(if on { HidCommand::Wake } else { HidCommand::Sleep }));
+            }
+        });
+        this(status)
+    }
+}
+
+impl Driver for AppleTv {
+    fn spec(&self) -> &'static Spec {
+        &SPEC
+    }
+
+    fn status(&self) -> watch::Receiver<Status> {
+        self.status.clone()
+    }
+
+    fn remote(&self) -> Option<mpsc::UnboundedSender<RemoteKey>> {
+        Some(self.remote.clone())
+    }
+
+    fn power(&self, _target: &str) -> Option<PowerPort> {
+        Some(self.power.clone())
+    }
+
+    fn pair(&self) -> Option<PairStart> {
+        let endpoint = self.endpoint.clone()?;
+        Some(Box::pin(async move {
+            let pairing = crate::pair(endpoint, CLIENT_NAME).await.map_err(|e| failed(&e))?;
+            Ok(Box::new(Pairing(pairing)) as Box<dyn Pairer>)
+        }))
+    }
+}
+
+struct Pairing(crate::Pairing);
+
+impl Pairer for Pairing {
+    fn finish<'a>(&'a mut self, code: &'a str) -> Pin<Box<dyn Future<Output = Result<Paired, PairError>> + Send + 'a>> {
+        Box::pin(async move {
+            match self.0.finish(code).await {
+                Ok(credentials) => Ok(vec![(field::CREDENTIALS, credentials.to_string()), (field::PORT, self.0.port().to_string())]),
+                Err(crate::Error::WrongCode | crate::Error::InvalidCode) => Err(PairError::WrongCode),
+                Err(e) => Err(failed(&e)),
+            }
+        })
+    }
+}
+
+fn failed(e: &dyn std::fmt::Display) -> PairError {
+    PairError::Failed(e.to_string())
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Action {
+    Press(HidCommand),
+    Media(MediaCommand),
+}
+
+fn act(tv: &AppleTvHandle, action: Action) {
+    let sent = match action {
+        Action::Press(button) => tv.press(button),
+        Action::Media(command) => tv.media(command),
+    };
+    if let Err(e) = sent {
+        tracing::warn!("appletv {action:?}: {e}");
+    }
+}
+
+fn status_of(link: Link) -> Status {
+    Status::new(match link {
+        Link::Connecting => Health::Connecting,
+        Link::Up => Health::Up,
+        Link::NotPaired => Health::NotPaired,
+        Link::Down => Health::Down,
+    })
+}
+
+/// The Siri Remote has two buttons where r3cui has Back and Menu: its Back is the box's Menu, and r3cui's Menu
+/// takes the place of its TV button, the way to the home screen. The box has no stop or record.
+fn action(key: RemoteKey) -> Option<Action> {
+    Some(match key {
+        RemoteKey::Up => Action::Press(HidCommand::Up),
+        RemoteKey::Down => Action::Press(HidCommand::Down),
+        RemoteKey::Left => Action::Press(HidCommand::Left),
+        RemoteKey::Right => Action::Press(HidCommand::Right),
+        RemoteKey::Select => Action::Press(HidCommand::Select),
+        RemoteKey::Back => Action::Press(HidCommand::Menu),
+        RemoteKey::Menu => Action::Press(HidCommand::Home),
+        RemoteKey::ChannelUp => Action::Press(HidCommand::ChannelUp),
+        RemoteKey::ChannelDown => Action::Press(HidCommand::ChannelDown),
+        RemoteKey::PlayPause => Action::Press(HidCommand::PlayPause),
+        RemoteKey::Previous => Action::Media(MediaCommand::PreviousTrack),
+        RemoteKey::Next => Action::Media(MediaCommand::NextTrack),
+        RemoteKey::Stop => Action::Media(MediaCommand::Pause),
+        RemoteKey::Record => return None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testing::FakeAppleTv;
+    use crate::Attention;
+    use r3cui_sdk::testing::until;
+    use std::time::Duration;
+
+    async fn shown_code(tv: &FakeAppleTv) -> String {
+        tv.code().wait_for(Option::is_some).await.unwrap().clone().unwrap()
+    }
+
+    async fn paired() -> (FakeAppleTv, String) {
+        let tv = FakeAppleTv::start().await;
+        let mut pairing = crate::pair(tv.endpoint(), CLIENT_NAME).await.unwrap();
+        let credentials = pairing.finish(&shown_code(&tv).await).await.unwrap();
+        (tv, credentials.to_string())
+    }
+
+    async fn driver(tv: &FakeAppleTv, credentials: &str) -> AppleTv {
+        let d = AppleTv::at(Some(tv.endpoint()), Some(credentials.into()));
+        until(&mut d.status(), |s| s.health == Health::Up).await;
+        d
+    }
+
+    async fn eventually(what: &str, mut done: impl FnMut() -> bool) {
+        for _ in 0..100 {
+            if done() {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        panic!("never happened: {what}");
+    }
+
+    #[tokio::test]
+    async fn no_address_is_not_set_up_and_no_credentials_is_not_paired() {
+        let d = AppleTv::at(None, None);
+        assert_eq!(d.status().borrow().health, Health::NotSetUp);
+        assert!(d.pair().is_none(), "nothing to pair with");
+        let d = AppleTv::at(Some(Endpoint::new("127.0.0.1")), None);
+        assert_eq!(d.status().borrow().word(), "Needs pairing");
+        assert!(d.pair().is_some());
+        let d = AppleTv::at(Some(Endpoint::new("127.0.0.1")), Some("not credentials".into()));
+        assert_eq!(d.status().borrow().health, Health::NotPaired);
+    }
+
+    #[tokio::test]
+    async fn the_setup_is_read_from_its_entry() {
+        let entry = r3cui_sdk::testing::entry(&SPEC, &[(field::HOST, "tv.local"), (field::PORT, "49153")]);
+        let d = AppleTv::start(&entry);
+        assert_eq!(d.endpoint, Some(Endpoint::new("tv.local").with_last_port(Some(49153))));
+        let entry = r3cui_sdk::testing::entry(&SPEC, &[(field::HOST, "127.0.0.1:7001")]);
+        assert_eq!(AppleTv::start(&entry).endpoint, Some(Endpoint::new("127.0.0.1").with_port(7001)));
+    }
+
+    #[tokio::test]
+    async fn keys_arrive_mapped() {
+        let (tv, credentials) = paired().await;
+        let d = driver(&tv, &credentials).await;
+        for key in [RemoteKey::Up, RemoteKey::Select, RemoteKey::Back, RemoteKey::Menu, RemoteKey::Record, RemoteKey::PlayPause, RemoteKey::Next, RemoteKey::Stop] {
+            d.remote().unwrap().send(key).unwrap();
+        }
+        eventually("the keys", || tv.presses().len() == 5 && tv.media().len() == 2).await;
+        assert_eq!(tv.presses(), [HidCommand::Up, HidCommand::Select, HidCommand::Menu, HidCommand::Home, HidCommand::PlayPause]);
+        assert_eq!(tv.media(), [MediaCommand::NextTrack, MediaCommand::Pause]);
+    }
+
+    #[tokio::test]
+    async fn power_follows_the_box_and_sleeps_and_wakes_it() {
+        let (tv, credentials) = paired().await;
+        let d = driver(&tv, &credentials).await;
+        let power = d.power("").unwrap();
+        let mut view = power.view.clone();
+        until(&mut view, |p| *p == Some(Power { on: true })).await;
+        power.send(PowerIntent::Set(false));
+        until(&mut view, |p| *p == Some(Power { on: false })).await;
+        assert_eq!(tv.attention(), Attention::Asleep);
+        power.send(PowerIntent::Set(true));
+        until(&mut view, |p| *p == Some(Power { on: true })).await;
+        tv.set_attention(Attention::Screensaver);
+        tv.set_attention(Attention::Asleep);
+        until(&mut view, |p| *p == Some(Power { on: false })).await;
+        assert_eq!(tv.presses(), [HidCommand::Sleep, HidCommand::Wake]);
+    }
+
+    #[tokio::test]
+    async fn a_box_that_forgot_us_needs_pairing() {
+        let (tv, credentials) = paired().await;
+        let d = driver(&tv, &credentials).await;
+        tv.forget_clients();
+        until(&mut d.status(), |s| s.health == Health::NotPaired).await;
+    }
+
+    #[tokio::test]
+    async fn pairing_hands_back_what_to_store_and_a_wrong_code_can_be_retyped() {
+        let tv = FakeAppleTv::start().await;
+        let d = AppleTv::at(Some(tv.endpoint()), None);
+        let Ok(mut pairer) = d.pair().unwrap().await else { panic!("pairing starts") };
+        let shown = shown_code(&tv).await;
+        let wrong = if shown == "0000" { "0001" } else { "0000" };
+        assert_eq!(pairer.finish(wrong).await, Err(PairError::WrongCode));
+        assert_eq!(pairer.finish("abcd").await, Err(PairError::WrongCode));
+        let stored = pairer.finish(&shown_code(&tv).await).await.unwrap();
+        assert_eq!(stored.iter().map(|(k, _)| *k).collect::<Vec<_>>(), [field::CREDENTIALS, field::PORT]);
+        assert_eq!(stored[1].1, tv.endpoint().port.unwrap().to_string());
+        assert_eq!(tv.paired_clients(), 1);
+
+        let d = driver(&tv, &stored[0].1).await;
+        d.remote().unwrap().send(RemoteKey::Select).unwrap();
+        eventually("a key with the stored credentials", || tv.presses() == [HidCommand::Select]).await;
+    }
+}
