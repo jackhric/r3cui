@@ -9,7 +9,7 @@ msgstr ""
 
 #: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint src/app/integrations.rs
 msgid "Integrations"
-msgstr ""
+msgstr "Integrationer"
 
 #: ui/globals/hardware.slint ui/pages/display.slint
 msgid "Display & Lighting"
@@ -29,7 +29,7 @@ msgstr ""
 
 #: ui/globals/menu.slint ui/pages/language.slint
 msgid "Language"
-msgstr ""
+msgstr "Språk"
 
 #: ui/globals/menu.slint ui/pages/system/system.slint
 msgid "System"
@@ -65,7 +65,7 @@ msgstr ""
 
 #: ui/globals/wifi.slint src/view/keyboard.rs
 msgid "Join"
-msgstr ""
+msgstr "Anslut"
 
 #: ui/globals/wifi.slint src/view/wifi.rs
 msgid "Forget this network"
@@ -77,7 +77,7 @@ msgstr ""
 
 #: ui/globals/wifi.slint ui/overlays/join.slint src/app/integrations.rs
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
 #: ui/overlays/charge-card.slint
 msgid "{}% Charged"
@@ -89,15 +89,15 @@ msgstr ""
 
 #: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
 msgid "Menu"
-msgstr ""
+msgstr "Meny"
 
 #: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs
 msgid "Off"
-msgstr ""
+msgstr "Av"
 
 #: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
 msgid "On"
-msgstr ""
+msgstr "På"
 
 #: ui/overlays/hold.slint ui/widgets/mini-screen.slint
 msgid "Hold to turn off"
@@ -125,7 +125,7 @@ msgstr ""
 
 #: ui/pages/display.slint
 msgid "Brightness"
-msgstr ""
+msgstr "Ljusstyrka"
 
 #: ui/pages/display.slint src/app/integrations.rs
 msgid "Automatic"
@@ -133,7 +133,7 @@ msgstr ""
 
 #: ui/pages/display.slint
 msgid "Auto brightness"
-msgstr ""
+msgstr "Automatisk ljusstyrka"
 
 #: ui/pages/display.slint
 msgid "Screen off after"
@@ -145,7 +145,7 @@ msgstr ""
 
 #: ui/pages/keyboard.slint src/app/integrations.rs
 msgid "Password"
-msgstr ""
+msgstr "Lösenord"
 
 #: ui/pages/onboarding/global-control.slint src/app/integrations.rs src/view/mod.rs
 msgid "Global control"
@@ -157,7 +157,7 @@ msgstr ""
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Volume"
-msgstr ""
+msgstr "Volym"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "The + and - keys, or slide the touch strip."
@@ -169,7 +169,7 @@ msgstr ""
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Power"
-msgstr ""
+msgstr "Ström"
 
 #: ui/pages/onboarding/global-control.slint
 msgid "Hold Power to turn it on or off."
@@ -197,7 +197,7 @@ msgstr ""
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
-msgstr ""
+msgstr "Hem"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
@@ -257,15 +257,15 @@ msgstr ""
 
 #: ui/pages/onboarding.slint
 msgid "Back"
-msgstr ""
+msgstr "Tillbaka"
 
 #: ui/pages/onboarding.slint
 msgid "Skip"
-msgstr ""
+msgstr "Hoppa över"
 
 #: ui/pages/onboarding.slint src/view/keyboard.rs
 msgid "Next"
-msgstr ""
+msgstr "Nästa"
 
 #: ui/pages/onboarding.slint
 msgid "Set up integrations"
@@ -309,7 +309,7 @@ msgstr ""
 
 #: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
 msgid "Turn off"
-msgstr ""
+msgstr "Stäng av"
 
 #: ui/pages/system/configurator.slint
 msgid "Turn on"
@@ -321,11 +321,11 @@ msgstr ""
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
 msgid "Downloading"
-msgstr ""
+msgstr "Laddar ner"
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint src/app/software.rs
 msgid "Restarting"
-msgstr ""
+msgstr "Startar om"
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
 msgid "Installing"
@@ -333,11 +333,11 @@ msgstr ""
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/fw-update.slint ui/pages/system/r3-installing.slint
 msgid "Download"
-msgstr ""
+msgstr "Ladda ner"
 
 #: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
 msgid "Install"
-msgstr ""
+msgstr "Installera"
 
 #: ui/pages/system/fw-installing.slint
 msgid "Keep the remote docked until it restarts."
@@ -365,7 +365,7 @@ msgstr ""
 
 #: ui/pages/system/fw-update.slint ui/pages/system/system.slint
 msgid "Check for updates"
-msgstr ""
+msgstr "Kontrollera efter uppdateringar"
 
 #: ui/pages/system/fw-update.slint
 msgid "then install"
@@ -437,7 +437,7 @@ msgstr ""
 
 #: ui/pages/system/system.slint src/app/integrations.rs
 msgid "Reset"
-msgstr ""
+msgstr "Återställ"
 
 #: ui/pages/system/system.slint
 msgid "Uninstall"
@@ -517,7 +517,7 @@ msgstr ""
 
 #: ui/pages/wifi/join-failed.slint src/app/integrations.rs
 msgid "Try again"
-msgstr ""
+msgstr "Försök igen"
 
 #: ui/pages/wifi/join-failed.slint
 msgid "Edit password"
@@ -529,7 +529,7 @@ msgstr ""
 
 #: ui/pages/wifi/wifi-connect.slint ui/pages/wifi/wifi.slint
 msgid "Connect"
-msgstr ""
+msgstr "Anslut"
 
 #: ui/pages/wifi/wifi-connect.slint
 msgid "Scanning…"
@@ -537,7 +537,7 @@ msgstr ""
 
 #: ui/pages/wifi/wifi-connect.slint
 msgid "No networks found"
-msgstr ""
+msgstr "Inga nätverk hittades"
 
 #: ui/pages/wifi/wifi-details.slint
 msgid "Connection"
@@ -549,11 +549,11 @@ msgstr ""
 
 #: ui/pages/wifi/wifi.slint
 msgid "Not connected"
-msgstr ""
+msgstr "Inte ansluten"
 
 #: ui/pages/wifi/wifi.slint
 msgid "Settings"
-msgstr ""
+msgstr "Inställningar"
 
 #: ui/pages/wifi/wifi.slint
 msgid "Band"
@@ -589,7 +589,7 @@ msgstr ""
 
 #: src/app/integrations.rs
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
 #: src/app/integrations.rs
 msgid "Shown on the device"
@@ -613,7 +613,7 @@ msgstr ""
 
 #: src/app/integrations.rs
 msgid "None"
-msgstr ""
+msgstr "Inget"
 
 #: src/app/integrations.rs
 msgid "Icon"
@@ -705,7 +705,7 @@ msgstr ""
 
 #: src/app/integrations.rs
 msgid "Not set"
-msgstr ""
+msgstr "Inte inställd"
 
 #: src/app/integrations.rs
 msgid "Needed"
@@ -765,7 +765,7 @@ msgstr ""
 
 #: src/app/integrations.rs
 msgid "Nothing"
-msgstr ""
+msgstr "Ingen åtgärd"
 
 #: src/app/integrations.rs
 msgid "Show in the list"
@@ -905,7 +905,7 @@ msgstr ""
 
 #: src/app/swatch.rs
 msgid "Red"
-msgstr ""
+msgstr "Röd"
 
 #: src/app/swatch.rs
 msgid "Orange"
@@ -917,7 +917,7 @@ msgstr ""
 
 #: src/app/swatch.rs
 msgid "Green"
-msgstr ""
+msgstr "Grön"
 
 #: src/app/swatch.rs
 msgid "Teal"
@@ -925,7 +925,7 @@ msgstr ""
 
 #: src/app/swatch.rs
 msgid "Blue"
-msgstr ""
+msgstr "Blå"
 
 #: src/app/swatch.rs
 msgid "Indigo"
@@ -1017,7 +1017,7 @@ msgstr ""
 
 #: src/remote/wifi.rs
 msgid "IP address"
-msgstr ""
+msgstr "IP-adress"
 
 #: src/remote/wifi.rs
 msgid "DNS server"
@@ -1065,7 +1065,7 @@ msgstr ""
 
 #: src/view/keyboard.rs
 msgid "Done"
-msgstr ""
+msgstr "Klar"
 
 #: src/view/keyboard.rs
 msgid "Save"
@@ -1125,11 +1125,11 @@ msgstr ""
 
 #: src/view/mod.rs
 msgid "Connecting"
-msgstr ""
+msgstr "Ansluter"
 
 #: src/view/mod.rs
 msgid "Connected"
-msgstr ""
+msgstr "Ansluten"
 
 #: src/view/mod.rs
 msgid "Unreachable"
@@ -1197,7 +1197,7 @@ msgstr ""
 
 #: src/view/wifi.rs
 msgid "Disconnect"
-msgstr ""
+msgstr "Koppla från"
 
 #: src/i18n.rs
 msgid "English"
