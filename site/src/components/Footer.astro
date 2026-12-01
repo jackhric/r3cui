@@ -8,6 +8,7 @@ import Logo from './Logo.astro';
 import appleSvg from '../assets/brands/apple.svg?raw';
 import linuxSvg from '../assets/brands/linux.svg?raw';
 import windowsSvg from '../assets/brands/windows.svg?raw';
+import downloadSvg from '@tabler/icons/outline/download.svg?raw';
 
 const mark = (svg: string, name: string) => svg.replace(/<title>.*?<\/title>/, '').replace('<svg', `<svg aria-hidden="true" fill="currentColor" data-mark="${name}"`);
 
@@ -28,41 +29,43 @@ const commands = [
       <div class="copy">
         <h2 id="cta-title">Put <Logo class="cta-logo" label="r3cui" /> on your Remote&nbsp;3</h2>
 
-        <ol class="installs">
-          <li>
-            <span class="where"><b>1</b>Pick your computer</span>
-            <div class="os" role="tablist" aria-label="Your computer">
-              {commands.map((c, i) => (
-                <button type="button" role="tab" id={`os-${c.id}`} aria-controls={`cmd-${c.id}`} aria-selected={i === 0 ? 'true' : 'false'}
-                  tabindex={i === 0 ? 0 : -1}><span class="marks">{c.marks.map(m => <Fragment set:html={m} />)}</span>{c.label}</button>
-              ))}
-            </div>
-          </li>
-          <li>
-            <span class="where"><b>2</b>Paste this into a terminal on the same network as the remote</span>
-            {commands.map((c, i) => (
-              <div class="cmd-panel" role="tabpanel" id={`cmd-${c.id}`} aria-labelledby={`os-${c.id}`} hidden={i !== 0}>
-                <InputGroup class="bg-muted">
-                  <InputGroupInput id={`cta-install-${c.id}`} readonly value={c.cmd} aria-label={`Install command for ${c.label}`}
-                    class="font-mono text-[0.8rem] min-w-0 bg-transparent" />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton variant="ghost" size="icon-sm" data-copy={`cta-install-${c.id}`} class="copy-btn" aria-label="Copy command" title="Copy">
-                      <svg class="ic clip" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>
-                      <svg class="ic tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
-                <span class="hint">Opens in {c.shell}. It asks for your remote's IP address and PIN, then installs the latest release.</span>
-              </div>
-            ))}
-            <span class="hint alt">Rather do it by hand? <a href={download} target="_blank" rel="noopener">Download the latest release</a> and follow <a href={`${base}/docs/getting-started/`}>the guide</a>.</span>
-          </li>
-        </ol>
-
         <div class="web">
-          <span class="or">Or skip the terminal</span>
-          <Button href={`${base}/install/`} variant="outline" size="sm">Open the web installer</Button>
-          <span class="hint">Experimental. It installs from your browser, and works best in Chrome and Edge.</span>
+          <Button href={`${base}/install/`} variant="primary"><Fragment set:html={downloadSvg.replace('<svg', '<svg aria-hidden="true"')} />Open the web installer</Button>
+          <span class="hint">It installs from your browser on the same network as the remote. It works best in Chrome and Edge.</span>
+        </div>
+
+        <div class="script">
+          <span class="or">Or use the install script</span>
+          <ol class="installs">
+            <li>
+              <span class="where"><b>1</b>Pick your computer</span>
+              <div class="os" role="tablist" aria-label="Your computer">
+                {commands.map((c, i) => (
+                  <button type="button" role="tab" id={`os-${c.id}`} aria-controls={`cmd-${c.id}`} aria-selected={i === 0 ? 'true' : 'false'}
+                    tabindex={i === 0 ? 0 : -1}><span class="marks">{c.marks.map(m => <Fragment set:html={m} />)}</span>{c.label}</button>
+                ))}
+              </div>
+            </li>
+            <li>
+              <span class="where"><b>2</b>Paste this into a terminal on the same network as the remote</span>
+              {commands.map((c, i) => (
+                <div class="cmd-panel" role="tabpanel" id={`cmd-${c.id}`} aria-labelledby={`os-${c.id}`} hidden={i !== 0}>
+                  <InputGroup class="bg-muted">
+                    <InputGroupInput id={`cta-install-${c.id}`} readonly value={c.cmd} aria-label={`Install command for ${c.label}`}
+                      class="font-mono text-[0.8rem] min-w-0 bg-transparent" />
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupButton variant="ghost" size="icon-sm" data-copy={`cta-install-${c.id}`} class="copy-btn" aria-label="Copy command" title="Copy">
+                        <svg class="ic clip" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>
+                        <svg class="ic tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  </InputGroup>
+                  <span class="hint">Opens in {c.shell}. It asks for your remote's IP address and PIN, then installs the latest release.</span>
+                </div>
+              ))}
+              <span class="hint alt">Rather do it by hand? <a href={download} target="_blank" rel="noopener">Download the latest release</a> and follow <a href={`${base}/docs/getting-started/`}>the guide</a>.</span>
+            </li>
+          </ol>
         </div>
 
         <p class="warn"><b>Installing r3cui voids your Remote 3 warranty.</b> The remote keeps
@@ -106,14 +109,15 @@ const commands = [
   .where { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 700; }
   .where b {
     display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem;
-    background: var(--primary); color: var(--primary-foreground);
+    background: var(--muted); color: var(--foreground); border: 1px solid var(--border);
   }
   .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
   .hint { font-size: 0.82rem; color: var(--muted-foreground); }
   .hint.alt { margin-top: 2px; }
   .hint a { color: var(--foreground); }
-  .web { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-  .or { flex: 1 1 100%; font-size: 0.9rem; font-weight: 700; }
+  .web { display: grid; gap: 10px; }
+  .script { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); display: grid; gap: 14px; }
+  .or { font-size: 0.9rem; font-weight: 700; }
   .cmd-panel { display: grid; gap: 8px; }
   .cmd-panel[hidden] { display: none; }
   .os { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--muted); border: 1px solid var(--border); width: fit-content; }
