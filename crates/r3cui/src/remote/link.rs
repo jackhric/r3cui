@@ -214,6 +214,15 @@ impl Link {
         }
     }
 
+    /// Uploads the logs; returns the paste's link. The demo has none to share and says so.
+    pub(crate) async fn share_logs(&self, access: Access, core_log: bool) -> Result<String, String> {
+        match self {
+            Self::Core(core) => crate::remote::logshare::share(core, access, core_log).await,
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Err("The demo has no logs to share.".into()),
+        }
+    }
+
     pub(crate) async fn install_voice(&self, access: Access) -> Result<(), String> {
         match self {
             Self::Core(core) => voicesetup::install(core, access).await,

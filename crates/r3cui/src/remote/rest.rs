@@ -119,6 +119,11 @@ impl Rest {
         }
     }
 
+    /// For the few calls that answer with plain text, such as the log.
+    pub(crate) fn get_text(&self, path: &str) -> Result<String, RestError> {
+        text(self.try_each(|base| ureq::get(&format!("{base}{path}")).set("Authorization", &self.auth).timeout(CALL_TIMEOUT).call().map_err(Attempt::from))?)
+    }
+
     pub(crate) fn post<T: DeserializeOwned>(&self, path: &str, body: &serde_json::Value) -> Result<T, RestError> {
         self.send_json("POST", path, body)
     }
