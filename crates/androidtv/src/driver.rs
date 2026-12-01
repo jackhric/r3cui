@@ -417,8 +417,9 @@ mod tests {
         let d = AndroidTv::at(Some(tv.endpoint()), None);
         let Ok(mut pairer) = d.pair().unwrap().await else { panic!("pairing starts") };
         let shown = tv.code().wait_for(Option::is_some).await.unwrap().clone().unwrap();
-        let wrong = if shown.starts_with("00") { "010000" } else { "000000" };
-        assert_eq!(pairer.finish(wrong).await, Err(PairError::WrongCode));
+        // The same tail with another first byte: the code's own check refuses it here, before the TV hears of it.
+        let wrong = format!("{:02X}{}", u8::from_str_radix(&shown[..2], 16).unwrap() ^ 0xFF, &shown[2..]);
+        assert_eq!(pairer.finish(&wrong).await, Err(PairError::WrongCode));
         let stored = pairer.finish(&shown).await.unwrap();
         assert_eq!(stored.iter().map(|(k, _)| *k).collect::<Vec<_>>(), [field::CERT_PEM, field::KEY_PEM]);
         assert_eq!(tv.paired_clients(), 1);

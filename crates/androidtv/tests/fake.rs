@@ -60,7 +60,8 @@ async fn a_wrong_code_is_refused_and_pairs_nothing() {
     let tv = FakeTv::start().await;
     let mut pairing = pair(tv.endpoint(), &credentials(), CLIENT_NAME).await.unwrap();
     let code = shown_code(&tv).await;
-    let wrong = format!("{}{:02X}", &code[..4], u8::from_str_radix(&code[4..], 16).unwrap() ^ 0xff);
+    // The same tail with another first byte, so the code's own check refuses it without asking the TV, which would hang up.
+    let wrong = format!("{:02X}{}", u8::from_str_radix(&code[..2], 16).unwrap() ^ 0xff, &code[2..]);
     assert!(matches!(pairing.finish(&wrong).await, Err(Error::WrongCode)));
     assert!(matches!(pairing.finish("zzzzzz").await, Err(Error::InvalidCode)));
     assert_eq!(tv.paired_clients(), 0);
