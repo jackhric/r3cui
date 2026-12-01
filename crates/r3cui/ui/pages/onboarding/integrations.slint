@@ -84,8 +84,8 @@ export component Integrations inherits Rectangle {
         }
     }
     TourHeading {
-        title: "r3cui has its own integrations";
-        body: "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone.";
+        title: @tr("r3cui has its own integrations");
+        body: @tr("It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone.");
     }
     // What it carries, and the bridge.
     for mark[i] in Onboard.marks: Chip {
@@ -106,6 +106,6 @@ export component Integrations inherits Rectangle {
         slot: floor((root.count + 2) / 2) * 2;
         wide: true;
         glyph: Icons.add;
-        name: "More on the way";
+        name: @tr("More on the way");
     }
 }

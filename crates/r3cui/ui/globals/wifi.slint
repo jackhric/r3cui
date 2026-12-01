@@ -27,11 +27,11 @@ export global Wifi {
     // The saved network the confirmation is about.
     in-out property <int> forget-id: -1;
     // Its page, for a saved network that is not the one connected: join or forget.
-    out property <[Choice]> network-choices: [{ label: "Join" }, { label: "Forget this network", danger: true }];
+    out property <[Choice]> network-choices: [{ label: @tr("Join") }, { label: @tr("Forget this network"), danger: true }];
     out property <int> join-row: 0;
     out property <int> network-forget-row: 1;
     // The confirmation: forgetting cannot be undone.
-    out property <[Choice]> forget-choices: [{ label: "Forget " + Wifi.forget-name, danger: true }, { label: "Cancel" }];
+    out property <[Choice]> forget-choices: [{ label: @tr("Forget {}", Wifi.forget-name), danger: true }, { label: @tr("Cancel") }];
     in-out property <string> forget-name;
     // The Connect page's networks: the saved ones, then those only in range.
     in property <[WifiRow]> rows;

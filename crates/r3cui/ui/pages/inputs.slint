@@ -13,7 +13,7 @@ export component InputsPage inherits Layer {
     property <bool> empty: Control.inputs.length == 0;
 
     if !root.empty: ChoiceList {
-        title: "Inputs";
+        title: @tr("Inputs");
         show-title: false;
         rows: Control.input-choices;
         focused-row: Nav.focus;

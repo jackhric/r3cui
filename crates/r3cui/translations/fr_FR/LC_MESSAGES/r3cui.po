@@ -1,0 +1,1284 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: r3cui\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr_FR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint src/app/integrations.rs
+msgid "Integrations"
+msgstr "Intégrations"
+
+#: ui/globals/hardware.slint ui/pages/display.slint
+msgid "Display & Lighting"
+msgstr "Écran et éclairage"
+
+#: ui/globals/hardware.slint ui/pages/sound.slint
+msgid "Sound & Haptics"
+msgstr "Son et vibrations"
+
+#: ui/globals/menu.slint ui/pages/wifi/wifi.slint
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: ui/globals/menu.slint ui/pages/hardware.slint
+msgid "Hardware"
+msgstr "Matériel"
+
+#: ui/globals/menu.slint ui/pages/language.slint
+msgid "Language"
+msgstr "Langue"
+
+#: ui/globals/menu.slint ui/pages/system/system.slint
+msgid "System"
+msgstr "Système"
+
+#: ui/globals/menu.slint
+msgid "r3cui {}"
+msgstr "r3cui {}"
+
+#: ui/globals/menu.slint
+msgid "New"
+msgstr "Nouveau"
+
+#: ui/globals/onboard.slint
+msgid "Try it first. Next opens when it works."
+msgstr "Essayez d’abord. Suivant s’ouvre quand ça marche."
+
+#: ui/globals/onboard.slint
+msgid "Let go too early and it cancels. Keep holding."
+msgstr "Relâcher trop tôt annule. Maintenez."
+
+#: ui/globals/onboard.slint
+msgid "That was a tap. Hold it instead."
+msgstr "C’était un appui bref. Maintenez-le."
+
+#: ui/globals/onboard.slint
+msgid "Let go early and it cancels. Keep holding."
+msgstr "Relâcher tôt annule. Maintenez."
+
+#: ui/globals/power-saving.slint
+msgid "Screen off after"
+msgstr "Éteindre l’écran après"
+
+#: ui/globals/power-saving.slint
+msgid "Sleep after"
+msgstr "Veille après"
+
+#: ui/globals/power-saving.slint
+msgid "Wake on pick-up"
+msgstr "Réveil quand on la soulève"
+
+#: ui/globals/sys.slint
+msgid "Connecting…"
+msgstr "Connexion…"
+
+#: ui/globals/wifi.slint src/view/keyboard.rs
+msgid "Join"
+msgstr "Se connecter"
+
+#: ui/globals/wifi.slint src/view/wifi.rs
+msgid "Forget this network"
+msgstr "Oublier ce réseau"
+
+#: ui/globals/wifi.slint
+msgid "Forget {}"
+msgstr "Oublier {}"
+
+#: ui/globals/wifi.slint ui/overlays/join.slint src/app/integrations.rs
+msgid "Cancel"
+msgstr "Annuler"
+
+#: ui/overlays/charge-card.slint
+msgid "{}% Charged"
+msgstr "Chargé à {}%"
+
+#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint src/app/integrations.rs src/view/mod.rs
+msgid "Inputs"
+msgstr "Entrées"
+
+#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
+msgid "Menu"
+msgstr "Menu"
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+msgid "Off"
+msgstr "Désactivée"
+
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+msgid "On"
+msgstr "Activée"
+
+#: ui/overlays/hold.slint ui/widgets/mini-screen.slint
+msgid "Hold to turn off"
+msgstr "Maintenir pour éteindre"
+
+#: ui/overlays/hold.slint ui/widgets/mini-screen.slint
+msgid "Hold to turn on"
+msgstr "Maintenir pour allumer"
+
+#: ui/overlays/join.slint
+msgid "Joining"
+msgstr "Connexion"
+
+#: ui/overlays/power.slint ui/pages/system/fw-installing.slint
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: ui/overlays/power.slint
+msgid "Shut down"
+msgstr "Arrêter"
+
+#: ui/overlays/voice-screen.slint
+msgid "“{}”"
+msgstr "« {} »"
+
+#: ui/pages/display.slint
+msgid "Brightness"
+msgstr "Luminosité"
+
+#: ui/pages/display.slint src/app/integrations.rs
+msgid "Automatic"
+msgstr "Automatique"
+
+#: ui/pages/display.slint
+msgid "Auto brightness"
+msgstr "Luminosité automatique"
+
+#: ui/pages/keyboard.slint
+msgid "Wrong password"
+msgstr "Mot de passe incorrect"
+
+#: ui/pages/keyboard.slint src/app/integrations.rs
+msgid "Password"
+msgstr "Mot de passe"
+
+#: ui/pages/onboarding/global-control.slint src/app/integrations.rs src/view/mod.rs
+msgid "Global control"
+msgstr "Contrôle global"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
+msgstr "Choisissez l’appareil qui gère la pièce, souvent un ampli ou un téléviseur. Quatre commandes répondent alors depuis tout écran de r3cui."
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+msgid "Volume"
+msgstr "Volume"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys, or slide the touch strip."
+msgstr "Les touches + et -, ou la bande tactile."
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold Home, then pick one."
+msgstr "Maintenez Home, puis choisissez."
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+msgid "Power"
+msgstr "Marche/Arrêt"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold Power to turn it on or off."
+msgstr "Maintenez Power pour allumer ou éteindre."
+
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+msgid "Voice"
+msgstr "Voix"
+
+#: ui/pages/onboarding/global-control.slint
+msgid "Hold the voice key and talk."
+msgstr "Maintenez la touche vocale et parlez."
+
+#: ui/pages/onboarding/integrations.slint
+msgid "r3cui has its own integrations"
+msgstr "r3cui a ses propres intégrations"
+
+#: ui/pages/onboarding/integrations.slint
+msgid "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone."
+msgstr "Il parle lui-même à vos appareils. Il n’utilise plus les intégrations d’Unfolded Circle, hormis son propre pont pour le microphone."
+
+#: ui/pages/onboarding/integrations.slint
+msgid "More on the way"
+msgstr "D’autres à venir"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Home"
+msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold Menu"
+msgstr "Maintenez Menu"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Home"
+msgstr "Maintenez Home"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Press + or -"
+msgstr "Appuyez sur + ou -"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Power"
+msgstr "Maintenez Power"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold Voice and talk"
+msgstr "Maintenez Voix et parlez"
+
+#: ui/pages/onboarding/keys.slint
+msgid "Done. Next is open."
+msgstr "Fait. Suivant est ouvert."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Half a second opens r3cui's menu."
+msgstr "Une demi-seconde ouvre le menu de r3cui."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Half a second opens your inputs."
+msgstr "Une demi-seconde ouvre vos entrées."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Or slide along the touch strip."
+msgstr "Ou glissez sur la bande tactile."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Hold until the ring is full."
+msgstr "Maintenez jusqu’à ce que l’anneau soit plein."
+
+#: ui/pages/onboarding/keys.slint
+msgid "Let go when you are done. A simulation: nothing is recorded."
+msgstr "Relâchez quand c’est fini. Simulation : rien n’est enregistré."
+
+#: ui/pages/onboarding/setup.slint
+msgid "Set up your integrations"
+msgstr "Configurez vos intégrations"
+
+#: ui/pages/onboarding/setup.slint
+msgid "Nothing is connected yet. Add your devices once, then pick them for each key."
+msgstr "Rien n’est encore connecté. Ajoutez vos appareils une fois, puis choisissez-les pour chaque touche."
+
+#: ui/pages/onboarding/setup.slint src/app/integrations.rs
+msgid "Add integration"
+msgstr "Ajouter une intégration"
+
+#: ui/pages/onboarding.slint
+msgid "Back"
+msgstr "Retour"
+
+#: ui/pages/onboarding.slint
+msgid "Skip"
+msgstr "Ignorer"
+
+#: ui/pages/onboarding.slint src/view/keyboard.rs
+msgid "Next"
+msgstr "Suivant"
+
+#: ui/pages/onboarding.slint
+msgid "Set up integrations"
+msgstr "Configurer les intégrations"
+
+#: ui/pages/onboarding.slint
+msgid "Continue without setting up"
+msgstr "Continuer sans configurer"
+
+#: ui/pages/sound.slint
+msgid "Off in the remote's own settings"
+msgstr "Désactivé dans les réglages de la télécommande"
+
+#: ui/pages/sound.slint
+msgid "Sound"
+msgstr "Son"
+
+#: ui/pages/sound.slint
+msgid "Haptics"
+msgstr "Vibrations"
+
+#: ui/pages/system/configurator.slint
+msgid "Configurator"
+msgstr "Configurateur"
+
+#: ui/pages/system/configurator.slint
+msgid "Set up integrations and control this remote from a computer on the same Wi-Fi."
+msgstr "Configurez les intégrations et contrôlez cette télécommande depuis un ordinateur sur le même Wi-Fi."
+
+#: ui/pages/system/configurator.slint src/app/integrations.rs
+msgid "Key"
+msgstr "Clé"
+
+#: ui/pages/system/configurator.slint
+msgid "r3ctl {}"
+msgstr "r3ctl {}"
+
+#: ui/pages/system/configurator.slint
+msgid "Someone is connected"
+msgstr "Quelqu’un est connecté"
+
+#: ui/pages/system/configurator.slint ui/pages/system/web-config.slint
+msgid "Turn off"
+msgstr "Éteindre"
+
+#: ui/pages/system/configurator.slint
+msgid "Turn on"
+msgstr "Allumer"
+
+#: ui/pages/system/configurator.slint
+msgid "New key"
+msgstr "Nouvelle clé"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Downloading"
+msgstr "Téléchargement en cours"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint src/app/software.rs
+msgid "Restarting"
+msgstr "Redémarrage en cours"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Installing"
+msgstr "Installation en cours"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/fw-update.slint ui/pages/system/r3-installing.slint
+msgid "Download"
+msgstr "Télécharger"
+
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint
+msgid "Install"
+msgstr "Installer"
+
+#: ui/pages/system/fw-installing.slint
+msgid "Keep the remote docked until it restarts."
+msgstr "Laissez la télécommande sur son dock jusqu’au redémarrage."
+
+#: ui/pages/system/fw-installing.slint
+msgid "Buttons are off while it installs."
+msgstr "Les boutons sont désactivés pendant l’installation."
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Firmware update"
+msgstr "Mise à jour du micrologiciel"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Firmware"
+msgstr "Micrologiciel"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
+msgid "What’s new"
+msgstr "Nouveautés"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint src/app/software.rs
+msgid "Checking…"
+msgstr "Vérification…"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint
+msgid "Check for updates"
+msgstr "Rechercher des mises à jour"
+
+#: ui/pages/system/fw-update.slint
+msgid "then install"
+msgstr "puis installer"
+
+#: ui/pages/system/fw-update.slint ui/pages/system/r3-update.slint
+msgid "Not now"
+msgstr "Plus tard"
+
+#: ui/pages/system/r3-installing.slint
+msgid "Restart r3cui"
+msgstr "Redémarrer r3cui"
+
+#: ui/pages/system/r3-installing.slint
+msgid "The screen goes dark for a moment."
+msgstr "L’écran s’éteint un instant."
+
+#: ui/pages/system/r3-update.slint
+msgid "Update r3cui"
+msgstr "Mettre à jour r3cui"
+
+#: ui/pages/system/r3-update.slint
+msgid "Scan for the release notes"
+msgstr "Scannez pour les notes de version"
+
+#: ui/pages/system/r3-update.slint
+msgid "Install update"
+msgstr "Installer la mise à jour"
+
+#: ui/pages/system/reset.slint
+msgid "Reset r3cui"
+msgstr "Réinitialiser r3cui"
+
+#: ui/pages/system/reset.slint
+msgid "Hold OK to reset"
+msgstr "Maintenez OK pour réinitialiser"
+
+#: ui/pages/system/reset.slint
+msgid "Resetting…"
+msgstr "Réinitialisation…"
+
+#: ui/pages/system/reset.slint
+msgid "Integrations, inputs, the sound and haptics switches and the configurator key are erased."
+msgstr "Les intégrations, les entrées, les réglages du son et des vibrations et la clé du configurateur sont effacés."
+
+#: ui/pages/system/reset.slint
+msgid "r3cui starts over with the first-run tour."
+msgstr "r3cui repart avec la visite de démarrage."
+
+#: ui/pages/system/reset.slint
+msgid "The remote's own settings, Wi-Fi and activities stay as they are."
+msgstr "Les réglages de la télécommande, le Wi-Fi et les activités restent inchangés."
+
+#: ui/pages/system/system.slint
+msgid "Update to {}"
+msgstr "Passer à {}"
+
+#: ui/pages/system/system.slint
+msgid "Up to date"
+msgstr "À jour"
+
+#: ui/pages/system/system.slint
+msgid "Configure"
+msgstr "Configurer"
+
+#: ui/pages/system/system.slint ui/pages/system/web-config.slint
+msgid "Web configurator"
+msgstr "Configurateur web"
+
+#: ui/pages/system/system.slint src/app/integrations.rs
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: ui/pages/system/system.slint
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+#: ui/pages/system/uninstall.slint
+msgid "Uninstall r3cui"
+msgstr "Désinstaller r3cui"
+
+#: ui/pages/system/uninstall.slint
+msgid "Hold OK to uninstall"
+msgstr "Maintenez OK pour désinstaller"
+
+#: ui/pages/system/uninstall.slint
+msgid "Uninstalling…"
+msgstr "Désinstallation…"
+
+#: ui/pages/system/uninstall.slint
+msgid "r3cui and its settings are erased, integration tokens included."
+msgstr "r3cui et ses réglages sont effacés, jetons d’intégration compris."
+
+#: ui/pages/system/uninstall.slint
+msgid "The remote restarts into its stock interface."
+msgstr "La télécommande redémarre sur son interface d’origine."
+
+#: ui/pages/system/uninstall.slint
+msgid "Your activities, Wi-Fi and core settings stay as they are."
+msgstr "Vos activités, le Wi-Fi et les réglages du système restent inchangés."
+
+#: ui/pages/system/uninstall.slint
+msgid "The warranty flag set when r3cui was installed stays set."
+msgstr "L’indicateur de garantie activé à l’installation de r3cui reste activé."
+
+#: ui/pages/system/web-config.slint
+msgid "PIN"
+msgstr "PIN"
+
+#: ui/pages/system/web-config.slint
+msgid "Same Wi-Fi as the remote · user web-configurator"
+msgstr "Même Wi-Fi que la télécommande · utilisateur web-configurator"
+
+#: ui/pages/system/web-config.slint
+msgid "New PIN"
+msgstr "Nouveau PIN"
+
+#: ui/pages/tracks.slint ui/stage/playing-screen.slint
+msgid "Audio"
+msgstr "Audio"
+
+#: ui/pages/tracks.slint ui/stage/playing-screen.slint
+msgid "Subtitles"
+msgstr "Sous-titres"
+
+#: ui/pages/tracks.slint src/app/integrations.rs
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Couldn’t find {}"
+msgstr "{} introuvable"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Couldn’t join {}"
+msgstr "Connexion à {} impossible"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "It may be out of range or switched off."
+msgstr "Il est peut-être hors de portée ou éteint."
+
+#: ui/pages/wifi/join-failed.slint
+msgid "The network didn’t answer in time."
+msgstr "Le réseau n’a pas répondu à temps."
+
+#: ui/pages/wifi/join-failed.slint
+msgid "The remote couldn’t start joining it."
+msgstr "La télécommande n’a pas pu lancer la connexion."
+
+#: ui/pages/wifi/join-failed.slint src/app/integrations.rs
+msgid "Try again"
+msgstr "Réessayer"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Edit password"
+msgstr "Modifier le mot de passe"
+
+#: ui/pages/wifi/join-failed.slint
+msgid "Choose another network"
+msgstr "Choisir un autre réseau"
+
+#: ui/pages/wifi/wifi-connect.slint ui/pages/wifi/wifi.slint
+msgid "Connect"
+msgstr "Se connecter"
+
+#: ui/pages/wifi/wifi-connect.slint
+msgid "Scanning…"
+msgstr "Recherche…"
+
+#: ui/pages/wifi/wifi-connect.slint
+msgid "No networks found"
+msgstr "Aucun réseau trouvé"
+
+#: ui/pages/wifi/wifi-details.slint
+msgid "Connection"
+msgstr "Connexion"
+
+#: ui/pages/wifi/wifi-forget.slint
+msgid "Forget {}?"
+msgstr "Oublier {} ?"
+
+#: ui/pages/wifi/wifi.slint
+msgid "Not connected"
+msgstr "Non connecté"
+
+#: ui/pages/wifi/wifi.slint
+msgid "Settings"
+msgstr "Paramètres"
+
+#: ui/pages/wifi/wifi.slint
+msgid "Band"
+msgstr "Bande"
+
+#: ui/stage/playing-screen.slint
+msgid "{}  ·  paused"
+msgstr "{}  ·  en pause"
+
+#: ui/stage/playing-screen.slint
+msgid "{}  ·  {}"
+msgstr "{}  ·  {}"
+
+#: ui/widgets/hold-page.slint
+msgid "Back cancels"
+msgstr "Back annule"
+
+#: ui/widgets/hold-page.slint
+msgid "Keep the remote powered."
+msgstr "Gardez la télécommande alimentée."
+
+#: ui/widgets/mini-screen.slint
+msgid "Turn off the lights"
+msgstr "Éteindre les lumières"
+
+#: ui/widgets/mini-screen.slint
+msgid "Done. The lights are off."
+msgstr "Fait. Les lumières sont éteintes."
+
+#: src/app/integrations.rs
+msgid "Pairing code"
+msgstr "Code d’appairage"
+
+#: src/app/integrations.rs
+msgid "Name"
+msgstr "Nom"
+
+#: src/app/integrations.rs
+msgid "Shown on the device"
+msgstr "Affiché sur l’appareil"
+
+#: src/app/integrations.rs
+msgid "Wrong code, try again"
+msgstr "Code incorrect, réessayez"
+
+#: src/app/integrations.rs
+msgid "Manage integrations"
+msgstr "Gérer les intégrations"
+
+#: src/app/integrations.rs
+msgid "Delete input"
+msgstr "Supprimer l’entrée"
+
+#: src/app/integrations.rs
+msgid "Waiting for the source's inputs"
+msgstr "En attente des entrées de la source"
+
+#: src/app/integrations.rs
+msgid "None"
+msgstr "Aucun"
+
+#: src/app/integrations.rs
+msgid "Icon"
+msgstr "Icône"
+
+#: src/app/integrations.rs
+msgid "Colour"
+msgstr "Couleur"
+
+#: src/app/integrations.rs
+msgid "Set up from a computer"
+msgstr "Configurer depuis un ordinateur"
+
+#: src/app/integrations.rs
+msgid "Host"
+msgstr "Hôte"
+
+#: src/app/integrations.rs
+msgid "Address"
+msgstr "Adresse"
+
+#: src/app/integrations.rs
+msgid "WebSocket port"
+msgstr "Port WebSocket"
+
+#: src/app/integrations.rs
+msgid "Web server port"
+msgstr "Port du serveur web"
+
+#: src/app/integrations.rs
+msgid "Username"
+msgstr "Nom d’utilisateur"
+
+#: src/app/integrations.rs
+msgid "Self-signed"
+msgstr "Auto-signé"
+
+#: src/app/integrations.rs
+msgid "Port"
+msgstr "Port"
+
+#: src/app/integrations.rs
+msgid "Credential"
+msgstr "Identifiant"
+
+#: src/app/integrations.rs
+msgid "Certificate"
+msgstr "Certificat"
+
+#: src/app/integrations.rs
+msgid "Allow self-signed certificate"
+msgstr "Autoriser un certificat auto-signé"
+
+#: src/app/integrations.rs
+msgid "Access token"
+msgstr "Jeton d’accès"
+
+#: src/app/integrations.rs
+msgid "Unknown type"
+msgstr "Type inconnu"
+
+#: src/app/integrations.rs
+msgid "From a browser on the same Wi-Fi"
+msgstr "Depuis un navigateur sur le même Wi-Fi"
+
+#: src/app/integrations.rs
+msgid "Volume and mute"
+msgstr "Volume et coupure du son"
+
+#: src/app/integrations.rs
+msgid "The input list"
+msgstr "La liste des entrées"
+
+#: src/app/integrations.rs
+msgid "On and off"
+msgstr "Marche et arrêt"
+
+#: src/app/integrations.rs
+msgid "Where the voice key sends speech"
+msgstr "Où la touche vocale envoie la voix"
+
+#: src/app/integrations.rs
+msgid "Add Home Assistant first"
+msgstr "Ajoutez d’abord Home Assistant"
+
+#: src/app/integrations.rs
+msgid "Set"
+msgstr "Défini"
+
+#: src/app/integrations.rs
+msgid "Not set"
+msgstr "Non défini"
+
+#: src/app/integrations.rs
+msgid "Needed"
+msgstr "Requis"
+
+#: src/app/integrations.rs
+msgid "Type the code the device shows"
+msgstr "Saisissez le code affiché par l’appareil"
+
+#: src/app/integrations.rs src/view/keyboard.rs
+msgid "Pair"
+msgstr "Appairer"
+
+#: src/app/integrations.rs
+msgid "Remove {}"
+msgstr "Retirer {}"
+
+#: src/app/integrations.rs
+msgid "Contacting {}…"
+msgstr "Connexion à {}…"
+
+#: src/app/integrations.rs
+msgid "Enter the code"
+msgstr "Saisir le code"
+
+#: src/app/integrations.rs
+msgid "Checking the code…"
+msgstr "Vérification du code…"
+
+#: src/app/integrations.rs
+msgid "Pair {}"
+msgstr "Appairer {}"
+
+#: src/app/integrations.rs
+msgid "Remove {}?"
+msgstr "Retirer {} ?"
+
+#: src/app/integrations.rs
+msgid "volume, inputs and power"
+msgstr "volume, entrées et alimentation"
+
+#: src/app/integrations.rs
+msgid "buttons"
+msgstr "boutons"
+
+#: src/app/integrations.rs
+msgid "screen"
+msgstr "écran"
+
+#: src/app/integrations.rs
+msgid "power"
+msgstr "alimentation"
+
+#: src/app/integrations.rs
+msgid "Hidden"
+msgstr "Masquée"
+
+#: src/app/integrations.rs
+msgid "Nothing"
+msgstr "Aucune action"
+
+#: src/app/integrations.rs
+msgid "Show in the list"
+msgstr "Afficher dans la liste"
+
+#: src/app/integrations.rs
+msgid "Move up"
+msgstr "Monter"
+
+#: src/app/integrations.rs
+msgid "Move down"
+msgstr "Descendre"
+
+#: src/app/integrations.rs
+msgid "Where the buttons go"
+msgstr "Où vont les boutons"
+
+#: src/app/integrations.rs
+msgid "Remote"
+msgstr "Boutons"
+
+#: src/app/integrations.rs
+msgid "What the screen shows"
+msgstr "Ce qu’affiche l’écran"
+
+#: src/app/integrations.rs
+msgid "Screen"
+msgstr "Écran"
+
+#: src/app/integrations.rs
+msgid "Its own name, shown, in its own place"
+msgstr "Son propre nom, affiché, à sa place"
+
+#: src/app/integrations.rs
+msgid "The source no longer lists it"
+msgstr "La source ne la liste plus"
+
+#: src/app/integrations.rs
+msgid "Give it a name first"
+msgstr "Donnez-lui d’abord un nom"
+
+#: src/app/integrations.rs
+msgid "Delete {}?"
+msgstr "Supprimer {} ?"
+
+#: src/app/integrations.rs
+msgid "{} · offline"
+msgstr "{} · hors ligne"
+
+#: src/app/integrations.rs
+msgid "Nothing found"
+msgstr "Rien trouvé"
+
+#: src/app/integrations.rs
+msgid "Wrong code"
+msgstr "Code incorrect"
+
+#: src/app/integrations.rs
+msgid "{} shown"
+msgstr "{} affichées"
+
+#: src/app/session.rs
+msgid "Set it up first"
+msgstr "Configurez-le d’abord"
+
+#: src/app/session.rs
+msgid "Pairing was interrupted"
+msgstr "L’appairage a été interrompu"
+
+#: src/app/session.rs src/view/mod.rs
+msgid "Connecting to {}…"
+msgstr "Connexion à {}…"
+
+#: src/app/software.rs
+msgid "Not checked yet"
+msgstr "Pas encore vérifié"
+
+#: src/app/software.rs
+msgid "Couldn’t check"
+msgstr "Vérification impossible"
+
+#: src/app/software.rs
+msgid "Update available · {}"
+msgstr "Mise à jour disponible · {}"
+
+#: src/app/software.rs
+msgid "Couldn’t check for updates"
+msgstr "Impossible de rechercher les mises à jour"
+
+#: src/app/software.rs
+msgid "Up to date · checked {}"
+msgstr "À jour · vérifié {}"
+
+#: src/app/software.rs
+msgid "The download failed"
+msgstr "Le téléchargement a échoué"
+
+#: src/app/software.rs
+msgid "The remote would not start the installation"
+msgstr "La télécommande n’a pas lancé l’installation"
+
+#: src/app/software.rs
+msgid "Battery too low: installing needs {}% or more"
+msgstr "Batterie trop faible : l’installation exige {}% ou plus"
+
+#: src/app/software.rs
+msgid "The update failed"
+msgstr "La mise à jour a échoué"
+
+#: src/app/software.rs
+msgid "Step {} of {} · {}%"
+msgstr "Étape {} sur {} · {}%"
+
+#: src/app/software.rs
+msgid "Downloading · {}%"
+msgstr "Téléchargement · {}%"
+
+#: src/app/software.rs
+msgid "Set up"
+msgstr "Configurer"
+
+#: src/app/software.rs
+msgid "Setting up…"
+msgstr "Configuration…"
+
+#: src/app/software.rs
+msgid "Failed · try again"
+msgstr "Échec · réessayez"
+
+#: src/app/software.rs
+msgid "Battery {}% · installing needs {}% or more"
+msgstr "Batterie {}% · l’installation exige {}% ou plus"
+
+#: src/app/software.rs
+msgid "{} is not four digits"
+msgstr "{} n’a pas quatre chiffres"
+
+#: src/app/swatch.rs
+msgid "Red"
+msgstr "Rouge"
+
+#: src/app/swatch.rs
+msgid "Orange"
+msgstr "Orange"
+
+#: src/app/swatch.rs
+msgid "Amber"
+msgstr "Ambre"
+
+#: src/app/swatch.rs
+msgid "Green"
+msgstr "Vert"
+
+#: src/app/swatch.rs
+msgid "Teal"
+msgstr "Sarcelle"
+
+#: src/app/swatch.rs
+msgid "Blue"
+msgstr "Bleu"
+
+#: src/app/swatch.rs
+msgid "Indigo"
+msgstr "Indigo"
+
+#: src/app/swatch.rs
+msgid "Violet"
+msgstr "Violet"
+
+#: src/app/swatch.rs
+msgid "Pink"
+msgstr "Rose"
+
+#: src/app/swatch.rs
+msgid "White"
+msgstr "Blanc"
+
+#: src/main.rs
+msgid "Disconnected, retrying…"
+msgstr "Déconnecté, nouvelle tentative…"
+
+#: src/main.rs
+msgid "Could not erase everything: {}"
+msgstr "Effacement incomplet : {}"
+
+#: src/remote/health.rs
+msgid "Wi-Fi disconnected"
+msgstr "Wi-Fi déconnecté"
+
+#: src/remote/health.rs
+msgid "{} unreachable"
+msgstr "{} injoignable"
+
+#: src/remote/health.rs
+msgid "{}: {}"
+msgstr "{} : {}"
+
+#: src/remote/power_saving.rs
+msgid "Never"
+msgstr "Jamais"
+
+#: src/remote/power_saving.rs
+msgid "Low"
+msgstr "Faible"
+
+#: src/remote/power_saving.rs
+msgid "Medium"
+msgstr "Moyenne"
+
+#: src/remote/power_saving.rs
+msgid "High"
+msgstr "Élevée"
+
+#: src/remote/power_saving.rs
+msgid "{} h"
+msgstr "{} h"
+
+#: src/remote/rest.rs
+msgid "the remote's REST API did not answer: {}"
+msgstr "l’API REST de la télécommande n’a pas répondu : {}"
+
+#: src/remote/rest.rs
+msgid "the remote did not accept the PIN"
+msgstr "la télécommande n’a pas accepté le PIN"
+
+#: src/remote/rest.rs
+msgid "the remote did not allow it (403)"
+msgstr "la télécommande ne l’a pas autorisé (403)"
+
+#: src/remote/rest.rs
+msgid "the remote refused it ({} {})"
+msgstr "la télécommande l’a refusé ({} {})"
+
+#: src/remote/rest.rs
+msgid "the remote answered unexpectedly: {}"
+msgstr "la télécommande a répondu de façon inattendue : {}"
+
+#: src/remote/selfupdate/mod.rs
+msgid "making {}"
+msgstr "création de {}"
+
+#: src/remote/selfupdate/mod.rs
+msgid "the download is damaged (checksum {}, expected {})"
+msgstr "le téléchargement est corrompu (somme de contrôle {}, attendue {})"
+
+#: src/remote/selfupdate/mod.rs
+msgid "downloading {}"
+msgstr "téléchargement de {}"
+
+#: src/remote/selfupdate/mod.rs
+msgid "writing {}"
+msgstr "écriture de {}"
+
+#: src/remote/software.rs
+msgid "Could not switch the web configurator on: {}"
+msgstr "Impossible d’activer le configurateur web : {}"
+
+#: src/remote/software.rs
+msgid "The remote did not restart into the new version"
+msgstr "La télécommande n’a pas redémarré sur la nouvelle version"
+
+#: src/remote/software.rs
+msgid "The remote did not restart into its stock interface"
+msgstr "La télécommande n’a pas redémarré sur son interface d’origine"
+
+#: src/remote/wifi.rs
+msgid "Signal"
+msgstr "Signal"
+
+#: src/remote/wifi.rs
+msgid "IP address"
+msgstr "Adresse IP"
+
+#: src/remote/wifi.rs
+msgid "DNS server"
+msgstr "Serveur DNS"
+
+#: src/remote/wifi.rs
+msgid "MAC address"
+msgstr "Adresse MAC"
+
+#: src/view/format.rs
+msgid "just now"
+msgstr "à l’instant"
+
+#: src/view/format.rs
+msgid "{} min ago"
+msgstr "il y a {} min"
+
+#: src/view/format.rs
+msgid "{} h ago"
+msgstr "il y a {} h"
+
+#: src/view/format.rs
+msgid "{} d ago"
+msgstr "il y a {} j"
+
+#: src/view/format.rs
+msgid "{} min"
+msgstr "{} min"
+
+#: src/view/format.rs
+msgid "{} s"
+msgstr "{} s"
+
+#: src/view/format.rs
+msgid "ends {}"
+msgstr "fin à {}"
+
+#: src/view/format.rs
+msgid "Stereo"
+msgstr "Stéréo"
+
+#: src/view/format.rs
+msgid "Mono"
+msgstr "Mono"
+
+#: src/view/keyboard.rs
+msgid "Done"
+msgstr "Terminé"
+
+#: src/view/keyboard.rs
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/view/language.rs
+msgid "Draft translation"
+msgstr "Traduction provisoire"
+
+#: src/view/language.rs
+msgid "{} · draft translation"
+msgstr "{} · traduction provisoire"
+
+#: src/view/mod.rs
+msgid "No volume control"
+msgstr "Aucun contrôle du volume"
+
+#: src/view/mod.rs
+msgid "Set up volume"
+msgstr "Configurer le volume"
+
+#: src/view/mod.rs
+msgid "No inputs found"
+msgstr "Aucune entrée trouvée"
+
+#: src/view/mod.rs
+msgid "Set up your inputs"
+msgstr "Configurez vos entrées"
+
+#: src/view/mod.rs
+msgid "No power control"
+msgstr "Aucun contrôle d’alimentation"
+
+#: src/view/mod.rs
+msgid "Set up power"
+msgstr "Configurer l’alimentation"
+
+#: src/view/mod.rs
+msgid "No voice assistant"
+msgstr "Aucun assistant vocal"
+
+#: src/view/mod.rs
+msgid "Set up voice"
+msgstr "Configurer la voix"
+
+#: src/view/mod.rs
+msgid "{} in\nMenu › Integrations › {}"
+msgstr "{} dans\nMenu › Intégrations › {}"
+
+#: src/view/mod.rs
+msgid "Add input"
+msgstr "Ajouter une entrée"
+
+#: src/view/mod.rs
+msgid "Show inputs"
+msgstr "Afficher les entrées"
+
+#: src/view/mod.rs
+msgid "Connecting"
+msgstr "Connexion en cours"
+
+#: src/view/mod.rs
+msgid "Connected"
+msgstr "Connecté"
+
+#: src/view/mod.rs
+msgid "Unreachable"
+msgstr "Injoignable"
+
+#: src/view/mod.rs
+msgid "Not set up"
+msgstr "Non configuré"
+
+#: src/view/mod.rs
+msgid "Needs pairing"
+msgstr "Appairage requis"
+
+#: src/view/mod.rs
+msgid "Can't connect to {},\nis it online?"
+msgstr "Connexion à {} impossible,\nest-il en ligne ?"
+
+#: src/view/mod.rs
+msgid "Finish setting up {}"
+msgstr "Terminer la configuration de {}"
+
+#: src/view/mod.rs
+msgid "Assign a source, like an AV receiver,"
+msgstr "Assignez une source, comme un ampli AV,"
+
+#: src/view/mod.rs
+msgid "Or make a basic input by hand"
+msgstr "Ou créez une entrée simple à la main"
+
+#: src/view/mod.rs
+msgid "{}\n\n{}\n(not recommended)"
+msgstr "{}\n\n{}\n(déconseillé)"
+
+#: src/view/mod.rs
+msgid "Show an input"
+msgstr "Afficher une entrée"
+
+#: src/view/voice.rs
+msgid "Didn't catch that"
+msgstr "Je n’ai pas compris"
+
+#: src/view/voice.rs
+msgid "No answer in time"
+msgstr "Pas de réponse à temps"
+
+#: src/view/voice.rs
+msgid "Voice isn't reachable"
+msgstr "La voix est injoignable"
+
+#: src/view/voice.rs
+msgid "The audio didn't come through"
+msgstr "L’audio n’est pas passé"
+
+#: src/view/voice.rs
+msgid "Something went wrong"
+msgstr "Une erreur s’est produite"
+
+#: src/view/wifi.rs
+msgid "Saved"
+msgstr "Enregistrés"
+
+#: src/view/wifi.rs
+msgid "Nearby"
+msgstr "À proximité"
+
+#: src/view/wifi.rs
+msgid "Disconnect"
+msgstr "Se déconnecter"
+
+#: src/i18n.rs
+msgid "English"
+msgstr "Anglais"
+
+#: src/i18n.rs
+msgid "Danish"
+msgstr "Danois"
+
+#: src/i18n.rs
+msgid "German"
+msgstr "Allemand"
+
+#: src/i18n.rs
+msgid "Swiss German"
+msgstr "Suisse allemand"
+
+#: src/i18n.rs
+msgid "Spanish"
+msgstr "Espagnol"
+
+#: src/i18n.rs
+msgid "French"
+msgstr "Français"
+
+#: src/i18n.rs
+msgid "Italian"
+msgstr "Italien"
+
+#: src/i18n.rs
+msgid "Hungarian"
+msgstr "Hongrois"
+
+#: src/i18n.rs
+msgid "Dutch"
+msgstr "Néerlandais"
+
+#: src/i18n.rs
+msgid "Norwegian"
+msgstr "Norvégien"
+
+#: src/i18n.rs
+msgid "Polish"
+msgstr "Polonais"
+
+#: src/i18n.rs
+msgid "Portuguese"
+msgstr "Portugais"
+
+#: src/i18n.rs
+msgid "Finnish"
+msgstr "Finnois"
+
+#: src/i18n.rs
+msgid "Swedish"
+msgstr "Suédois"

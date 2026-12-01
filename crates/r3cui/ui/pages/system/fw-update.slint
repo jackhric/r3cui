@@ -16,7 +16,7 @@ export component FwUpdatePage inherits Layer {
     property <bool> available: Software.fw-state == UpdateState.available;
 
     PageHeader {
-        title: root.available ? "Firmware update" : "Firmware";
+        title: root.available ? @tr("Firmware update") : @tr("Firmware");
         back => { Nav.back(); }
     }
     PageBody {
@@ -55,7 +55,7 @@ export component FwUpdatePage inherits Layer {
                     padding-left: Layout.gap-l;
                     padding-right: Layout.gap-l;
                     spacing: Layout.gap-s;
-                    Caption { text: "What’s new"; }
+                    Caption { text: @tr("What’s new"); }
                     Text {
                         text: Software.fw-notes;
                         wrap: word-wrap;
@@ -100,13 +100,13 @@ export component FwUpdatePage inherits Layer {
         Row {
             top-line: true;
             bottom-line: true;
-            choice: { label: root.available ? "Download" : Software.fw-state == UpdateState.checking ? "Checking…" : "Check for updates", value: root.available ? "then install" : "" };
+            choice: { label: root.available ? @tr("Download") : Software.fw-state == UpdateState.checking ? @tr("Checking…") : @tr("Check for updates"), value: root.available ? @tr("then install") : "" };
             focused: Nav.focus == 0;
             tapped => { Nav.activate(0); }
         }
         if root.available: Row {
             bottom-line: true;
-            choice: { label: "Not now" };
+            choice: { label: @tr("Not now") };
             focused: Nav.focus == 1;
             tapped => { Nav.activate(1); }
         }

@@ -6,6 +6,7 @@ pub(crate) mod format;
 pub(crate) mod grid;
 pub(crate) mod idle;
 pub(crate) mod keyboard;
+pub(crate) mod language;
 pub(crate) mod lava;
 pub(crate) mod library;
 pub(crate) mod qr;
@@ -15,6 +16,7 @@ pub(crate) mod wifi;
 pub(crate) mod stage;
 pub(crate) mod voice;
 
+use crate::i18n;
 use crate::Nav;
 use crate::Health;
 use crate::Playback;
@@ -334,36 +336,55 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
 /// What a notice about a global control role says it is missing, and what to set up.
 fn named(role: Role) -> (&'static str, &'static str) {
     match role {
-        Role::Volume => ("No volume control", "volume"),
-        Role::Source => ("No inputs found", "your inputs"),
-        Role::Power => ("No power control", "power"),
-        Role::Voice => ("No voice assistant", "voice"),
+        Role::Volume => (i18n::tr("No volume control"), i18n::tr("Set up volume")),
+        Role::Source => (i18n::tr("No inputs found"), i18n::tr("Set up your inputs")),
+        Role::Power => (i18n::tr("No power control"), i18n::tr("Set up power")),
+        Role::Voice => (i18n::tr("No voice assistant"), i18n::tr("Set up voice")),
     }
 }
 
 /// Where in the menu to go, and what to do there.
 fn go_in(task: &str, place: &str) -> String {
-    format!("{task} in\nMenu › Integrations › {place}")
+    i18n::trf("{} in\nMenu › Integrations › {}", &[&task, &place])
 }
 
-fn set_up_in(what: &str, place: &str) -> String {
-    go_in(&format!("Set up {what}"), place)
+fn global_place() -> &'static str {
+    i18n::tr("Global control")
 }
-
-const GLOBAL_PLACE: &str = "Global control";
 /// Where the menu keeps the inputs, and the row that makes one.
-pub(crate) const INPUTS_PLACE: &str = "Inputs";
-pub(crate) const ADD_INPUT: &str = "Add input";
-const SHOW_INPUTS_ROW: &str = "Show inputs";
+pub(crate) fn inputs_place() -> &'static str {
+    i18n::tr("Inputs")
+}
+pub(crate) fn add_input() -> &'static str {
+    i18n::tr("Add input")
+}
+fn show_inputs_row() -> &'static str {
+    i18n::tr("Show inputs")
+}
+
+/// A status as a person would say it: the driver's own words when it gave some.
+pub(crate) fn status_word(status: &r3cui_sdk::api::Status) -> String {
+    if !status.detail.is_empty() {
+        return status.detail.clone();
+    }
+    match status.health {
+        DriverHealth::Connecting => i18n::tr("Connecting"),
+        DriverHealth::Up => i18n::tr("Connected"),
+        DriverHealth::Down => i18n::tr("Unreachable"),
+        DriverHealth::NotSetUp => i18n::tr("Not set up"),
+        DriverHealth::NotPaired => i18n::tr("Needs pairing"),
+    }
+    .to_string()
+}
 
 /// Why the integration something relies on cannot serve it, and its status dot.
 fn trouble(source: &Source) -> (String, Dot) {
     let Source { name, address, status, .. } = source;
     let place = address.as_deref().map_or_else(|| name.clone(), address_label);
     match status.health {
-        DriverHealth::Down => (format!("Can't connect to {place},\nis it online?"), Dot::Down),
-        DriverHealth::Connecting | DriverHealth::Up => (format!("Connecting to {place}…"), Dot::Unknown),
-        DriverHealth::NotSetUp | DriverHealth::NotPaired => (format!("Finish setting up {name}"), Dot::Unknown),
+        DriverHealth::Down => (i18n::trf("Can't connect to {},\nis it online?", &[&place]), Dot::Down),
+        DriverHealth::Connecting | DriverHealth::Up => (i18n::trf("Connecting to {}…", &[&place]), Dot::Unknown),
+        DriverHealth::NotSetUp | DriverHealth::NotPaired => (i18n::trf("Finish setting up {}", &[&name]), Dot::Unknown),
     }
 }
 
@@ -377,7 +398,7 @@ fn notice(role: Role, reach: &Reach) -> Notice {
     let (headline, what) = named(role);
     match reach {
         Reach::Ready => Notice::default(),
-        Reach::NotSetUp => Notice { shown: true, headline: headline.into(), message: set_up_in(what, GLOBAL_PLACE).into(), ..Default::default() },
+        Reach::NotSetUp => Notice { shown: true, headline: headline.into(), message: go_in(what, global_place()).into(), ..Default::default() },
         Reach::Source(source) => source_notice(role, source),
     }
 }
@@ -389,13 +410,13 @@ fn no_inputs(why: &NoInputs) -> NoInputsView {
     match why {
         NoInputs::No => NoInputsView::default(),
         NoInputs::Nothing => {
-            let assign = go_in("Assign a source, like an AV receiver,", GLOBAL_PLACE);
-            let make = go_in("Or make a basic input by hand", INPUTS_PLACE);
-            NoInputsView { notice: notice(format!("{assign}\n\n{make}\n(not recommended)")), row: ADD_INPUT.into(), ..Default::default() }
+            let assign = go_in(i18n::tr("Assign a source, like an AV receiver,"), global_place());
+            let make = go_in(i18n::tr("Or make a basic input by hand"), inputs_place());
+            NoInputsView { notice: notice(i18n::trf("{}\n\n{}\n(not recommended)", &[&assign, &make])), row: add_input().into(), ..Default::default() }
         }
-        NoInputs::Hidden => NoInputsView { notice: notice(go_in("Show an input", INPUTS_PLACE)), row: SHOW_INPUTS_ROW.into(), ..Default::default() },
+        NoInputs::Hidden => NoInputsView { notice: notice(go_in(i18n::tr("Show an input"), inputs_place())), row: show_inputs_row().into(), ..Default::default() },
         NoInputs::Source(source) => {
-            NoInputsView { notice: source_notice(Role::Source, source), row: source.name.as_str().into(), value: source.status.word().into() }
+            NoInputsView { notice: source_notice(Role::Source, source), row: source.name.as_str().into(), value: status_word(&source.status).into() }
         }
     }
 }

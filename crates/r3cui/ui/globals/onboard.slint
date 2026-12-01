@@ -135,7 +135,7 @@ export global Onboard {
     }
     public function next() {
         if (Onboard.next-locked()) {
-            Onboard.hint = "Try it first. Next opens when it works.";
+            Onboard.hint = @tr("Try it first. Next opens when it works.");
         } else if (Onboard.step == OnboardStep.welcome) {
             Onboard.go-step(OnboardStep.integrations, true);
         } else if (Onboard.step == OnboardStep.integrations) {
@@ -287,10 +287,10 @@ export global Onboard {
                 Onboard.mark(4);
             } else {
                 Onboard.voice = VoiceStage.off;
-                Onboard.hint = "Let go too early and it cancels. Keep holding.";
+                Onboard.hint = @tr("Let go too early and it cancels. Keep holding.");
             }
         } else if (!Onboard.held-used) {
-            Onboard.hint = long < Motion.hold-key-lag ? "That was a tap. Hold it instead." : "Let go early and it cancels. Keep holding.";
+            Onboard.hint = long < Motion.hold-key-lag ? @tr("That was a tap. Hold it instead.") : @tr("Let go early and it cancels. Keep holding.");
         }
     }
 

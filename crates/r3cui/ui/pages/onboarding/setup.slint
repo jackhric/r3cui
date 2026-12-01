@@ -6,13 +6,13 @@ import { TourHeading } from "heading.slint";
 export component Setup inherits Rectangle {
     property <int> walking: mod(floor(animation-tick() / Motion.pulse-trip), 4);
     heading := TourHeading {
-        title: "Set up your integrations";
-        body: "Nothing is connected yet. Add your devices once, then pick them for each key.";
+        title: @tr("Set up your integrations");
+        body: @tr("Nothing is connected yet. Add your devices once, then pick them for each key.");
     }
     for step[i] in [
-        "Hold Menu",
-        "Integrations",
-        "Add integration",
+        @tr("Hold Menu"),
+        @tr("Integrations"),
+        @tr("Add integration"),
     ]: Row {
         y: heading.rows-y + i * Layout.row-compact;
         height: Layout.row-compact;

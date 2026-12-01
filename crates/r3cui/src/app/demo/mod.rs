@@ -13,7 +13,7 @@ use crate::remote::link::Link;
 use crate::remote::system::System;
 use crate::remote::wifi::{demo_found, Found, LinkInfo, Outcome, Saved, SavedState, Wifi};
 use crate::view::set_poster_accent;
-use crate::{AppWindow, Playback, Prefs};
+use crate::{AppWindow, Playback};
 use crate::app::demo::data::{WIFI, WIFI_BAND, WIFI_DNS, WIFI_HOME, WIFI_IP, WIFI_MAC, WIFI_RSSI, WIFI_SAVED};
 use slint::ComponentHandle;
 use std::sync::{Arc, Mutex};
@@ -36,7 +36,7 @@ pub(crate) fn apply_demo_settings(app: &AppWindow) {
     if let Some(b) = art("UC_DEMO_FANART").or(poster) {
         app.global::<Playback>().set_backdrop(slint::Image::from_rgba8(backdrop_pixels(&b)));
     }
-    app.global::<Prefs>().set_screen_off_after("60 s".into());
+    crate::remote::power_saving::apply(app, Some(data::POWER_SAVING));
 }
 
 /// The made-up remote: its Wi-Fi, and the software it has updates waiting for.

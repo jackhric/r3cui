@@ -8,7 +8,7 @@ import { Layer } from "../../widgets/layer.slint";
 export component WifiDetailsPage inherits Layer {
     page: PageId.wifi-details;
     ChoiceList {
-        title: Wifi.name == "" ? "Connection" : Wifi.name;
+        title: Wifi.name == "" ? @tr("Connection") : Wifi.name;
         rows: Wifi.details;
         focused-row: Nav.focus;
         bars-flush: true;

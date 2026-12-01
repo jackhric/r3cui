@@ -14,7 +14,7 @@ export component R3UpdatePage inherits Layer {
     page: PageId.r3-update;
 
     PageHeader {
-        title: "Update r3cui";
+        title: @tr("Update r3cui");
         back => { Nav.back(); }
     }
     PageBody {
@@ -57,9 +57,9 @@ export component R3UpdatePage inherits Layer {
             VerticalLayout {
                 alignment: center;
                 spacing: Layout.gap-s;
-                Caption { text: "What’s new"; }
+                Caption { text: @tr("What’s new"); }
                 Text {
-                    text: "Scan for the release notes";
+                    text: @tr("Scan for the release notes");
                     wrap: word-wrap;
                     font-size: Type.body;
                     color: Theme.text-dim;
@@ -85,13 +85,13 @@ export component R3UpdatePage inherits Layer {
         Row {
             top-line: true;
             bottom-line: true;
-            choice: { label: "Install update" };
+            choice: { label: @tr("Install update") };
             focused: Nav.focus == 0;
             tapped => { Nav.activate(0); }
         }
         Row {
             bottom-line: true;
-            choice: { label: "Not now" };
+            choice: { label: @tr("Not now") };
             focused: Nav.focus == 1;
             tapped => { Nav.activate(1); }
         }

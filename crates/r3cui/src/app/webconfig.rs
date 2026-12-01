@@ -359,8 +359,8 @@ pub(crate) fn config(host: &Host, known: &KnownTargets, version: &str) -> Config
         global: Global { driver: global_id, roles },
         inputs,
         new_input: NewInputChoices { remote_choices: choices(slot_drivers(host, Slot::Remote)), ui_choices: choices(slot_drivers(host, Slot::Ui)) },
-        marks: marks::SECTIONS.iter().map(|s| MarkSection { name: s.name, marks: s.marks.iter().map(|m| MarkView { id: m.id, name: m.name, path: m.path }).collect() }).collect(),
-        swatches: SWATCHES.iter().map(|s| SwatchView { id: s.id, name: s.name, hex: format!("#{:02X}{:02X}{:02X}", s.rgb.0, s.rgb.1, s.rgb.2) }).collect(),
+        marks: marks::SECTIONS.iter().map(|s| MarkSection { name: s.label(), marks: s.marks.iter().map(|m| MarkView { id: m.id, name: m.label(), path: m.path }).collect() }).collect(),
+        swatches: SWATCHES.iter().map(|s| SwatchView { id: s.id, name: s.name(), hex: format!("#{:02X}{:02X}{:02X}", s.rgb.0, s.rgb.1, s.rgb.2) }).collect(),
     }
 }
 
