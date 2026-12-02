@@ -1,4 +1,5 @@
 import { Sys } from "globals/sys.slint";
+import { KeyBox, RemoteModel } from "types.slint";
 
 // `accent` is the one interface colour. It is in-out so Rust can change it at runtime:
 // `app.global::<Theme>().set_accent(color)`.
@@ -258,27 +259,27 @@ export global Motion {
     out property <float> recede-dim: 0.55;
 }
 
-// Where things are on the Remote 3's photo in the first-run tour. Lengths are in photo units: the manufacturer's picture is 544 wide, and
-// every length here scales with the width a remote is drawn at.
+// Where things are on the photo of the remote r3cui runs on, in the first-run tour. Lengths are in photo units, in which the
+// screen is 480 wide; every length scales with the width a remote is drawn at. A box is a key the tour teaches.
 export global Device {
-    out property <float> photo-w: 544;
-    out property <float> photo-h: 2352;
-    out property <float> screen-x: 32;
-    out property <float> screen-y: 25;
-    out property <float> strip-y: 850;
-    out property <float> strip-h: 65;
-    // The row of back, Home and power, and the grid of keys under the d-pad.
-    out property <float> nav-y: 950;
-    out property <float> nav-h: 90;
-    out property <float> pad-y: 1062;
-    out property <float> pad-h: 521;
-    out property <float> grid-y: 1597;
-    out property <float> grid-h: 90;
-    out property <float> grid-gap: 10;
-    out property <float> edge-x: 15;
-    out property <float> body-w: 514;
-    out property <float> stand-y: 1800;
-    out property <float> key-gap: 8;
-    out property <float> corner: 36;
-    out property <float> key-corner: 18;
+    property <bool> two: Sys.model == RemoteModel.remote-two;
+    out property <image> body: self.two ? @image-url("assets/remote-two/body.png") : @image-url("assets/remote/body.png");
+    out property <image> glyphs: self.two ? @image-url("assets/remote-two/glyphs.png") : @image-url("assets/remote/glyphs.png");
+    out property <float> photo-w: self.two ? 585.2 : 544;
+    out property <float> photo-h: self.two ? 2380.9 : 2352;
+    out property <float> screen-x: self.two ? 52.9 : 32;
+    out property <float> screen-y: self.two ? 77.3 : 25;
+    // Everything with a key light, which goes dark round the key being taught.
+    out property <KeyBox> keys: self.two ? { x: 20.0, y: 989.3, w: 550.3, h: 552.0 } : { x: 15, y: 950, w: 514, h: 837 };
+    out property <KeyBox> home: self.two ? { x: 131.3, y: 992.6, w: 324.2, h: 104.7 } : { x: 147.5, y: 950, w: 249, h: 90 };
+    out property <KeyBox> power: self.two ? { x: 462.2, y: 1436.5, w: 104.7, h: 101.4 } : { x: 404.5, y: 950, w: 124.5, h: 90 };
+    // The Remote 3's + and - are printed in the d-pad block's corners; the Remote Two's are the two ends of one rocker.
+    out property <KeyBox> volume-up: self.two ? { x: 23.3, y: 1104.0, w: 99.8, h: 162.1 } : { x: 15, y: 1062, w: 102.8, h: 82.24 };
+    out property <KeyBox> volume-down: self.two ? { x: 23.3, y: 1266.1, w: 99.8, h: 162.1 } : { x: 15, y: 1500.76, w: 102.8, h: 82.24 };
+    // The Remote Two's menu key is the blue corner of its d-pad.
+    out property <KeyBox> menu: self.two ? { x: 352.5, y: 1330.1, w: 103.1, h: 98.1 } : { x: 276, y: 1597, w: 122.5, h: 90 };
+    out property <KeyBox> voice: self.two ? { x: 462.2, y: 992.6, w: 104.7, h: 104.7 } : { x: 406.5, y: 1597, w: 122.5, h: 90 };
+    // The Remote 3's touch strip, under the screen.
+    out property <KeyBox> strip: { x: 32, y: 850, w: 480, h: 65 };
+    out property <float> key-corner: self.two ? 8 : 18;
 }
