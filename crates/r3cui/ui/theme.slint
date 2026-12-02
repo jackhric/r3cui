@@ -282,4 +282,9 @@ export global Device {
     // The Remote 3's touch strip, under the screen.
     out property <KeyBox> strip: { x: 32, y: 850, w: 480, h: 65 };
     out property <float> key-corner: self.two ? 8 : 18;
+    // The Remote 3 lights its keys in any colour; the Remote Two's light is white.
+    out property <bool> rgb-light: !self.two;
+    // The Remote Two's colour keys, lit in their own colours.
+    out property <bool> colour-keys: self.two;
+    out property <color> white-light: #FFFFFF;
 }
