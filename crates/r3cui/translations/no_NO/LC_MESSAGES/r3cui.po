@@ -71,6 +71,18 @@ msgstr "Hvilemodus etter"
 msgid "Wake on pick-up"
 msgstr "Vekk ved løft"
 
+#: ui/globals/statistics.slint
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
+msgstr "Hvis du slår dette på, sender fjernkontrollen din et hjerteslag én gang om dagen mens den er på, med r3cui-versjonen og en tilfeldig ID. Det hjelper meg å anslå hvor mange som bruker r3cui."
+
+#: ui/globals/statistics.slint
+msgid "Nothing sent can identify you, and nothing else is sent from your remote."
+msgstr "Ingenting som sendes kan identifisere deg, og ingenting annet sendes fra fjernkontrollen din."
+
+#: ui/globals/statistics.slint
+msgid "If you have any questions or concerns, reach out to me personally:"
+msgstr "Hvis du har spørsmål eller bekymringer, ta kontakt med meg personlig:"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Kobler til…"
@@ -103,11 +115,11 @@ msgstr "Innganger"
 msgid "Menu"
 msgstr "Meny"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Av"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
 msgid "On"
 msgstr "På"
 
@@ -172,6 +184,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr "Tastene + og -, eller sveip på berøringsstripen."
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr "Tastene + og -."
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr "Hold Home, og velg en."
 
@@ -206,6 +222,10 @@ msgstr "Mer på vei"
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
 msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
+msgstr "Hold den blå tasten"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
@@ -263,6 +283,10 @@ msgstr "Ingenting er koblet til ennå. Legg til enhetene dine én gang, og velg 
 msgid "Add integration"
 msgstr "Legg til integrasjon"
 
+#: ui/pages/onboarding/statistics.slint
+msgid "Anonymous statistics"
+msgstr "Anonym statistikk"
+
 #: ui/pages/onboarding.slint
 msgid "Back"
 msgstr "Tilbake"
@@ -283,6 +307,14 @@ msgstr "Sett opp integrasjoner"
 msgid "Continue without setting up"
 msgstr "Fortsett uten oppsett"
 
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Don't enable statistics"
+msgstr "Ikke slå på statistikk"
+
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Enable statistics"
+msgstr "Slå på statistikk"
+
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
 msgstr "Slått av i fjernkontrollens innstillinger"
@@ -294,6 +326,10 @@ msgstr "Lyd"
 #: ui/pages/sound.slint
 msgid "Haptics"
 msgstr "Haptikk"
+
+#: ui/pages/statistics.slint ui/pages/system/system.slint
+msgid "Statistics"
+msgstr "Statistikk"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

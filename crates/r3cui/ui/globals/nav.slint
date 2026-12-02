@@ -10,6 +10,7 @@ import { Power } from "power.slint";
 import { Prefs } from "prefs.slint";
 import { Configurator } from "configurator.slint";
 import { Software } from "software.slint";
+import { Statistics } from "statistics.slint";
 import { Tracks } from "tracks.slint";
 import { Wifi } from "wifi.slint";
 import { Lang } from "lang.slint";
@@ -110,6 +111,9 @@ export global Nav {
         }
         if (p == PageId.system) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.system) };
+        }
+        if (p == PageId.statistics) {
+            return { page: PageId.system, focus: Software.statistics-row };
         }
         if (p == PageId.language) {
             return { page: PageId.menu, focus: Menu.row(MenuItem.language) };
@@ -221,7 +225,7 @@ export global Nav {
         } else if (Nav.focus == Nav.tiles() && d < 0 && Nav.tiles() > 0) {
             Nav.focus = Nav.tiles() - Nav.columns();
         } else if (Nav.page == PageId.system && Nav.focus >= Software.reset-row) {
-            Nav.focus = d < 0 ? Software.voice-row : Nav.focus;
+            Nav.focus = d < 0 ? (Nav.focus == Software.uninstall-row ? Software.statistics-row : Software.voice-row) : Nav.focus;
         } else {
             Nav.focus = max(Nav.first-row(), min(Nav.rows() - 1, Nav.focus + d));
         }
@@ -283,6 +287,8 @@ export global Nav {
             Nav.go(PageId.web-config, 0);
         } else if (i == Software.voice-row) {
             Software.install-voice();
+        } else if (i == Software.statistics-row) {
+            Nav.go(PageId.statistics, 0);
         } else if (i == Software.reset-row) {
             Nav.go(PageId.reset, 0);
         } else if (i == Software.uninstall-row) {
@@ -467,6 +473,8 @@ export global Nav {
                 } else {
                     Nav.back();
                 }
+            } else if (Nav.page == PageId.statistics) {
+                Statistics.choose(!Statistics.on);
             } else if (Nav.page == PageId.configurator) {
                 if (i == 0) {
                     Configurator.toggle();

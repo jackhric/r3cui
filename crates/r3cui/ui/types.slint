@@ -1,3 +1,17 @@
+// A rectangle on a remote's photo, in photo units (`Device`).
+export struct KeyBox {
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+}
+
+// Which remote r3cui runs on: the Rust `remote::model::Model`.
+export enum RemoteModel {
+    remote-3,
+    remote-two,
+}
+
 // What the home page shows: the film playing, the input's mark, power off, or a library wall.
 export enum HomeView {
     playing,
@@ -53,6 +67,8 @@ export enum PageId {
     power-choice,
     // Upload the logs and show their link.
     share-logs,
+    // Anonymous statistics: what is sent, and the switch.
+    statistics,
     // The first-run tour.
     onboarding,
 }
@@ -395,6 +411,7 @@ export enum OnboardStep {
     integrations,
     global-control,
     keys,
+    statistics,
     setup,
 }
 

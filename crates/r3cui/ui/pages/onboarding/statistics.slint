@@ -1,0 +1,37 @@
+import { Statistics } from "../../globals/statistics.slint";
+import { Layout, Theme, Type } from "../../theme.slint";
+import { Gap } from "../../widgets/page-body.slint";
+import { TourHeading } from "heading.slint";
+
+// Anonymous statistics: what is sent, who to write to, and the privacy notice to scan, before the choice, which is the
+// page's two buttons.
+export component StatisticsChoice inherits Rectangle {
+    TourHeading {
+        title: @tr("Anonymous statistics");
+        body: Statistics.sent;
+        notes: [Statistics.never, Statistics.contact];
+        centered: true;
+        Text {
+            horizontal-alignment: center;
+            text: Statistics.address;
+            font-size: Type.body;
+            color: Theme.text;
+        }
+        Gap { size: Layout.gap-l; }
+        HorizontalLayout {
+            alignment: center;
+            Image {
+                width: self.source.width * 1px;
+                height: self.source.height * 1px;
+                source: Statistics.notice-qr;
+                image-rendering: pixelated;
+            }
+        }
+        Text {
+            horizontal-alignment: center;
+            text: Statistics.notice;
+            font-size: Type.small;
+            color: Theme.t2;
+        }
+    }
+}

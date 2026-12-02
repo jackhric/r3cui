@@ -1,0 +1,60 @@
+---
+title: Privacy
+description: What the r3cui app and this website collect, where it goes, how long it is kept, and how to turn it off.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import sent from '../../../data/statistics.json';
+import { CONTACT, origin, RETENTION_MONTHS } from '../../../statistics.mjs';
+import { EVENTS } from '../../../installer/stats.mjs';
+
+export const server = origin.replace('https://', '');
+export const json = v => JSON.stringify(v, null, 2);
+
+r3cui is made by Jack Hric. For any question about your data, or to have it deleted, write to
+<a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+
+## The r3cui app
+
+The app sends **nothing** unless you turn statistics on, in the first-run tour or in **System → Statistics**. It is off
+by default, and you can turn it off again at any time.
+
+When it is on, the remote sends one heartbeat a day while it is on, <code>{sent.event}</code>, with the r3cui version
+and a random **install ID**. That is all: it counts how many remotes use r3cui and which versions they run. The ID
+lets two remotes in one home count as two. It is made on the remote, comes from nothing about you, and is deleted when
+you turn statistics off or reset the remote.
+
+Nothing else is sent: no errors, names, addresses, PINs, passwords, Wi-Fi networks, or what you watch.
+
+This is the exact request (a test fails if the app ever sends anything different). The install ID is shown as zeros.
+
+<Code lang="json" title={sent.event} code={json(sent.request)} />
+
+## This website
+
+The website tracks site activity with Umami. The web installer also sends one event when an install ends
+(<code>{EVENTS.installed}</code> or <code>{EVENTS.failed}</code>) with the r3cui version and, for a failure, the
+kind. The remote's address and PIN you type there are never sent.
+
+No cookies are set.
+
+## Where it goes
+
+Everything goes to <code>{server}</code>, a server run by Jack Hric on Oracle Cloud in Ashburn, Virginia, USA. It
+sees your IP address, as any server does, uses it to estimate your location, and
+[does not store it](https://docs.umami.is/docs/metric-definitions).
+
+The website itself is served by [GitHub Pages](https://docs.github.com/en/pages), so GitHub receives your browser's
+requests.
+
+Nothing is shared with or sold to anyone.
+
+## How long it is kept
+
+{RETENTION_MONTHS} months, then it is deleted.
+
+## Your choices
+
+- Turn the app's statistics off in **System → Statistics**. That also deletes the install ID.
+- To have data deleted, or for anything else, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. The app's
+  statistics are processed with your consent.

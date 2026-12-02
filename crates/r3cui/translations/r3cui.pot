@@ -69,6 +69,18 @@ msgstr ""
 msgid "Wake on pick-up"
 msgstr ""
 
+#: ui/globals/statistics.slint
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
+msgstr ""
+
+#: ui/globals/statistics.slint
+msgid "Nothing sent can identify you, and nothing else is sent from your remote."
+msgstr ""
+
+#: ui/globals/statistics.slint
+msgid "If you have any questions or concerns, reach out to me personally:"
+msgstr ""
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr ""
@@ -101,11 +113,11 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr ""
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
 msgid "On"
 msgstr ""
 
@@ -170,6 +182,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr ""
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr ""
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr ""
 
@@ -203,6 +219,10 @@ msgstr ""
 
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
+msgstr ""
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
 msgstr ""
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
@@ -261,6 +281,10 @@ msgstr ""
 msgid "Add integration"
 msgstr ""
 
+#: ui/pages/onboarding/statistics.slint
+msgid "Anonymous statistics"
+msgstr ""
+
 #: ui/pages/onboarding.slint
 msgid "Back"
 msgstr ""
@@ -281,6 +305,14 @@ msgstr ""
 msgid "Continue without setting up"
 msgstr ""
 
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Don't enable statistics"
+msgstr ""
+
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Enable statistics"
+msgstr ""
+
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
 msgstr ""
@@ -291,6 +323,10 @@ msgstr ""
 
 #: ui/pages/sound.slint
 msgid "Haptics"
+msgstr ""
+
+#: ui/pages/statistics.slint ui/pages/system/system.slint
+msgid "Statistics"
 msgstr ""
 
 #: ui/pages/system/configurator.slint

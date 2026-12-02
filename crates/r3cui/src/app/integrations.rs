@@ -459,7 +459,7 @@ impl Integrations {
                     .map(|s| {
                         let jobs: Vec<&str> =
                             [(s.provides.global, i18n::tr("volume, inputs and power")), (s.provides.remote, i18n::tr("buttons")), (s.provides.ui, i18n::tr("screen")), (s.provides.power && !s.provides.global, i18n::tr("power"))].into_iter().filter(|(y, _)| *y).map(|(_, j)| j).collect();
-                        Row { icon: s.icon, detail: capitalise(&jobs.join(", ")), chevron: true, ..row(s.name) }
+                        Row { icon: s.icon, detail: capitalise(&jobs.join(", ")), chevron: true, ..row(s.title()) }
                     })
                     .collect();
                 (add_row().to_string(), rows)

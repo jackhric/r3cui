@@ -62,7 +62,7 @@ export component PlayingScreen inherits Rectangle {
 
     Rectangle {
         x: 144px;
-        y: 84px;
+        y: Layout.centring + 84px;
         width: 192px;
         height: 288px;
         border-radius: 0;
@@ -86,7 +86,7 @@ export component PlayingScreen inherits Rectangle {
         }
     }
     Text {
-        y: 392px;
+        y: Layout.centring + 392px;
         x: 24px;
         width: 432px;
         height: 36px;
@@ -98,7 +98,7 @@ export component PlayingScreen inherits Rectangle {
         color: Theme.text;
     }
     Text {
-        y: 430px;
+        y: Layout.centring + 430px;
         width: Layout.screen-w;
         horizontal-alignment: center;
         text: root.sub;
@@ -107,13 +107,13 @@ export component PlayingScreen inherits Rectangle {
     }
     Bar {
         x: Layout.margin;
-        y: 470px;
+        y: Layout.centring + 470px;
         value: root.progress;
         tint: root.accent;
     }
     Text {
         x: Layout.margin;
-        y: 494px;
+        y: Layout.centring + 494px;
         text: root.elapsed;
         font-size: Type.body;
         font-weight: 400;
@@ -121,7 +121,7 @@ export component PlayingScreen inherits Rectangle {
     }
     Text {
         x: Layout.margin;
-        y: 494px;
+        y: Layout.centring + 494px;
         width: Layout.content-w;
         horizontal-alignment: right;
         text: root.paused ? @tr("{}  ·  paused", root.time-left) : @tr("{}  ·  {}", root.time-left, root.ends-at);
@@ -131,13 +131,13 @@ export component PlayingScreen inherits Rectangle {
 
     SkipButton {
         x: 84px;
-        y: 548px;
+        y: Layout.centring + 548px;
         back: true;
         tapped => { root.seek(-10); }
     }
     Rectangle {
         x: 198px;
-        y: 542px;
+        y: Layout.centring + 542px;
         width: 84px;
         height: 84px;
         border-radius: 42px;
@@ -160,13 +160,13 @@ export component PlayingScreen inherits Rectangle {
     }
     SkipButton {
         x: 332px;
-        y: 548px;
+        y: Layout.centring + 548px;
         back: false;
         tapped => { root.seek(10); }
     }
 
     if root.warning == "": HorizontalLayout {
-        y: 656px;
+        y: Layout.centring + 656px;
         height: 40px;
         alignment: center;
         spacing: 18px;
@@ -187,20 +187,20 @@ export component PlayingScreen inherits Rectangle {
         }
     }
     if root.warning != "": WarningRow {
-        y: 648px;
+        y: Layout.centring + 648px;
         message: root.warning;
         tapped => { root.warning-tapped(); }
     }
     TrackButton {
         x: 32px;
-        y: 716px;
+        y: Layout.centring + 716px;
         icon: Icons.subtitles;
         label: @tr("Subtitles");
         tapped => { root.subtitles(); }
     }
     TrackButton {
         x: 248px;
-        y: 716px;
+        y: Layout.centring + 716px;
         icon: Icons.audio;
         label: @tr("Audio");
         tapped => { root.audio(); }

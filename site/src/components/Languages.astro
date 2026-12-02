@@ -1,0 +1,63 @@
+---
+// r3cui's languages, in the order of its Language page (crates/r3cui/src/i18n.rs), each named in itself.
+// Every flag is drawn on the same 3:2 grid so they stand the same size; Spain's and Portugal's arms are left out.
+const R = (x: number, y: number, w: number, h: number, c: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const v = (colours: string[]) => colours.map((c, i) => R(i * 10, 0, 10, 20, c)).join('');
+const h = (colours: string[]) => colours.map((c, i) => R(0, (i * 20) / colours.length, 30, 20 / colours.length, c)).join('');
+const cross = (x: number, y: number, t: number, ground: string, colour: string, inner?: string) =>
+  R(0, 0, 30, 20, ground) + R(x, 0, t, 20, colour) + R(0, y, 30, t, colour) + (inner ? R(x + t / 4, 0, t / 2, 20, inner) + R(0, y + t / 4, 30, t / 2, inner) : '');
+const us = () => {
+  let s = '';
+  for (let i = 0; i < 13; i++) s += R(0, (i * 20) / 13, 30, 20 / 13 + 0.01, i % 2 ? '#fff' : '#b22234');
+  s += R(0, 0, 12, 140 / 13, '#3c3b6e');
+  for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) s += `<circle cx="${1 + c * 2 + (r % 2 ? 1 : 0)}" cy="${0.75 + r * 1.15}" r="0.32" fill="#fff"/>`;
+  return s;
+};
+const uk = () =>
+  R(0, 0, 30, 20, '#012169') + '<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/>'
+  + R(12, 0, 6, 20, '#fff') + R(0, 7, 30, 6, '#fff') + R(13.2, 0, 3.6, 20, '#c8102e') + R(0, 8.2, 30, 3.6, '#c8102e');
+// English is both, split by a thin black slash from corner to corner: the US above it, where its stars are, the UK below.
+const english = () =>
+  '<clipPath id="flag-us"><path d="M0 0H30L0 20Z"/></clipPath><clipPath id="flag-uk"><path d="M30 0V20H0Z"/></clipPath>'
+  + `<g clip-path="url(#flag-uk)">${uk()}</g><g clip-path="url(#flag-us)">${us()}</g>`
+  + '<path d="M30 0L0 20" stroke="#000" stroke-width="0.5"/>';
+
+const languages = [
+  { code: 'en', name: 'English', flag: english() },
+  { code: 'da', name: 'Dansk', flag: cross(9.5, 8.5, 3, '#c8102e', '#fff') },
+  { code: 'de', name: 'Deutsch', flag: h(['#000', '#dd0000', '#ffce00']) },
+  { code: 'de-CH', name: 'Deutsch (Schweiz)', flag: R(0, 0, 30, 20, '#da291c') + R(13.25, 4, 3.5, 12, '#fff') + R(9, 8.25, 12, 3.5, '#fff') },
+  { code: 'es', name: 'Español', flag: R(0, 0, 30, 20, '#aa151b') + R(0, 5, 30, 10, '#f1bf00') },
+  { code: 'fr', name: 'Français', flag: v(['#002654', '#fff', '#ce1126']) },
+  { code: 'it', name: 'Italiano', flag: v(['#009246', '#fff', '#ce2b37']) },
+  { code: 'hu', name: 'Magyar', flag: h(['#ce2939', '#fff', '#477050']) },
+  { code: 'nl', name: 'Nederlands', flag: h(['#ae1c28', '#fff', '#21468b']) },
+  { code: 'no', name: 'Norsk', flag: cross(8, 8, 4, '#ba0c2f', '#fff', '#00205b') },
+  { code: 'pl', name: 'Polski', flag: h(['#fff', '#dc143c']) },
+  { code: 'pt', name: 'Português', flag: R(0, 0, 12, 20, '#006600') + R(12, 0, 18, 20, '#ff0000') + '<circle cx="12" cy="10" r="4.2" fill="#ffcc00"/>' },
+  { code: 'fi', name: 'Suomi', flag: cross(8, 7.5, 5, '#fff', '#002f6c') },
+  { code: 'sv', name: 'Svenska', flag: cross(9.4, 8, 3.8, '#006aa7', '#fecc02') },
+];
+---
+
+<section id="languages" class="languages" aria-labelledby="languages-title">
+  <h2 id="languages-title">Speaks your language</h2>
+  <ul>
+    {languages.map(l => (
+      <li lang={l.code}>
+        <svg viewBox="0 0 30 20" aria-hidden="true" set:html={l.flag} />
+        <span>{l.name}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .languages { max-width: 1160px; margin: 0 auto; padding: 8px 20px 56px; }
+  h2 { font-size: clamp(1.35rem, 2.6vw, 1.85rem); text-align: center; margin: 0 0 28px; letter-spacing: -0.015em; text-wrap: balance; }
+  ul { list-style: none; margin: 0 auto; padding: 0; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 28px; }
+  li { width: 84px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  svg { width: 60px; height: 40px; display: block; box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 12%, transparent); }
+  span { font-size: 0.85rem; font-weight: 600; line-height: 1.25; }
+  @media (max-width: 400px) { ul { gap: 20px 12px; } li { width: 76px; } }
+</style>

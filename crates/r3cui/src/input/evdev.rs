@@ -10,13 +10,14 @@ use evdev::{Device, EventType};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, SharedString};
 
-const SCREEN: (f32, f32) = (480.0, 800.0);
 const ABS_X: u16 = 0x00;
 const ABS_Y: u16 = 0x01;
 const ABS_MT_POSITION_X: u16 = 0x35;
 const ABS_MT_POSITION_Y: u16 = 0x36;
 const ABS_MT_TRACKING_ID: u16 = 0x39;
 const BTN_TOUCH: u16 = 0x14a;
+/// KEY_RED, KEY_GREEN and KEY_YELLOW: keys on purpose left without a job.
+const COLOUR_KEYS: std::ops::RangeInclusive<u16> = 398..=400;
 
 /// Linux key code → the key text the UI understands. The firmware's own table is not published;
 /// these are the standard codes for the names the stock UI uses, and unknown codes are logged.
@@ -44,6 +45,8 @@ fn key_text(code: u16) -> Option<SharedString> {
         139 | 62 | 127 => text(keys::MENU),                // MENU, F4, COMPOSE
         116 => text(keys::POWER),                          // POWER
         61 | 217 | 248 | 582 => text(keys::INPUT),         // F3, SEARCH, MICMUTE, VOICECOMMAND: the voice key
+        // The Remote Two has no Menu key, so its blue key is Menu; its other colour keys are `COLOUR_KEYS`.
+        401 => text(keys::MENU),                           // BLUE
         _ => None,
     }
 }
@@ -153,6 +156,9 @@ fn read(mut device: Device, is_touch: bool, weak: slint::Weak<AppWindow>) {
         tracing::info!("touch range {max_x}x{max_y}, multitouch={multitouch}");
     }
 
+    let (w, h) = crate::remote::model::get().screen();
+    let screen = (w as f32, h as f32);
+    let rotation = crate::remote::model::rotation();
     let (mut x, mut y) = (0.0f32, 0.0f32);
     let (mut down, mut was_down, mut moved) = (false, false, false);
     loop {
@@ -179,18 +185,18 @@ fn read(mut device: Device, is_touch: bool, weak: slint::Weak<AppWindow>) {
                         _ => WindowEvent::KeyPressRepeated { text },
                     }),
                     // 143 is the wake signal from the power and motion sensors, not a key.
-                    None if value == 1 && code != 143 => tracing::info!("unmapped key code {code}"),
+                    None if value == 1 && code != 143 && !COLOUR_KEYS.contains(&code) => tracing::info!("unmapped key code {code}"),
                     None => {}
                 }
             } else if kind == EventType::ABSOLUTE && is_touch {
                 match code {
-                    ABS_MT_POSITION_X | ABS_X if max_x > 0.0 => (x, moved) = (value as f32 / max_x * SCREEN.0, true),
-                    ABS_MT_POSITION_Y | ABS_Y if max_y > 0.0 => (y, moved) = (value as f32 / max_y * SCREEN.1, true),
+                    ABS_MT_POSITION_X | ABS_X if max_x > 0.0 => (x, moved) = (value as f32 / max_x, true),
+                    ABS_MT_POSITION_Y | ABS_Y if max_y > 0.0 => (y, moved) = (value as f32 / max_y, true),
                     ABS_MT_TRACKING_ID => down = value >= 0,
                     _ => {}
                 }
             } else if kind == EventType::SYNCHRONIZATION && is_touch {
-                let position = LogicalPosition::new(x, y);
+                let position = upright(x, y, rotation, screen);
                 let button = PointerEventButton::Left;
                 if down && !was_down {
                     send(&weak, WindowEvent::PointerMoved { position });
@@ -204,5 +210,36 @@ fn read(mut device: Device, is_touch: bool, weak: slint::Weak<AppWindow>) {
                 (was_down, moved) = (down, false);
             }
         }
+    }
+}
+
+/// A touch, as a fraction of the panel's own axes, where it lands on the screen as the app lays it out. The display
+/// turns the picture by `rotation` degrees clockwise (`SLINT_KMS_ROTATION`), so the touch is turned back by as much.
+fn upright(x: f32, y: f32, rotation: u16, (w, h): (f32, f32)) -> LogicalPosition {
+    let (x, y) = match rotation {
+        90 => (y, 1.0 - x),
+        180 => (1.0 - x, 1.0 - y),
+        270 => (1.0 - y, x),
+        _ => (x, y),
+    };
+    LogicalPosition::new(x * w, y * h)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_turned_panel_touch_lands_upright() {
+        let screen = (480.0, 854.0);
+        let at = |x, y, r| {
+            let p = upright(x, y, r, screen);
+            (p.x.round(), p.y.round())
+        };
+        assert_eq!(at(0.25, 0.5, 0), (120.0, 427.0));
+        // Turned a quarter left: the panel's left edge is the screen's top, its top edge the screen's right.
+        assert_eq!(at(0.0, 0.0, 270), (480.0, 0.0));
+        assert_eq!(at(1.0, 1.0, 270), (0.0, 854.0));
+        assert_eq!(at(0.5, 0.25, 270), (360.0, 427.0));
     }
 }

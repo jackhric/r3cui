@@ -1,6 +1,7 @@
 import { Nav } from "../../globals/nav.slint";
 import { Configurator } from "../../globals/configurator.slint";
 import { Software } from "../../globals/software.slint";
+import { Statistics } from "../../globals/statistics.slint";
 import { R3Wordmark } from "../../marks/brand.slint";
 import { Icons } from "../../marks/icons.slint";
 import { Theme, Layout, Type } from "../../theme.slint";
@@ -24,7 +25,6 @@ export component SystemPage inherits Layer {
         act => { Nav.activate(Nav.header-action); }
     }
     PageBody {
-        Gap { size: Layout.gap-l; }
         // r3cui, its version and the commit it was built from: no more. Whether there is an update is the first tile's.
         HorizontalLayout {
             alignment: center;
@@ -50,7 +50,7 @@ export component SystemPage inherits Layer {
                 features: Software.r3-features;
             }
         }
-        Gap { size: Layout.gap-xl; }
+        Gap { size: Layout.gap-l; }
         Inset {
             GridLayout {
                 spacing: Layout.gap-m;
@@ -99,8 +99,6 @@ export component SystemPage inherits Layer {
                 Tile {
                     row: 2;
                     col: 0;
-                    colspan: 2;
-                    wide: true;
                     title: "r3cui bridge";
                     value: Software.voice-line;
                     r3-mark: true;
@@ -109,8 +107,18 @@ export component SystemPage inherits Layer {
                     focused: Nav.focus == Software.voice-row;
                     tapped => { Nav.activate(Software.voice-row); }
                 }
+                Tile {
+                    row: 2;
+                    col: 1;
+                    title: @tr("Statistics");
+                    value: Statistics.on ? @tr("On") : @tr("Off");
+                    r3-mark: true;
+                    focused: Nav.focus == Software.statistics-row;
+                    tapped => { Nav.activate(Software.statistics-row); }
+                }
             }
         }
+        Gap { size: Layout.gap-l; }
         Spring { }
         Inset {
             HorizontalLayout {

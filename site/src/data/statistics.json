@@ -1,0 +1,18 @@
+{
+  "endpoint": "https://stats.omnosoftware.com/api/getinfo",
+  "event": "r3cui-active",
+  "request": {
+    "payload": {
+      "data": {
+        "version": "0.4.0"
+      },
+      "hostname": "r3cui.local",
+      "id": "00000000000000000000000000000000",
+      "name": "r3cui-active",
+      "url": "/remote",
+      "website": "40f3a54a-4d26-48a9-aaea-9bf12f9ef426"
+    },
+    "type": "event"
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux aarch64) r3cui"
+}

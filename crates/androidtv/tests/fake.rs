@@ -1,4 +1,5 @@
-use androidtv::testing::{FakeOptions, FakeTv, FAKE_MODEL, FAKE_VENDOR};
+use androidtv::cast::{self, CastHandle, CastMedia};
+use androidtv::testing::{FakeCasting, FakeOptions, FakeTv, FAKE_MODEL, FAKE_VENDOR};
 use androidtv::{connect, pair, AndroidTvHandle, Credentials, Direction, Error, KeyCode, Link, TvState, Volume};
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -59,7 +60,8 @@ async fn a_wrong_code_is_refused_and_pairs_nothing() {
     let tv = FakeTv::start().await;
     let mut pairing = pair(tv.endpoint(), &credentials(), CLIENT_NAME).await.unwrap();
     let code = shown_code(&tv).await;
-    let wrong = format!("{}{:02X}", &code[..4], u8::from_str_radix(&code[4..], 16).unwrap() ^ 0xff);
+    // The same tail with another first byte, so the code's own check refuses it without asking the TV, which would hang up.
+    let wrong = format!("{:02X}{}", u8::from_str_radix(&code[..2], 16).unwrap() ^ 0xff, &code[2..]);
     assert!(matches!(pairing.finish(&wrong).await, Err(Error::WrongCode)));
     assert!(matches!(pairing.finish("zzzzzz").await, Err(Error::InvalidCode)));
     assert_eq!(tv.paired_clients(), 0);
@@ -135,4 +137,88 @@ async fn an_unreachable_tv_is_not_connected() {
     let handle = connect(endpoint, &credentials()).unwrap();
     until(&handle, |s| s.link == Link::Down).await;
     assert!(matches!(handle.press(KeyCode::Home), Err(Error::NotConnected)));
+}
+
+fn film() -> FakeCasting {
+    FakeCasting { app: "YouTube".into(), title: "Big Buck Bunny".into(), subtitle: String::new(), image: "https://img.test/bunny.jpg".into(), total_seconds: 596.0, position_seconds: 12.5, paused: false }
+}
+
+async fn cast_until(handle: &CastHandle, wanted: impl Fn(&Option<CastMedia>) -> bool) -> Option<CastMedia> {
+    let mut media = handle.watch();
+    let reached = tokio::time::timeout(WAIT, media.wait_for(|m| wanted(m))).await.expect("the receiver never said so").unwrap().clone();
+    reached
+}
+
+#[tokio::test]
+async fn the_cast_receiver_tells_what_is_playing_and_follows_it() {
+    let tv = FakeTv::start().await;
+    tv.cast(film());
+    let handle = cast::follow(tv.endpoint());
+    assert_eq!(handle.media(), None);
+    handle.set_wanted(true);
+    let playing = cast_until(&handle, Option::is_some).await.unwrap();
+    assert_eq!((playing.title.as_str(), playing.subtitle.as_str(), playing.paused), ("Big Buck Bunny", "YouTube", false), "with no line of its own, the app's name goes under the title");
+    assert_eq!((playing.position, playing.total, playing.image.as_str()), (Duration::from_secs_f64(12.5), Duration::from_secs(596), "https://img.test/bunny.jpg"));
+
+    tv.set_cast_paused(true);
+    let paused = cast_until(&handle, |m| m.as_ref().is_some_and(|m| m.paused)).await.unwrap();
+    assert_eq!(paused.title, "Big Buck Bunny", "a status without metadata keeps the item");
+
+    tv.cast(FakeCasting { title: "Sintel".into(), subtitle: "Blender".into(), ..film() });
+    let next = cast_until(&handle, |m| m.as_ref().is_some_and(|m| m.title == "Sintel")).await.unwrap();
+    assert_eq!(next.subtitle, "Blender");
+
+    tv.stop_casting();
+    cast_until(&handle, Option::is_none).await;
+}
+
+#[tokio::test]
+async fn an_app_that_says_nothing_of_media_shows_nothing() {
+    let tv = FakeTv::start().await;
+    tv.open_silent_app("Netflix");
+    let handle = cast::follow(tv.endpoint());
+    handle.set_wanted(true);
+    eventually("a sender connected", || tv.cast_senders() == 1).await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert_eq!(handle.media(), None);
+    tv.cast(film());
+    cast_until(&handle, Option::is_some).await;
+    tv.open_silent_app("Netflix");
+    cast_until(&handle, Option::is_none).await;
+}
+
+#[tokio::test]
+async fn a_seek_goes_from_where_it_is_and_stays_within_the_item() {
+    let tv = FakeTv::start().await;
+    tv.cast(FakeCasting { paused: true, position_seconds: 100.0, ..film() });
+    let handle = cast::follow(tv.endpoint());
+    handle.seek_by(10);
+    handle.set_wanted(true);
+    cast_until(&handle, Option::is_some).await;
+    handle.seek_by(-30);
+    cast_until(&handle, |m| m.as_ref().is_some_and(|m| m.position == Duration::from_secs(70))).await;
+    handle.seek_by(10_000);
+    handle.seek_by(-10_000);
+    eventually("the seeks", || tv.seeks().len() == 3).await;
+    assert_eq!(tv.seeks(), [70.0, 596.0, 0.0], "the one sent before anything was known is dropped");
+}
+
+#[tokio::test]
+async fn an_unwanted_receiver_is_left_alone_and_a_box_without_one_is_just_silent() {
+    let tv = FakeTv::start().await;
+    tv.cast(film());
+    let handle = cast::follow(tv.endpoint());
+    handle.set_wanted(true);
+    cast_until(&handle, Option::is_some).await;
+    handle.set_wanted(false);
+    cast_until(&handle, Option::is_none).await;
+    eventually("the sender gone", || tv.cast_senders() == 0).await;
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    drop(listener);
+    let none = cast::follow(androidtv::Endpoint::new("127.0.0.1").with_cast_port(port));
+    none.set_wanted(true);
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(none.media(), None);
 }

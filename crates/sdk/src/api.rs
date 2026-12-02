@@ -343,11 +343,33 @@ pub struct CodePairing {
     pub code_len: usize,
 }
 
+/// Whose name an integration carries, marked where it stands as a title.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Trademark {
+    None,
+    /// ™
+    Unregistered,
+    /// ®
+    Registered,
+}
+
+impl Trademark {
+    pub fn sign(self) -> &'static str {
+        match self {
+            Self::None => "",
+            Self::Unregistered => "™",
+            Self::Registered => "®",
+        }
+    }
+}
+
 /// A driver type: what it is called, what setting it up asks for, and which jobs it can do.
 #[derive(Debug)]
 pub struct Spec {
     pub id: &'static str,
+    /// Plain, for sentences and matching; `title` carries the trademark sign.
     pub name: &'static str,
+    pub trademark: Trademark,
     /// Its mark: 24×24 SVG path data, filled in one colour.
     pub icon: &'static str,
     pub fields: &'static [Field],
@@ -358,6 +380,11 @@ pub struct Spec {
 }
 
 impl Spec {
+    /// The name where it stands as a title: in a list of integrations, never in a sentence.
+    pub fn title(&self) -> String {
+        format!("{}{}", self.name, self.trademark.sign())
+    }
+
     pub fn field(&self, key: &str) -> Option<&Field> {
         self.fields.iter().find(|f| f.key == key)
     }
@@ -430,6 +457,14 @@ pub trait Driver: Send + Sync {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn title_carries_the_trademark_and_the_name_does_not() {
+        let spec = |trademark| Spec { id: "x", name: "Box", trademark, icon: "", fields: &[], address: None, provides: Provides { global: false, remote: false, ui: false, power: false, voice: false }, pairing: None };
+        let titles = [Trademark::None, Trademark::Unregistered, Trademark::Registered].map(|t| spec(t).title());
+        assert_eq!(titles, ["Box".to_string(), "Box™".into(), "Box®".into()]);
+        assert_eq!(spec(Trademark::Registered).name, "Box");
+    }
 
     #[test]
     fn media_runs_on_unless_paused() {

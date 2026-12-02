@@ -44,6 +44,7 @@ import { WebConfigPage } from "pages/system/web-config.slint";
 import { SoundPage } from "pages/sound.slint";
 import { TracksPage } from "pages/tracks.slint";
 import { LanguagePage } from "pages/language.slint";
+import { StatisticsPage } from "pages/statistics.slint";
 import { PowerChoicePage } from "pages/power-choice.slint";
 import { JoinFailedPage } from "pages/wifi/join-failed.slint";
 import { JoinOverlay } from "overlays/join.slint";
@@ -54,7 +55,7 @@ import { WifiNetworkPage } from "pages/wifi/wifi-network.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
 import { Stage } from "stage/stage.slint";
 import { Theme, Layout, Motion } from "theme.slint";
-import { Capture, Haptic, HomeView, JoinState, NavKey, OnboardKey, PageId } from "types.slint";
+import { Capture, Haptic, HomeView, JoinState, NavKey, OnboardKey, PageId, RemoteModel } from "types.slint";
 
 // What Rust reaches: the types and every global.
 export * from "types.slint";
@@ -78,6 +79,7 @@ export { Playback } from "globals/playback.slint";
 export { Power } from "globals/power.slint";
 export { Prefs } from "globals/prefs.slint";
 export { Software } from "globals/software.slint";
+export { Statistics } from "globals/statistics.slint";
 export { Lang } from "globals/lang.slint";
 export { PowerSaving } from "globals/power-saving.slint";
 export { Sys } from "globals/sys.slint";
@@ -332,6 +334,7 @@ export component AppWindow inherits Window {
                 JoinFailedPage { }
                 TracksPage { }
                 LanguagePage { }
+                StatisticsPage { }
                 PowerChoicePage { }
                 OnboardingPage { }
             }
@@ -387,5 +390,12 @@ export component AppWindow inherits Window {
             root.boot-depth = 0;
             root.booting = false;
         }
+    }
+
+    // The Remote Two's panel is dimmed by the picture itself, as its stock UI does: black over everything, the
+    // darker the lower the brightness.
+    if Sys.model == RemoteModel.remote-two: Rectangle {
+        background: Theme.bg;
+        opacity: (100 - Prefs.brightness) / 100;
     }
 }

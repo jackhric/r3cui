@@ -71,6 +71,18 @@ msgstr "Ruhezustand nach"
 msgid "Wake on pick-up"
 msgstr "Beim Hochheben aufwachen"
 
+#: ui/globals/statistics.slint
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
+msgstr "Wenn du es einschaltest, sendet deine Fernbedienung einmal am Tag, solange sie an ist, einen Herzschlag mit der Version von r3cui und einer zufälligen ID. Das hilft mir einzuschätzen, wie viele Leute r3cui nutzen."
+
+#: ui/globals/statistics.slint
+msgid "Nothing sent can identify you, and nothing else is sent from your remote."
+msgstr "Nichts von dem, was gesendet wird, kann dich identifizieren, und es wird sonst nichts von deiner Fernbedienung gesendet."
+
+#: ui/globals/statistics.slint
+msgid "If you have any questions or concerns, reach out to me personally:"
+msgstr "Wenn du Fragen oder Bedenken hast, melde dich persönlich bei mir:"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Verbindet…"
@@ -103,11 +115,11 @@ msgstr "Eingänge"
 msgid "Menu"
 msgstr "Menü"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Aus"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
 msgid "On"
 msgstr "An"
 
@@ -172,6 +184,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr "Die Tasten + und - oder über den Touchstreifen wischen."
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr "Die Tasten + und -."
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr "Halte Home gedrückt und wähle dann eins."
 
@@ -206,6 +222,10 @@ msgstr "Weitere folgen"
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
 msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
+msgstr "Blaue Taste halten"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
@@ -263,6 +283,10 @@ msgstr "Noch nichts verbunden. Füge deine Geräte einmal hinzu und wähle sie d
 msgid "Add integration"
 msgstr "Integration hinzufügen"
 
+#: ui/pages/onboarding/statistics.slint
+msgid "Anonymous statistics"
+msgstr "Anonyme Statistiken"
+
 #: ui/pages/onboarding.slint
 msgid "Back"
 msgstr "Zurück"
@@ -283,6 +307,14 @@ msgstr "Integrationen einrichten"
 msgid "Continue without setting up"
 msgstr "Ohne Einrichtung weiter"
 
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Don't enable statistics"
+msgstr "Statistiken nicht aktivieren"
+
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Enable statistics"
+msgstr "Statistiken aktivieren"
+
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
 msgstr "In den Einstellungen der Fernbedienung aus"
@@ -294,6 +326,10 @@ msgstr "Ton"
 #: ui/pages/sound.slint
 msgid "Haptics"
 msgstr "Haptik"
+
+#: ui/pages/statistics.slint ui/pages/system/system.slint
+msgid "Statistics"
+msgstr "Statistiken"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

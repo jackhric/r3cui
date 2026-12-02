@@ -4,6 +4,10 @@ import { Layout, Theme, Type } from "../../theme.slint";
 export component TourHeading inherits VerticalLayout {
     in property <string> title;
     in property <string> body;
+    // Smaller and quieter, under the body: what a page has to say beyond its sentence or two.
+    in property <[string]> notes;
+    // Centred, for a page that is all words and no rows; children added to it follow the notes.
+    in property <bool> centered;
     out property <length> rows-y: Layout.screen-h * 0.46;
 
     alignment: start;
@@ -13,6 +17,7 @@ export component TourHeading inherits VerticalLayout {
     spacing: Layout.gap-s;
     Text {
         wrap: word-wrap;
+        horizontal-alignment: root.centered ? center : left;
         text: root.title;
         font-size: Type.headline * 1.2;
         font-weight: 500;
@@ -20,8 +25,16 @@ export component TourHeading inherits VerticalLayout {
     }
     Text {
         wrap: word-wrap;
+        horizontal-alignment: root.centered ? center : left;
         text: root.body;
         font-size: Type.body;
         color: Theme.text-dim;
+    }
+    for note in root.notes: Text {
+        wrap: word-wrap;
+        horizontal-alignment: root.centered ? center : left;
+        text: note;
+        font-size: Type.small;
+        color: Theme.t2;
     }
 }

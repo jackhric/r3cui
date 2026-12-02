@@ -1,5 +1,6 @@
 use crate::hardware::audio::Sound;
 use crate::Haptic;
+use crate::remote::model::Model;
 
 const DEFAULT_MIN_GAP_MS: u64 = 30;
 const HOLD_RAMP_MAX_MS: u64 = 3000;
@@ -45,8 +46,35 @@ pub(super) enum Effect {
     RampDown,
 }
 
+/// The Remote Two's motor knows four effects of its own, by these numbers (the stock UI's `HapticUCR2`): no ROM to
+/// pick from and no strengths.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TwoEffect {
+    Click = 0,
+    Buzz = 1,
+    Error = 2,
+    Bump = 3,
+}
+
 impl Effect {
     pub(super) fn id(self, strength: Strength) -> u8 {
+        match crate::remote::model::get() {
+            Model::Remote3 => self.rom_id(strength),
+            Model::RemoteTwo => self.on_remote_two() as u8,
+        }
+    }
+
+    /// A ramp is a run of steps, so on the Remote Two each is a bump rather than a buzz.
+    fn on_remote_two(self) -> TwoEffect {
+        match self {
+            Self::Click | Self::Sharp | Self::DoubleClick => TwoEffect::Click,
+            Self::Tick | Self::Bump | Self::RampUp | Self::RampDown => TwoEffect::Bump,
+            Self::Buzz | Self::LongBuzz => TwoEffect::Buzz,
+            Self::Alert => TwoEffect::Error,
+        }
+    }
+
+    fn rom_id(self, strength: Strength) -> u8 {
         let by_strength = |soft, medium, strong| [soft, medium, strong][strength.index() as usize];
         match self {
             Self::Click => by_strength(3, 2, 1),

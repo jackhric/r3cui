@@ -71,6 +71,18 @@ msgstr "Lepotilan viive"
 msgid "Wake on pick-up"
 msgstr "Herätys nostettaessa"
 
+#: ui/globals/statistics.slint
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
+msgstr "Jos otat tämän käyttöön, kaukosäätimesi lähettää kerran päivässä sydämenlyönnin, kun se on päällä. Siinä on r3cuin versio ja satunnainen ID. Se auttaa minua arvioimaan, kuinka moni käyttää r3cuita."
+
+#: ui/globals/statistics.slint
+msgid "Nothing sent can identify you, and nothing else is sent from your remote."
+msgstr "Mikään lähetettävä ei yksilöi sinua, eikä kaukosäätimestäsi lähetetä mitään muuta."
+
+#: ui/globals/statistics.slint
+msgid "If you have any questions or concerns, reach out to me personally:"
+msgstr "Jos sinulla on kysyttävää tai huolia, ota yhteyttä suoraan minuun:"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "Yhdistetään…"
@@ -103,11 +115,11 @@ msgstr "Tulot"
 msgid "Menu"
 msgstr "Valikko"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Pois"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
 msgid "On"
 msgstr "Päällä"
 
@@ -172,6 +184,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr "Näppäimet + ja - tai liu’uta kosketuspalkkia."
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr "Näppäimet + ja -."
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr "Pidä Home-näppäintä pohjassa ja valitse."
 
@@ -206,6 +222,10 @@ msgstr "Lisää tulossa"
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
 msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
+msgstr "Pidä sinistä näppäintä pohjassa"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
@@ -263,6 +283,10 @@ msgstr "Mitään ei ole vielä yhdistetty. Lisää laitteet kerran ja valitse ne
 msgid "Add integration"
 msgstr "Lisää integraatio"
 
+#: ui/pages/onboarding/statistics.slint
+msgid "Anonymous statistics"
+msgstr "Anonyymit tilastot"
+
 #: ui/pages/onboarding.slint
 msgid "Back"
 msgstr "Takaisin"
@@ -283,6 +307,14 @@ msgstr "Määritä integraatiot"
 msgid "Continue without setting up"
 msgstr "Jatka ilman määritystä"
 
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Don't enable statistics"
+msgstr "Älä ota tilastoja käyttöön"
+
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Enable statistics"
+msgstr "Ota tilastot käyttöön"
+
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
 msgstr "Pois käytöstä kaukosäätimen omissa asetuksissa"
@@ -294,6 +326,10 @@ msgstr "Ääni"
 #: ui/pages/sound.slint
 msgid "Haptics"
 msgstr "Värinä"
+
+#: ui/pages/statistics.slint ui/pages/system/system.slint
+msgid "Statistics"
+msgstr "Tilastot"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

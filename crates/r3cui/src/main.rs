@@ -16,6 +16,7 @@ mod marks;
 #[cfg(feature = "preview")]
 mod preview;
 mod remote;
+mod statistics;
 mod remote_control;
 mod webconfig;
 mod view;
@@ -61,11 +62,21 @@ fn main() -> anyhow::Result<()> {
     for (key, value) in &settings::get().env {
         std::env::set_var(key, value);
     }
+    let args: Vec<String> = std::env::args().collect();
+    let arg = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1));
+    let model = remote::model::init(arg("--model").map(String::as_str));
     #[cfg(feature = "device")]
     log_display_facts();
     #[cfg(feature = "device")]
     select_device_renderer();
     let app = AppWindow::new()?;
+    {
+        let sys = app.global::<Sys>();
+        let (w, h) = model.screen();
+        sys.set_model(model.to_slint());
+        sys.set_screen_w(w as f32);
+        sys.set_screen_h(h as f32);
+    }
     app.global::<Theme>().set_touch_only(cfg!(feature = "device"));
     let key_chars = app.global::<KeyChars>();
     key_chars.set_home(keys::HOME.into());
@@ -83,8 +94,6 @@ fn main() -> anyhow::Result<()> {
         set_accent(&app, accent);
     }
 
-    let args: Vec<String> = std::env::args().collect();
-    let arg = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1));
     #[cfg(feature = "preview")]
     let frame = arg("--frame").map(|p| device::Device::load(p.as_ref())).transpose()?;
     let (act_tx, mut act_rx) = mpsc::unbounded_channel();
@@ -141,6 +150,17 @@ fn main() -> anyhow::Result<()> {
                 if let Err(e) = onboarding::mark_seen(&data_dir()) {
                     tracing::warn!("could not keep that the tour was seen: {e}");
                 }
+            }
+        });
+        statistics::start(data_dir(), is_demo);
+        let shown = app.global::<Statistics>();
+        shown.set_on(statistics::enabled());
+        shown.set_notice_qr(view::qr::image(&format!("https://{}", shown.get_notice()), statistics::NOTICE_QR).unwrap_or_default());
+        let weak = app.as_weak();
+        shown.on_choose(move |on| {
+            statistics::choose(on);
+            if let Some(app) = weak.upgrade() {
+                app.global::<Statistics>().set_on(statistics::enabled());
             }
         });
         let tour = onboarding::starts(args.iter().any(|a| a == "--onboarding"), is_demo, &data_dir());
@@ -370,7 +390,8 @@ fn main() -> anyhow::Result<()> {
             }
             let mut front = Frontend::start(weak.clone());
             loop {
-                match run(&weak, &mut act_rx, &mut front).await {
+                let ended = run(&weak, &mut act_rx, &mut front).await;
+                match ended {
                     Ok(()) => set_status(&weak, false, i18n::tr("Disconnected, retrying…").to_string()),
                     Err(e) => {
                         tracing::error!("core session failed: {e:#}");
@@ -451,6 +472,8 @@ fn main() -> anyhow::Result<()> {
             app.global::<Prefs>().set_sound_on(first.sound);
             app.global::<Prefs>().set_haptics_on(first.haptics);
             configurator.reset();
+            statistics::forget();
+            app.global::<Statistics>().set_on(false);
             let _ = tx.send(UiAction::Reset);
             app.global::<Onboard>().invoke_begin();
         });

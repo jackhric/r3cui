@@ -299,6 +299,14 @@ snap 39b-configurator
 page language
 wait 900
 snap 39c-language
+page statistics
+wait 900
+snap 39d-statistics
+key ok
+wait 400
+snap 39e-statistics-on
+key ok
+wait 400
 page share-logs
 wait 900
 snap 39c-share-logs

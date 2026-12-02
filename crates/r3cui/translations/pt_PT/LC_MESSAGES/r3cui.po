@@ -71,6 +71,18 @@ msgstr "Suspender após"
 msgid "Wake on pick-up"
 msgstr "Acordar ao levantar"
 
+#: ui/globals/statistics.slint
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
+msgstr "Se ativares, o teu comando envia um sinal de vida uma vez por dia enquanto estiver ligado, com a versão do r3cui e um ID aleatório. Isto ajuda-me a perceber quantas pessoas usam o r3cui."
+
+#: ui/globals/statistics.slint
+msgid "Nothing sent can identify you, and nothing else is sent from your remote."
+msgstr "Nada do que é enviado te pode identificar, e nada mais é enviado do teu comando."
+
+#: ui/globals/statistics.slint
+msgid "If you have any questions or concerns, reach out to me personally:"
+msgstr "Se tiveres dúvidas ou preocupações, fala comigo pessoalmente:"
+
 #: ui/globals/sys.slint
 msgid "Connecting…"
 msgstr "A ligar…"
@@ -103,11 +115,11 @@ msgstr "Entradas"
 msgid "Menu"
 msgstr "Menu"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs
 msgid "Off"
 msgstr "Desligada"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs
 msgid "On"
 msgstr "Ligada"
 
@@ -172,6 +184,10 @@ msgid "The + and - keys, or slide the touch strip."
 msgstr "As teclas + e -, ou desliza na faixa tátil."
 
 #: ui/pages/onboarding/global-control.slint
+msgid "The + and - keys."
+msgstr "As teclas + e -."
+
+#: ui/pages/onboarding/global-control.slint
 msgid "Hold Home, then pick one."
 msgstr "Mantém Home premido e escolhe uma."
 
@@ -206,6 +222,10 @@ msgstr "Mais a caminho"
 #: ui/pages/onboarding/keys.slint
 msgid "Home"
 msgstr "Home"
+
+#: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
+msgid "Hold the blue key"
+msgstr "Mantém a tecla azul"
 
 #: ui/pages/onboarding/keys.slint ui/pages/onboarding/setup.slint
 msgid "Hold Menu"
@@ -263,6 +283,10 @@ msgstr "Ainda nada está ligado. Adiciona os teus dispositivos uma vez e escolhe
 msgid "Add integration"
 msgstr "Adicionar integração"
 
+#: ui/pages/onboarding/statistics.slint
+msgid "Anonymous statistics"
+msgstr "Estatísticas anónimas"
+
 #: ui/pages/onboarding.slint
 msgid "Back"
 msgstr "Voltar"
@@ -283,6 +307,14 @@ msgstr "Configurar integrações"
 msgid "Continue without setting up"
 msgstr "Continuar sem configurar"
 
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Don't enable statistics"
+msgstr "Não ativar estatísticas"
+
+#: ui/pages/onboarding.slint ui/pages/statistics.slint
+msgid "Enable statistics"
+msgstr "Ativar estatísticas"
+
 #: ui/pages/sound.slint
 msgid "Off in the remote's own settings"
 msgstr "Desligado nas definições do telecomando"
@@ -294,6 +326,10 @@ msgstr "Som"
 #: ui/pages/sound.slint
 msgid "Haptics"
 msgstr "Vibração"
+
+#: ui/pages/statistics.slint ui/pages/system/system.slint
+msgid "Statistics"
+msgstr "Estatísticas"
 
 #: ui/pages/system/configurator.slint
 msgid "Configurator"

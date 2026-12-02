@@ -1,3 +1,4 @@
+import { Sys } from "../../globals/sys.slint";
 import { Layout, Motion } from "../../theme.slint";
 import { Row } from "../../widgets/row.slint";
 import { TourHeading } from "heading.slint";
@@ -10,7 +11,7 @@ export component Setup inherits Rectangle {
         body: @tr("Nothing is connected yet. Add your devices once, then pick them for each key.");
     }
     for step[i] in [
-        @tr("Hold Menu"),
+        Sys.blue-is-menu ? @tr("Hold the blue key") : @tr("Hold Menu"),
         @tr("Integrations"),
         @tr("Add integration"),
     ]: Row {

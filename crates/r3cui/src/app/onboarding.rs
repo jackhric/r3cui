@@ -57,10 +57,10 @@ pub(crate) fn strip_goes(on_screen: bool, _gesture: &Gesture) -> Strip {
 }
 
 /// The integrations to show, from the build's own list.
-pub(crate) fn marks<'a>(specs: impl Iterator<Item = &'a Spec>) -> Vec<(&'a str, &'a str)> {
+pub(crate) fn marks<'a>(specs: impl Iterator<Item = &'a Spec>) -> Vec<(String, &'a str)> {
     #[cfg(feature = "demo")]
     let specs = specs.filter(|s| s.id != DEMO_KIND);
-    specs.map(|s| (s.name, s.icon)).collect()
+    specs.map(|s| (s.title(), s.icon)).collect()
 }
 
 #[cfg(test)]

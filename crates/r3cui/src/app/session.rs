@@ -587,6 +587,9 @@ pub(crate) async fn serve(
                     let _ = later_tx.send(Later::Joined(Outcome::TimedOut));
                 }
                 software::run(session.front.software.tick(Instant::now()), &link, &later_tx, weak);
+                if crate::statistics::enabled() {
+                    crate::statistics::tick(session.system.awake, !session.wifi.ssid.is_empty());
+                }
                 session.show(weak);
             }
             Ok(()) = changes.changed() => {
