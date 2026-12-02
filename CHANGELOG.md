@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.5.0](https://github.com/jackhric/r3cui/compare/v0.4.0...v0.5.0) (2026-12-02)
+
+
+### Features
+
+* **appletv:** an Apple TV client on the Companion Link protocol, with a fake TV ([5e544f1](https://github.com/jackhric/r3cui/commit/5e544f1c411c5d508e1a626eb9512360158c8ed4))
+* **device:** run on the Remote Two as well as the Remote 3 ([403e853](https://github.com/jackhric/r3cui/commit/403e853bb541de5f344b523a89de7726377d36e0))
+* **drivers:** Android TV shows what is playing when its Cast receiver tells ([8798b2c](https://github.com/jackhric/r3cui/commit/8798b2cbae884365ca855ddd220ea954dfee7edc))
+* **drivers:** Apple TV as an integration: its buttons, sleep and wake, paired by code ([23e30d5](https://github.com/jackhric/r3cui/commit/23e30d57118af7e25fe02d6f3f669913ea90f340))
+* **drivers:** Apple TV fills the screen slot with what it is playing ([84af57b](https://github.com/jackhric/r3cui/commit/84af57b9532b8d29eff5ad92ff34f355bc57f974))
+* **drivers:** Apple TV shows the Apple mark, and an input can wear it ([1443a48](https://github.com/jackhric/r3cui/commit/1443a48d2a0115c60ef22cb5c6b501dfa3dc41df))
+* **i18n:** the statistics page in all thirteen languages ([41b3e69](https://github.com/jackhric/r3cui/commit/41b3e69affae7f847580f19ac71889ea53484441))
+* **integrations:** Android TV and Apple TV carry their trademark signs where they stand as titles ([5165740](https://github.com/jackhric/r3cui/commit/5165740d12904f760c1859895f843cb9c2706231))
+* **onboarding:** the Remote Two's keys light white, its colour keys in their colours ([45ce8ef](https://github.com/jackhric/r3cui/commit/45ce8ef642613200090f557e08fc5356b7d8625a))
+* **onboarding:** the tour pictures a Remote Two on a Remote Two ([cbed169](https://github.com/jackhric/r3cui/commit/cbed169d02ac0290dde3d328ad2f719803781874))
+* Remote Two support, Apple TV, opt-in statistics and the installer's counts ([7cb433f](https://github.com/jackhric/r3cui/commit/7cb433f19d617c54937d2b3ee1976abc89c49e12))
+* **site:** a Speaks your language section shows r3cui's 14 languages, each by its flag and its own name ([1cc2663](https://github.com/jackhric/r3cui/commit/1cc266379a1a38e02ef5bf53275c57b5768d3bf8))
+* **site:** a thin black line marks the slash between English's US and UK halves ([714139a](https://github.com/jackhric/r3cui/commit/714139adc96c69e326a7f8b4578904d745bb2573))
+* **site:** English's flag is the US and the UK, split by a slash ([cab300f](https://github.com/jackhric/r3cui/commit/cab300ffe3e2a6612edb1771026d6869638dbbf5))
+* **site:** the web installer counts its installs and failures in Umami ([8f5f4bb](https://github.com/jackhric/r3cui/commit/8f5f4bb2e7a251b687b0568e36765ba449e89872))
+* **site:** the web installer masks every input and the remote's address in its statistics ([650b23e](https://github.com/jackhric/r3cui/commit/650b23e6671aeb9c90eb59013abb50be46504511))
+* **statistics:** anonymous usage statistics, off unless chosen in the tour or Menu, Statistics ([878eadc](https://github.com/jackhric/r3cui/commit/878eadcda0139ea722793805ec330f5ff4cca8b8))
+* **statistics:** Statistics is a tile on the System page, and the choice reads Enable or Don't enable ([94ab0e0](https://github.com/jackhric/r3cui/commit/94ab0e0946a3ef71f73141c45c556ebfd7b12e69))
+* **statistics:** the app counts under its own Umami website, as r3cui.local ([e0c0e51](https://github.com/jackhric/r3cui/commit/e0c0e5125f8e69c1bce5dd3301a754b30139f199))
+* **statistics:** the remote sends only its daily heartbeat, and says so ([54942fd](https://github.com/jackhric/r3cui/commit/54942fd7c03fe0c5316ebcda75afc200b68ea13d))
+* **statistics:** the statistics page says it in the owner's words, centred, with a larger code ([ae07cc6](https://github.com/jackhric/r3cui/commit/ae07cc66f4b0198f5ca9ca26d4112bcf877692b8))
+* **statistics:** the tour's statistics page shows the privacy notice as a code to scan, and who to write to ([6c3f922](https://github.com/jackhric/r3cui/commit/6c3f922389215ba82f7f20c168bdf827f9149164))
+
+
+### Bug Fixes
+
+* **system:** the System page starts under its header and keeps a gap above Reset and Uninstall ([21de08a](https://github.com/jackhric/r3cui/commit/21de08a726787fc487a7a7ed92906ca92d8cf4cc))
+* **ui:** a home warning sits under the no-inputs notice instead of over its last line ([95dc621](https://github.com/jackhric/r3cui/commit/95dc621124fda48db0ee0250cd977c63a917fe7b))
+* **ui:** a row's title and detail are centred together, level with its mark ([c2a31cc](https://github.com/jackhric/r3cui/commit/c2a31ccca558523e34f1a54f033f94652408bae5))
+* **ui:** the stage and full-screen overlays stay centred on the taller Remote Two ([0cb2291](https://github.com/jackhric/r3cui/commit/0cb2291995230fdbc1c1bc22a8a60b2464cdae7c))
+
 ## [0.4.0](https://github.com/jackhric/r3cui/compare/v0.3.1...v0.4.0) (2026-12-01)
 
 
