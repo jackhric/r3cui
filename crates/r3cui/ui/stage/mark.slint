@@ -33,7 +33,8 @@ export component MarkView inherits Rectangle {
 
     // With no inputs there is no mark to show: say why and where to go.
     property <bool> no-inputs: Control.no-inputs.notice.shown;
-    if root.no-inputs: NoticeScreen {
+    no-inputs-notice := NoticeScreen {
+        visible: root.no-inputs;
         notice: Control.no-inputs.notice;
         glyph: Icons.no-input;
     }
@@ -81,8 +82,9 @@ export component MarkView inherits Rectangle {
         height: 200px;
         clicked => { Nav.go(PageId.inputs, Control.input-index); }
     }
+    // Under the no-inputs notice, which is as tall as its words, the warning comes after it rather than over it.
     if Health.warning != "": WarningRow {
-        y: Layout.centring + 540px;
+        y: root.no-inputs ? no-inputs-notice.bottom + Layout.gap-l : Layout.centring + 540px;
         message: Health.warning;
         tapped => {
             Cfg.open();
