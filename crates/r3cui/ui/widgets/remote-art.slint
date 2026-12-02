@@ -6,6 +6,7 @@ import { OnboardKey } from "../types.slint";
 // itself is in the photo; RemoteArt lights it.
 component RemoteKey inherits Rectangle {
     in property <color> accent;
+    in property <color> light;
     in property <bool> pressed;
     in property <bool> target;
     // 0..1, where the swell is; RemoteArt keeps one for all its keys.
@@ -35,7 +36,14 @@ component RemoteKey inherits Rectangle {
             width: root.art-w;
             height: root.art-h;
             source: Device.glyphs;
-            colorize: root.accent;
+            colorize: root.light;
+        }
+        if Device.colour-keys: Image {
+            x: -root.x;
+            y: -root.y;
+            width: root.art-w;
+            height: root.art-h;
+            source: @image-url("../assets/remote-two/dots.png");
         }
         Rectangle {
             border-radius: root.corner;
@@ -63,7 +71,7 @@ component RemoteKey inherits Rectangle {
 
 // The remote r3cui runs on, from a photo, with the app's screen showing through the photo's cut-out screen: the children
 // are laid out on the app's screen and scaled to fit. `accent` is the key light, which lights only the keys' printed glyphs,
-// as on the device. The keys the tour teaches, and the Remote 3's strip, take presses where they are in the photo (`Device`).
+// as on the device; the Remote Two's keys light only white. The ring round the key being taught is the accent on both. The keys the tour teaches, and the Remote 3's strip, take presses where they are in the photo (`Device`).
 export component RemoteArt inherits Rectangle {
     in property <length> wide: 160px;
     in property <color> accent: Theme.accent;
@@ -85,6 +93,7 @@ export component RemoteArt inherits Rectangle {
     animate dark { duration: Motion.lift; }
     property <length> u: root.wide / Device.photo-w;
     property <length> corner: Device.key-corner * root.u;
+    property <color> light: Device.rgb-light ? root.accent : Device.white-light;
 
     width: root.wide;
     height: Device.photo-h * root.u;
@@ -116,14 +125,20 @@ export component RemoteArt inherits Rectangle {
         width: root.width;
         height: root.height;
         source: Device.glyphs;
-        colorize: root.accent;
+        colorize: root.light;
     }
     Image {
         width: root.width;
         height: root.height;
         source: Device.glyphs;
-        colorize: root.accent;
+        colorize: root.light;
         opacity: 0.5;
+    }
+    for glow in Device.colour-keys ? [1, 0.5] : []: Image {
+        width: root.width;
+        height: root.height;
+        source: @image-url("../assets/remote-two/dots.png");
+        opacity: glow;
     }
     Rectangle {
         x: Device.keys.x * root.u;
@@ -185,6 +200,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.home.h * root.u;
         corner: root.corner;
         accent: root.accent;
+        light: root.light;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
@@ -201,6 +217,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.power.h * root.u;
         corner: root.corner;
         accent: root.accent;
+        light: root.light;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
@@ -217,6 +234,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.volume-up.h * root.u;
         corner: root.corner;
         accent: root.accent;
+        light: root.light;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
@@ -233,6 +251,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.volume-down.h * root.u;
         corner: root.corner;
         accent: root.accent;
+        light: root.light;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
@@ -249,6 +268,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.menu.h * root.u;
         corner: root.corner;
         accent: root.accent;
+        light: root.light;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
@@ -265,6 +285,7 @@ export component RemoteArt inherits Rectangle {
         height: Device.voice.h * root.u;
         corner: root.corner;
         accent: root.accent;
+        light: root.light;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
