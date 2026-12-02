@@ -1,4 +1,5 @@
-import { Device, Motion, Theme } from "../theme.slint";
+import { Device, Layout, Motion, Theme } from "../theme.slint";
+import { Sys } from "../globals/sys.slint";
 import { OnboardKey } from "../types.slint";
 
 // Where one key of the photo is: it takes presses, darkens while held and, as the key the tour is teaching, swells. The glyph
@@ -26,14 +27,14 @@ component RemoteKey inherits Rectangle {
             y: -root.y;
             width: root.art-w;
             height: root.art-h;
-            source: @image-url("../assets/remote/body.png");
+            source: Device.body;
         }
         Image {
             x: -root.x;
             y: -root.y;
             width: root.art-w;
             height: root.art-h;
-            source: @image-url("../assets/remote/glyphs.png");
+            source: Device.glyphs;
             colorize: root.accent;
         }
         Rectangle {
@@ -60,49 +61,30 @@ component RemoteKey inherits Rectangle {
     }
 }
 
-// The Remote 3, from the manufacturer's photo, with the app's screen showing through the photo's cut-out screen: the
-// children are laid out on the 480 x 800 screen and scaled to fit. `accent` is the key light, which lights only the
-// keys' printed glyphs, as on the device. The keys and the strip take presses where they are in the photo (`Device`).
+// The remote r3cui runs on, from a photo, with the app's screen showing through the photo's cut-out screen: the children
+// are laid out on the app's screen and scaled to fit. `accent` is the key light, which lights only the keys' printed glyphs,
+// as on the device. The keys the tour teaches, and the Remote 3's strip, take presses where they are in the photo (`Device`).
 export component RemoteArt inherits Rectangle {
     in property <length> wide: 160px;
     in property <color> accent: Theme.accent;
     // The tour's remote takes presses; the others are pictures.
     in property <bool> interactive;
     in property <OnboardKey> pressed-key: OnboardKey.none;
-    // Volume is taught on three controls at once, so `volume-up` rings the + and - keys and the strip.
+    // Volume is taught on every volume control at once, so `volume-up` rings the + and - keys and the strip.
     in property <OnboardKey> target-key: OnboardKey.none;
     callback down(OnboardKey);
     callback up(OnboardKey);
     callback slide(int);
     callback mute();
     // The foot of the last row of keys: below it is only the handle, which a page may fade out.
-    out property <length> keys-bottom: (Device.grid-y + 2 * Device.grid-h + Device.grid-gap) * root.u;
+    out property <length> keys-bottom: (Device.keys.y + Device.keys.h) * root.u;
 
     property <float> swell: root.target-key == OnboardKey.none ? 0 : 0.5 - 0.5 * cos(360deg * mod(animation-tick(), Motion.key-pulse) / Motion.key-pulse);
     // While a key is being taught the other keys go dark, so only that one stands out.
     property <float> dark: root.target-key == OnboardKey.none ? 0 : 1;
     animate dark { duration: Motion.lift; }
     property <length> u: root.wide / Device.photo-w;
-    property <length> pad: Device.edge-x * root.u;
-    property <length> gap: Device.key-gap * root.u;
-    property <length> key-w: (Device.body-w * root.u - 3 * root.gap) / 4;
-    property <length> nav-w: (Device.body-w * root.u - 2 * root.gap) / 4;
     property <length> corner: Device.key-corner * root.u;
-    property <length> corner-key-w: Device.body-w * root.u * 0.2;
-    property <length> corner-key-h: Device.body-w * root.u * 0.16;
-
-    // Where a key is, from the Remote's corner: the page draws its pulses from there.
-    pure public function key-x(k: OnboardKey) -> length {
-        k == OnboardKey.power ? root.pad + 3 * root.nav-w + 2 * root.gap + root.nav-w / 2
-            : k == OnboardKey.home ? root.pad + root.nav-w + root.gap + root.nav-w
-            : k == OnboardKey.voice ? root.pad + 3 * (root.key-w + root.gap) + root.key-w / 2
-            : root.pad + Device.body-w * root.u * 0.1
-    }
-    pure public function key-y(k: OnboardKey) -> length {
-        k == OnboardKey.power || k == OnboardKey.home ? (Device.nav-y + Device.nav-h / 2) * root.u
-            : k == OnboardKey.voice ? (Device.grid-y + Device.grid-h / 2) * root.u
-            : (Device.pad-y + Device.body-w * 0.08) * root.u
-    }
 
     width: root.wide;
     height: Device.photo-h * root.u;
@@ -110,15 +92,15 @@ export component RemoteArt inherits Rectangle {
     Rectangle {
         x: Device.screen-x * root.u;
         y: Device.screen-y * root.u;
-        width: 480 * root.u;
-        height: 800 * root.u;
+        width: Layout.screen-w / 1px * root.u;
+        height: Layout.screen-h / 1px * root.u;
         background: Theme.bg;
         clip: true;
         Rectangle {
             x: 0;
             y: 0;
-            width: 480px;
-            height: 800px;
+            width: Layout.screen-w;
+            height: Layout.screen-h;
             transform-origin: { x: 0, y: 0 };
             transform-scale: root.u / 1px;
             @children
@@ -127,37 +109,37 @@ export component RemoteArt inherits Rectangle {
     Image {
         width: root.width;
         height: root.height;
-        source: @image-url("../assets/remote/body.png");
+        source: Device.body;
     }
     // The glyphs twice: once as they are lit, once again for the light spilling off them.
     Image {
         width: root.width;
         height: root.height;
-        source: @image-url("../assets/remote/glyphs.png");
+        source: Device.glyphs;
         colorize: root.accent;
     }
     Image {
         width: root.width;
         height: root.height;
-        source: @image-url("../assets/remote/glyphs.png");
+        source: Device.glyphs;
         colorize: root.accent;
         opacity: 0.5;
     }
     Rectangle {
-        x: root.pad;
-        y: Device.nav-y * root.u;
-        width: Device.body-w * root.u;
-        height: root.keys-bottom - self.y;
+        x: Device.keys.x * root.u;
+        y: Device.keys.y * root.u;
+        width: Device.keys.w * root.u;
+        height: Device.keys.h * root.u;
         border-radius: root.corner;
         background: Theme.bg.with-alpha(0.72 * root.dark);
     }
 
     // The touch strip: slid along, it steps the volume; tapped twice, it mutes.
-    Rectangle {
-        x: Device.screen-x * root.u;
-        y: Device.strip-y * root.u;
-        width: 480 * root.u;
-        height: Device.strip-h * root.u;
+    if Sys.has-slider: Rectangle {
+        x: Device.strip.x * root.u;
+        y: Device.strip.y * root.u;
+        width: Device.strip.w * root.u;
+        height: Device.strip.h * root.u;
         border-radius: self.height / 2;
         border-width: root.target-key == OnboardKey.volume-up ? max(1px, root.u * 6) : 0px;
         border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
@@ -197,10 +179,10 @@ export component RemoteArt inherits Rectangle {
     }
 
     RemoteKey {
-        x: root.pad + root.nav-w + root.gap;
-        y: Device.nav-y * root.u;
-        width: 2 * root.nav-w;
-        height: Device.nav-h * root.u;
+        x: Device.home.x * root.u;
+        y: Device.home.y * root.u;
+        width: Device.home.w * root.u;
+        height: Device.home.h * root.u;
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
@@ -213,10 +195,10 @@ export component RemoteArt inherits Rectangle {
         up => { root.up(OnboardKey.home); }
     }
     RemoteKey {
-        x: root.pad + 3 * root.nav-w + 2 * root.gap;
-        y: Device.nav-y * root.u;
-        width: root.nav-w;
-        height: Device.nav-h * root.u;
+        x: Device.power.x * root.u;
+        y: Device.power.y * root.u;
+        width: Device.power.w * root.u;
+        height: Device.power.h * root.u;
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
@@ -228,12 +210,11 @@ export component RemoteArt inherits Rectangle {
         down => { root.down(OnboardKey.power); }
         up => { root.up(OnboardKey.power); }
     }
-    // Volume up and down are the + and - printed in the d-pad block's left corners.
     RemoteKey {
-        x: root.pad;
-        y: Device.pad-y * root.u;
-        width: root.corner-key-w;
-        height: root.corner-key-h;
+        x: Device.volume-up.x * root.u;
+        y: Device.volume-up.y * root.u;
+        width: Device.volume-up.w * root.u;
+        height: Device.volume-up.h * root.u;
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
@@ -246,10 +227,10 @@ export component RemoteArt inherits Rectangle {
         up => { root.up(OnboardKey.volume-up); }
     }
     RemoteKey {
-        x: root.pad;
-        y: (Device.pad-y + Device.pad-h) * root.u - self.height;
-        width: root.corner-key-w;
-        height: root.corner-key-h;
+        x: Device.volume-down.x * root.u;
+        y: Device.volume-down.y * root.u;
+        width: Device.volume-down.w * root.u;
+        height: Device.volume-down.h * root.u;
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
@@ -261,21 +242,36 @@ export component RemoteArt inherits Rectangle {
         down => { root.down(OnboardKey.volume-down); }
         up => { root.up(OnboardKey.volume-down); }
     }
-    // The menu and voice keys, third and fourth in the first row of the grid.
-    for i in 2: RemoteKey {
-        x: root.pad + (2 + i) * (root.key-w + root.gap);
-        y: Device.grid-y * root.u;
-        width: root.key-w;
-        height: Device.grid-h * root.u;
+    RemoteKey {
+        x: Device.menu.x * root.u;
+        y: Device.menu.y * root.u;
+        width: Device.menu.w * root.u;
+        height: Device.menu.h * root.u;
         corner: root.corner;
         accent: root.accent;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
         interactive: root.interactive;
-        pressed: root.pressed-key == (i == 0 ? OnboardKey.menu : OnboardKey.voice);
-        target: root.target-key == (i == 0 ? OnboardKey.menu : OnboardKey.voice);
-        down => { root.down(i == 0 ? OnboardKey.menu : OnboardKey.voice); }
-        up => { root.up(i == 0 ? OnboardKey.menu : OnboardKey.voice); }
+        pressed: root.pressed-key == OnboardKey.menu;
+        target: root.target-key == OnboardKey.menu;
+        down => { root.down(OnboardKey.menu); }
+        up => { root.up(OnboardKey.menu); }
+    }
+    RemoteKey {
+        x: Device.voice.x * root.u;
+        y: Device.voice.y * root.u;
+        width: Device.voice.w * root.u;
+        height: Device.voice.h * root.u;
+        corner: root.corner;
+        accent: root.accent;
+        swell: root.swell;
+        art-w: root.width;
+        art-h: root.height;
+        interactive: root.interactive;
+        pressed: root.pressed-key == OnboardKey.voice;
+        target: root.target-key == OnboardKey.voice;
+        down => { root.down(OnboardKey.voice); }
+        up => { root.up(OnboardKey.voice); }
     }
 }
