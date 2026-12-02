@@ -68,9 +68,11 @@ export component NoticeView inherits VerticalLayout {
 export component NoticeScreen inherits PageBody {
     in property <Notice> notice;
     in property <string> glyph;
+    // Where the notice ends, in its parent's coordinates, for something placed under it.
+    out property <length> bottom: root.y + view.y + view.height;
     under-header: false;
     Spring { }
-    NoticeView {
+    view := NoticeView {
         notice: root.notice;
         glyph: root.glyph;
     }
