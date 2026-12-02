@@ -15,7 +15,6 @@
 * **integrations:** Android TV and Apple TV carry their trademark signs where they stand as titles ([5165740](https://github.com/jackhric/r3cui/commit/5165740d12904f760c1859895f843cb9c2706231))
 * **onboarding:** the Remote Two's keys light white, its colour keys in their colours ([45ce8ef](https://github.com/jackhric/r3cui/commit/45ce8ef642613200090f557e08fc5356b7d8625a))
 * **onboarding:** the tour pictures a Remote Two on a Remote Two ([cbed169](https://github.com/jackhric/r3cui/commit/cbed169d02ac0290dde3d328ad2f719803781874))
-* Remote Two support, Apple TV, opt-in statistics and the installer's counts ([7cb433f](https://github.com/jackhric/r3cui/commit/7cb433f19d617c54937d2b3ee1976abc89c49e12))
 * **site:** a Speaks your language section shows r3cui's 14 languages, each by its flag and its own name ([1cc2663](https://github.com/jackhric/r3cui/commit/1cc266379a1a38e02ef5bf53275c57b5768d3bf8))
 * **site:** a thin black line marks the slash between English's US and UK halves ([714139a](https://github.com/jackhric/r3cui/commit/714139adc96c69e326a7f8b4578904d745bb2573))
 * **site:** English's flag is the US and the UK, split by a slash ([cab300f](https://github.com/jackhric/r3cui/commit/cab300ffe3e2a6612edb1771026d6869638dbbf5))
