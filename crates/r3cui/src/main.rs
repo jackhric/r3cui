@@ -22,7 +22,7 @@ mod remote_control;
 mod webconfig;
 mod view;
 
-use crate::app::{UiAction, settings};
+use crate::app::{keypad, UiAction, settings};
 use crate::app::session::{Frontend, RECONNECT_DELAY, run};
 use crate::art::grain;
 use crate::hardware::{backlight, feedback};
@@ -225,6 +225,24 @@ fn main() -> anyhow::Result<()> {
         app.global::<Cfg>().on_pick(move |i| drop(tx.send(UiAction::Integrations(Settings::Pick(i.max(0) as usize)))));
         let tx = act_tx.clone();
         app.global::<Cfg>().on_back(move || drop(tx.send(UiAction::Integrations(Settings::Back))));
+        let (tx, weak) = (act_tx.clone(), app.as_weak());
+        app.global::<Cfg>().on_step(move |dir| {
+            if let Some(app) = weak.upgrade() {
+                drop(tx.send(UiAction::Integrations(Settings::Step(dir, keypad::places(&app)))));
+            }
+        });
+        let (tx, weak) = (act_tx.clone(), app.as_weak());
+        app.global::<Cfg>().on_jump(move |text, repeat| {
+            let (Some(key), Some(app)) = (keypad::jump_of(&text), weak.upgrade()) else { return false };
+            if !repeat {
+                drop(tx.send(UiAction::Integrations(Settings::Jump(key, keypad::places(&app)))));
+            }
+            true
+        });
+        let tx = act_tx.clone();
+        app.global::<Cfg>().on_tap_key(move |key| drop(tx.send(UiAction::Integrations(Settings::Tap(key)))));
+        let tx = act_tx.clone();
+        app.global::<Cfg>().on_reset(move || drop(tx.send(UiAction::Integrations(Settings::Reset))));
     }
     {
         use crate::app::software::Action;

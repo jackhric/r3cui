@@ -1,0 +1,82 @@
+# Key actions in the demo: Global control with its reset button, the keypad on a key that has an action, a locked key and a free
+# one, the action screens over the receded keypad, a target picker, the icon picker, a key whose hold used to repeat, and the
+# reset's hold. The demo starts with actions on Play and Record.
+#   cargo run -p r3cui -- --demo --steps scripts/key-actions.steps --out <dir>
+# The Remote Two has no Stop: there its free key is Red, which no hard key name reaches, so from Home `key stop` is
+# `key down`, `key left`, `key down`, `key down`, and from Red `key play` is `key down`, `key right`.
+awake
+wait 1500
+page menu
+wait 900
+key down
+key ok
+wait 900
+key ok
+wait 900
+key down
+key down
+key down
+key down
+wait 500
+snap 01-global-control
+key ok
+wait 900
+snap 02-keypad-play
+key up
+key up
+key up
+key up
+key up
+wait 500
+snap 03-keypad-home-locked
+key stop
+wait 500
+snap 04-keypad-stop-free
+key ok
+wait 900
+snap 06-action-stop-unset
+key ok
+wait 900
+snap 07-script-picker
+key down
+key ok
+wait 900
+snap 06b-action-stop-set
+key back
+wait 900
+key play
+wait 500
+key ok
+wait 900
+snap 05-action-play
+key down
+key down
+key ok
+wait 900
+snap 08-icon-picker
+key back
+wait 900
+key back
+wait 900
+key channel_up
+wait 500
+key ok
+wait 900
+snap 09-action-channel-up
+key back
+wait 900
+key back
+wait 900
+key up
+key up
+key up
+key up
+key up
+wait 500
+key ok
+wait 1200
+press ok
+wait 1100
+snap 10-reset-hold
+release ok
+wait 900

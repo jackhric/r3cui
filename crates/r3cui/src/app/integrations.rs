@@ -3,9 +3,11 @@
 //! says what to show and what to do, and the session does it.
 
 use crate::i18n;
-use crate::{Dot, InputKind, RowGlyph};
+use crate::{Dot, InputKind, KeyBadge, NavKey, PhysicalKey, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
-use crate::host::{Binding, Host, Input, KnownTargets, Modules, Role, Slot};
+use crate::app::keypad::{self, Place};
+use crate::host::{Binding, HoldAction, Host, Input, KnownTargets, Modules, Role, Slot};
+use crate::input::Button;
 use crate::view::{add_input, inputs_place, status_word};
 use crate::app::global::own_mark;
 use crate::app::swatch::{self, SWATCHES};
@@ -25,10 +27,23 @@ enum Screen {
     Input(String),
     AddInput,
     DeleteInput(String),
-    PickIcon(String),
+    PickIcon(Marked),
     PickColour(String),
     PickSlot { input: Slotted, slot: Slot },
     Pairing(String),
+    /// The keypad: every key of the remote, to pick the one to give an action.
+    Keys,
+    /// What holding one key does, over the keypad.
+    KeyAction(Button),
+    /// The scripts, buttons or scenes to run when the key is held.
+    PickAction { key: Button, kind: TargetKind },
+}
+
+/// Whose mark the icon picker sets.
+#[derive(Debug, Clone, PartialEq)]
+enum Marked {
+    Input(String),
+    Hold(Button),
 }
 
 /// Whose slot a picker fills.
@@ -58,6 +73,12 @@ pub(crate) struct Row {
     pub chevron: bool,
     pub checked: bool,
     pub dot: Dot,
+    /// Erases or removes something: red.
+    pub danger: bool,
+    /// The detail is a warning.
+    pub warn: bool,
+    /// The caption of the section this row starts; empty for none.
+    pub head: &'static str,
 }
 
 /// One tile of a picker that is a grid: a mark, or a colour.
@@ -76,11 +97,39 @@ pub(crate) struct GridItem {
 pub(crate) struct Page {
     pub title: String,
     pub rows: Vec<Row>,
+    /// A line over the rows, in the warning colour.
+    pub note: String,
+    /// The header's round button clears global control.
+    pub reset: bool,
+    /// The keypad, when this screen is it or sits over it.
+    pub keypad: Option<Keypad>,
     /// The screen is a grid of these instead of rows.
     pub grid: Vec<GridItem>,
     pub focus: usize,
     /// How many screens deep: the page slides as this changes.
     pub depth: usize,
+}
+
+/// The keypad's own content. An action screen over it takes the page's title and rows, so the keypad keeps these.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Keypad {
+    pub focused: PhysicalKey,
+    pub markers: Vec<Marker>,
+    /// An action screen is over it.
+    pub sheet: bool,
+    pub title: String,
+    pub value: String,
+    pub caption: String,
+    pub row: Row,
+}
+
+/// What a key of the photo wears.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Marker {
+    pub key: PhysicalKey,
+    pub badge: KeyBadge,
+    /// The action's mark as path data; a lock has none.
+    pub mark: &'static str,
 }
 
 /// Where a pairing has got to.
@@ -140,6 +189,7 @@ pub(crate) enum Effect {
 enum Editing {
     Field { driver: String, key: &'static str },
     Name(String),
+    Hold(Button),
     NewName,
     Code,
 }
@@ -156,15 +206,75 @@ pub(crate) struct Integrations {
     editing: Option<Editing>,
     phase: Phase,
     draft: Draft,
+    /// The key the keypad's ring is on.
+    key: PhysicalKey,
 }
 
 /// The rows of Global control, in order.
 pub(crate) const GLOBAL_ROLES: [Role; 4] = [Role::Volume, Role::Source, Role::Power, Role::Voice];
 
+/// What a key can be set to run when held, in the order the action screen offers them, and the domain a target's id begins
+/// with, which says which of them it is.
+const ACTIONS: [(TargetKind, &str); 3] = [(TargetKind::Script, "script"), (TargetKind::Button, "button"), (TargetKind::Scene, "scene")];
+
+fn run_label(kind: TargetKind) -> &'static str {
+    match kind {
+        TargetKind::Script => i18n::tr("Run a script"),
+        TargetKind::Button => i18n::tr("Press a button"),
+        TargetKind::Scene => i18n::tr("Activate a scene"),
+        _ => "",
+    }
+}
+
+fn verb(kind: TargetKind) -> &'static str {
+    match kind {
+        TargetKind::Button => i18n::tr("Presses"),
+        TargetKind::Scene => i18n::tr("Activates"),
+        _ => i18n::tr("Runs"),
+    }
+}
+
+fn kind_of(target: &str) -> TargetKind {
+    let domain = target.split_once('.').map_or(target, |(domain, _)| domain);
+    ACTIONS.iter().find(|(_, d)| *d == domain).map_or(TargetKind::Script, |(kind, _)| *kind)
+}
+
+/// The mark a new action wears until it is given another.
+fn default_mark(kind: TargetKind) -> &'static marks::Mark {
+    match kind {
+        TargetKind::Button => &marks::CONTROLLER,
+        TargetKind::Scene => &marks::TV,
+        _ => marks::GENERIC,
+    }
+}
+
+/// "Runs script.movie_night": what holding the key does, as the keypad's row says it.
+fn runs(id: &str) -> String {
+    match kind_of(id) {
+        TargetKind::Button => i18n::trf("Presses {}", &[&id]),
+        TargetKind::Scene => i18n::trf("Activates {}", &[&id]),
+        _ => i18n::trf("Runs {}", &[&id]),
+    }
+}
+
 /// The first screen's rows: Global control, Inputs, Manage integrations.
 const ROOT_GLOBAL: usize = 0;
 const ROOT_INPUTS: usize = 1;
 const ROOT_MANAGE: usize = 2;
+fn key_actions() -> &'static str {
+    i18n::tr("Key actions")
+}
+fn key_count(count: usize) -> String {
+    if count == 0 { no_inputs_shown().to_string() } else { count.to_string() }
+}
+fn key_actions_detail(host: &Host) -> String {
+    match (host.modules().global.holds.len(), actions_driver(host)) {
+        (0, Some(driver)) => i18n::trf("Hold a key to run {}", &[&name_of(host, &driver)]),
+        (0, None) => i18n::tr("Hold a key to run an action").to_string(),
+        (1, _) => i18n::tr("1 key runs an action").to_string(),
+        (n, _) => i18n::trf("{} keys run an action", &[&n]),
+    }
+}
 fn manage_row() -> &'static str {
     i18n::tr("Manage integrations")
 }
@@ -264,6 +374,11 @@ pub(crate) fn global_driver(host: &Host) -> Option<String> {
     host.modules().drivers.keys().find(|id| spec_of(host, id).is_some_and(|s| s.provides.global)).cloned()
 }
 
+/// The driver that lists the scripts, buttons and scenes a key can run. One instance per type.
+pub(crate) fn actions_driver(host: &Host) -> Option<String> {
+    host.modules().drivers.keys().find(|id| spec_of(host, id).is_some_and(|s| s.provides.actions)).cloned()
+}
+
 /// The drivers that can be global power without being global control.
 pub(crate) fn power_providers(host: &Host) -> Vec<String> {
     host.modules().drivers.keys().filter(|id| spec_of(host, id).is_some_and(|s| s.provides.power && !s.provides.global)).cloned().collect()
@@ -287,6 +402,7 @@ impl Integrations {
     /// Opens on the first screen.
     pub(crate) fn open(&mut self) {
         (self.stack, self.targets, self.saved, self.editing, self.phase) = (vec![(Screen::Root, 0)], None, None, None, Phase::default());
+        self.key = PhysicalKey::Play;
     }
 
     /// Opens where an empty input list is fixed: the Add input screen when there is no Inputs device, the device's own
@@ -384,6 +500,7 @@ impl Integrations {
                     Row { value: target(&m.global.source), chevron: true, detail: i18n::tr("The input list").into(), ..row(i18n::tr("Inputs")) },
                     Row { value: target(&m.power_binding().cloned()), chevron: true, detail: i18n::tr("On and off").into(), ..row(i18n::tr("Power")) },
                     Row { value: target(&m.global.voice), chevron: true, detail: i18n::tr("Where the voice key sends speech").into(), ..row(i18n::tr("Voice")) },
+                    Row { head: i18n::tr("Custom"), value: key_count(m.global.holds.len()), detail: key_actions_detail(host), chevron: true, ..row(key_actions()) },
                 ];
                 (i18n::tr("Global control").to_string(), rows)
             }
@@ -404,12 +521,23 @@ impl Integrations {
                 let on_provider = bound.as_ref().is_some_and(|b| providers.contains(&b.driver));
                 let global = global_driver(host);
                 let mut rows = match &global {
-                    Some(d) => self.target_rows(d, bound.as_ref().filter(|_| !on_provider).map(|b| b.target.as_str()), !on_provider && bound.is_none()),
+                    Some(d) => self.target_rows(d, bound.as_ref().filter(|_| !on_provider).map(|b| b.target.as_str()), Some(!on_provider && bound.is_none())),
                     None if providers.is_empty() => vec![row(i18n::tr("Add Home Assistant first"))],
                     None => vec![Row { checked: bound.is_none(), ..row(i18n::tr("None")) }],
                 };
                 rows.extend(providers.iter().map(|id| Row { icon: icon_of(host, id), checked: bound.as_ref().is_some_and(|b| b.driver == *id), ..row(name_of(host, id)) }));
                 (self.offline_title(host, title, global.as_deref()), rows)
+            }
+            Screen::Keys => (key_actions().to_string(), vec![self.key_row(host, self.key)]),
+            Screen::KeyAction(button) => (keypad::name(keypad::key_of(*button)).to_string(), self.key_action_rows(host, *button)),
+            Screen::PickAction { key, kind } => {
+                let driver = actions_driver(host);
+                let current = m.global.holds.get(key).filter(|h| driver.as_deref() == Some(h.binding.driver.as_str())).map(|h| h.binding.target.as_str());
+                let rows = match &driver {
+                    Some(d) => self.target_rows(d, current, None),
+                    None => vec![row(i18n::tr("Add Home Assistant first"))],
+                };
+                (self.offline_title(host, run_label(*kind), driver.as_deref()), rows)
             }
             Screen::Driver(id) => {
                 let entry = &m.drivers[id];
@@ -450,7 +578,7 @@ impl Integrations {
             Screen::PickField { driver, key } => {
                 let label = spec_of(host, driver).and_then(|s| s.fields.iter().find(|f| f.key == *key)).map_or(*key, field_label);
                 let current = m.drivers.get(driver).and_then(|d| d.text(key));
-                (self.offline_title(host, label, Some(driver)), self.target_rows(driver, current.as_deref(), current.is_none()))
+                (self.offline_title(host, label, Some(driver)), self.target_rows(driver, current.as_deref(), Some(current.is_none())))
             }
             Screen::Remove(id) => (i18n::trf("Remove {}?", &[&name_of(host, id)]), vec![row(i18n::trf("Remove {}", &[&name_of(host, id)])), row(i18n::tr("Cancel"))]),
             Screen::Add => {
@@ -534,13 +662,91 @@ impl Integrations {
             }
         };
         let focus = focus.min(rows.len().max(grid.len()).saturating_sub(1));
-        Page { title, rows, grid, focus, depth: self.stack.len() }
+        let note = match self.top() {
+            Screen::KeyAction(b) if keypad::repeats(*b) && !m.global.holds.contains_key(b) => {
+                i18n::trf("Holding {} keeps changing channel. An action takes that hold; a tap still does what it always did.", &[&keypad::name(keypad::key_of(*b)).to_lowercase()])
+            }
+            _ => String::new(),
+        };
+        Page { title, rows, note, reset: matches!(self.top(), Screen::Global), keypad: self.keypad(host), grid, focus, depth: self.stack.len() }
+    }
+
+    /// The keypad, while it or an action screen over it is open.
+    fn keypad(&self, host: &Host) -> Option<Keypad> {
+        let sheet = match self.top() {
+            Screen::Keys => false,
+            Screen::KeyAction(_) | Screen::PickAction { .. } | Screen::PickIcon(Marked::Hold(_)) => true,
+            _ => return None,
+        };
+        let name = keypad::name(self.key);
+        Some(Keypad {
+            focused: self.key,
+            markers: self.markers(host),
+            sheet,
+            title: key_actions().into(),
+            value: name.into(),
+            caption: i18n::trf("Hold {}", &[&name.to_lowercase()]),
+            row: self.key_row(host, self.key),
+        })
+    }
+
+    /// What every key that has something to say wears: its action, or a lock.
+    fn markers(&self, host: &Host) -> Vec<Marker> {
+        let holds = &host.modules().global.holds;
+        keypad::KEYS
+            .into_iter()
+            .filter_map(|key| match keypad::settable(key) {
+                None => Some(Marker { key, badge: KeyBadge::Locked, mark: "" }),
+                Some(b) => {
+                    let hold = holds.get(&b)?;
+                    Some(Marker { key, badge: if keypad::repeats(b) { KeyBadge::Replaces } else { KeyBadge::Action }, mark: marks::by_id(&hold.mark).map_or(marks::GENERIC.path, |m| m.path) })
+                }
+            })
+            .collect()
+    }
+
+    /// The row under the keypad: what holding `key` does, or why it does nothing.
+    fn key_row(&self, host: &Host, key: PhysicalKey) -> Row {
+        let Some(button) = keypad::settable(key) else {
+            return Row { glyph: RowGlyph::Lock, detail: keypad::lock_reason(key).into(), ..row(i18n::tr("Locked")) };
+        };
+        match host.modules().global.holds.get(&button) {
+            Some(h) => {
+                let replaces = keypad::repeats(button);
+                let detail = if replaces { i18n::tr("Replaces: holding keeps changing channel").to_string() } else { runs(&h.binding.target) };
+                Row { icon: marks::by_id(&h.mark).map_or(marks::GENERIC.path, |m| m.path), detail, warn: replaces, chevron: true, ..row(h.name.clone()) }
+            }
+            None => Row { detail: i18n::tr("OK to set one").into(), chevron: true, ..row(i18n::tr("No action")) },
+        }
+    }
+
+    fn key_action_rows(&self, host: &Host, button: Button) -> Vec<Row> {
+        let m = host.modules();
+        match m.global.holds.get(&button) {
+            Some(h) => {
+                let target = self.known.name(&h.binding.driver, &h.binding.target).map_or_else(|| h.name.clone(), str::to_string);
+                let mark = marks::by_id(&h.mark);
+                vec![
+                    Row { value: target, detail: h.binding.target.clone(), chevron: true, ..row(verb(kind_of(&h.binding.target))) },
+                    Row { value: h.name.clone(), chevron: true, ..row(name_caption()) },
+                    Row { icon: mark.map_or(marks::GENERIC.path, |m| m.path), value: mark.map_or("", |m| m.label()).into(), chevron: true, ..row(icon_row()) },
+                    Row { danger: true, ..row(i18n::tr("Remove")) },
+                ]
+            }
+            None if actions_driver(host).is_none() => vec![row(i18n::tr("Add Home Assistant first"))],
+            None => ACTIONS.iter().enumerate().map(|(i, (kind, _))| Row { head: if i == 0 { i18n::tr("When held") } else { "" }, chevron: true, ..row(run_label(*kind)) }).collect(),
+        }
     }
 
     /// The tiles of the open picker, when it is a grid: Automatic first, then every mark by section, or every colour.
     fn grid(&self, host: &Host) -> Vec<GridItem> {
         match self.top() {
-            Screen::PickIcon(id) => {
+            Screen::PickIcon(Marked::Hold(button)) => {
+                let current = host.modules().global.holds.get(button).map(|h| h.mark.as_str());
+                let marks = marks::SECTIONS.iter().flat_map(|s| s.marks.iter().map(move |m| (s.label(), m)));
+                marks.map(|(section, m)| GridItem { section, name: m.label(), mark: m.path, checked: current == Some(m.id), ..Default::default() }).collect()
+            }
+            Screen::PickIcon(Marked::Input(id)) => {
                 let Some(input) = input_of(host, id) else { return Vec::new() };
                 let auto = GridItem { name: automatic(), mark: own_mark(host, &input), checked: input.icon.is_none(), ..Default::default() };
                 let marks = marks::SECTIONS.iter().flat_map(|s| s.marks.iter().map(move |m| (s.label(), m)));
@@ -577,8 +783,8 @@ impl Integrations {
     }
 
     /// With nothing to list, what is bound still shows, by the name its driver last gave it.
-    fn target_rows(&self, driver: &str, current: Option<&str>, none_checked: bool) -> Vec<Row> {
-        let mut rows = vec![Row { checked: none_checked, ..row(i18n::tr("None")) }];
+    fn target_rows(&self, driver: &str, current: Option<&str>, none_checked: Option<bool>) -> Vec<Row> {
+        let mut rows: Vec<Row> = none_checked.map(|checked| Row { checked, ..row(i18n::tr("None")) }).into_iter().collect();
         let bound = current.map(|id| Row { checked: true, detail: id.to_string(), ..row(target_name(&self.known, driver, id)) });
         match &self.targets {
             None => rows.push(bound.unwrap_or_else(|| row(i18n::tr("Loading…")))),
@@ -627,8 +833,12 @@ impl Integrations {
                 }
                 Effect::Stay
             }
+            Screen::Global if at >= GLOBAL_ROLES.len() => {
+                self.push(Screen::Keys);
+                Effect::Stay
+            }
             Screen::Global => {
-                let role = GLOBAL_ROLES[at.min(GLOBAL_ROLES.len() - 1)];
+                let role = GLOBAL_ROLES[at];
                 self.push(Screen::PickRole(role));
                 let kind = role_kind(role);
                 match global_driver(host) {
@@ -648,6 +858,52 @@ impl Integrations {
                     }
                 };
                 m.bind(role, binding);
+                self.pop();
+                Effect::Apply(m)
+            }
+            Screen::Keys => {
+                if let Some(button) = keypad::settable(self.key) {
+                    self.push(Screen::KeyAction(button));
+                }
+                Effect::Stay
+            }
+            Screen::KeyAction(button) => match m.global.holds.get(&button).cloned() {
+                Some(hold) => match at {
+                    0 => {
+                        let (driver, kind) = (hold.binding.driver, kind_of(&hold.binding.target));
+                        self.push(Screen::PickAction { key: button, kind });
+                        Effect::Load { driver, kind }
+                    }
+                    1 => {
+                        self.editing = Some(Editing::Hold(button));
+                        Effect::Text { title: keypad::name(keypad::key_of(button)).into(), caption: name_caption().into(), text: hold.name, kind: InputKind::Text }
+                    }
+                    2 => {
+                        self.push_grid(Screen::PickIcon(Marked::Hold(button)), host);
+                        Effect::Stay
+                    }
+                    _ => {
+                        m.remove_hold(button);
+                        self.pop();
+                        Effect::Apply(m)
+                    }
+                },
+                None => match (ACTIONS.get(at), actions_driver(host)) {
+                    (Some(&(kind, _)), Some(driver)) => {
+                        self.push(Screen::PickAction { key: button, kind });
+                        Effect::Load { driver, kind }
+                    }
+                    _ => Effect::Stay,
+                },
+            },
+            Screen::PickAction { key, kind } => {
+                let (Some(driver), Some(target)) = (actions_driver(host), self.targets.as_ref().and_then(|t| t.get(at)).cloned()) else { return Effect::Stay };
+                let binding = Binding { driver, target: target.id };
+                let action = match m.global.holds.get(&key) {
+                    Some(hold) => HoldAction { binding, ..hold.clone() },
+                    None => HoldAction { binding, name: target.name, mark: default_mark(kind).id.into() },
+                };
+                m.set_hold(key, action);
                 self.pop();
                 Effect::Apply(m)
             }
@@ -754,7 +1010,7 @@ impl Integrations {
                         return Effect::Text { title, caption: name_caption().into(), text: input.name, kind: InputKind::Text };
                     }
                     1 => {
-                        self.push_grid(Screen::PickIcon(id), host);
+                        self.push_grid(Screen::PickIcon(Marked::Input(id)), host);
                         return Effect::Stay;
                     }
                     2 => {
@@ -789,9 +1045,16 @@ impl Integrations {
                 }
                 Effect::Apply(m)
             }
-            Screen::PickIcon(id) => {
+            Screen::PickIcon(Marked::Input(id)) => {
                 // The first tile is Automatic: no mark of its own.
                 m.set_icon(&id, at.checked_sub(1).and_then(|i| marks::all().nth(i)).map(|mark| mark.id.to_string()));
+                self.pop();
+                Effect::Apply(m)
+            }
+            Screen::PickIcon(Marked::Hold(button)) => {
+                if let (Some(hold), Some(mark)) = (m.global.holds.get(&button).cloned(), marks::all().nth(at)) {
+                    m.set_hold(button, HoldAction { mark: mark.id.into(), ..hold });
+                }
                 self.pop();
                 Effect::Apply(m)
             }
@@ -838,6 +1101,12 @@ impl Integrations {
                 return Effect::Finish { code: text.trim().to_string() };
             }
             Some(Editing::Name(input)) => m.rename(&input, text),
+            Some(Editing::Hold(button)) => match (text.trim(), m.global.holds.get(&button).cloned()) {
+                ("", _) | (_, None) => return Effect::Stay,
+                (name, Some(hold)) => {
+                    m.set_hold(button, HoldAction { name: name.into(), ..hold });
+                }
+            },
             Some(Editing::NewName) => {
                 self.draft.name = text.trim().to_string();
                 return Effect::Stay;
@@ -907,6 +1176,39 @@ impl Integrations {
     fn pop(&mut self) {
         (self.targets, self.saved) = (None, None);
         self.stack.pop();
+    }
+
+    /// The header's button was held to its end: no role is bound and no key has an action.
+    pub(crate) fn reset(&mut self, host: &Host) -> Effect {
+        let mut m = host.modules().clone();
+        m.reset_global();
+        Effect::Apply(m)
+    }
+
+    /// The d-pad on the keypad: the ring goes to the nearest key that way.
+    pub(crate) fn step(&mut self, dir: NavKey, places: &[Place]) {
+        if let (Screen::Keys, Some(key)) = (self.top(), keypad::nearest(self.key, dir, places)) {
+            self.key = key;
+        }
+    }
+
+    /// A press of a key on the keypad takes the ring to it, if the remote has it.
+    pub(crate) fn jump(&mut self, key: PhysicalKey, places: &[Place]) {
+        if *self.top() == Screen::Keys && places.iter().any(|p| p.key == key) {
+            self.key = key;
+        }
+    }
+
+    /// A touch on a key: the ring goes to it, and a touch on the key it is on opens it.
+    pub(crate) fn tap_key(&mut self, key: PhysicalKey, host: &Host) -> Effect {
+        if *self.top() != Screen::Keys {
+            return Effect::Stay;
+        }
+        if key == self.key {
+            return self.pick(0, host);
+        }
+        self.key = key;
+        Effect::Stay
     }
 
     /// One screen back; `Leave` from the first.
@@ -1278,7 +1580,7 @@ mod tests {
         let (mut host, _fakes, mut ui) = setup();
         tap(&mut ui, &mut host, "Global control");
         let page = ui.page(&host);
-        assert_eq!(labels(&page), ["Volume", "Inputs", "Power", "Voice"]);
+        assert_eq!(labels(&page), ["Volume", "Inputs", "Power", "Voice", key_actions()]);
         assert_eq!(page.rows[2].value, "receiver", "follows the inputs binding");
         tap(&mut ui, &mut host, "Power");
         ui.targets_loaded("fake-global", TargetKind::MediaPlayer, vec![Target { id: "media_player.tv".into(), name: "TV".into() }]);
@@ -1382,5 +1684,161 @@ mod tests {
         assert!(ui.page(&host).rows[1].checked);
         tap(&mut ui, &mut host, "None");
         assert_eq!(host.modules().global.power, None);
+    }
+
+    fn scripts() -> Vec<Target> {
+        vec![Target { id: "script.movie_night".into(), name: "Movie night".into() }, Target { id: "script.goodnight".into(), name: "Goodnight".into() }]
+    }
+
+    /// Opens Key actions with the ring on `key`, and its action screen when the key takes one.
+    fn open_key(ui: &mut Integrations, host: &mut Host, key: PhysicalKey) {
+        tap(ui, host, "Global control");
+        tap(ui, host, key_actions());
+        ui.key = key;
+        ui.pick(0, host);
+    }
+
+    #[tokio::test]
+    async fn a_key_is_given_a_script_renamed_given_a_mark_and_cleared() {
+        let (mut host, _fakes, mut ui) = setup();
+        let page = {
+            tap(&mut ui, &mut host, "Global control");
+            ui.page(&host)
+        };
+        assert_eq!((page.rows[4].head, page.rows[4].value.as_str(), page.rows[4].detail.as_str()), ("Custom", "None", "Hold a key to run Fake"));
+        tap(&mut ui, &mut host, key_actions());
+        assert_eq!(ui.page(&host).keypad.as_ref().map(|k| (k.focused, k.sheet)), Some((PhysicalKey::Play, false)));
+        assert_eq!(labels(&ui.page(&host)), ["No action"]);
+        ui.key = PhysicalKey::Stop;
+        assert_eq!(labels(&ui.page(&host)), ["No action"]);
+
+        ui.pick(0, &host);
+        let page = ui.page(&host);
+        assert_eq!((page.title.as_str(), labels(&page), page.keypad.as_ref().map(|k| k.sheet)), ("Stop", vec!["Run a script", "Press a button", "Activate a scene"], Some(true)));
+        assert_eq!(page.rows[0].head, "When held");
+        assert_eq!(tap(&mut ui, &mut host, "Run a script"), Effect::Load { driver: "fake-global".into(), kind: TargetKind::Script });
+        ui.targets_loaded("fake-global", TargetKind::Script, scripts());
+        tap(&mut ui, &mut host, "Goodnight");
+        let hold = host.modules().global.holds[&Button::Stop].clone();
+        assert_eq!((hold.binding.target.as_str(), hold.name.as_str(), hold.mark.as_str()), ("script.goodnight", "Goodnight", marks::GENERIC.id));
+        assert_eq!(labels(&ui.page(&host)), ["Runs", "Name", icon_row(), "Remove"], "back on the action screen, which now shows it");
+        assert_eq!(ui.page(&host).rows[0].value, "Goodnight");
+
+        assert!(matches!(tap(&mut ui, &mut host, "Name"), Effect::Text { title, text, .. } if title == "Stop" && text == "Goodnight"));
+        type_text(&mut ui, &mut host, " Night ");
+        assert_eq!(host.modules().global.holds[&Button::Stop].name, "Night");
+        assert!(matches!(type_text_blank(&mut ui, &mut host), Effect::Stay), "a blank name changes nothing");
+
+        tap(&mut ui, &mut host, icon_row());
+        let page = ui.page(&host);
+        assert!(page.rows.is_empty() && page.grid.len() == marks::all().count(), "every mark, and no Automatic");
+        let tv = page.grid.iter().position(|t| t.name == "TV").unwrap();
+        pick_tile(&mut ui, &mut host, tv);
+        assert_eq!(host.modules().global.holds[&Button::Stop].mark, "tv");
+        assert_eq!(ui.page(&host).rows[2].value, "TV");
+
+        tap(&mut ui, &mut host, "Runs");
+        assert_eq!(ui.page(&host).title, run_label(TargetKind::Script));
+        ui.targets_loaded("fake-global", TargetKind::Script, scripts());
+        tap(&mut ui, &mut host, "Movie night");
+        let hold = &host.modules().global.holds[&Button::Stop];
+        assert_eq!((hold.binding.target.as_str(), hold.name.as_str(), hold.mark.as_str()), ("script.movie_night", "Night", "tv"), "a new target keeps the name and mark");
+
+        tap(&mut ui, &mut host, "Remove");
+        assert!(host.modules().global.holds.is_empty());
+        assert_eq!(ui.page(&host).keypad.map(|k| k.sheet), Some(false), "back on the keypad");
+    }
+
+    fn type_text_blank(ui: &mut Integrations, host: &mut Host) -> Effect {
+        ui.editing = Some(Editing::Hold(Button::Stop));
+        type_text(ui, host, "  ")
+    }
+
+    #[tokio::test]
+    async fn a_locked_key_opens_nothing_and_says_why() {
+        let (mut host, _fakes, mut ui) = setup();
+        tap(&mut ui, &mut host, "Global control");
+        tap(&mut ui, &mut host, key_actions());
+        for (key, why) in [(PhysicalKey::Home, "Belongs to Global control"), (PhysicalKey::Menu, "Opens Settings"), (PhysicalKey::Voice, "Push to talk"), (PhysicalKey::Left, "Moves around every screen")] {
+            ui.key = key;
+            let page = ui.page(&host);
+            assert_eq!((page.rows[0].label.as_str(), page.rows[0].detail.as_str(), page.rows[0].glyph), ("Locked", why, RowGlyph::Lock));
+            assert_eq!(ui.pick(0, &host), Effect::Stay);
+            assert_eq!(ui.page(&host).keypad.map(|k| k.sheet), Some(false), "{key:?} opened nothing");
+        }
+        let markers = ui.page(&host).keypad.unwrap().markers;
+        assert!(markers.iter().any(|m| m.key == PhysicalKey::Power && m.badge == KeyBadge::Locked));
+        assert!(!markers.iter().any(|m| m.key == PhysicalKey::Play));
+    }
+
+    #[tokio::test]
+    async fn channel_keys_warn_that_a_hold_replaces_what_it_did() {
+        let (mut host, _fakes, mut ui) = setup();
+        open_key(&mut ui, &mut host, PhysicalKey::ChannelUp);
+        let page = ui.page(&host);
+        assert!(page.note.starts_with("Holding channel up keeps changing channel"));
+        tap(&mut ui, &mut host, "Press a button");
+        ui.targets_loaded("fake-global", TargetKind::Button, vec![Target { id: "button.garage".into(), name: "Garage".into() }]);
+        tap(&mut ui, &mut host, "Garage");
+        assert_eq!(host.modules().global.holds[&Button::ChannelUp].mark, marks::CONTROLLER.id);
+        assert_eq!(ui.page(&host).rows[0].label, "Presses");
+        assert_eq!(ui.page(&host).note, "");
+        ui.back();
+        let page = ui.page(&host);
+        assert_eq!((page.rows[0].warn, page.rows[0].detail.as_str()), (true, "Replaces: holding keeps changing channel"));
+        assert!(page.keypad.unwrap().markers.iter().any(|m| m.key == PhysicalKey::ChannelUp && m.badge == KeyBadge::Replaces));
+    }
+
+    #[tokio::test]
+    async fn without_a_driver_for_actions_the_screen_says_to_add_one() {
+        let (mut host, _fakes, mut ui) = without_a_source();
+        open_key(&mut ui, &mut host, PhysicalKey::Play);
+        assert_eq!(labels(&ui.page(&host)), ["Add Home Assistant first"]);
+        assert_eq!(ui.pick(0, &host), Effect::Stay);
+    }
+
+    #[tokio::test]
+    async fn resetting_clears_the_roles_and_every_key_action() {
+        let (mut host, _fakes, mut ui) = setup();
+        open_key(&mut ui, &mut host, PhysicalKey::Play);
+        tap(&mut ui, &mut host, "Run a script");
+        ui.targets_loaded("fake-global", TargetKind::Script, scripts());
+        tap(&mut ui, &mut host, "Goodnight");
+        ui.back();
+        ui.back();
+        let page = ui.page(&host);
+        assert!(page.reset);
+        assert_eq!(page.rows[4].value, "1");
+        assert_eq!(page.rows[4].detail, "1 key runs an action");
+        let Effect::Apply(m) = ui.reset(&host) else { panic!("applies") };
+        host.apply(m);
+        assert_eq!(host.modules().global, Default::default());
+        assert!(host.modules().drivers.contains_key("fake-global"), "the drivers stay");
+        assert_eq!(ui.page(&host).rows[0].value, "None");
+        assert!(!ui.page(&host).keypad.is_some());
+    }
+
+    #[tokio::test]
+    async fn the_ring_steps_and_jumps_only_on_the_keypad_and_to_keys_the_remote_has() {
+        let (mut host, _fakes, mut ui) = setup();
+        let places = vec![Place { key: PhysicalKey::Play, x: 0.0, y: 100.0, w: 50.0, h: 50.0 }, Place { key: PhysicalKey::Next, x: 100.0, y: 100.0, w: 50.0, h: 50.0 }, Place { key: PhysicalKey::Home, x: 0.0, y: 0.0, w: 150.0, h: 50.0 }];
+        ui.step(NavKey::Right, &places);
+        assert_eq!(ui.key, PhysicalKey::Play, "not on the keypad yet");
+        tap(&mut ui, &mut host, "Global control");
+        tap(&mut ui, &mut host, key_actions());
+        ui.step(NavKey::Right, &places);
+        assert_eq!(ui.key, PhysicalKey::Next);
+        ui.step(NavKey::Up, &places);
+        assert_eq!(ui.key, PhysicalKey::Home);
+        ui.jump(PhysicalKey::Stop, &places);
+        assert_eq!(ui.key, PhysicalKey::Home, "the remote has no such key");
+        ui.jump(PhysicalKey::Play, &places);
+        assert_eq!(ui.key, PhysicalKey::Play);
+        assert_eq!(ui.tap_key(PhysicalKey::Next, &host), Effect::Stay);
+        assert_eq!(ui.key, PhysicalKey::Next, "a touch moves the ring");
+        ui.tap_key(PhysicalKey::Next, &host);
+        assert!(matches!(ui.page(&host).keypad, Some(Keypad { sheet: true, .. })), "and a second opens the key");
+        ui.step(NavKey::Left, &places);
+        assert_eq!(ui.key, PhysicalKey::Next, "the ring stays put under an action screen");
     }
 }

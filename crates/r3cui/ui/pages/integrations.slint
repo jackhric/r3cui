@@ -1,12 +1,14 @@
 import { Cfg } from "../globals/cfg.slint";
 import { Nav } from "../globals/nav.slint";
+import { Icons } from "../marks/icons.slint";
 import { PageId } from "../types.slint";
 import { ChoiceList } from "../widgets/choice-list.slint";
 import { Layer } from "../widgets/layer.slint";
 import { TileGrid } from "../widgets/tile-grid.slint";
+import { KeyActionsScreen } from "key-actions.slint";
 
-export component IntegrationsPage inherits Layer {
-    page: PageId.integrations;
+// The screen Rust has drawn into `Cfg`: tiles or rows. The action screens over the keypad are this too.
+export component CfgScreen inherits Rectangle {
     if Cfg.tiles.length > 0: TileGrid {
         title: Cfg.title;
         tiles: Cfg.tiles;
@@ -18,8 +20,18 @@ export component IntegrationsPage inherits Layer {
     if Cfg.tiles.length == 0: ChoiceList {
         title: Cfg.title;
         rows: Cfg.rows;
+        note: Cfg.note;
         focused-row: Nav.focus;
+        action: Cfg.can-reset ? Icons.restart : "";
+        action-focused: Nav.focus == Nav.header-action;
         pick(i) => { Nav.activate(i); }
         back => { Nav.back(); }
+        act => { Nav.activate(Nav.header-action); }
     }
+}
+
+export component IntegrationsPage inherits Layer {
+    page: PageId.integrations;
+    if Cfg.keypad: KeyActionsScreen { }
+    if !Cfg.keypad: CfgScreen { }
 }

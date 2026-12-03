@@ -215,7 +215,6 @@ impl Modules {
     }
 
     /// Gives `button` a held action, replacing any it had. A key that is not `takes_action` is refused.
-    #[allow(dead_code)] // the Key actions page comes next
     pub fn set_hold(&mut self, button: Button, action: HoldAction) -> bool {
         if !button.takes_action() {
             return false;
@@ -224,13 +223,11 @@ impl Modules {
         true
     }
 
-    #[allow(dead_code)] // the Key actions page comes next
     pub fn remove_hold(&mut self, button: Button) {
         self.global.holds.remove(&button);
     }
 
     /// Clears every global binding and every hold.
-    #[allow(dead_code)] // the Key actions page comes next
     pub fn reset_global(&mut self) {
         self.global = Global::default();
     }

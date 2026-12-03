@@ -3,6 +3,7 @@ import "assets/fonts/Inter-300.ttf";
 import "assets/fonts/Inter-400.ttf";
 import "assets/fonts/Inter-500.ttf";
 import "assets/fonts/JetBrainsMono-500.ttf";
+import { Cfg } from "globals/cfg.slint";
 import { Control } from "globals/control.slint";
 import { Fx } from "globals/fx.slint";
 import { Home } from "globals/home.slint";
@@ -19,6 +20,7 @@ import { Wifi } from "globals/wifi.slint";
 import { BootSplash } from "overlays/boot-splash.slint";
 import { ChargeCard } from "overlays/charge-card.slint";
 import { HoldOverlay } from "overlays/hold.slint";
+import { KeyActionSheet } from "overlays/key-action.slint";
 import { OnboardingPage } from "pages/onboarding.slint";
 import { Onboard } from "globals/onboard.slint";
 import { NavBar } from "overlays/navbar.slint";
@@ -42,6 +44,7 @@ import { R3InstallingPage } from "pages/system/r3-installing.slint";
 import { R3UpdatePage } from "pages/system/r3-update.slint";
 import { SystemPage } from "pages/system/system.slint";
 import { UninstallPage } from "pages/system/uninstall.slint";
+import { ResetGlobalPage } from "pages/reset-global.slint";
 import { ResetPage } from "pages/system/reset.slint";
 import { ConfiguratorPage } from "pages/system/configurator.slint";
 import { ShareLogsPage } from "pages/system/share-logs.slint";
@@ -64,7 +67,7 @@ import { Capture, Haptic, HomeView, JoinState, NavKey, PhysicalKey, PageId, Remo
 
 // What Rust reaches: the types and every global.
 export * from "types.slint";
-export { Theme, Motion } from "theme.slint";
+export { Device, Theme, Motion } from "theme.slint";
 export { Icons, Marks } from "marks/icons.slint";
 export { Logos } from "marks/logos.slint";
 export { Codecs } from "marks/codecs.slint";
@@ -114,7 +117,7 @@ export component AppWindow inherits Window {
     property <float> recede: Nav.page != PageId.home ? 1 : 0;
     animate recede { duration: Motion.recede; easing: Theme.page-easing; }
     // The deepest open overlay: the screen behind recedes by it as the stage does behind a list.
-    property <float> overlay-depth: max(max(max(volume.depth, voice.depth), max(hold.depth, charge.depth)), max(max(power.depth, join.depth), root.boot-depth));
+    property <float> overlay-depth: max(max(max(volume.depth, voice.depth), max(hold.depth, charge.depth)), max(max(power.depth, join.depth), max(sheet.depth, root.boot-depth)));
     public function hold-swap() { stage.hold-swap(); }
     public function run-swap() { stage.run-swap(); }
 
@@ -148,9 +151,9 @@ export component AppWindow inherits Window {
             }
             return;
         }
-        if ((Nav.page == PageId.uninstall || Nav.page == PageId.reset) && text == Key.Return) {
+        if ((Nav.page == PageId.uninstall || Nav.page == PageId.reset || Nav.page == PageId.reset-global) && text == Key.Return) {
             if (!repeat) {
-                Nav.page == PageId.reset ? reset.press() : uninstall.press();
+                Nav.page == PageId.reset ? reset.press() : Nav.page == PageId.reset-global ? reset-global.press() : uninstall.press();
             }
             return;
         }
@@ -230,6 +233,10 @@ export component AppWindow inherits Window {
             if (Software.blocking) {
                 return accept;
             }
+            // The keypad on Key actions: a key that is not for moving takes the ring instead of doing its job.
+            if (Nav.on-keypad() && Cfg.jump(event.text, event.repeat)) {
+                return accept;
+            }
             if (event.text.to-lowercase() == KeyChars.power) {
                 if (!event.repeat) {
                     hold.press-power();
@@ -279,6 +286,7 @@ export component AppWindow inherits Window {
             if (event.text == Key.Return) {
                 uninstall.release();
                 reset.release();
+                reset-global.release();
             }
             if (event.text.to-lowercase() == KeyChars.home) {
                 hold.release-home();
@@ -351,6 +359,7 @@ export component AppWindow inherits Window {
                 R3InstallingPage { }
                 uninstall := UninstallPage { }
                 reset := ResetPage { }
+                reset-global := ResetGlobalPage { }
                 FwUpdatePage { }
                 FwInstallingPage { }
                 WebConfigPage { }
@@ -386,6 +395,7 @@ export component AppWindow inherits Window {
         voice := VoiceOverlay { }
         power := PowerOverlay { }
         join := JoinOverlay { }
+        sheet := KeyActionSheet { }
     }
 
     hold := HoldOverlay {

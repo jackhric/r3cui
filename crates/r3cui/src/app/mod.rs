@@ -7,6 +7,7 @@ pub(crate) mod demo;
 pub(crate) mod flags;
 pub(crate) mod global;
 pub(crate) mod integrations;
+pub(crate) mod keypad;
 pub(crate) mod legacy;
 pub(crate) mod meter;
 pub(crate) mod model;
@@ -88,6 +89,14 @@ pub(crate) enum Settings {
     Back,
     /// The keyboard's Done.
     Text(String),
+    /// The d-pad on the keypad, with the photo's key boxes.
+    Step(crate::NavKey, Vec<keypad::Place>),
+    /// A key pressed on the keypad that is not for moving.
+    Jump(crate::PhysicalKey, Vec<keypad::Place>),
+    /// A touch on a key of the keypad.
+    Tap(crate::PhysicalKey),
+    /// The hold on Reset global control was kept.
+    Reset,
 }
 
 /// Results of work that finishes later than the request that started it.

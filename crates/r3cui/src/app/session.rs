@@ -336,6 +336,16 @@ impl Session<'_> {
             }
             Settings::Pick(i) => front.settings.pick(i, &front.host),
             Settings::Back => front.settings.back(),
+            Settings::Step(dir, places) => {
+                front.settings.step(dir, &places);
+                Effect::Stay
+            }
+            Settings::Jump(key, places) => {
+                front.settings.jump(key, &places);
+                Effect::Stay
+            }
+            Settings::Tap(key) => front.settings.tap_key(key, &front.host),
+            Settings::Reset => front.settings.reset(&front.host),
             Settings::Text(text) => {
                 let focus = front.settings.page(&front.host).focus as i32;
                 ui(weak, move |app| app.go_to(PageId::Integrations, focus));
