@@ -1,6 +1,6 @@
 //! A stand-in Home Assistant for the desktop UI:
 //! `cargo run -p homeassistant --features testing --example fake-ha -- 127.0.0.1:8124 token`.
-//! It has a receiver (`media_player.theater_receiver`) whose volume, mute, input and power follow the remote.
+//! It has a receiver (`media_player.theater_receiver`) whose volume, mute, input and power follow the remote; it also has a few scripts, a button and scenes.
 
 use serde_json::json;
 
@@ -20,6 +20,9 @@ async fn main() {
         }),
     );
     fake.set_entity("light.theater_remote_keys", "off", json!({ "friendly_name": "Remote Keys" }));
+    for (id, name) in [("script.goodnight", "Goodnight"), ("script.movie_night", "Movie night"), ("button.garage_door", "Garage door"), ("scene.dim_lights", "Dim lights"), ("scene.all_off", "All off")] {
+        fake.set_entity(id, "unknown", json!({ "friendly_name": name }));
+    }
     println!("FakeHa on {} (token {token:?})", fake.config().url);
     tokio::signal::ctrl_c().await.ok();
 }

@@ -1,6 +1,8 @@
 //! Everything the demo shows, made up, in one place: the driver plays it through the real frontend, and the
 //! preview stills read the same values.
 
+use crate::input::Button;
+use crate::marks;
 use r3cui_sdk::api::*;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -14,6 +16,12 @@ pub const INPUTS: [&str; 4] = [ANDROID_TV, KODI, PLAYSTATION, XBOX];
 pub const START_INPUT: &str = PLAYSTATION;
 pub const RECEIVER: &str = "demo.receiver";
 pub const PIPELINE: (&str, &str) = ("demo.assist", "Demo Assist");
+
+pub const SCRIPTS: [(&str, &str); 3] = [("script.goodnight", "Goodnight"), ("script.movie_night", "Movie night"), ("script.good_morning", "Good morning")];
+pub const BUTTONS: [(&str, &str); 2] = [("button.garage_door", "Garage door"), ("button.vacuum_home", "Send vacuum home")];
+pub const SCENES: [(&str, &str); 2] = [("scene.dim_lights", "Dim lights"), ("scene.all_off", "All off")];
+/// The holds the demo starts with: the key, the action's id and name, and its mark.
+pub const HOLDS: [(Button, (&str, &str), &str); 2] = [(Button::Play, SCRIPTS[1], marks::TV.id), (Button::Record, BUTTONS[0], marks::GENERIC.id)];
 /// What the made-up assistant hears and answers, a moment after the user lets go.
 pub const VOICE_HEARD: &str = "Turn on the theater lights";
 pub const VOICE_ANSWER: &str = "Turned on the theater lights";

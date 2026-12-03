@@ -10,14 +10,14 @@ use tokio::sync::{mpsc, watch};
 
 pub const FAKE_HOST: &str = "host";
 
-pub static FAKE_GLOBAL: Spec = Spec { id: "fake-global", name: "Fake", trademark: Trademark::None, icon: "", fields: &[], address: None, provides: Provides { global: true, remote: false, ui: false, power: false, voice: false }, pairing: None };
+pub static FAKE_GLOBAL: Spec = Spec { id: "fake-global", name: "Fake", trademark: Trademark::None, icon: "", fields: &[], address: None, provides: Provides { global: true, remote: false, ui: false, power: false, voice: false, actions: false }, pairing: None };
 pub static FAKE_PLAYER: Spec = Spec {
     id: "fake-player",
     name: "Fake",
     trademark: Trademark::None,
     icon: "",
     fields: &[Field { key: FAKE_HOST, label: "Host", kind: FieldKind::Text, required: true, default: None }],
-    provides: Provides { global: false, remote: true, ui: true, power: false, voice: false },
+    provides: Provides { global: false, remote: true, ui: true, power: false, voice: false, actions: false },
     address: Some(FAKE_HOST),
     pairing: None,
 };
@@ -32,7 +32,7 @@ pub static FAKE_PAIRABLE: Spec = Spec {
         Field { key: FAKE_HOST, label: "Host", kind: FieldKind::Text, required: true, default: None },
         Field { key: FAKE_PAIRABLE_CREDENTIAL, label: "Credential", kind: FieldKind::Credential, required: false, default: None },
     ],
-    provides: Provides { global: false, remote: true, ui: true, power: true, voice: false },
+    provides: Provides { global: false, remote: true, ui: true, power: true, voice: false, actions: false },
     address: None,
     pairing: Some(CodePairing { code_len: 6 }),
 };
