@@ -3779,7 +3779,6 @@ dependencies = [
  "r3ctl",
  "r3cui-bridge",
  "r3cui-sdk",
- "r3cui-ui",
  "regex",
  "rustix 1.1.6",
  "semver",
@@ -3791,6 +3790,7 @@ dependencies = [
  "tokio-tungstenite",
  "tracing",
  "tracing-subscriber",
+ "ui",
  "ureq",
 ]
 
@@ -3827,14 +3827,6 @@ dependencies = [
  "tokio-tungstenite",
  "tracing",
  "webpki-roots 0.26.11",
-]
-
-[[package]]
-name = "r3cui-ui"
-version = "0.6.0"
-dependencies = [
- "slint",
- "slint-build",
 ]
 
 [[package]]
@@ -5260,6 +5252,14 @@ dependencies = [
  "memoffset 0.9.1",
  "tempfile",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ui"
+version = "0.6.0"
+dependencies = [
+ "slint",
+ "slint-build",
 ]
 
 [[package]]

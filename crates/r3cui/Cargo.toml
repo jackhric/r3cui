@@ -14,7 +14,7 @@ tokio.workspace = true
 rustix = { version = "1", features = ["time"] }
 libc = "0.2"
 r3cui-sdk = { path = "../sdk" }
-r3cui-ui = { path = "ui" }
+ui = { path = "ui" }
 # The integrations this build carries: each is listed once, in src/app/registry.rs.
 homeassistant = { path = "../integrations/homeassistant" }
 kodi = { path = "../integrations/kodi" }

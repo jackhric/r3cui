@@ -2,10 +2,10 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-/// `<lang>/LC_MESSAGES/r3cui-ui.po` under it, for Slint's `@tr` and for `i18n::tr` alike.
+/// `<lang>/LC_MESSAGES/ui.po` under it, for Slint's `@tr` and for `i18n::tr` alike.
 const TRANSLATIONS: &str = "translations";
-/// The files' name: slint-build names them after the crate that compiles the .slint files, r3cui-ui.
-const DOMAIN: &str = "r3cui-ui";
+/// The files' name: slint-build names them after the crate that compiles the .slint files, ui.
+const DOMAIN: &str = "ui";
 
 fn main() {
     write_translations();
