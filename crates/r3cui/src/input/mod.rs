@@ -40,8 +40,8 @@ pub enum Button {
     Record,
 }
 
-/// Where a button goes: the global volume, or the current input's remote slot. Home, power and the input key are
-/// r3cui's own and handled in the window.
+/// Where a button goes: the global volume, or the current input's remote slot. Power and the input key are r3cui's
+/// own and handled in the window, as is Home but for a tap on the home screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Route {
     Volume(VolumeKey),
@@ -134,7 +134,7 @@ impl Button {
             Self::VolumeUp => Volume(VolumeKey::Up),
             Self::VolumeDown => Volume(VolumeKey::Down),
             Self::Mute => Volume(VolumeKey::Mute),
-            Self::Home => return None,
+            Self::Home => Remote(K::Home),
             Self::Back => Remote(K::Back),
             Self::Menu => Remote(K::Menu),
             Self::DpadUp => Remote(K::Up),
@@ -217,6 +217,10 @@ pub(crate) fn wire_keyboard(app: &AppWindow, tx: mpsc::UnboundedSender<UiAction>
             match outcome {
                 keyboard::Outcome::Stay => {}
                 keyboard::Outcome::Leave => app.global::<Nav>().invoke_back(),
+                keyboard::Outcome::Done(server) if state.get_purpose() == KbPurpose::TimeServer => {
+                    let _ = tx.send(UiAction::Clock(crate::clock::Action::Server(server)));
+                    app.global::<Nav>().invoke_back();
+                }
                 keyboard::Outcome::Done(text) if state.get_purpose() != KbPurpose::WifiPassword => {
                     let _ = tx.send(UiAction::Integrations(crate::app::Settings::Text(text)));
                 }
@@ -299,5 +303,10 @@ mod tests {
             assert_eq!(Button::from_key(&b.key_text()), Some(b));
         }
         assert_eq!(Button::from_key("H"), Some(Home));
+    }
+
+    #[test]
+    fn home_reaches_the_inputs_remote_slot() {
+        assert_eq!(Button::Home.route(), Some(Route::Remote(RemoteKey::Home)));
     }
 }

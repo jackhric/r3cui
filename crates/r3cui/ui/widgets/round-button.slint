@@ -1,0 +1,31 @@
+import { Glyph } from "../marks/icons.slint";
+import { Spinner } from "spinner.slint";
+import { Theme, Layout } from "../theme.slint";
+
+// A round button holding one glyph: a page header's action, a stepper's minus and plus.
+export component RoundButton inherits Rectangle {
+    // An `Icons` path.
+    in property <string> glyph;
+    in property <bool> focused;
+    // Its work is going on: a spinner turns where its glyph was.
+    in property <bool> busy;
+    callback tapped();
+    width: Layout.header-action;
+    height: Layout.header-action;
+    border-radius: self.width / 2;
+    background: Theme.raised;
+    border-width: root.focused ? Layout.focus-ring : 0px;
+    border-color: Theme.accent;
+    if !root.busy: Glyph {
+        size: Layout.header-glyph;
+        commands: root.glyph;
+        tint: Theme.text;
+    }
+    if root.busy: Spinner {
+        size: Layout.header-glyph;
+    }
+    TouchArea {
+        mouse-cursor: Theme.cursor;
+        clicked => { root.tapped(); }
+    }
+}

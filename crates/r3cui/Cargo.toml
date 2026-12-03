@@ -25,7 +25,9 @@ serde_json.workspace = true
 anyhow.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "unstable-locales"] }
+# The IANA zones, built in: the sandbox may not reach the remote's own zone files.
+chrono-tz = "0.10"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 # `tls`: the release check and download go to GitHub over https.
 ureq = { version = "2", default-features = false, features = ["tls"] }

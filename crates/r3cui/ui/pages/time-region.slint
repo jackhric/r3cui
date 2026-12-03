@@ -1,0 +1,16 @@
+import { Clock } from "../globals/clock.slint";
+import { Nav } from "../globals/nav.slint";
+import { PageId } from "../types.slint";
+import { ChoiceList } from "../widgets/choice-list.slint";
+import { Layer } from "../widgets/layer.slint";
+
+export component TimeRegionPage inherits Layer {
+    page: PageId.time-region;
+    ChoiceList {
+        title: @tr("Time zone");
+        rows: Clock.regions;
+        focused-row: Nav.focus;
+        pick(i) => { Nav.activate(i); }
+        back => { Nav.back(); }
+    }
+}

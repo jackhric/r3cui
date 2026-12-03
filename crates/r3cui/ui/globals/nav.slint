@@ -1,5 +1,6 @@
-import { Capture, Dest, Haptic, JoinState, KbPurpose, MenuItem, PageId, PowerSetting, ShareState, UpdateState } from "../types.slint";
+import { Capture, Dest, Haptic, InputKind, JoinState, KbPurpose, MenuItem, PageId, PowerSetting, ShareState, UpdateState } from "../types.slint";
 import { Cfg } from "cfg.slint";
+import { Clock } from "clock.slint";
 import { Control } from "control.slint";
 import { Fx } from "fx.slint";
 import { Hardware } from "hardware.slint";
@@ -24,9 +25,9 @@ export global Nav {
     // transition alone, without a sideways slide.
     pure public function depth-of(p: PageId) -> int {
         p == PageId.home || p == PageId.inputs || p == PageId.menu || p == PageId.tracks ? 1
-            : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound ? 3
-            : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing || p == PageId.power-choice ? 4
-            : p == PageId.join-failed || p == PageId.wifi-forget ? 5
+            : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound || p == PageId.time ? 3
+            : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing || p == PageId.power-choice || p == PageId.time-region || p == PageId.set-time ? 4
+            : p == PageId.join-failed || p == PageId.wifi-forget || p == PageId.time-zone ? 5
             : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.configurator || p == PageId.share-logs ? 3
             : 2
     }
@@ -85,6 +86,18 @@ export global Nav {
         }
         if (p == PageId.sound) {
             return { page: PageId.hardware, focus: Hardware.sound-row };
+        }
+        if (p == PageId.time) {
+            return { page: PageId.hardware, focus: Hardware.time-row };
+        }
+        if (p == PageId.time-region) {
+            return { page: PageId.time, focus: Clock.zone-row };
+        }
+        if (p == PageId.set-time) {
+            return { page: PageId.time, focus: Clock.time-row };
+        }
+        if (p == PageId.time-zone) {
+            return { page: PageId.time-region, focus: Clock.region };
         }
         if (p == PageId.power-choice) {
             return {
@@ -163,6 +176,8 @@ export global Nav {
             }
         } else if (Nav.page == PageId.integrations) {
             Cfg.back();
+        } else if (Nav.page == PageId.keyboard && Kb.purpose == KbPurpose.time-server) {
+            Nav.go(PageId.time, Clock.server-row);
         } else if (Nav.page == PageId.keyboard && Kb.purpose != KbPurpose.wifi-password) {
             Nav.go(PageId.integrations, Cfg.focus);
         } else if (Nav.page == PageId.configurator && Configurator.from-integrations) {
@@ -184,6 +199,10 @@ export global Nav {
             : Nav.page == PageId.hardware ? Hardware.rows.length
             : Nav.page == PageId.display ? Prefs.display-rows
             : Nav.page == PageId.sound ? Prefs.sound-rows
+            : Nav.page == PageId.time ? Clock.rows.length
+            : Nav.page == PageId.time-region ? Clock.regions.length
+            : Nav.page == PageId.time-zone ? Clock.zones[Clock.region].rows.length
+            : Nav.page == PageId.set-time ? Clock.set-rows
             : Nav.page == PageId.wifi ? Wifi.count
             : Nav.page == PageId.wifi-connect ? max(Wifi.rows.length, 1)
             : Nav.page == PageId.wifi-details ? Wifi.details.length
@@ -267,6 +286,29 @@ export global Nav {
             Nav.go(PageId.system, 0);
         } else if (i == Menu.row(MenuItem.lab)) {
             Nav.go(PageId.feedback-lab, 0);
+        }
+    }
+
+    function activate-time(i: int) {
+        if (i == Clock.time-row) {
+            if (!Clock.auto) {
+                Nav.go(PageId.set-time, Clock.hour-row);
+            }
+        } else if (i == Clock.zone-row) {
+            Clock.region = Clock.current-region;
+            Nav.go(PageId.time-region, Clock.current-region);
+        } else if (i == Clock.server-row) {
+            Kb.purpose = KbPurpose.time-server;
+            Kb.kind = InputKind.text;
+            Clock.edit-server();
+            Nav.go(PageId.keyboard, 0);
+        } else {
+            Fx.haptic(Haptic.select);
+            if (i == Clock.h24-row) {
+                Clock.toggle-h24();
+            } else {
+                Clock.toggle-auto();
+            }
         }
     }
 
@@ -410,9 +452,22 @@ export global Nav {
                 Nav.go(PageId.display, 0);
             } else if (i == Hardware.sound-row) {
                 Nav.go(PageId.sound, 0);
+            } else if (i == Hardware.time-row) {
+                Nav.go(PageId.time, 0);
             }
         } else if (Nav.page == PageId.display && i >= Prefs.screen-off-row) {
             Nav.open-power(i == Prefs.screen-off-row ? PowerSetting.screen-off : i == Prefs.sleep-row ? PowerSetting.sleep : PowerSetting.wake);
+        } else if (Nav.page == PageId.time) {
+            Nav.activate-time(i);
+        } else if (Nav.page == PageId.time-region) {
+            Clock.region = i;
+            Nav.go(PageId.time-zone, max(0, Clock.zones[i].current));
+        } else if (Nav.page == PageId.time-zone) {
+            Fx.haptic(Haptic.select);
+            Clock.pick-zone(Clock.region, i);
+            Nav.go(PageId.time, Clock.zone-row);
+        } else if (Nav.page == PageId.set-time) {
+            Nav.back();
         } else if (Nav.page == PageId.language) {
             Fx.haptic(Haptic.select);
             Lang.pick(i);

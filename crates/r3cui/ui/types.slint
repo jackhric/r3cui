@@ -69,6 +69,11 @@ export enum PageId {
     share-logs,
     // Anonymous statistics: what is sent, and the switch.
     statistics,
+    // Hardware → Time, its zone picker (a region, then a city in it) and the time set by hand.
+    time,
+    time-region,
+    time-zone,
+    set-time,
     // The first-run tour.
     onboarding,
 }
@@ -267,6 +272,7 @@ export enum KbPurpose {
     text,
     // The code a device shows to pair with it.
     code,
+    time-server,
 }
 
 // What the keyboard is typing: picks its quick keys, its extra key, masking and its action key.
@@ -379,6 +385,12 @@ export struct Choice {
 
 // One power-saving setting as Rust lists it: its presets (the current one ticked), which row that is, and its value
 // for the Display page's row.
+// One region's cities, and which of them is the remote's zone (-1 for none).
+export struct ZoneGroup {
+    rows: [Choice],
+    current: int,
+}
+
 export struct PowerChoices {
     rows: [Choice],
     current: int,

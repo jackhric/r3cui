@@ -21,6 +21,7 @@ CLAUDE.md
 # Local driver setup: it holds tokens.
 config/modules.json
 config/prefs.json
+config/clock.json
 config/web-pin
 .playwright-mcp/
 

@@ -1,0 +1,61 @@
+import { Clock } from "../globals/clock.slint";
+import { Nav } from "../globals/nav.slint";
+import { Theme, Layout, Type } from "../theme.slint";
+import { PageId } from "../types.slint";
+import { Layer } from "../widgets/layer.slint";
+import { Gap, Inset, PageBody, Spring } from "../widgets/page-body.slint";
+import { PageHeader } from "../widgets/page-header.slint";
+import { Row } from "../widgets/row.slint";
+
+// The time set by hand, with no time server: the hour and the minute, each stepped with minus and plus or the arrows.
+export component SetTimePage inherits Layer {
+    page: PageId.set-time;
+
+    PageHeader {
+        title: @tr("Set time");
+        back => { Nav.back(); }
+    }
+    PageBody {
+        Inset {
+            VerticalLayout {
+                spacing: Layout.gap-xs;
+                Text {
+                    text: Clock.time;
+                    horizontal-alignment: center;
+                    font-size: Type.hero;
+                    font-weight: Type.display-weight;
+                    color: Theme.text;
+                }
+                Text {
+                    text: Clock.date;
+                    horizontal-alignment: center;
+                    font-size: Type.body;
+                    color: Theme.t2;
+                }
+            }
+        }
+        Gap { size: Layout.gap-xl; }
+        Row {
+            height: Layout.row-max;
+            top-line: true;
+            stepper: true;
+            choice: { label: @tr("Hour"), value: Clock.hour };
+            focused: Nav.focus == Clock.hour-row;
+            tapped => { Nav.focus = Clock.hour-row; }
+            less => { Nav.focus = Clock.hour-row; Clock.adjust(-60); }
+            more => { Nav.focus = Clock.hour-row; Clock.adjust(60); }
+        }
+        Row {
+            height: Layout.row-max;
+            top-line: true;
+            bottom-line: true;
+            stepper: true;
+            choice: { label: @tr("Minute"), value: Clock.minute };
+            focused: Nav.focus == Clock.minute-row;
+            tapped => { Nav.focus = Clock.minute-row; }
+            less => { Nav.focus = Clock.minute-row; Clock.adjust(-1); }
+            more => { Nav.focus = Clock.minute-row; Clock.adjust(1); }
+        }
+        Spring { }
+    }
+}
