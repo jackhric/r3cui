@@ -2,7 +2,6 @@
 //! backlight), the drivers for everything else, and the event loop that joins them to the screen. The frontend
 //! talks to the host's ports and inputs; it never names a driver.
 
-use crate::i18n;
 use crate::Configurator;
 use crate::Playback;
 use crate::Cfg;
@@ -29,7 +28,7 @@ use crate::{Menu, MenuItem, PageId, PowerAction};
 use crate::{InputKind, KbPurpose, Picker};
 use crate::view::software::show as show_software;
 use crate::view::{finish_join, flash_volume, render, set_poster_accent, set_status, show_settings, show_tracks, ui};
-use crate::coreapi::{CoreEvent, SystemCommand};
+use coreapi::{CoreEvent, SystemCommand};
 use r3cui_sdk::api::{Health, Media, PairError, Pairer, Stage, Status, UiIntent, VolumeIntent};
 use crate::host::{Host, Input, KnownTargets, Modules, Role, Store};
 
@@ -524,9 +523,9 @@ fn tracks(media: Option<&Media>, picker: Picker) -> (Vec<(String, String)>, usiz
 }
 
 pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::UnboundedReceiver<UiAction>, front: &mut Frontend) -> anyhow::Result<()> {
-    let cfg = crate::coreapi::Config::from_env()?;
+    let cfg = coreapi::Config::from_env()?;
     set_status(weak, false, i18n::trf("Connecting to {}…", &[&cfg.url]));
-    let (core, events) = crate::coreapi::connect(cfg).await?;
+    let (core, events) = coreapi::connect(cfg).await?;
     let (mut system, wifi) = tokio::join!(System::load(&core), Wifi::load(&core));
     system.power_saving = load_settings(weak, &core).await;
     if let Err(e) = core.announce_ui(&crate::remote::selfupdate::current_version().to_string()).await {
@@ -544,7 +543,7 @@ pub(crate) async fn serve(
     actions: &mut mpsc::UnboundedReceiver<UiAction>,
     front: &mut Frontend,
     link: Link,
-    mut events: mpsc::Receiver<crate::coreapi::Event>,
+    mut events: mpsc::Receiver<coreapi::Event>,
     system: System,
     wifi: Wifi,
 ) -> anyhow::Result<()> {
@@ -603,7 +602,7 @@ pub(crate) async fn serve(
                     let _ = later_tx.send(Later::Joined(Outcome::TimedOut));
                 }
                 software::run(session.front.software.tick(Instant::now()), &link, &later_tx, weak);
-                if let Some(server) = crate::clock::change(|c| c.due(Instant::now())) {
+                if let Some(server) = clock::change(|c| c.due(Instant::now())) {
                     let (link, later) = (link.clone(), later_tx.clone());
                     tokio::spawn(async move {
                         let answer = link.time_offset(&server).await;
@@ -646,14 +645,14 @@ pub(crate) async fn serve(
                     Later::PowerSaving(cfg) => session.system.power_saving = Some(cfg),
                     // A language r3cui has no words for keeps the one it speaks.
                     Later::Localization(cfg) => {
-                        match crate::i18n::find(&cfg.language_code) {
+                        match i18n::find(&cfg.language_code) {
                             Some(index) => crate::view::language::speak(weak, index),
                             None => tracing::info!("the remote speaks {}, which r3cui does not", cfg.language_code),
                         }
-                        crate::clock::change(|c| c.localized(&cfg.time_zone, cfg.time_format_24h));
+                        clock::change(|c| c.localized(&cfg.time_zone, cfg.time_format_24h));
                     }
-                    Later::TimeZones(names) => crate::clock::change(|c| c.zones_named(names)),
-                    Later::TimeSynced { server, answer } => crate::clock::change(|c| c.synced(&server, answer, Instant::now())),
+                    Later::TimeZones(names) => clock::change(|c| c.zones_named(names)),
+                    Later::TimeSynced { server, answer } => clock::change(|c| c.synced(&server, answer, Instant::now())),
                     Later::Targets { driver, kind, targets } => {
                         let front = &mut *session.front;
                         if front.settings.targets_loaded(&driver, kind, targets) {
@@ -882,7 +881,7 @@ pub(crate) async fn serve(
                     }
                     UiAction::Language(index) => {
                         crate::view::language::speak(weak, index);
-                        let (link, code) = (link.clone(), crate::i18n::LANGUAGES[crate::i18n::current()].code);
+                        let (link, code) = (link.clone(), i18n::LANGUAGES[i18n::current()].code);
                         tokio::spawn(async move {
                             if let Err(e) = link.set_language(code).await {
                                 tracing::warn!("setting the remote's language to {code}: {e}");
@@ -890,16 +889,16 @@ pub(crate) async fn serve(
                         });
                     }
                     UiAction::Clock(action) => {
-                        let tell = crate::clock::change(|c| c.act(action, chrono::Utc::now()));
-                        if let Err(e) = crate::clock::save(&data_dir()) {
+                        let tell = clock::change(|c| c.act(action, chrono::Utc::now()));
+                        if let Err(e) = clock::save(&data_dir()) {
                             tracing::warn!("the clock's settings were not saved: {e}");
                         }
                         let link = link.clone();
                         tokio::spawn(async move {
                             let told = match tell {
-                                crate::clock::Tell::Nothing => Ok(()),
-                                crate::clock::Tell::Zone(name) => link.set_time_zone(name).await,
-                                crate::clock::Tell::H24(h24) => link.set_time_format(h24).await,
+                                clock::Tell::Nothing => Ok(()),
+                                clock::Tell::Zone(name) => link.set_time_zone(name).await,
+                                clock::Tell::H24(h24) => link.set_time_format(h24).await,
                             };
                             if let Err(e) = told {
                                 tracing::warn!("set_localization_cfg: {e}");

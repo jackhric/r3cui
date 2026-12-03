@@ -6,7 +6,7 @@ use crate::app::Later;
 use crate::remote::selfupdate::Release;
 use crate::remote::software::Progress;
 use crate::InstallPhase;
-use crate::coreapi::{AvailableUpdate, DownloadState, SoftwareUpdate, SystemUpdateInfo, UpdateEventType, UpdateProgress, UpdateRefusal, UpdateRunState, UpdateStart};
+use coreapi::{AvailableUpdate, DownloadState, SoftwareUpdate, SystemUpdateInfo, UpdateEventType, UpdateProgress, UpdateRefusal, UpdateRunState, UpdateStart};
 use crate::app::demo::data::*;
 use semver::Version;
 use std::sync::{Arc, Mutex};

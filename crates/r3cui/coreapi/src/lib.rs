@@ -8,7 +8,7 @@ mod events;
 pub mod messages;
 mod system;
 mod voice;
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 pub mod testing;
 
 pub use events::*;
@@ -223,7 +223,7 @@ async fn authenticate(conn: &mut Connection, token: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::coreapi::testing::{FakeCore, Shared};
+    use crate::testing::{FakeCore, Shared};
     use r3cui_sdk::ws::testing::FakeServer;
 
     async fn fake_core() -> (FakeServer<Value>, Shared) {

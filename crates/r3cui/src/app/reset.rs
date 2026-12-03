@@ -3,7 +3,6 @@
 //! delete.
 
 use crate::app::{boot, onboarding, prefs};
-use crate::clock;
 use crate::configurator;
 use crate::host::config::{KNOWN_FILE, MODULES_FILE};
 use crate::remote::software::UPDATE_FOLDER;

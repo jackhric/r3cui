@@ -313,7 +313,7 @@ mod tests {
         let holds = modules().global.holds;
         assert_eq!(holds.keys().copied().collect::<Vec<_>>(), [Button::Play, Button::Record]);
         assert_eq!(holds[&Button::Play].name, "Movie night");
-        assert!(holds.values().all(|h| crate::marks::by_id(&h.mark).is_some()));
+        assert!(holds.values().all(|h| marks::by_id(&h.mark).is_some()));
     }
 
     #[tokio::test]

@@ -661,6 +661,74 @@ msgstr ""
 msgid "Done. The lights are off."
 msgstr ""
 
+#: clock/src/zones.rs
+msgid "Africa"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Americas"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Antarctica"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Arctic"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Asia"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Atlantic Ocean"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Australia"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Europe"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Indian Ocean"
+msgstr ""
+
+#: clock/src/zones.rs
+msgid "Pacific Ocean"
+msgstr ""
+
+#: marks/src/lib.rs
+msgid "Generic"
+msgstr ""
+
+#: marks/src/lib.rs
+msgid "Controller"
+msgstr ""
+
+#: marks/src/lib.rs
+msgid "Music"
+msgstr ""
+
+#: marks/src/lib.rs
+msgid "General"
+msgstr ""
+
+#: marks/src/lib.rs
+msgid "Consoles"
+msgstr ""
+
+#: marks/src/lib.rs
+msgid "PC and emulation"
+msgstr ""
+
+#: marks/src/lib.rs
+msgid "Media"
+msgstr ""
+
 #: src/app/integrations.rs
 msgid "Pairing code"
 msgstr ""
@@ -1185,46 +1253,6 @@ msgstr ""
 msgid "White"
 msgstr ""
 
-#: src/clock/zones.rs
-msgid "Africa"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Americas"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Antarctica"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Arctic"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Asia"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Atlantic Ocean"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Australia"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Europe"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Indian Ocean"
-msgstr ""
-
-#: src/clock/zones.rs
-msgid "Pacific Ocean"
-msgstr ""
-
 #: src/main.rs src/view/clock.rs
 msgid "Time server"
 msgstr ""
@@ -1537,58 +1565,58 @@ msgstr ""
 msgid "Disconnect"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "English"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Danish"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "German"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Swiss German"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Spanish"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "French"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Italian"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Hungarian"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Dutch"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Norwegian"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Polish"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Portuguese"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Finnish"
 msgstr ""
 
-#: src/i18n.rs
+#: i18n/src/lib.rs
 msgid "Swedish"
 msgstr ""

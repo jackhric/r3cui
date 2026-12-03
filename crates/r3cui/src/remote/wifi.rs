@@ -1,9 +1,8 @@
 //! The remote's Wi-Fi: the network it's on, what a scan finds, the preferred band, and joining a network. The core
 //! does the work; this keeps what it last said and turns its events into what the screen shows.
 
-use crate::i18n;
-use crate::coreapi::messages;
-use crate::coreapi::{WifiChange, WifiEvent};
+use coreapi::messages;
+use coreapi::{WifiChange, WifiEvent};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -134,7 +133,7 @@ pub(crate) struct Response {
 }
 
 impl Wifi {
-    pub(crate) async fn load(core: &crate::coreapi::Core) -> Self {
+    pub(crate) async fn load(core: &coreapi::Core) -> Self {
         let (found, band) = tokio::join!(scan(core), band(core));
         Self::new(found, band)
     }
@@ -176,7 +175,7 @@ impl Wifi {
     }
 
     /// Ask the core to join a network. Whether the core took it.
-    pub(crate) async fn join(&mut self, core: &crate::coreapi::Core, request: Request) -> bool {
+    pub(crate) async fn join(&mut self, core: &coreapi::Core, request: Request) -> bool {
         let ssid = request.ssid.clone();
         self.begin_join(request.clone());
         // The core hands back the id of a network it has saved already, so what was saved before is told apart here.
@@ -208,7 +207,7 @@ impl Wifi {
     }
 
     /// Switch the preferred band to the other one.
-    pub(crate) async fn toggle_band(&mut self, core: &crate::coreapi::Core) {
+    pub(crate) async fn toggle_band(&mut self, core: &coreapi::Core) {
         let next = match self.band.as_str() {
             "a" => "b",
             "b" => "a",
@@ -223,7 +222,7 @@ impl Wifi {
         }
     }
 
-    pub(crate) fn start_scan(&mut self, core: &crate::coreapi::Core) {
+    pub(crate) fn start_scan(&mut self, core: &coreapi::Core) {
         self.scanning = true;
         let core = core.clone();
         tokio::spawn(async move {
@@ -401,7 +400,7 @@ fn bars(dbm: i64) -> i32 {
 }
 
 /// The network the remote is on, the link to it, the saved networks and what the last scan found.
-pub(crate) async fn scan(core: &crate::coreapi::Core) -> Found {
+pub(crate) async fn scan(core: &coreapi::Core) -> Found {
     // The simulator has no Wi-Fi; previews of it can name a network to show as joined.
     #[cfg(feature = "preview")]
     if let Ok(ssid) = std::env::var("UC_PREVIEW_WIFI") {
@@ -451,12 +450,12 @@ pub fn demo_found(connected: &str, saved: &[Saved]) -> Found {
 }
 
 /// The networks the core has saved.
-async fn saved_list(core: &crate::coreapi::Core) -> Vec<Saved> {
+async fn saved_list(core: &coreapi::Core) -> Vec<Saved> {
     core.fetch(messages::GET_ALL_WIFI_NETWORKS).await.map(|list| parse_saved(&list)).unwrap_or_default()
 }
 
 /// Take the remote off Wi-Fi until a network is joined again: every saved network is switched off.
-pub(crate) fn disconnect(core: &crate::coreapi::Core) {
+pub(crate) fn disconnect(core: &coreapi::Core) {
     let core = core.clone();
     tokio::spawn(async move {
         if let Err(e) = core.request(messages::WIFI_COMMAND, json!({ "cmd": messages::wifi_cmd::DISABLE_ALL_NETWORKS })).await {
@@ -466,7 +465,7 @@ pub(crate) fn disconnect(core: &crate::coreapi::Core) {
 }
 
 /// Take a saved network away.
-pub(crate) fn forget(core: &crate::coreapi::Core, id: i64) {
+pub(crate) fn forget(core: &coreapi::Core, id: i64) {
     let core = core.clone();
     tokio::spawn(async move {
         if let Err(e) = core.request(messages::DEL_WIFI_NETWORK, json!({ "id": id })).await {
@@ -476,7 +475,7 @@ pub(crate) fn forget(core: &crate::coreapi::Core, id: i64) {
 }
 
 /// The preferred Wi-Fi band ("a" or "b"), or empty when the core does not say.
-async fn band(core: &crate::coreapi::Core) -> String {
+async fn band(core: &coreapi::Core) -> String {
     core.request(messages::GET_NETWORK_CFG, json!({}))
         .await
         .ok()
@@ -656,10 +655,10 @@ mod tests {
         Request { ssid: ssid.into(), hex: String::new(), password: "hunter22".into(), saved: None }
     }
 
-    async fn core() -> (r3cui_sdk::ws::testing::FakeServer<Value>, crate::coreapi::testing::Shared, crate::coreapi::Core) {
-        let (server, state) = crate::coreapi::testing::FakeCore::start("t").await;
-        let cfg = crate::coreapi::Config { url: format!("ws://{}", server.addr()), token: "t".into(), basic_auth: None };
-        let (core, events) = crate::coreapi::connect(cfg).await.unwrap();
+    async fn core() -> (r3cui_sdk::ws::testing::FakeServer<Value>, coreapi::testing::Shared, coreapi::Core) {
+        let (server, state) = coreapi::testing::FakeCore::start("t").await;
+        let cfg = coreapi::Config { url: format!("ws://{}", server.addr()), token: "t".into(), basic_auth: None };
+        let (core, events) = coreapi::connect(cfg).await.unwrap();
         // The events only need to be kept from closing the connection.
         std::mem::forget(events);
         (server, state, core)

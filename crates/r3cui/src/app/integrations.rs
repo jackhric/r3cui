@@ -2,7 +2,6 @@
 //! list drawn from the host and the driver specs, so a new driver needs no new screen. This is the logic alone: it
 //! says what to show and what to do, and the session does it.
 
-use crate::i18n;
 use crate::{Dot, InputKind, KeyBadge, NavKey, PhysicalKey, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
 use crate::app::keypad::{self, Place};
@@ -11,7 +10,6 @@ use crate::input::Button;
 use crate::view::{add_input, inputs_place, status_word};
 use crate::app::global::own_mark;
 use crate::app::swatch::{self, SWATCHES};
-use crate::marks;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Screen {

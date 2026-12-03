@@ -5,15 +5,11 @@
 
 mod app;
 mod art;
-mod clock;
 mod command;
-mod coreapi;
 mod hardware;
-mod i18n;
 mod configurator;
 mod host;
 mod input;
-mod marks;
 #[cfg(feature = "preview")]
 mod preview;
 mod remote;
@@ -269,7 +265,7 @@ fn main() -> anyhow::Result<()> {
         app.global::<Lang>().on_pick(move |i| drop(tx.send(UiAction::Language(i.max(0) as usize))));
     }
     {
-        use crate::clock::Action;
+        use clock::Action;
         let clock = app.global::<Clock>();
         let act = |action: fn() -> Action| {
             let tx = act_tx.clone();

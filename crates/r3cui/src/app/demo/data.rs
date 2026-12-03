@@ -2,7 +2,6 @@
 //! preview stills read the same values.
 
 use crate::input::Button;
-use crate::marks;
 use r3cui_sdk::api::*;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -60,8 +59,8 @@ pub const COLUMNS: usize = 3;
 pub const LINKS: [&str; 2] = ["Home Assistant", "Kodi"];
 
 pub const BATTERY: i32 = 81;
-pub const POWER_SAVING: crate::coreapi::PowerSavingCfg =
-    crate::coreapi::PowerSavingCfg { wakeup_sensitivity: 2, display_off_sec: 30, standby_sec: 300 };
+pub const POWER_SAVING: coreapi::PowerSavingCfg =
+    coreapi::PowerSavingCfg { wakeup_sensitivity: 2, display_off_sec: 30, standby_sec: 300 };
 pub const WIFI_HOME: &str = "HomeNetwork";
 /// The networks in range, as (name, bars out of 4, whether it has a password).
 pub const WIFI: [(&str, i32, bool); 4] = [(WIFI_HOME, 4, true), ("Neighbour-5G", 3, true), ("Guest", 2, false), ("SmartHome", 1, true)];

@@ -3,7 +3,6 @@
 
 use crate::app::model::{InputEntry, NoInputs, Reach, Source};
 use crate::app::swatch;
-use crate::marks;
 use crate::app::optimistic::Optimistic;
 use r3cui_sdk::api::{Health, PowerIntent, SourceIntent, Sources, Status, Volume, VolumeIntent};
 use crate::host::{Host, Input, Role};

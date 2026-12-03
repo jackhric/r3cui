@@ -2,7 +2,6 @@
 //! produces. What is being typed (`InputKind`) picks the quick keys above the keys, the extra key beside space, the
 //! action key and whether the text is masked.
 
-use crate::i18n;
 use crate::{InputKind, KeyStyle, NavKey};
 
 const DIGITS: &str = "1234567890";

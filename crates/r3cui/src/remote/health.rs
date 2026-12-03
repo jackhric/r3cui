@@ -1,6 +1,5 @@
 //! The health of each link the remote depends on, for the home screen's warning.
 
-use crate::i18n;
 use r3cui_sdk::api::{Health, Status};
 
 /// A driver and how it is doing.

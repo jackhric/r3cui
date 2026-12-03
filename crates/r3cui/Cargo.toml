@@ -15,6 +15,10 @@ rustix = { version = "1", features = ["time"] }
 libc = "0.2"
 r3cui-sdk = { path = "../sdk" }
 ui = { path = "ui" }
+coreapi = { path = "coreapi" }
+i18n = { path = "i18n" }
+clock = { path = "clock" }
+marks = { path = "marks" }
 # The integrations this build carries: each is listed once, in src/app/registry.rs.
 homeassistant = { path = "../integrations/homeassistant" }
 kodi = { path = "../integrations/kodi" }
@@ -65,6 +69,7 @@ preview = ["demo"]
 demo = []
 
 [dev-dependencies]
+coreapi = { path = "coreapi", features = ["testing"] }
 i-slint-backend-testing = "1.19"
 r3cui-bridge = { path = "../bridge", features = ["testing"] }
 r3cui-sdk = { path = "../sdk", features = ["testing"] }

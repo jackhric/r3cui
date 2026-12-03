@@ -9,15 +9,15 @@ mod tables {
     include!(concat!(env!("OUT_DIR"), "/translations.rs"));
 }
 
-pub(crate) struct Language {
+pub struct Language {
     /// As the core spells it: `de_DE`, `de_CH`.
-    pub(crate) code: &'static str,
+    pub code: &'static str,
     /// Its own name for itself, which is how a reader of it finds it in a list.
-    pub(crate) native: &'static str,
+    pub native: &'static str,
     /// Its name in English, put through `tr` for the list's second line.
-    pub(crate) english: &'static str,
+    pub english: &'static str,
     /// A native speaker has checked it; until then the list calls it a draft.
-    pub(crate) reviewed: bool,
+    pub reviewed: bool,
 }
 
 const fn draft(code: &'static str, native: &'static str, english: &'static str) -> Language {
@@ -25,7 +25,7 @@ const fn draft(code: &'static str, native: &'static str, english: &'static str) 
 }
 
 /// English, then the languages of Unfolded Circle's own UI.
-pub(crate) const LANGUAGES: [Language; 14] = [
+pub const LANGUAGES: [Language; 14] = [
     Language { code: "en_US", native: "English", english: "English", reviewed: true },
     draft("da_DK", "Dansk", "Danish"),
     draft("de_DE", "Deutsch", "German"),
@@ -45,24 +45,24 @@ const ENGLISH: usize = 0;
 
 static CURRENT: AtomicUsize = AtomicUsize::new(ENGLISH);
 
-pub(crate) fn current() -> usize {
+pub fn current() -> usize {
     CURRENT.load(Ordering::Relaxed)
 }
 
 /// The language for a code the core gives: the same, else the first with its two letters (`de` is German, `en_GB`
 /// English).
-pub(crate) fn find(code: &str) -> Option<usize> {
+pub fn find(code: &str) -> Option<usize> {
     let letters = |c: &str| c.split('_').next().unwrap_or_default().to_ascii_lowercase();
     LANGUAGES.iter().position(|l| l.code.eq_ignore_ascii_case(code)).or_else(|| LANGUAGES.iter().position(|l| letters(l.code) == letters(code)))
 }
 
 /// Rust's `tr` speaks `index` from now on; `apply` makes Slint's follow, on the UI thread.
-pub(crate) fn set(index: usize) {
+pub fn set(index: usize) {
     CURRENT.store(index.min(LANGUAGES.len() - 1), Ordering::Relaxed);
 }
 
 /// Points Slint's `@tr` at the current language. A language with no translations yet shows the English.
-pub(crate) fn apply() {
+pub fn apply() {
     let code = if current() == ENGLISH { "en" } else { LANGUAGES[current()].code };
     if slint::select_bundled_translation(code).is_err() {
         let _ = slint::select_bundled_translation("en");
@@ -70,13 +70,13 @@ pub(crate) fn apply() {
 }
 
 /// `english` in the current language, or as it is when there is no translation of it.
-pub(crate) fn tr(english: &'static str) -> &'static str {
+pub fn tr(english: &'static str) -> &'static str {
     translate(LANGUAGES[current()].code, english)
 }
 
 /// `tr`, with each `{}` filled from `args` in turn and each `{n}` from `args[n]`, so a translation can reorder them.
 /// `{{` and `}}` are braces.
-pub(crate) fn trf(english: &'static str, args: &[&dyn Display]) -> String {
+pub fn trf(english: &'static str, args: &[&dyn Display]) -> String {
     fill(tr(english), args)
 }
 

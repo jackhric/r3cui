@@ -1,6 +1,5 @@
 //! The colours an input can be given: the interface takes the colour of the input that is on.
 
-use crate::i18n;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Swatch {

@@ -1,6 +1,5 @@
 //! The voice session on screen: its words, and the aurora that rises while it listens.
 
-use crate::i18n;
 use crate::app::meter;
 use crate::view::aurora::{self, Look};
 use crate::view::ease::Bezier;
