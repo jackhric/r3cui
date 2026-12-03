@@ -1,0 +1,22 @@
+name: Rust
+description: The desktop build's system libraries, and a dependency cache that only main saves
+
+inputs:
+  key:
+    description: The cache this job keeps (jobs that build differently keep their own)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The image's package lists are usually current, and refreshing them is most of this step's time.
+    - shell: bash
+      run: |
+        pkgs="libfontconfig1-dev libxkbcommon-dev libwayland-dev"
+        sudo apt-get install -y -qq --no-install-recommends $pkgs \
+          || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $pkgs; }
+    # A PR's cache is visible to no other PR, so saving one only evicted main's, which every branch reads.
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        shared-key: ${{ inputs.key }}
+        save-if: ${{ github.ref == 'refs/heads/main' }}
