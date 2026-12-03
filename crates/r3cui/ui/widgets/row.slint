@@ -1,6 +1,7 @@
 import { UcMark } from "../marks/brand.slint";
 import { Glyph, Icons, Logo } from "../marks/icons.slint";
 import { Theme, Layout, Type, Motion } from "../theme.slint";
+import { RoundButton } from "round-button.slint";
 import { Choice, Dot, RowSize } from "../types.slint";
 
 // The one row every list and settings page draws: a label with an optional second line, what it is now, and where
@@ -21,14 +22,18 @@ export component Row inherits Rectangle {
     in property <length> trailing: 0px;
     // The bars (and lock) end at the value edge, for a row with nothing after them; a list keeps them in one column.
     in property <bool> bars-flush;
+    // A value stepped in place: minus and plus at the right edge.
+    in property <bool> stepper;
     callback tapped();
+    callback less();
+    callback more();
 
     property <bool> down: root.choice.dot == Dot.down;
     property <bool> compact: root.size == RowSize.compact;
     property <length> mark-w: root.choice.icon != "" ? 32px : root.uc-mark ? 27px : root.glyph != "" ? 24px : root.choice.dot != Dot.none ? Layout.dot-size : 0px;
     property <length> lead: root.mark-w > 0 ? Layout.margin + root.mark-w + Layout.lead-gap : Layout.margin;
     property <length> bars-shift: root.bars-flush ? Layout.value-edge - (Layout.bars-x + 3 * Layout.bar-pitch + Layout.bar-w) : 0px;
-    property <length> edge: (root.choice.bars > 0 ? (root.choice.locked ? Layout.lock-x : Layout.bars-x) + root.bars-shift - Layout.lead-gap : root.choice.checked || root.choice.chevron ? Layout.value-edge-trailing : Layout.value-edge) - root.trailing;
+    property <length> edge: (root.choice.bars > 0 ? (root.choice.locked ? Layout.lock-x : Layout.bars-x) + root.bars-shift - Layout.lead-gap : root.choice.checked || root.choice.chevron ? Layout.value-edge-trailing : Layout.value-edge) - root.trailing - (root.stepper ? Layout.stepper-w + Layout.value-gap : 0px);
     // The focused or hovered row lifts very slightly; the others settle back.
     property <float> lift: (root.focused || ta.has-hover) && !root.dimmed ? Motion.lift-scale : 1;
     animate lift { duration: Motion.lift; easing: ease-out; }
@@ -165,5 +170,21 @@ export component Row inherits Rectangle {
     ta := TouchArea {
         mouse-cursor: Theme.cursor;
         clicked => { root.tapped(); }
+    }
+    // Over the row's own touch area, so a tap on them steps rather than picks the row.
+    if root.stepper: HorizontalLayout {
+        x: Layout.value-edge - self.width;
+        y: (parent.height - self.height) / 2;
+        width: Layout.stepper-w;
+        height: Layout.header-action;
+        spacing: Layout.gap-s;
+        RoundButton {
+            glyph: Icons.minus;
+            tapped => { root.less(); }
+        }
+        RoundButton {
+            glyph: Icons.plus;
+            tapped => { root.more(); }
+        }
     }
 }

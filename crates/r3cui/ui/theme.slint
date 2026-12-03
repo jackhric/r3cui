@@ -68,8 +68,10 @@ export global Layout {
     out property <length> intro-lift: Layout.row-compact + Layout.bottom-inset;
     out property <length> header-y: 64px;
     out property <length> header-h: 104px;
-    // The round button across from a header's title (the menu's power).
+    // A `RoundButton`: the one across from a header's title (the menu's power), a stepper's minus and plus.
     out property <length> header-action: 56px;
+    // A row's minus and plus, side by side.
+    out property <length> stepper-w: 2 * Layout.header-action + Layout.gap-s;
     // The header's back arrow and its button's glyph.
     out property <length> header-glyph: 28px;
     // The power overlay's Restart block; Shut down takes the rest of the screen under it.

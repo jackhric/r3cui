@@ -1,0 +1,35 @@
+import { Choice, ZoneGroup } from "../types.slint";
+
+// Hardware → Time, as Rust lists it (`view::clock`): the remote's zone and 12- or 24-hour clock, which the core keeps,
+// and where r3cui gets the time from, which it keeps.
+export global Clock {
+    // The Time page's rows. The time server's is there only while the time is set automatically.
+    out property <int> time-row: 0;
+    out property <int> h24-row: 1;
+    out property <int> zone-row: 2;
+    out property <int> auto-row: 3;
+    out property <int> server-row: 4;
+    // The Set time page's.
+    out property <int> hour-row: 0;
+    out property <int> minute-row: 1;
+    out property <int> set-rows: 2;
+    in property <[Choice]> rows;
+    in property <bool> auto: true;
+    // The zone picker: the regions, then each region's cities.
+    in property <[Choice]> regions;
+    in property <[ZoneGroup]> zones;
+    in property <int> current-region;
+    in-out property <int> region;
+    // The time now, `9:41 PM` or `21:41`, its date, and its hour and minute apart for the Set time page.
+    in property <string> time;
+    in property <string> date;
+    in property <string> hour;
+    in property <string> minute;
+    callback toggle-h24();
+    callback toggle-auto();
+    // Opens the keyboard on the time server.
+    callback edit-server();
+    callback pick-zone(int, int);
+    // Moves the time set by hand on by this many minutes, back when negative.
+    callback adjust(int);
+}

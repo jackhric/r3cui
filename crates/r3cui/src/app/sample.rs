@@ -79,7 +79,7 @@ pub(crate) fn load(app: &AppWindow) {
     sample.set_title(MATRIX_TITLE.into());
     sample.set_sub(MATRIX_YEAR.into());
     sample.set_progress((MATRIX_POSITION / MATRIX_DURATION) as f32);
-    let times = playback_times(MATRIX_POSITION, MATRIX_DURATION, chrono::Local::now());
+    let times = playback_times(MATRIX_POSITION, MATRIX_DURATION, crate::clock::now(), crate::clock::state().h24);
     sample.set_elapsed(times.elapsed.into());
     sample.set_time_left(times.left.into());
     sample.set_ends_at(times.ends_at.into());

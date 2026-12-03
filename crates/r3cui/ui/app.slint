@@ -6,6 +6,7 @@ import "assets/fonts/JetBrainsMono-500.ttf";
 import { Control } from "globals/control.slint";
 import { Fx } from "globals/fx.slint";
 import { Home } from "globals/home.slint";
+import { Clock } from "globals/clock.slint";
 import { Kb } from "globals/kb.slint";
 import { KeyChars } from "globals/keys.slint";
 import { Nav } from "globals/nav.slint";
@@ -26,6 +27,10 @@ import { VoiceOverlay } from "overlays/voice.slint";
 import { VolumeOverlay } from "overlays/volume.slint";
 import { DisplayPage } from "pages/display.slint";
 import { HardwarePage } from "pages/hardware.slint";
+import { TimePage } from "pages/time.slint";
+import { TimeRegionPage } from "pages/time-region.slint";
+import { TimeZonePage } from "pages/time-zone.slint";
+import { SetTimePage } from "pages/set-time.slint";
 import { InputsPage } from "pages/inputs.slint";
 import { IntegrationsPage } from "pages/integrations.slint";
 import { KeyboardPage } from "pages/keyboard.slint";
@@ -80,6 +85,7 @@ export { Power } from "globals/power.slint";
 export { Prefs } from "globals/prefs.slint";
 export { Software } from "globals/software.slint";
 export { Statistics } from "globals/statistics.slint";
+export { Clock } from "globals/clock.slint";
 export { Lang } from "globals/lang.slint";
 export { PowerSaving } from "globals/power-saving.slint";
 export { Sys } from "globals/sys.slint";
@@ -237,6 +243,8 @@ export component AppWindow inherits Window {
                             Prefs.brightness = max(5, min(100, Prefs.brightness + (event.text == Key.LeftArrow ? -5 : 5)));
                             Prefs.changed();
                         }
+                    } else if (Nav.page == PageId.set-time) {
+                        Clock.adjust((event.text == Key.LeftArrow ? -1 : 1) * (Nav.focus == Clock.hour-row ? 60 : 1));
                     } else if (event.text == Key.LeftArrow) {
                         Nav.back();
                     }
@@ -313,6 +321,10 @@ export component AppWindow inherits Window {
                 HardwarePage { }
                 DisplayPage { }
                 SoundPage { }
+                TimePage { }
+                TimeRegionPage { }
+                TimeZonePage { }
+                SetTimePage { }
                 WifiPage { }
                 WifiDetailsPage { }
                 WifiConnectPage { }
