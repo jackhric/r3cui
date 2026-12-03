@@ -179,7 +179,6 @@ pub(crate) fn show_settings(weak: &slint::Weak<AppWindow>, page: crate::app::int
             cfg.set_pad_key(pad.focused);
             cfg.set_pad_title(pad.title.as_str().into());
             cfg.set_pad_value(pad.value.as_str().into());
-            cfg.set_pad_caption(pad.caption.as_str().into());
             cfg.set_pad_row(choice(&pad.row, 0));
         }
         let tiles = grid::tiles(&page.grid);

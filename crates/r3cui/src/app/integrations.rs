@@ -119,7 +119,6 @@ pub(crate) struct Keypad {
     pub sheet: bool,
     pub title: String,
     pub value: String,
-    pub caption: String,
     pub row: Row,
 }
 
@@ -685,7 +684,6 @@ impl Integrations {
             sheet,
             title: key_actions().into(),
             value: name.into(),
-            caption: i18n::trf("Hold {}", &[&name.to_lowercase()]),
             row: self.key_row(host, self.key),
         })
     }

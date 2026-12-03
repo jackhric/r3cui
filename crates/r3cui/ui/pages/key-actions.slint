@@ -2,9 +2,8 @@ import { Cfg } from "../globals/cfg.slint";
 import { Nav } from "../globals/nav.slint";
 import { Icons } from "../marks/icons.slint";
 import { Device, Layout } from "../theme.slint";
-import { Caption } from "../widgets/caption.slint";
 import { KeyPad } from "../widgets/key-pad.slint";
-import { PageBody, Gap, Inset } from "../widgets/page-body.slint";
+import { PageBody, Gap } from "../widgets/page-body.slint";
 import { PageHeader } from "../widgets/page-header.slint";
 import { Row } from "../widgets/row.slint";
 
@@ -28,8 +27,7 @@ export component KeyActionsScreen inherits Rectangle {
                 tapped(key) => { Cfg.tap-key(key); }
             }
         }
-        Gap { size: Layout.gap-s; }
-        Inset { Caption { text: Cfg.pad-caption; } }
+        Gap { size: Layout.gap-l; }
         Row {
             choice: Cfg.pad-row;
             glyph: Icons.row(Cfg.pad-row.glyph);

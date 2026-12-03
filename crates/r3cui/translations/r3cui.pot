@@ -954,10 +954,6 @@ msgid "Holding {} keeps changing channel. An action takes that hold; a tap still
 msgstr ""
 
 #: src/app/integrations.rs
-msgid "Hold {}"
-msgstr ""
-
-#: src/app/integrations.rs
 msgid "Locked"
 msgstr ""
 

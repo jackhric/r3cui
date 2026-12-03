@@ -113,6 +113,7 @@ export component RemoteArt inherits Rectangle {
     width: root.crop-keys ? Device.keys.w * root.u : root.photo-w;
     height: root.crop-keys ? Device.keys.h * root.u : root.photo-h;
     clip: root.crop-keys;
+    border-radius: root.crop-keys ? Layout.card-radius : 0px;
 
     art := Rectangle {
         x: root.crop-keys ? -Device.keys.x * root.u : 0px;
