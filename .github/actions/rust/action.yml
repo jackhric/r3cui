@@ -1,25 +1,66 @@
 name: Rust
-description: The desktop build's system libraries, and a dependency cache that only main saves
+description: The desktop build's system libraries and toolchain, and a build cache that only main saves
 
 inputs:
   key:
     description: The cache this job keeps (jobs that build differently keep their own)
     required: true
+  save:
+    description: "'true' at the end of the job, after the build: on main, saves the cache"
+    default: 'false'
 
 runs:
   using: composite
   steps:
+    # The key ends in the commit the build is of, so main saves after every push and the newest of main's is
+    # restored, our own crates' builds included: a PR builds only what changed since. A PR's cache is visible to
+    # no other PR, so only main saves.
+    - if: inputs.save != 'true'
+      shell: bash
+      env:
+        KEY: rust-${{ inputs.key }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}-
+      run: |
+        echo "RUST_CACHE_KEY=$KEY$GITHUB_SHA" >> "$GITHUB_ENV"
+        echo "RUST_CACHE_PREFIX=$KEY" >> "$GITHUB_ENV"
+        printf 'RUST_CACHE_PATHS<<EOF\n%s\nEOF\n' "$(printf '%s\n' ~/.cargo/registry/index ~/.cargo/registry/cache ~/.cargo/git/db target)" >> "$GITHUB_ENV"
     # The image's package lists are usually current, and refreshing them is most of this step's time.
-    - shell: bash
+    - if: inputs.save != 'true'
+      shell: bash
       run: |
         pkgs="libfontconfig1-dev libxkbcommon-dev libwayland-dev"
         sudo apt-get install -y -qq --no-install-recommends $pkgs \
           || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $pkgs; }
-    # rust-toolchain.toml's, before the cache step hashes it into its key.
-    - shell: bash
+    - if: inputs.save != 'true'
+      shell: bash
       run: rustup toolchain install
-    # A PR's cache is visible to no other PR, so saving one only evicted main's, which every branch reads.
-    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+    - if: inputs.save != 'true'
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        shared-key: ${{ inputs.key }}
-        save-if: ${{ github.ref == 'refs/heads/main' }}
+        path: ${{ env.RUST_CACHE_PATHS }}
+        key: ${{ env.RUST_CACHE_KEY }}
+        restore-keys: ${{ env.RUST_CACHE_PREFIX }}
+    # Cargo rebuilds what is newer than its last build, and a checkout makes every file new. So every file is dated
+    # before the cached build, and those changed since the commit it was built from are dated now. Not by their
+    # commits' dates: a PR's commit may be older than main's build, and would be taken as built.
+    - if: inputs.save != 'true' && steps.restore.outputs.cache-matched-key != ''
+      shell: bash
+      env:
+        BUILT: ${{ steps.restore.outputs.cache-matched-key }}
+        HIT: ${{ steps.restore.outputs.cache-hit }}
+      run: |
+        echo "RUST_CACHE_HIT=$HIT" >> "$GITHUB_ENV"
+        built=${BUILT##*-}
+        git fetch -q --depth=1 origin "$built" || { echo "::notice::$built is gone; building everything"; exit 0; }
+        find . \( -path ./.git -o -path ./target \) -prune -o -exec touch -h -d @946684800 {} +
+        git diff -z --name-only --no-renames "$built" HEAD | while IFS= read -r -d '' f; do
+          [ -e "$f" ] && touch "$f"
+          # A removed or added file changes its directory, which a build script may watch.
+          d=$(dirname "$f"); while [ ! -d "$d" ]; do d=$(dirname "$d"); done; touch "$d"
+        done
+        echo "Built from $built; changed since: $(git diff --shortstat "$built" HEAD)"
+    - if: inputs.save == 'true' && github.ref == 'refs/heads/main' && env.RUST_CACHE_HIT != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ env.RUST_CACHE_PATHS }}
+        key: ${{ env.RUST_CACHE_KEY }}

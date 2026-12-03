@@ -27,6 +27,8 @@ env:
   UC_SDK_SHA256: 9307f0006d7dbc49e2ab6a2040f4633cd48318f6a5598cdc3b54af2cf417b7ef
   # Nothing debugs a CI build, and without debuginfo it compiles, links and caches much faster.
   CARGO_PROFILE_DEV_DEBUG: 0
+  # Incremental builds only pay off in the next build of the same tree, never on a fresh runner.
+  CARGO_INCREMENTAL: 0
 
 jobs:
   # Which parts changed, so a site-only change skips the Rust jobs and the other way round. A skipped
@@ -69,6 +71,10 @@ jobs:
       # Every string on screen is in the translation files.
       - run: python3 scripts/i18n.py --check
       - run: cargo test --workspace --locked
+      - uses: ./.github/actions/rust
+        with:
+          key: test
+          save: true
 
   clippy:
     name: Clippy
@@ -83,6 +89,10 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # The device build's own code (evdev input, KMS display), which PRs don't cross-compile.
       - run: cargo clippy -p r3cui --no-default-features --features device --locked -- -D warnings
+      - uses: ./.github/actions/rust
+        with:
+          key: clippy
+          save: true
 
   # The installable package, for main and releases only: PRs get the same code checked by Clippy above.
   device:
