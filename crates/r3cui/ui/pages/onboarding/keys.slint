@@ -2,7 +2,7 @@ import { Onboard } from "../../globals/onboard.slint";
 import { Sys } from "../../globals/sys.slint";
 import { Icons } from "../../marks/icons.slint";
 import { Layout, Theme, Type } from "../../theme.slint";
-import { OnboardKey, RowSize } from "../../types.slint";
+import { PhysicalKey, RowSize } from "../../types.slint";
 import { MiniScreen } from "../../widgets/mini-screen.slint";
 import { RemoteArt } from "../../widgets/remote-art.slint";
 import { RemoteFade } from "../../widgets/remote-fade.slint";
@@ -15,8 +15,8 @@ import { Row } from "../../widgets/row.slint";
 export component Keys inherits Rectangle {
     property <length> remote-w: Layout.screen-w * 0.4;
     property <length> col-x: Layout.margin + root.remote-w + Layout.gap-m;
-    property <OnboardKey> target: Onboard.scene == 0 ? OnboardKey.menu : Onboard.scene == 1 ? OnboardKey.home
-        : Onboard.scene == 2 ? OnboardKey.volume-up : Onboard.scene == 3 ? OnboardKey.power : OnboardKey.voice;
+    property <PhysicalKey> target: Onboard.scene == 0 ? PhysicalKey.menu : Onboard.scene == 1 ? PhysicalKey.home
+        : Onboard.scene == 2 ? PhysicalKey.volume-up : Onboard.scene == 3 ? PhysicalKey.power : PhysicalKey.voice;
     property <bool> done: Onboard.scene-done(Onboard.scene);
     property <[string]> names: [@tr("Menu"), @tr("Home"), @tr("Volume"), @tr("Power"), @tr("Voice")];
     property <[string]> glyphs: [Icons.menu, Icons.home, Icons.speaker, Icons.power, Icons.mic];
@@ -27,7 +27,7 @@ export component Keys inherits Rectangle {
         wide: root.remote-w;
         interactive: true;
         pressed-key: Onboard.held;
-        target-key: root.done ? OnboardKey.none : root.target;
+        target-key: root.done ? PhysicalKey.none : root.target;
         down(k) => {
             Onboard.touched = true;
             Onboard.press(k);

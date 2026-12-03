@@ -1,6 +1,6 @@
 import { Device, Layout, Motion, Theme } from "../theme.slint";
 import { Sys } from "../globals/sys.slint";
-import { OnboardKey } from "../types.slint";
+import { PhysicalKey } from "../types.slint";
 
 // Where one key of the photo is: it takes presses, darkens while held and, as the key the tour is teaching, swells. The glyph
 // itself is in the photo; RemoteArt lights it.
@@ -77,19 +77,25 @@ export component RemoteArt inherits Rectangle {
     in property <color> accent: Theme.accent;
     // The tour's remote takes presses; the others are pictures.
     in property <bool> interactive;
-    in property <OnboardKey> pressed-key: OnboardKey.none;
+    in property <PhysicalKey> pressed-key: PhysicalKey.none;
     // Volume is taught on every volume control at once, so `volume-up` rings the + and - keys and the strip.
-    in property <OnboardKey> target-key: OnboardKey.none;
-    callback down(OnboardKey);
-    callback up(OnboardKey);
+    in property <PhysicalKey> target-key: PhysicalKey.none;
+    callback down(PhysicalKey);
+    callback up(PhysicalKey);
     callback slide(int);
     callback mute();
     // The foot of the last row of keys: below it is only the handle, which a page may fade out.
     out property <length> keys-bottom: (Device.keys.y + Device.keys.h) * root.u;
 
-    property <float> swell: root.target-key == OnboardKey.none ? 0 : 0.5 - 0.5 * cos(360deg * mod(animation-tick(), Motion.key-pulse) / Motion.key-pulse);
+    // The keys the tour teaches; the others of the photo are only a picture.
+    pure function teaches(k: PhysicalKey) -> bool {
+        k == PhysicalKey.home || k == PhysicalKey.power || k == PhysicalKey.volume-up || k == PhysicalKey.volume-down
+            || k == PhysicalKey.menu || k == PhysicalKey.voice
+    }
+
+    property <float> swell: root.target-key == PhysicalKey.none ? 0 : 0.5 - 0.5 * cos(360deg * mod(animation-tick(), Motion.key-pulse) / Motion.key-pulse);
     // While a key is being taught the other keys go dark, so only that one stands out.
-    property <float> dark: root.target-key == OnboardKey.none ? 0 : 1;
+    property <float> dark: root.target-key == PhysicalKey.none ? 0 : 1;
     animate dark { duration: Motion.lift; }
     property <length> u: root.wide / Device.photo-w;
     property <length> corner: Device.key-corner * root.u;
@@ -156,7 +162,7 @@ export component RemoteArt inherits Rectangle {
         width: Device.strip.w * root.u;
         height: Device.strip.h * root.u;
         border-radius: self.height / 2;
-        border-width: root.target-key == OnboardKey.volume-up ? max(1px, root.u * 6) : 0px;
+        border-width: root.target-key == PhysicalKey.volume-up ? max(1px, root.u * 6) : 0px;
         border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
         TouchArea {
             property <length> last-x;
@@ -193,106 +199,22 @@ export component RemoteArt inherits Rectangle {
         }
     }
 
-    RemoteKey {
-        x: Device.home.x * root.u;
-        y: Device.home.y * root.u;
-        width: Device.home.w * root.u;
-        height: Device.home.h * root.u;
+    for place in Device.keys-of: RemoteKey {
+        property <bool> taught: root.teaches(place.key);
+        x: place.box.x * root.u;
+        y: place.box.y * root.u;
+        width: place.box.w * root.u;
+        height: place.box.h * root.u;
         corner: root.corner;
         accent: root.accent;
         light: root.light;
         swell: root.swell;
         art-w: root.width;
         art-h: root.height;
-        interactive: root.interactive;
-        pressed: root.pressed-key == OnboardKey.home;
-        target: root.target-key == OnboardKey.home;
-        down => { root.down(OnboardKey.home); }
-        up => { root.up(OnboardKey.home); }
-    }
-    RemoteKey {
-        x: Device.power.x * root.u;
-        y: Device.power.y * root.u;
-        width: Device.power.w * root.u;
-        height: Device.power.h * root.u;
-        corner: root.corner;
-        accent: root.accent;
-        light: root.light;
-        swell: root.swell;
-        art-w: root.width;
-        art-h: root.height;
-        interactive: root.interactive;
-        pressed: root.pressed-key == OnboardKey.power;
-        target: root.target-key == OnboardKey.power;
-        down => { root.down(OnboardKey.power); }
-        up => { root.up(OnboardKey.power); }
-    }
-    RemoteKey {
-        x: Device.volume-up.x * root.u;
-        y: Device.volume-up.y * root.u;
-        width: Device.volume-up.w * root.u;
-        height: Device.volume-up.h * root.u;
-        corner: root.corner;
-        accent: root.accent;
-        light: root.light;
-        swell: root.swell;
-        art-w: root.width;
-        art-h: root.height;
-        interactive: root.interactive;
-        pressed: root.pressed-key == OnboardKey.volume-up;
-        target: root.target-key == OnboardKey.volume-up;
-        down => { root.down(OnboardKey.volume-up); }
-        up => { root.up(OnboardKey.volume-up); }
-    }
-    RemoteKey {
-        x: Device.volume-down.x * root.u;
-        y: Device.volume-down.y * root.u;
-        width: Device.volume-down.w * root.u;
-        height: Device.volume-down.h * root.u;
-        corner: root.corner;
-        accent: root.accent;
-        light: root.light;
-        swell: root.swell;
-        art-w: root.width;
-        art-h: root.height;
-        interactive: root.interactive;
-        pressed: root.pressed-key == OnboardKey.volume-down;
-        target: root.target-key == OnboardKey.volume-up;
-        down => { root.down(OnboardKey.volume-down); }
-        up => { root.up(OnboardKey.volume-down); }
-    }
-    RemoteKey {
-        x: Device.menu.x * root.u;
-        y: Device.menu.y * root.u;
-        width: Device.menu.w * root.u;
-        height: Device.menu.h * root.u;
-        corner: root.corner;
-        accent: root.accent;
-        light: root.light;
-        swell: root.swell;
-        art-w: root.width;
-        art-h: root.height;
-        interactive: root.interactive;
-        pressed: root.pressed-key == OnboardKey.menu;
-        target: root.target-key == OnboardKey.menu;
-        down => { root.down(OnboardKey.menu); }
-        up => { root.up(OnboardKey.menu); }
-    }
-    RemoteKey {
-        x: Device.voice.x * root.u;
-        y: Device.voice.y * root.u;
-        width: Device.voice.w * root.u;
-        height: Device.voice.h * root.u;
-        corner: root.corner;
-        accent: root.accent;
-        light: root.light;
-        swell: root.swell;
-        art-w: root.width;
-        art-h: root.height;
-        interactive: root.interactive;
-        pressed: root.pressed-key == OnboardKey.voice;
-        target: root.target-key == OnboardKey.voice;
-        down => { root.down(OnboardKey.voice); }
-        up => { root.up(OnboardKey.voice); }
+        interactive: root.interactive && self.taught;
+        pressed: self.taught && root.pressed-key == place.key;
+        target: self.taught && (root.target-key == place.key || (root.target-key == PhysicalKey.volume-up && place.key == PhysicalKey.volume-down));
+        down => { root.down(place.key); }
+        up => { root.up(place.key); }
     }
 }

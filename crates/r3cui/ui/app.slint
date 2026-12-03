@@ -60,7 +60,7 @@ import { WifiNetworkPage } from "pages/wifi/wifi-network.slint";
 import { WifiPage } from "pages/wifi/wifi.slint";
 import { Stage } from "stage/stage.slint";
 import { Theme, Layout, Motion } from "theme.slint";
-import { Capture, Haptic, HomeView, JoinState, NavKey, OnboardKey, PageId, RemoteModel } from "types.slint";
+import { Capture, Haptic, HomeView, JoinState, NavKey, PhysicalKey, PageId, RemoteModel } from "types.slint";
 
 // What Rust reaches: the types and every global.
 export * from "types.slint";
@@ -141,10 +141,10 @@ export component AppWindow inherits Window {
             // The first-run tour owns every key while it is up: nothing here acts for real.
             if (Onboard.active) {
                 Onboard.key(event.text, event.repeat, true,
-                    event.text == Key.UpArrow ? OnboardKey.up : event.text == Key.DownArrow ? OnboardKey.down
-                    : event.text == Key.LeftArrow ? OnboardKey.left : event.text == Key.RightArrow ? OnboardKey.right
-                    : event.text == Key.Return ? OnboardKey.ok : event.text == Key.Escape || event.text == Key.Backspace ? OnboardKey.back
-                    : OnboardKey.none);
+                    event.text == Key.UpArrow ? PhysicalKey.up : event.text == Key.DownArrow ? PhysicalKey.down
+                    : event.text == Key.LeftArrow ? PhysicalKey.left : event.text == Key.RightArrow ? PhysicalKey.right
+                    : event.text == Key.Return ? PhysicalKey.ok : event.text == Key.Escape || event.text == Key.Backspace ? PhysicalKey.back
+                    : PhysicalKey.none);
                 return accept;
             }
             // While software installs, the remote has no buttons.
@@ -260,7 +260,7 @@ export component AppWindow inherits Window {
 
         key-released(event) => {
             if (Onboard.active) {
-                Onboard.key(event.text, false, false, OnboardKey.none);
+                Onboard.key(event.text, false, false, PhysicalKey.none);
                 return accept;
             }
             if (event.text == Key.Return) {

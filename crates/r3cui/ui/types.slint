@@ -434,22 +434,38 @@ export enum TourButton {
     secondary,
 }
 
-// A hard key, or a touch of the strip, as the tour sees it.
-export enum OnboardKey {
+// A hard key of either remote, or none. The Remote 3 has no red, green or yellow; the Remote Two has no record or stop.
+export enum PhysicalKey {
     none,
-    menu,
+    back,
     home,
     power,
     voice,
     volume-up,
     volume-down,
-    mute,
+    channel-up,
+    channel-down,
     up,
     down,
     left,
     right,
     ok,
-    back,
+    mute,
+    record,
+    stop,
+    menu,
+    prev,
+    play,
+    next,
+    red,
+    green,
+    yellow,
+}
+
+// Where one hard key is on the photo.
+export struct KeyPlace {
+    key: PhysicalKey,
+    box: KeyBox,
 }
 
 // What the tour's small screen is showing.
