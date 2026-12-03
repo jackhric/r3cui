@@ -32,13 +32,16 @@ pub enum HardKey {
     Next,
     Stop,
     Record,
+    Red,
+    Green,
+    Yellow,
     Voice,
 }
 
 impl HardKey {
-    pub const ALL: [HardKey; 19] = [
+    pub const ALL: [HardKey; 22] = [
         Self::Back, Self::Home, Self::Menu, Self::Up, Self::Down, Self::Left, Self::Right, Self::Ok, Self::VolumeUp, Self::VolumeDown, Self::Mute,
-        Self::ChannelUp, Self::ChannelDown, Self::Prev, Self::Play, Self::Next, Self::Stop, Self::Record, Self::Voice,
+        Self::ChannelUp, Self::ChannelDown, Self::Prev, Self::Play, Self::Next, Self::Stop, Self::Record, Self::Red, Self::Green, Self::Yellow, Self::Voice,
     ];
 
     /// The name on the wire and on a command line.

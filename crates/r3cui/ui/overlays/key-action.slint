@@ -1,0 +1,14 @@
+import { Cfg } from "../globals/cfg.slint";
+import { Nav } from "../globals/nav.slint";
+import { CfgScreen } from "../pages/integrations.slint";
+import { Theme } from "../theme.slint";
+import { PageId } from "../types.slint";
+import { Overlay } from "../widgets/overlay.slint";
+
+// What opens over the keypad for one key: the screen behind steps back, as it does behind any overlay, and the keypad
+// shows faintly through. The action, its target picker and its icon picker are this, one after another.
+export component KeyActionSheet inherits Overlay {
+    shown: Nav.page == PageId.integrations && Cfg.sheet;
+    TouchArea { mouse-cursor: Theme.cursor; }
+    if Cfg.sheet: CfgScreen { }
+}

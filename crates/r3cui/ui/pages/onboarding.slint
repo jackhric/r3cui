@@ -1,7 +1,7 @@
 import { Onboard } from "../globals/onboard.slint";
 import { Icons } from "../marks/icons.slint";
 import { Layout, Motion, Theme, Type } from "../theme.slint";
-import { OnboardKey, OnboardStep, PageId, TourButton, VoiceStage } from "../types.slint";
+import { PhysicalKey, OnboardStep, PageId, TourButton, VoiceStage } from "../types.slint";
 import { Layer } from "../widgets/layer.slint";
 import { Phase } from "../widgets/phase.slint";
 import { Pill } from "../widgets/pill.slint";
@@ -150,7 +150,7 @@ export component OnboardingPage inherits Layer {
     }
     Timer {
         interval: Motion.hold-power;
-        running: Onboard.held == OnboardKey.power && !Onboard.held-used;
+        running: Onboard.held == PhysicalKey.power && !Onboard.held-used;
         triggered => { Onboard.hold-done(); }
     }
     Timer {

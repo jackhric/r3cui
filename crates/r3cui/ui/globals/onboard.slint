@@ -5,7 +5,7 @@ import { Menu } from "menu.slint";
 import { Nav } from "nav.slint";
 import { Statistics } from "statistics.slint";
 import { Motion, Theme } from "../theme.slint";
-import { HoldKind, MiniView, OnboardKey, OnboardMark, OnboardStep, PageId, TourButton, VoiceStage } from "../types.slint";
+import { HoldKind, MiniView, PhysicalKey, OnboardMark, OnboardStep, PageId, TourButton, VoiceStage } from "../types.slint";
 
 // The first-run tour. While it is up it owns the hard keys (app.slint hands every key here first), so Power and Voice do
 // nothing for real, and Rust sends it the touch strip. The tour's small screen is built from the app's own primitives
@@ -37,7 +37,7 @@ export global Onboard {
     in-out property <bool> mini-muted;
     in-out property <bool> volume-shown;
     in-out property <VoiceStage> voice;
-    out property <OnboardKey> held;
+    out property <PhysicalKey> held;
     in-out property <bool> held-used;
     in-out property <bool> ring-shown;
     in-out property <duration> held-since;
@@ -60,20 +60,20 @@ export global Onboard {
         Onboard.step == OnboardStep.statistics || Onboard.step == OnboardStep.setup
     }
     pure public function hold-kind() -> HoldKind {
-        Onboard.held == OnboardKey.menu ? HoldKind.menu : Onboard.held == OnboardKey.power ? HoldKind.power : HoldKind.home
+        Onboard.held == PhysicalKey.menu ? HoldKind.menu : Onboard.held == PhysicalKey.power ? HoldKind.power : HoldKind.home
     }
     // The key's hold, as the key being held has it: Home and the menu key start their ring after a short wait.
-    pure public function is-ring-key(k: OnboardKey) -> bool {
-        k == OnboardKey.menu || k == OnboardKey.home
+    pure public function is-ring-key(k: PhysicalKey) -> bool {
+        k == PhysicalKey.menu || k == PhysicalKey.home
     }
 
     // Each task hears its own keys alone: Home held while volume is being taught does nothing.
-    pure public function scene-takes(k: OnboardKey) -> bool {
-        Onboard.scene == 0 ? k == OnboardKey.menu
-            : Onboard.scene == 1 ? k == OnboardKey.home
-            : Onboard.scene == 2 ? k == OnboardKey.volume-up || k == OnboardKey.volume-down || k == OnboardKey.mute
-            : Onboard.scene == 3 ? k == OnboardKey.power
-            : k == OnboardKey.voice
+    pure public function scene-takes(k: PhysicalKey) -> bool {
+        Onboard.scene == 0 ? k == PhysicalKey.menu
+            : Onboard.scene == 1 ? k == PhysicalKey.home
+            : Onboard.scene == 2 ? k == PhysicalKey.volume-up || k == PhysicalKey.volume-down || k == PhysicalKey.mute
+            : Onboard.scene == 3 ? k == PhysicalKey.power
+            : k == PhysicalKey.voice
     }
     // A key's task has to be done before the tour goes on.
     pure public function next-locked() -> bool {
@@ -85,7 +85,7 @@ export global Onboard {
         Onboard.mini-focus = 0;
         Onboard.volume-shown = false;
         Onboard.voice = VoiceStage.off;
-        Onboard.held = OnboardKey.none;
+        Onboard.held = PhysicalKey.none;
         Onboard.ring-shown = false;
         Onboard.touched = false;
         Onboard.hint = "";
@@ -222,7 +222,7 @@ export global Onboard {
         Onboard.mark(2);
     }
     public function toggle-mute() {
-        if (!Onboard.scene-takes(OnboardKey.mute)) {
+        if (!Onboard.scene-takes(PhysicalKey.mute)) {
             return;
         }
         Onboard.touched = true;
@@ -232,7 +232,7 @@ export global Onboard {
     }
     // The touch strip, as Rust hears it.
     public function slide(steps: int) {
-        if (Onboard.step == OnboardStep.keys && Onboard.scene-takes(OnboardKey.volume-up)) {
+        if (Onboard.step == OnboardStep.keys && Onboard.scene-takes(PhysicalKey.volume-up)) {
             Onboard.touched = true;
             Onboard.volume-step(steps);
         }
@@ -246,15 +246,15 @@ export global Onboard {
     public function hold-done() {
         Onboard.held-used = true;
         Onboard.ring-shown = false;
-        if (Onboard.held == OnboardKey.menu) {
+        if (Onboard.held == PhysicalKey.menu) {
             Onboard.mini = MiniView.menu;
             Onboard.mini-focus = 0;
             Onboard.mark(0);
-        } else if (Onboard.held == OnboardKey.home) {
+        } else if (Onboard.held == PhysicalKey.home) {
             Onboard.mini = MiniView.inputs;
             Onboard.mini-focus = max(0, Onboard.mini-input);
             Onboard.mark(1);
-        } else if (Onboard.held == OnboardKey.power) {
+        } else if (Onboard.held == PhysicalKey.power) {
             Onboard.mini = Onboard.mini == MiniView.off ? MiniView.stage : MiniView.off;
             if (Onboard.mini == MiniView.off) {
                 Onboard.mark(3);
@@ -262,39 +262,39 @@ export global Onboard {
         }
     }
 
-    public function press(k: OnboardKey) {
-        if (Onboard.step != OnboardStep.keys || Onboard.held != OnboardKey.none || !Onboard.scene-takes(k)) {
+    public function press(k: PhysicalKey) {
+        if (Onboard.step != OnboardStep.keys || Onboard.held != PhysicalKey.none || !Onboard.scene-takes(k)) {
             return;
         }
         Onboard.touched = true;
         Onboard.hint = "";
-        if (Onboard.mini == MiniView.off && k != OnboardKey.power) {
+        if (Onboard.mini == MiniView.off && k != PhysicalKey.power) {
             return;
         }
-        if (k == OnboardKey.volume-up) {
+        if (k == PhysicalKey.volume-up) {
             Onboard.volume-step(5);
-        } else if (k == OnboardKey.volume-down) {
+        } else if (k == PhysicalKey.volume-down) {
             Onboard.volume-step(-5);
-        } else if (k == OnboardKey.mute) {
+        } else if (k == PhysicalKey.mute) {
             Onboard.toggle-mute();
-        } else if (k == OnboardKey.menu || k == OnboardKey.home || k == OnboardKey.power || k == OnboardKey.voice) {
+        } else if (k == PhysicalKey.menu || k == PhysicalKey.home || k == PhysicalKey.power || k == PhysicalKey.voice) {
             Onboard.held = k;
             Onboard.held-used = false;
-            Onboard.ring-shown = k == OnboardKey.power;
+            Onboard.ring-shown = k == PhysicalKey.power;
             Onboard.held-since = animation-tick();
-            if (k == OnboardKey.voice) {
+            if (k == PhysicalKey.voice) {
                 Onboard.voice = VoiceStage.listening;
             }
         }
     }
-    public function release(k: OnboardKey) {
-        if (Onboard.held != k || k == OnboardKey.none) {
+    public function release(k: PhysicalKey) {
+        if (Onboard.held != k || k == PhysicalKey.none) {
             return;
         }
         let long = animation-tick() - Onboard.held-since;
-        Onboard.held = OnboardKey.none;
+        Onboard.held = PhysicalKey.none;
         Onboard.ring-shown = false;
-        if (k == OnboardKey.voice) {
+        if (k == PhysicalKey.voice) {
             if (long >= Motion.hold-key) {
                 Onboard.voice = VoiceStage.thinking;
                 Onboard.mark(4);
@@ -308,41 +308,41 @@ export global Onboard {
     }
 
     // The d-pad, OK and Back, for the page's two buttons.
-    public function navigate(k: OnboardKey) {
+    public function navigate(k: PhysicalKey) {
         // The d-pad goes where the buttons stand: Back is left of Next, and on the last two pages the two are one above
         // the other. Welcome has Next alone.
         let stacked = Onboard.stacked();
-        if (k == (stacked ? OnboardKey.up : OnboardKey.right)) {
+        if (k == (stacked ? PhysicalKey.up : PhysicalKey.right)) {
             Onboard.focus = TourButton.primary;
-        } else if (k == (stacked ? OnboardKey.down : OnboardKey.left) && Onboard.step != OnboardStep.welcome) {
+        } else if (k == (stacked ? PhysicalKey.down : PhysicalKey.left) && Onboard.step != OnboardStep.welcome) {
             Onboard.focus = TourButton.secondary;
-        } else if (k == OnboardKey.ok) {
+        } else if (k == PhysicalKey.ok) {
             Onboard.activate(Onboard.focus);
-        } else if (k == OnboardKey.back) {
+        } else if (k == PhysicalKey.back) {
             Onboard.back();
         }
     }
 
     // The hard key a key event's text stands for.
-    pure public function key-of(text: string) -> OnboardKey {
-        text.to-lowercase() == KeyChars.menu ? OnboardKey.menu
-            : text.to-lowercase() == KeyChars.home ? OnboardKey.home
-            : text.to-lowercase() == KeyChars.power ? OnboardKey.power
-            : text.to-lowercase() == KeyChars.input ? OnboardKey.voice
-            : text == KeyChars.volume-up ? OnboardKey.volume-up
-            : text == KeyChars.volume-down ? OnboardKey.volume-down
-            : text == KeyChars.mute ? OnboardKey.mute
-            : OnboardKey.none
+    pure public function key-of(text: string) -> PhysicalKey {
+        text.to-lowercase() == KeyChars.menu ? PhysicalKey.menu
+            : text.to-lowercase() == KeyChars.home ? PhysicalKey.home
+            : text.to-lowercase() == KeyChars.power ? PhysicalKey.power
+            : text.to-lowercase() == KeyChars.input ? PhysicalKey.voice
+            : text == KeyChars.volume-up ? PhysicalKey.volume-up
+            : text == KeyChars.volume-down ? PhysicalKey.volume-down
+            : text == KeyChars.mute ? PhysicalKey.mute
+            : PhysicalKey.none
     }
 
     // One key event while the tour is up. Everything is accepted here and nothing reaches the rest of the app.
-    public function key(text: string, event-repeat: bool, is-down: bool, nav: OnboardKey) {
+    public function key(text: string, event-repeat: bool, is-down: bool, nav: PhysicalKey) {
         let hard = Onboard.key-of(text);
-        if (nav != OnboardKey.none) {
+        if (nav != PhysicalKey.none) {
             if (is-down) {
                 Onboard.navigate(nav);
             }
-        } else if (hard != OnboardKey.none) {
+        } else if (hard != PhysicalKey.none) {
             if (is-down && !event-repeat) {
                 Onboard.press(hard);
             } else if (!is-down) {
@@ -365,24 +365,24 @@ export global Onboard {
         let t = (animation-tick() - Onboard.auto-since) / 1ms;
         let n = Onboard.auto-phase;
         if (Onboard.scene == 0) {
-            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.menu); Onboard.auto-phase = 1; }
-            else if (n == 1 && t >= 1000) { Onboard.release(OnboardKey.menu); Onboard.auto-phase = 2; }
+            if (n == 0 && t >= 0) { Onboard.press(PhysicalKey.menu); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 1000) { Onboard.release(PhysicalKey.menu); Onboard.auto-phase = 2; }
             else if (n == 2 && t >= 2200) { Onboard.auto = false; }
         } else if (Onboard.scene == 1) {
-            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.home); Onboard.auto-phase = 1; }
-            else if (n == 1 && t >= 1000) { Onboard.release(OnboardKey.home); Onboard.auto-phase = 2; }
+            if (n == 0 && t >= 0) { Onboard.press(PhysicalKey.home); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 1000) { Onboard.release(PhysicalKey.home); Onboard.auto-phase = 2; }
             else if (n == 2 && t >= 2200) { Onboard.auto = false; }
         } else if (Onboard.scene == 2) {
             if (n < 4 && t >= 300 + n * 350) { Onboard.volume-step(5); Onboard.auto-phase = n + 1; }
             else if (n >= 4 && n < 6 && t >= 300 + n * 350) { Onboard.volume-step(-5); Onboard.auto-phase = n + 1; }
             else if (n == 6 && t >= 3200) { Onboard.auto = false; }
         } else if (Onboard.scene == 3) {
-            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.power); Onboard.auto-phase = 1; }
-            else if (n == 1 && t >= 1500) { Onboard.release(OnboardKey.power); Onboard.auto-phase = 2; }
+            if (n == 0 && t >= 0) { Onboard.press(PhysicalKey.power); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 1500) { Onboard.release(PhysicalKey.power); Onboard.auto-phase = 2; }
             else if (n == 2 && t >= 2800) { Onboard.auto = false; }
         } else {
-            if (n == 0 && t >= 0) { Onboard.press(OnboardKey.voice); Onboard.auto-phase = 1; }
-            else if (n == 1 && t >= 2200) { Onboard.release(OnboardKey.voice); Onboard.auto-phase = 2; }
+            if (n == 0 && t >= 0) { Onboard.press(PhysicalKey.voice); Onboard.auto-phase = 1; }
+            else if (n == 1 && t >= 2200) { Onboard.release(PhysicalKey.voice); Onboard.auto-phase = 2; }
             else if (n == 2 && t >= 3000) { Onboard.auto = false; }
         }
     }

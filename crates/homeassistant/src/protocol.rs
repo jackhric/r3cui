@@ -220,9 +220,12 @@ pub mod domain {
     pub const INPUT_SELECT: &str = "input_select";
     pub const SENSOR: &str = "sensor";
     pub const INPUT_NUMBER: &str = "input_number";
+    pub const SCRIPT: &str = "script";
+    pub const BUTTON: &str = "button";
+    pub const SCENE: &str = "scene";
 }
 
-/// Services of the `media_player` domain.
+/// Services: the `media_player` domain's, and the ones that run a script (`turn_on`), press a button or activate a scene.
 pub mod service {
     pub const VOLUME_SET: &str = "volume_set";
     pub const VOLUME_UP: &str = "volume_up";
@@ -231,6 +234,8 @@ pub mod service {
     pub const SELECT_SOURCE: &str = "select_source";
     pub const TURN_ON: &str = "turn_on";
     pub const TURN_OFF: &str = "turn_off";
+    /// `button.press`, the one service the button domain has.
+    pub const PRESS: &str = "press";
 }
 
 pub mod state {

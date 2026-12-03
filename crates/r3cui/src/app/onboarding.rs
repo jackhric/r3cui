@@ -125,7 +125,7 @@ mod tests {
     #[test]
     fn the_tour_takes_every_key_before_the_app_does() {
         let taken = at(APP, "if (Onboard.active)");
-        for acted_on in ["hold.press-power()", "hold.press-home()", "hold.press-menu()", "Voice.press()", "Control.key(event.text)"] {
+        for acted_on in ["hold.press-power()", "hold.press-home()", "hold.press-menu()", "Voice.press()", "hold.press-action(", "root.normal-key("] {
             assert!(taken < at(APP, acted_on), "the tour must come before {acted_on}");
         }
         let released = &APP[at(APP, "key-released(event) => {")..];

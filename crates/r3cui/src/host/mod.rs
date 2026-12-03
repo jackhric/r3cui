@@ -12,7 +12,8 @@ pub mod registry;
 pub mod testing;
 
 pub use config::{Binding, Modules, Role, Slot, Store};
-pub use host::Host;
+pub use config::HoldAction;
+pub use host::{Host, KeyHold};
 pub use inputs::Input;
 pub use known::KnownTargets;
 pub use registry::Registry;

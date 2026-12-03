@@ -1,4 +1,4 @@
-import { Capture, Dest, Haptic, InputKind, JoinState, KbPurpose, MenuItem, PageId, PowerSetting, ShareState, UpdateState } from "../types.slint";
+import { Capture, Dest, Haptic, InputKind, JoinState, KbPurpose, MenuItem, NavKey, PageId, PowerSetting, ShareState, UpdateState } from "../types.slint";
 import { Cfg } from "cfg.slint";
 import { Clock } from "clock.slint";
 import { Control } from "control.slint";
@@ -28,8 +28,17 @@ export global Nav {
             : p == PageId.wifi-details || p == PageId.wifi-connect || p == PageId.display || p == PageId.sound || p == PageId.time ? 3
             : p == PageId.wifi-network || p == PageId.keyboard || p == PageId.r3-installing || p == PageId.fw-installing || p == PageId.power-choice || p == PageId.time-region || p == PageId.set-time ? 4
             : p == PageId.join-failed || p == PageId.wifi-forget || p == PageId.time-zone ? 5
-            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.configurator || p == PageId.share-logs ? 3
+            : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.reset-global || p == PageId.configurator || p == PageId.share-logs ? 3
             : 2
+    }
+    // Whether a hold on a key with an action runs where the remote is now. Turn it on for Settings here.
+    out property <bool> holds-in-settings: false;
+    // The stage's pages are not Settings; the menu and everything under it are.
+    pure function in-settings() -> bool {
+        Nav.page != PageId.home && Nav.page != PageId.inputs && Nav.page != PageId.tracks
+    }
+    pure public function holds-run() -> bool {
+        Nav.holds-in-settings || !Nav.in-settings()
     }
     pure public function shows-menu(p: PageId) -> bool {
         p == PageId.home || p == PageId.inputs
@@ -43,7 +52,11 @@ export global Nav {
     // The focus on a page header's round button (the menu's power, the scan's refresh), above the first row.
     out property <int> header-action: -1;
     pure function has-header-action() -> bool {
-        Nav.page == PageId.menu || Nav.page == PageId.wifi-connect || Nav.page == PageId.system
+        Nav.page == PageId.menu || Nav.page == PageId.wifi-connect || Nav.page == PageId.system || (Nav.page == PageId.integrations && Cfg.can-reset)
+    }
+    // The keypad is what the keys move, not a list: the d-pad moves its ring, and a key it has takes it.
+    public pure function on-keypad() -> bool {
+        Nav.page == PageId.integrations && Cfg.keypad && !Cfg.sheet
     }
     // The first row a page's focus can rest on.
     pure function first-row() -> int {
@@ -152,6 +165,9 @@ export global Nav {
         if (p == PageId.share-logs) {
             return { page: PageId.system, focus: Nav.header-action };
         }
+        if (p == PageId.reset-global) {
+            return { page: PageId.integrations, focus: Nav.header-action };
+        }
         return { page: PageId.home, focus: 0 };
     }
 
@@ -235,7 +251,9 @@ export global Nav {
 
     // Up and down: through a list a row at a time; in a grid, a row of tiles at a time, then on to what is under it.
     public function move(d: int) {
-        if (Nav.in-grid()) {
+        if (Nav.on-keypad()) {
+            Cfg.step(d < 0 ? NavKey.up : NavKey.down);
+        } else if (Nav.in-grid()) {
             Nav.focus = d < 0 ? Cfg.tiles[Nav.focus].up : Cfg.tiles[Nav.focus].down;
         } else if (Nav.has-header-action() && (Nav.focus == Nav.header-action || (Nav.focus < Nav.columns() && d < 0))) {
             Nav.focus = d < 0 ? Nav.header-action : 0;
@@ -252,6 +270,10 @@ export global Nav {
 
     // Left and right across a grid's row; `false` where there is nothing to that side, for the page to decide.
     public function sideways(d: int) -> bool {
+        if (Nav.on-keypad()) {
+            Cfg.step(d < 0 ? NavKey.left : NavKey.right);
+            return true;
+        }
         if (Nav.in-grid()) {
             Nav.focus = d < 0 ? Cfg.tiles[Nav.focus].left : Cfg.tiles[Nav.focus].right;
             return true;
@@ -439,6 +461,8 @@ export global Nav {
         } else if (Nav.has-header-action() && i == Nav.header-action) {
             if (Nav.page == PageId.menu) {
                 Power.open();
+            } else if (Nav.page == PageId.integrations) {
+                Nav.go(PageId.reset-global, 0);
             } else if (Nav.page == PageId.system) {
                 Software.share-opened();
                 Nav.go(PageId.share-logs, 0);

@@ -105,4 +105,14 @@ impl HaHandle {
     pub async fn turn_off(&self, entity: &EntityId) -> Result<()> {
         self.call_service(domain::MEDIA_PLAYER, service::TURN_OFF, entity, Value::Null).await
     }
+
+    /// Runs a script, presses a button or activates a scene, by the entity's domain.
+    pub async fn activate(&self, entity: &EntityId) -> Result<()> {
+        let service = match entity.domain() {
+            domain::BUTTON => service::PRESS,
+            domain::SCRIPT | domain::SCENE => service::TURN_ON,
+            other => return Err(Error::Unsupported(format!("{other} cannot be activated"))),
+        };
+        self.call_service(entity.domain(), service, entity, Value::Null).await
+    }
 }

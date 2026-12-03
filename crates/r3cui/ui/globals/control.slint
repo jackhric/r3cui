@@ -1,4 +1,4 @@
-import { Choice, InputRow, NoInputs, Notice, PowerAction } from "../types.slint";
+import { Choice, KeyAction, InputRow, NoInputs, Notice, PowerAction } from "../types.slint";
 
 export global Control {
     in property <bool> power-on: true;
@@ -27,6 +27,11 @@ export global Control {
     in property <Notice> volume-notice;
     in property <Notice> power-notice;
     in property <Notice> voice-notice;
+    // The keys that have an action, and the Rust-answered lookup the window asks as a key goes down.
+    in property <[KeyAction]> key-actions;
+    pure callback key-action(string) -> KeyAction;
+    // A key's action ran: the key's text.
+    callback action-held(string);
     // The play/pause control on the stage.
     callback play-pause();
     // Raw key text; mapped to a hard button in Rust (desktop stand-in for evdev).

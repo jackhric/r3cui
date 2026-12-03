@@ -115,7 +115,7 @@ msgstr "Naładowano {}%"
 msgid "Inputs"
 msgstr "Wejścia"
 
-#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
+#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint src/app/keypad.rs
 msgid "Menu"
 msgstr "Menu"
 
@@ -195,7 +195,7 @@ msgstr "Klawisze + i -."
 msgid "Hold Home, then pick one."
 msgstr "Przytrzymaj Home i wybierz wejście."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
 msgid "Power"
 msgstr "Zasilanie"
 
@@ -203,7 +203,7 @@ msgstr "Zasilanie"
 msgid "Hold Power to turn it on or off."
 msgstr "Przytrzymaj Power, by włączyć lub wyłączyć."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
 msgid "Voice"
 msgstr "Głos"
 
@@ -223,7 +223,7 @@ msgstr "Sam łączy się z Twoimi urządzeniami. Nie używa już integracji Unfo
 msgid "More on the way"
 msgstr "Kolejne wkrótce"
 
-#: ui/pages/onboarding/keys.slint
+#: ui/pages/onboarding/keys.slint src/app/keypad.rs
 msgid "Home"
 msgstr "Home"
 
@@ -291,7 +291,7 @@ msgstr "Dodaj integrację"
 msgid "Anonymous statistics"
 msgstr "Anonimowe statystyki"
 
-#: ui/pages/onboarding.slint
+#: ui/pages/onboarding.slint src/app/keypad.rs
 msgid "Back"
 msgstr "Wstecz"
 
@@ -299,7 +299,7 @@ msgstr "Wstecz"
 msgid "Skip"
 msgstr "Pomiń"
 
-#: ui/pages/onboarding.slint src/view/keyboard.rs
+#: ui/pages/onboarding.slint src/app/keypad.rs src/view/keyboard.rs
 msgid "Next"
 msgstr "Dalej"
 
@@ -318,6 +318,26 @@ msgstr "Nie włączaj statystyk"
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
 msgstr "Włącz statystyki"
+
+#: ui/pages/reset-global.slint
+msgid "Reset global control"
+msgstr ""
+
+#: ui/pages/reset-global.slint ui/pages/system/reset.slint
+msgid "Hold OK to reset"
+msgstr "Przytrzymaj OK, by zresetować"
+
+#: ui/pages/reset-global.slint
+msgid "Volume, inputs, power and voice are unset."
+msgstr ""
+
+#: ui/pages/reset-global.slint
+msgid "Every key action is removed."
+msgstr ""
+
+#: ui/pages/reset-global.slint
+msgid "Your integrations and inputs stay as they are."
+msgstr ""
 
 #: ui/pages/set-time.slint
 msgid "Set time"
@@ -458,10 +478,6 @@ msgstr "Zainstaluj aktualizację"
 #: ui/pages/system/reset.slint
 msgid "Reset r3cui"
 msgstr "Resetuj r3cui"
-
-#: ui/pages/system/reset.slint
-msgid "Hold OK to reset"
-msgstr "Przytrzymaj OK, by zresetować"
 
 #: ui/pages/system/reset.slint
 msgid "Resetting…"
@@ -664,6 +680,62 @@ msgid "Wrong code, try again"
 msgstr "Zły kod, spróbuj ponownie"
 
 #: src/app/integrations.rs
+msgid "Run a script"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Press a button"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Activate a scene"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Presses"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Activates"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Runs"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Presses {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Activates {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Runs {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Key actions"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Hold a key to run {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Hold a key to run an action"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "1 key runs an action"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "{} keys run an action"
+msgstr ""
+
+#: src/app/integrations.rs
 msgid "Manage integrations"
 msgstr "Zarządzaj integracjami"
 
@@ -758,6 +830,10 @@ msgstr "Włączanie i wyłączanie"
 #: src/app/integrations.rs
 msgid "Where the voice key sends speech"
 msgstr "Dokąd klawisz głosu wysyła mowę"
+
+#: src/app/integrations.rs
+msgid "Custom"
+msgstr ""
 
 #: src/app/integrations.rs
 msgid "Add Home Assistant first"
@@ -876,6 +952,34 @@ msgid "Delete {}?"
 msgstr "Usunąć {}?"
 
 #: src/app/integrations.rs
+msgid "Holding {} keeps changing channel. An action takes that hold; a tap still does what it always did."
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Locked"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Replaces: holding keeps changing channel"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "OK to set one"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "No action"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Remove"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "When held"
+msgstr ""
+
+#: src/app/integrations.rs
 msgid "{} · offline"
 msgstr "{} · offline"
 
@@ -890,6 +994,90 @@ msgstr "Zły kod"
 #: src/app/integrations.rs
 msgid "{} shown"
 msgstr "Widoczne: {}"
+
+#: src/app/keypad.rs
+msgid "Volume up"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Volume down"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Channel up"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Channel down"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Up"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Down"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Left"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Right"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "OK"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Mute"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Record"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Stop"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Previous"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Play"
+msgstr ""
+
+#: src/app/keypad.rs src/app/swatch.rs
+msgid "Red"
+msgstr "Czerwony"
+
+#: src/app/keypad.rs src/app/swatch.rs
+msgid "Green"
+msgstr "Zielony"
+
+#: src/app/keypad.rs
+msgid "Yellow"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Belongs to Global control"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Opens Settings"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Push to talk"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Moves around every screen"
+msgstr ""
 
 #: src/app/session.rs
 msgid "Set it up first"
@@ -968,20 +1156,12 @@ msgid "{} is not four digits"
 msgstr "{} to nie cztery cyfry"
 
 #: src/app/swatch.rs
-msgid "Red"
-msgstr "Czerwony"
-
-#: src/app/swatch.rs
 msgid "Orange"
 msgstr "Pomarańczowy"
 
 #: src/app/swatch.rs
 msgid "Amber"
 msgstr "Bursztynowy"
-
-#: src/app/swatch.rs
-msgid "Green"
-msgstr "Zielony"
 
 #: src/app/swatch.rs
 msgid "Teal"

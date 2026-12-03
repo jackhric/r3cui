@@ -1,5 +1,5 @@
-//! The Home Assistant driver, on r3cui's own client: a media player as global volume, source and power, and Assist
-//! as the voice.
+//! The Home Assistant driver, on r3cui's own client: a media player as global volume, source and power, Assist
+//! as the voice, and scripts, buttons and scenes a key can run.
 
 use r3cui_sdk::api::*;
 use r3cui_sdk::DriverEntry;
@@ -27,7 +27,7 @@ pub static SPEC: Spec = Spec {
         Field { key: field::TOKEN, label: "Access token", kind: FieldKind::Secret, required: true, default: None },
         Field { key: field::SELF_SIGNED, label: "Allow self-signed certificate", kind: FieldKind::Toggle, required: false, default: None },
     ],
-    provides: Provides { global: true, remote: false, ui: false, power: false, voice: true },
+    provides: Provides { global: true, remote: false, ui: false, power: false, voice: true, actions: true },
     address: Some(field::URL),
     pairing: None,
 };
@@ -76,6 +76,9 @@ fn domains(kind: TargetKind) -> &'static [&'static str] {
         TargetKind::Sensor => &[SENSOR, INPUT_NUMBER],
         // Pipelines are not entities: `targets` asks for them by name.
         TargetKind::Pipeline => &[],
+        TargetKind::Script => &[SCRIPT],
+        TargetKind::Button => &[BUTTON],
+        TargetKind::Scene => &[SCENE],
     }
 }
 
@@ -264,6 +267,19 @@ impl Driver for HomeAssistant {
         Some(port)
     }
 
+    fn activate(&self, target: &str) -> Option<ActivatePort> {
+        let target = EntityId::from(target);
+        let (tx, mut intents) = tokio::sync::mpsc::unbounded_channel();
+        let ha = self.ha.clone();
+        tokio::spawn(async move {
+            while let Some(Activate) = intents.recv().await {
+                let (ha, t) = (ha.clone(), target.clone());
+                in_order(format!("activate {target}"), async move { ha.activate(&t).await }).await;
+            }
+        });
+        Some(tx)
+    }
+
     /// `target` is an Assist pipeline's id; empty is Home Assistant's preferred one.
     fn voice(&self, target: &str) -> Option<VoicePort> {
         let pipeline = (!target.is_empty()).then(|| target.to_string());
@@ -414,5 +430,30 @@ mod tests {
         until(&mut ha.status(), |s| s.health == Health::Up).await;
         let players = ha.targets(TargetKind::MediaPlayer).await;
         assert_eq!(players, [Target { id: "media_player.receiver".into(), name: "Theater Receiver".into() }]);
+    }
+
+    #[tokio::test]
+    async fn scripts_buttons_and_scenes_are_listed_and_run() {
+        let fake = FakeHa::start("token").await;
+        fake.set_entity("script.goodnight", "off", json!({ "friendly_name": "Goodnight" }));
+        fake.set_entity("button.garage", "unknown", json!({ "friendly_name": "Garage door" }));
+        fake.set_entity("scene.dim", "unknown", json!({ "friendly_name": "Dim lights" }));
+        let ha = driver(&fake).await;
+        until(&mut ha.status(), |s| s.health == Health::Up).await;
+        assert_eq!(ha.targets(TargetKind::Script).await, [Target { id: "script.goodnight".into(), name: "Goodnight".into() }]);
+        assert_eq!(ha.targets(TargetKind::Button).await, [Target { id: "button.garage".into(), name: "Garage door".into() }]);
+        assert_eq!(ha.targets(TargetKind::Scene).await, [Target { id: "scene.dim".into(), name: "Dim lights".into() }]);
+
+        for id in ["script.goodnight", "button.garage", "scene.dim"] {
+            ha.activate(id).unwrap().send(Activate).unwrap();
+        }
+        for _ in 0..200 {
+            if fake.calls().len() >= 3 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        let calls: Vec<String> = fake.calls().into_iter().map(|(d, s, _)| format!("{d}.{s}")).collect();
+        assert_eq!(calls, ["script.turn_on", "button.press", "scene.turn_on"]);
     }
 }

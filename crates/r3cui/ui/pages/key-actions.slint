@@ -1,0 +1,37 @@
+import { Cfg } from "../globals/cfg.slint";
+import { Nav } from "../globals/nav.slint";
+import { Icons } from "../marks/icons.slint";
+import { Device, Layout } from "../theme.slint";
+import { KeyPad } from "../widgets/key-pad.slint";
+import { PageBody, Gap } from "../widgets/page-body.slint";
+import { PageHeader } from "../widgets/page-header.slint";
+import { Row } from "../widgets/row.slint";
+
+// Key actions: the remote's keys, to pick one, and what holding it does. Its own content, so it stays as it was when an
+// action screen opens over it.
+export component KeyActionsScreen inherits Rectangle {
+    PageHeader {
+        title: Cfg.pad-title;
+        value: Cfg.pad-value;
+        back => { Nav.back(); }
+    }
+    PageBody {
+        Gap { size: Layout.gap-m; }
+        room := Rectangle {
+            vertical-stretch: 1;
+            KeyPad {
+                wide: min(Layout.content-w, room.height * Device.keys.w / Device.keys.h);
+                x: (room.width - self.width) / 2;
+                focused: Cfg.pad-key;
+                markers: Cfg.pad-markers;
+                tapped(key) => { Cfg.tap-key(key); }
+            }
+        }
+        Gap { size: Layout.gap-l; }
+        Row {
+            choice: Cfg.pad-row;
+            glyph: Icons.row(Cfg.pad-row.glyph);
+            tapped => { Nav.activate(0); }
+        }
+    }
+}

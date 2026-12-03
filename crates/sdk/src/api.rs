@@ -114,6 +114,12 @@ pub type VolumePort = Port<Option<Volume>, VolumeIntent>;
 pub type SourcePort = Port<Option<Sources>, SourceIntent>;
 pub type PowerPort = Port<Option<Power>, PowerIntent>;
 pub type VoicePort = Port<Option<Voice>, VoiceIntent>;
+
+/// Run the script, press the button or activate the scene a port was made for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Activate;
+
+pub type ActivatePort = mpsc::UnboundedSender<Activate>;
 pub type UiPort = Port<Stage, UiIntent>;
 
 /// The buttons that go to the current input's remote slot. Volume, mute, power and the input key are the remote's own
@@ -295,6 +301,9 @@ pub enum TargetKind {
     Sensor,
     /// A voice pipeline: where speech is understood and answered.
     Pipeline,
+    Script,
+    Button,
+    Scene,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -336,6 +345,8 @@ pub struct Provides {
     pub power: bool,
     /// Takes voice: where the remote's microphone goes.
     pub voice: bool,
+    /// Lists scripts, buttons and scenes a key can be set to run.
+    pub actions: bool,
 }
 
 /// A driver that has to be paired with its device: the device shows a code, the user types it in.
@@ -432,6 +443,10 @@ pub trait Driver: Send + Sync {
     fn voice(&self, _target: &str) -> Option<VoicePort> {
         None
     }
+    /// `target` is a script, button or scene from `targets`.
+    fn activate(&self, _target: &str) -> Option<ActivatePort> {
+        None
+    }
     fn remote(&self) -> Option<mpsc::UnboundedSender<RemoteKey>> {
         None
     }
@@ -461,7 +476,7 @@ mod tests {
 
     #[test]
     fn title_carries_the_trademark_and_the_name_does_not() {
-        let spec = |trademark| Spec { id: "x", name: "Box", trademark, icon: "", fields: &[], address: None, provides: Provides { global: false, remote: false, ui: false, power: false, voice: false }, pairing: None };
+        let spec = |trademark| Spec { id: "x", name: "Box", trademark, icon: "", fields: &[], address: None, provides: Provides { global: false, remote: false, ui: false, power: false, voice: false, actions: false }, pairing: None };
         let titles = [Trademark::None, Trademark::Unregistered, Trademark::Registered].map(|t| spec(t).title());
         assert_eq!(titles, ["Box".to_string(), "Box™".into(), "Box®".into()]);
         assert_eq!(spec(Trademark::Registered).name, "Box");
