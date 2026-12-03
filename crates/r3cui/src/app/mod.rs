@@ -25,7 +25,8 @@ pub(crate) mod voice;
 pub(crate) mod webconfig;
 
 use crate::hardware::backlight;
-use crate::input::{slider, Button};
+use buttons::Button;
+use crate::input::slider;
 use crate::{Picker, PowerAction};
 use crate::remote::wifi;
 

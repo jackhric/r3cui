@@ -4,9 +4,8 @@
 
 use crate::app::{boot, onboarding, prefs};
 use crate::configurator;
-use crate::host::config::{KNOWN_FILE, MODULES_FILE};
+use host::config::{KNOWN_FILE, MODULES_FILE};
 use crate::remote::software::UPDATE_FOLDER;
-use crate::statistics;
 use std::path::Path;
 
 /// Everything r3cui writes into the data folder, each next to the temp file it is written through. Not the marker
@@ -41,7 +40,7 @@ pub(crate) fn wipe(dir: &Path) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::app::settings::Settings;
-    use crate::host::{KnownTargets, Modules, Store};
+    use host::{KnownTargets, Modules, Store};
 
     fn temp(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("r3cui-reset-{name}-{}", std::process::id()));

@@ -33,7 +33,7 @@ use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, InputRow, KeyAction, Ke
 
 use crate::app::settings;
 use crate::app::model::{Model, NoInputs, Reach, Source};
-use crate::host::Role;
+use host::Role;
 use r3cui_sdk::api::Health as DriverHealth;
 use crate::hardware::backlight;
 use crate::app::global::{volume_db, volume_percent};

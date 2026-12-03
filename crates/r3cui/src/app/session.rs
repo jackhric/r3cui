@@ -17,7 +17,8 @@ use crate::app::webconfig;
 use crate::app::{Later, Settings, UiAction, settings};
 use crate::art::{backdrop_pixels, fetch_image, poster_pixels, vibrant};
 use crate::hardware::feedback;
-use crate::input::{slider, Route, VolumeKey};
+use buttons::{Route, VolumeKey};
+use crate::input::slider;
 use crate::remote::health;
 use crate::remote::system::{load_settings, System};
 use crate::remote::link::Link;
@@ -30,7 +31,7 @@ use crate::view::software::show as show_software;
 use crate::view::{finish_join, flash_volume, render, set_poster_accent, set_status, show_settings, show_tracks, ui};
 use coreapi::{CoreEvent, SystemCommand};
 use r3cui_sdk::api::{Health, Media, PairError, Pairer, Stage, Status, UiIntent, VolumeIntent};
-use crate::host::{Host, Input, KnownTargets, Modules, Role, Store};
+use host::{Host, Input, KnownTargets, Modules, Role, Store};
 
 use std::sync::atomic::AtomicU64;
 use std::sync::Arc;
@@ -609,8 +610,8 @@ pub(crate) async fn serve(
                         let _ = later.send(Later::TimeSynced { server, answer });
                     });
                 }
-                if crate::statistics::enabled() {
-                    crate::statistics::tick(session.system.awake, !session.wifi.ssid.is_empty());
+                if statistics::enabled() {
+                    statistics::tick(session.system.awake, !session.wifi.ssid.is_empty());
                 }
                 session.show(weak);
             }

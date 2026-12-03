@@ -5,32 +5,32 @@
 use semver::{BuildMetadata, Prerelease, Version};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(crate) enum Name {
+pub enum Name {
     /// This remote is in use today.
     Active,
 }
 
 /// The property names an event can carry, for every backend.
-pub(crate) mod key {
-    pub(crate) const VERSION: &str = "version";
+pub mod key {
+    pub const VERSION: &str = "version";
 }
 
 /// A version that is not a plain release, such as one with an unusual pre-release.
-pub(crate) const CUSTOM: &str = "custom";
+pub const CUSTOM: &str = "custom";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Event {
-    pub(crate) name: Name,
-    pub(crate) version: String,
+pub struct Event {
+    pub name: Name,
+    pub version: String,
 }
 
 impl Event {
-    pub(crate) fn active(version: &str) -> Self {
+    pub fn active(version: &str) -> Self {
         Self { name: Name::Active, version: release(version) }
     }
 
     /// The properties as name and value, in a fixed order.
-    pub(crate) fn properties(&self) -> Vec<(&'static str, &str)> {
+    pub fn properties(&self) -> Vec<(&'static str, &str)> {
         vec![(key::VERSION, self.version.as_str())]
     }
 }

@@ -5,7 +5,7 @@ use crate::app::model::{InputEntry, NoInputs, Reach, Source};
 use crate::app::swatch;
 use crate::app::optimistic::Optimistic;
 use r3cui_sdk::api::{Health, PowerIntent, SourceIntent, Sources, Status, Volume, VolumeIntent};
-use crate::host::{Host, Input, Role};
+use host::{Host, Input, Role};
 use std::time::Duration;
 
 /// How long the slider's level wins outright, and the longest it is shown while the device hasn't reported it.
@@ -211,8 +211,8 @@ mod tests {
 
     #[tokio::test]
     async fn each_role_is_read_from_its_binding_and_its_drivers_status() {
-        use crate::host::testing::{Fakes, FAKE_GLOBAL};
-        use crate::host::{Binding, Modules};
+        use host::testing::{Fakes, FAKE_GLOBAL};
+        use host::{Binding, Modules};
         let fakes = Fakes::default();
         let mut m = Modules::default();
         m.add_driver(FAKE_GLOBAL.id, Default::default());
@@ -231,8 +231,8 @@ mod tests {
 
     #[tokio::test]
     async fn an_empty_list_says_why_and_the_device_moving_is_noticed() {
-        use crate::host::testing::{Fakes, FAKE_GLOBAL};
-        use crate::host::{Binding, Modules};
+        use host::testing::{Fakes, FAKE_GLOBAL};
+        use host::{Binding, Modules};
         let fakes = Fakes::default();
         let mut m = Modules::default();
         m.add_driver(FAKE_GLOBAL.id, Default::default());

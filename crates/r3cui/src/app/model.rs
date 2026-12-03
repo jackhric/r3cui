@@ -2,7 +2,7 @@
 
 use crate::app::swatch::Swatch;
 use r3cui_sdk::api::{KeyLight, Status};
-use crate::host::KeyHold;
+use host::KeyHold;
 use crate::remote::wifi;
 
 /// Everything the screen shows, independent of where it came from.

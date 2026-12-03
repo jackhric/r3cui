@@ -8,7 +8,7 @@ pub mod host;
 pub mod inputs;
 pub mod known;
 pub mod registry;
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 pub mod testing;
 
 pub use config::{Binding, Modules, Role, Slot, Store};

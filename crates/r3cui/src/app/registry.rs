@@ -1,7 +1,7 @@
 //! The integrations this build of r3cui carries: the one list of them. An integration is its own crate on
 //! `r3cui-sdk`; carrying another is a dependency in Cargo.toml and a line here.
 
-use crate::host::Registry;
+use host::Registry;
 use r3cui_sdk::Integration;
 
 const CARRIED: &[Integration] = &[

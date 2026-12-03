@@ -1,7 +1,7 @@
 //! The input list as the remote shows it: the Inputs device's own list and the inputs made by hand, with the user's
 //! names, hiding, order and slots.
 
-use crate::host::config::Modules;
+use crate::config::Modules;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
@@ -81,7 +81,7 @@ mod tests {
     #[test]
     fn inputs_the_source_dropped_are_left_out_but_kept() {
         let mut m = Modules::default();
-        m.set_slot("XBOX 360", crate::host::config::Slot::Ui, Some(crate::host::testing::FAKE_PLAYER.id.into()));
+        m.set_slot("XBOX 360", crate::config::Slot::Ui, Some(crate::testing::FAKE_PLAYER.id.into()));
         m.move_input(&["XBOX 360".into(), "KODI".into()], "KODI", -1);
         let list = inputs(&reported(), &m);
         assert_eq!(ids(&list), ["KODI", "ANDROID TV", "NET", "PLAYSTATION 5"]);
@@ -92,19 +92,19 @@ mod tests {
     fn no_source_and_nothing_made_means_no_inputs() {
         assert!(inputs(&[], &Modules::default()).is_empty());
         let mut m = Modules::default();
-        m.set_slot("Default", crate::host::config::Slot::Ui, Some(crate::host::testing::FAKE_PLAYER.id.into()));
+        m.set_slot("Default", crate::config::Slot::Ui, Some(crate::testing::FAKE_PLAYER.id.into()));
         assert!(!inputs(&[], &m).iter().any(|i| i.custom), "a slot on a name nobody lists makes no input");
     }
 
     #[test]
     fn hand_made_inputs_sit_beside_the_sources_and_move_like_them() {
         let mut m = Modules::default();
-        let own = m.add_input("Shield", None, Some(crate::host::testing::FAKE_PLAYER.id.into())).unwrap();
+        let own = m.add_input("Shield", None, Some(crate::testing::FAKE_PLAYER.id.into())).unwrap();
         let list = inputs(&reported(), &m);
         assert_eq!(ids(&list), ["ANDROID TV", "KODI", "NET", "PLAYSTATION 5", own.as_str()]);
         let shield = list.last().unwrap();
         assert_eq!((shield.name.as_str(), shield.custom, shield.changed), ("Shield", true, false));
-        assert_eq!(shield.ui.as_deref(), Some(crate::host::testing::FAKE_PLAYER.id));
+        assert_eq!(shield.ui.as_deref(), Some(crate::testing::FAKE_PLAYER.id));
         let order: Vec<String> = ids(&list).into_iter().map(String::from).collect();
         m.move_input(&order, &own, -4);
         let list = inputs(&reported(), &m);
@@ -115,7 +115,7 @@ mod tests {
     #[test]
     fn a_hand_made_input_wins_over_a_reported_one_with_its_id() {
         let mut m = Modules::default();
-        m.inputs.push(crate::host::config::InputEntry { id: "KODI".into(), custom: true, ..Default::default() });
+        m.inputs.push(crate::config::InputEntry { id: "KODI".into(), custom: true, ..Default::default() });
         let list = inputs(&reported(), &m);
         assert_eq!(list.iter().filter(|i| i.id == "KODI").count(), 1);
         assert!(list.iter().find(|i| i.id == "KODI").unwrap().custom);

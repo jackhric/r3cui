@@ -2,7 +2,7 @@
 //! key is locked, where the ring goes from a key, and which presses take the ring instead of doing their job. The
 //! photo's key boxes belong to the UI (`Device.keys-of`); they come in as arguments.
 
-use crate::input::{keys, Button};
+use buttons::{keys, Button};
 use crate::{NavKey, PhysicalKey};
 
 /// Every key of either remote's photo, which Slint's enum does not list for Rust.

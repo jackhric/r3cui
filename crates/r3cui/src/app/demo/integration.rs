@@ -1,7 +1,7 @@
 //! The demo driver: a receiver with four inputs, a film to play and a shelf of titles, all made up, so the real
 //! frontend can be tried with nothing to connect to. The app carries it in its `demo` feature only.
 
-use crate::host::{Binding, HoldAction, Modules, Role, Slot};
+use host::{Binding, HoldAction, Modules, Role, Slot};
 use r3cui_sdk::api::*;
 use r3cui_sdk::{DriverEntry, Integration};
 use super::data;
@@ -309,7 +309,7 @@ mod tests {
 
     #[test]
     fn the_demo_starts_with_two_holds_whose_marks_exist() {
-        use crate::input::Button;
+        use buttons::Button;
         let holds = modules().global.holds;
         assert_eq!(holds.keys().copied().collect::<Vec<_>>(), [Button::Play, Button::Record]);
         assert_eq!(holds[&Button::Play].name, "Movie night");

@@ -51,7 +51,7 @@ A 480×800 window opens and authenticates with the core. The rest of the screen 
 ## Simulating the hard keys
 
 Physical buttons never come over the WebSocket, so the simulator can't inject them. On the desktop
-the keyboard stands in (`crates/r3cui/src/input/mod.rs`); the footer line shows what each press resolved to.
+the keyboard stands in (`Button::from_key` in `crates/r3cui/buttons/src/lib.rs`); the footer line shows what each press resolved to.
 
 | Key | Button | Key | Button |
 |---|---|---|---|

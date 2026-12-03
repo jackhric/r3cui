@@ -4,7 +4,7 @@ use super::acts::{button, focus_step, key, open_picker, power_key, press, select
 use super::shelf::{shelf, Shelf};
 use super::site::site_script;
 use super::table::TYPING;
-use crate::input::{keys, Button};
+use buttons::{keys, Button};
 use crate::view::screen::Screen;
 use crate::{AppWindow, Control, Kb, Lib, LibMode, Nav, PageId, Picker, Prefs, UiAction, WallStyle};
 use crate::app::demo::data::{ANDROID_TV, KODI, PLAYSTATION, XBOX};
