@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.6.0](https://github.com/jackhric/r3cui/compare/v0.5.0...v0.6.0) (2026-12-03)
+
+
+### Features
+
+* **command:** Red, Green and Yellow are hard keys r3ctl and steps files can press ([0e76f26](https://github.com/jackhric/r3cui/commit/0e76f26732ca375dc0a921168cfda0b825f51087))
+* **config:** global holds, a key's held action, and reset_global ([a846fd0](https://github.com/jackhric/r3cui/commit/a846fd0b5473ee5a562ae93dd7c98f4d5c2dca88))
+* **drivers:** scripts, buttons and scenes a key can run, in Home Assistant and the demo ([3245fa9](https://github.com/jackhric/r3cui/commit/3245fa9d4ab87246ca3cf0375b21b78d3fa7969a))
+* **input:** hold a key to run its action, outside Settings ([76f4c32](https://github.com/jackhric/r3cui/commit/76f4c32c9230649f63a6e08d6860c03581242832))
+* **input:** the Remote Two's red, green and yellow keys, and which keys take an action ([eedaa6e](https://github.com/jackhric/r3cui/commit/eedaa6edca3dcf1a3f14dbfcdda1f0170b1c3fea))
+* **integrations:** a Home tap on the home screen is the input's own Home on Apple TV, Android TV and Kodi ([3ef1608](https://github.com/jackhric/r3cui/commit/3ef1608c3911cc0dc1474c8e364bf738f6723768))
+* **integrations:** key actions — hold a key to run a Home Assistant script, button or scene ([d27e330](https://github.com/jackhric/r3cui/commit/d27e3307f01d6574088d7d6bbd790f93d2a27d53))
+* **integrations:** Key actions, the keypad, the action screens and reset ([f1ceb32](https://github.com/jackhric/r3cui/commit/f1ceb32904f353fb6f0ff9b63c9911096027cb24))
+* key actions — hold a key to run a Home Assistant script, button or scene ([10bd960](https://github.com/jackhric/r3cui/commit/10bd960f9070d9994f6c75b0cafc4d24d248b63a))
+* **remote-art:** the keys alone, for the keypad ([6fbb6e4](https://github.com/jackhric/r3cui/commit/6fbb6e4611adeb42c016a7795f6e90666ff45d0c))
+* **theme:** a warning colour, a shade for locked keys and the keypad badge's size ([b7ab502](https://github.com/jackhric/r3cui/commit/b7ab50283e7ac9d62be1adc73f04500dcfcbb861))
+* time settings (12-hour clock, time zone, NTP) and the Home key ([88a569d](https://github.com/jackhric/r3cui/commit/88a569de15600ae3c2563ea2041422982e1ca13c))
+* **time:** Hardware → Time sets the 12- or 24-hour clock, the time zone and the time from an NTP server ([cb961af](https://github.com/jackhric/r3cui/commit/cb961af7220d86d63ca3373adcfab5d5282cc930))
+
+
+### Bug Fixes
+
+* **keypad:** light the keys that take an action instead of shading the locked ones ([04722a7](https://github.com/jackhric/r3cui/commit/04722a78b06d1fda43bcde53f42e900041c72ba2))
+* **keypad:** the D-pad moves only within a cone ([582ad63](https://github.com/jackhric/r3cui/commit/582ad63156a091b30f075c53d071a10013740ce4))
+
 ## [0.5.0](https://github.com/jackhric/r3cui/compare/v0.4.0...v0.5.0) (2026-12-02)
 
 

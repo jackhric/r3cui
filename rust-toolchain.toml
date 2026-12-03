@@ -1,0 +1,7 @@
+# CI's toolchain, and the image scripts/build-device.sh and build-bridge.sh build in. A toolchain that moved with the
+# runner image would discard CI's caches whenever the image changed.
+[toolchain]
+channel = "1.100.0"
+# The default profile adds rust-docs, the slowest part of CI's install, which nothing here reads.
+profile = "minimal"
+components = ["clippy", "rustfmt"]

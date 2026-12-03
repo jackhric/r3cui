@@ -25,6 +25,8 @@ env:
   CARGO_TERM_COLOR: always
   UC_SDK_URL: https://github.com/unfoldedcircle/ucr2-toolchain/releases/download/v1.0.1/ucr2-aarch64-toolchain-1.0.1-noqt.tar.gz
   UC_SDK_SHA256: 9307f0006d7dbc49e2ab6a2040f4633cd48318f6a5598cdc3b54af2cf417b7ef
+  # Nothing debugs a CI build, and without debuginfo it compiles, links and caches much faster.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
   # Which parts changed, so a site-only change skips the Rust jobs and the other way round. A skipped
@@ -61,16 +63,32 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libfontconfig1-dev libxkbcommon-dev libwayland-dev
+      - uses: ./.github/actions/rust
+        with:
+          key: test
       # Every string on screen is in the translation files.
       - run: python3 scripts/i18n.py --check
       - run: cargo test --workspace --locked
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
+  clippy:
+    name: Clippy
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+        with:
+          key: clippy
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The device build's own code (evdev input, KMS display), which PRs don't cross-compile.
+      - run: cargo clippy -p r3cui --no-default-features --features device --locked -- -D warnings
+
+  # The installable package, for main and releases only: PRs get the same code checked by Clippy above.
   device:
     name: Device package
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.rust == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,19 +100,28 @@ jobs:
           tar -xzf "$RUNNER_TEMP/sdk.tar.gz" -C "$RUNNER_TEMP/sdk"
           echo "UC_SDK=$RUNNER_TEMP/sdk/aarch64-buildroot-linux-gnu_sdk-buildroot" >> "$GITHUB_ENV"
       # Only r3cui's own crates rebuild when the lockfile is unchanged; a lockfile change starts from
-      # the newest older cache, so most dependencies still come from it. The script pins the Rust
-      # image, so a toolchain bump changes its hash and starts a fresh cache.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # the newest older cache, so most dependencies still come from it. The toolchain file pins the Rust
+      # image, so a toolchain bump changes its hash and starts a fresh cache. Only main saves it, as with
+      # the Rust jobs' caches; a release tag restores main's.
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             target-device
             ${{ runner.temp }}/cargo-registry
-          key: device-${{ hashFiles('scripts/build-device.sh') }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: device-${{ hashFiles('scripts/build-device.sh') }}-
+          key: device-${{ hashFiles('scripts/build-device.sh', 'rust-toolchain.toml') }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: device-${{ hashFiles('scripts/build-device.sh', 'rust-toolchain.toml') }}-
       - run: scripts/build-device.sh
         env:
           CARGO_REGISTRY: ${{ runner.temp }}/cargo-registry
           R3CUI_VERSION: ${{ inputs.version }}
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            target-device
+            ${{ runner.temp }}/cargo-registry
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: r3cui

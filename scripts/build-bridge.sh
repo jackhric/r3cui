@@ -5,13 +5,14 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/.." && pwd)
+rust=$(sed -n 's/^channel = "\(.*\)"/\1/p' "$repo/rust-toolchain.toml")
 # A Docker volume name, or a host path so CI can cache the downloaded crates between runs.
 CARGO_REGISTRY=${CARGO_REGISTRY:-ucr3-ui-cargo-registry}
 
 docker run --rm \
     -v "$repo":/src \
     -v "$CARGO_REGISTRY":/usr/local/cargo/registry \
-    -w /src rust:1.100.0-bookworm sh -euc '
+    -w /src "rust:$rust-bookworm" sh -euc '
         rustup target add aarch64-unknown-linux-musl >/dev/null
         # The bridge is pure Rust and musl ships its own crt, so the toolchain'\''s lld links it without a cross gcc.
         lld=$(find "$(rustc --print sysroot)" -name rust-lld -type f | head -n1)
