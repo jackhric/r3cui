@@ -6,7 +6,7 @@ license.workspace = true
 description = "r3cui's own Android TV client: the Android TV Remote protocol v2 (pairing and remote) over TLS."
 
 [dependencies]
-r3cui-sdk = { path = "../sdk", features = ["tls"] }
+r3cui-sdk = { path = "../../sdk", features = ["tls"] }
 tokio = { workspace = true, features = ["io-util"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 rustls.workspace = true
@@ -23,7 +23,7 @@ thiserror = "2"
 
 [dev-dependencies]
 androidtv = { path = ".", features = ["testing"] }
-r3cui-sdk = { path = "../sdk", features = ["testing"] }
+r3cui-sdk = { path = "../../sdk", features = ["testing"] }
 tokio = { workspace = true, features = ["test-util", "signal"] }
 tracing-subscriber.workspace = true
 

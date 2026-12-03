@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the Cast receiver that crates/androidtv's FakeTv plays against pychromecast, the reference Cast sender:
+# Checks the Cast receiver that crates/integrations/androidtv's FakeTv plays against pychromecast, the reference Cast sender:
 # pychromecast's client reads what the fake says is playing and seeks it. The crate's own Cast client is then tested
 # against that same fake. Not part of CI: it downloads pychromecast. Needs uv. See docs/androidtv-client.md.
 set -euo pipefail
@@ -19,4 +19,4 @@ cargo build --quiet -p androidtv --features testing --examples
 examples=${CARGO_TARGET_DIR:-$root/target}/debug/examples
 
 echo "pychromecast's client, our fake Cast receiver:"
-"$work/venv/bin/python" crates/androidtv/interop/their_client.py "$examples/fake-androidtv"
+"$work/venv/bin/python" crates/integrations/androidtv/interop/their_client.py "$examples/fake-androidtv"

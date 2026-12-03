@@ -35,14 +35,12 @@ pub struct Settings {
     legacy: crate::app::legacy::Legacy,
 }
 
-impl crate::WallStyle {
-    /// From `wall_style` in the settings file: 1 sheet, 2 fade (the default), 3 inline.
-    pub fn from_config(n: Option<i32>) -> Self {
-        match n {
-            Some(1) => Self::Sheet,
-            Some(3) => Self::Inline,
-            _ => Self::Fade,
-        }
+/// From `wall_style` in the settings file: 1 sheet, 2 fade (the default), 3 inline.
+pub fn wall_style(n: Option<i32>) -> crate::WallStyle {
+    match n {
+        Some(1) => crate::WallStyle::Sheet,
+        Some(3) => crate::WallStyle::Inline,
+        _ => crate::WallStyle::Fade,
     }
 }
 
