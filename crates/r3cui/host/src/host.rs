@@ -2,10 +2,10 @@
 //! bindings, keys and the stage to the current input's slots. The frontend sees ports and inputs, never a driver.
 
 use r3cui_sdk::api::{Activate, Driver, KeyLight, Power, PowerIntent, PowerPort, RemoteKey, SourceIntent, SourcePort, Sources, Stage, Status, UiIntent, Voice, VoiceIntent, VoicePort, Volume, VolumeIntent, VolumePort};
-use crate::host::config::{Binding, DriverEntry, Modules, Role};
-use crate::host::inputs::{self, Input};
-use crate::host::registry::Registry;
-use crate::input::Button;
+use crate::config::{Binding, DriverEntry, Modules, Role};
+use crate::inputs::{self, Input};
+use crate::registry::Registry;
+use buttons::Button;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use tokio::sync::watch;
@@ -337,8 +337,8 @@ fn forward<T: Send + Sync + 'static>(mut rx: watch::Receiver<T>, changed: watch:
 mod tests {
     use super::*;
     use r3cui_sdk::api::{Health, Media};
-    use crate::host::config::{HoldAction, Role, Slot};
-    use crate::host::testing::{FakeDriver, Fakes, FAKE_GLOBAL, FAKE_HOST, FAKE_PLAYER};
+    use crate::config::{HoldAction, Role, Slot};
+    use crate::testing::{FakeDriver, Fakes, FAKE_GLOBAL, FAKE_HOST, FAKE_PLAYER};
     use std::time::{Duration, Instant};
 
     fn setup() -> (Host, Fakes) {

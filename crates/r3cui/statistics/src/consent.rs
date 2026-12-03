@@ -6,27 +6,27 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-pub(crate) const FILE: &str = "statistics.json";
-pub(crate) const TEMP: &str = "statistics.json.tmp";
+pub const FILE: &str = "statistics.json";
+pub const TEMP: &str = "statistics.json.tmp";
 const ID_BYTES: usize = 16;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct Consent {
-    pub(crate) id: String,
+pub struct Consent {
+    pub id: String,
     #[serde(default)]
-    pub(crate) active_day: Option<i64>,
+    pub active_day: Option<i64>,
 }
 
 impl Consent {
     /// A yes, with a new id.
-    pub(crate) fn new() -> std::io::Result<Self> {
+    pub fn new() -> std::io::Result<Self> {
         let mut bytes = [0u8; ID_BYTES];
         getrandom::getrandom(&mut bytes).map_err(std::io::Error::other)?;
         Ok(Self { id: bytes.iter().map(|b| format!("{b:02x}")).collect(), active_day: None })
     }
 
     /// The yes kept in `dir`, if there is one. A file whose id is not one r3cui made counts as no.
-    pub(crate) fn load(dir: &Path) -> Option<Self> {
+    pub fn load(dir: &Path) -> Option<Self> {
         let consent: Self = serde_json::from_str(&std::fs::read_to_string(dir.join(FILE)).ok()?).ok()?;
         consent.id_is_ours().then_some(consent)
     }
@@ -36,16 +36,24 @@ impl Consent {
     }
 
     /// Written beside and renamed over, so a power loss leaves the old file or the new one.
-    pub(crate) fn save(&self, dir: &Path) -> std::io::Result<()> {
+    pub fn save(&self, dir: &Path) -> std::io::Result<()> {
         std::fs::create_dir_all(dir)?;
         std::fs::write(dir.join(TEMP), serde_json::to_vec(self)?)?;
         std::fs::rename(dir.join(TEMP), dir.join(FILE))
     }
 
     /// No statistics: the id is gone with the file.
-    pub(crate) fn forget(dir: &Path) -> std::io::Result<()> {
-        crate::app::session::forget(&dir.join(TEMP))?;
-        crate::app::session::forget(&dir.join(FILE))
+    pub fn forget(dir: &Path) -> std::io::Result<()> {
+        remove(&dir.join(TEMP))?;
+        remove(&dir.join(FILE))
+    }
+}
+
+/// Gone already is gone.
+fn remove(path: &Path) -> std::io::Result<()> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
     }
 }
 

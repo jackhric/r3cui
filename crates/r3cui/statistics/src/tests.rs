@@ -36,8 +36,7 @@ fn only_the_remotes_own_build_sends_and_never_the_demo() {
 #[test]
 fn an_install_from_before_statistics_sends_nothing() {
     let dir = temp("existing");
-    std::fs::write(dir.join(crate::app::onboarding::SEEN), "").unwrap();
-    crate::app::prefs::Prefs { sound: true, haptics: true }.save(&dir).unwrap();
+    std::fs::write(dir.join("kept-from-before"), "").unwrap();
     let (s, jobs) = Statistics::new(Some(dir.clone()), VERSION, true);
     assert!(!s.enabled());
     use_for_a_while(&s, DAY);
@@ -213,7 +212,7 @@ fn a_refused_request_does_not_count_the_day_and_waits_to_be_tried_again() {
 /// `R3CUI_WRITE_STATISTICS_EXAMPLE=1 cargo test -p r3cui statistics` writes the file anew.
 #[test]
 fn the_site_shows_exactly_what_is_sent() {
-    const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../site/src/data/statistics.json");
+    const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../site/src/data/statistics.json");
     const EXAMPLE_ID: &str = "00000000000000000000000000000000";
     let active = Event::active(VERSION);
     let file = serde_json::json!({

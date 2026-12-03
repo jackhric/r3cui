@@ -3,7 +3,7 @@
 
 use r3cui_sdk::api::*;
 use r3cui_sdk::DriverEntry;
-use crate::host::registry::Registry;
+use crate::registry::Registry;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use tokio::sync::{mpsc, watch};
@@ -180,7 +180,7 @@ pub struct Fakes(Arc<Mutex<HashMap<String, (FakeDriver, usize)>>>);
 
 impl Fakes {
     pub fn registry(&self) -> Registry {
-        let start = |fakes: Fakes| -> crate::host::registry::Start {
+        let start = |fakes: Fakes| -> crate::registry::Start {
             Box::new(move |e: &DriverEntry| {
                 let spec = match e.kind.as_str() {
                     k if k == FAKE_GLOBAL.id => &FAKE_GLOBAL,

@@ -10,7 +10,7 @@ mod event;
 mod gate;
 mod umami;
 
-pub(crate) use consent::FILE;
+pub use consent::FILE;
 
 use consent::Consent;
 use event::Event;
@@ -28,13 +28,13 @@ const OUTBOX: usize = 4;
 const EARLIEST_DAY: i64 = 20_454;
 const SECONDS_PER_DAY: u64 = 86_400;
 /// The install ID as the log shows it: the logs can be shared by a public link (System → share logs).
-pub(crate) const LOGGED_ID: &str = "<install ID>";
+pub const LOGGED_ID: &str = "<install ID>";
 /// The side, in pixels, of the privacy notice's code on the tour page and System → Statistics: `Layout.qr`, as the
 /// app's other codes are.
-pub(crate) const NOTICE_QR: u32 = 176;
+pub const NOTICE_QR: u32 = 176;
 
 /// A statistics server: the request body for an event, and sending it.
-pub(crate) trait Backend: Send + 'static {
+pub trait Backend: Send + 'static {
     /// `install` is this install's random id.
     fn body(&self, event: &Event, install: &str) -> String;
     fn post(&self, body: &str) -> Result<(), String>;
@@ -77,9 +77,10 @@ fn endpoint(device: bool, demo: bool, forced: Option<String>) -> Option<String> 
 }
 
 /// At launch: reads the choice from `dir` (the demo's is always no) and, where this run sends, starts the sender.
-pub(crate) fn start(dir: PathBuf, demo: bool) {
-    let to = endpoint(cfg!(feature = "device"), demo, std::env::var(TEST_ENDPOINT).ok());
-    let (stats, jobs) = Statistics::new((!demo).then_some(dir), env!("R3CUI_VERSION"), to.is_some());
+/// `device` is whether this is the remote's own build, `version` the one it reports.
+pub fn start(dir: PathBuf, demo: bool, device: bool, version: &'static str) {
+    let to = endpoint(device, demo, std::env::var(TEST_ENDPOINT).ok());
+    let (stats, jobs) = Statistics::new((!demo).then_some(dir), version, to.is_some());
     if STATISTICS.set(stats.clone()).is_err() {
         return;
     }
@@ -189,22 +190,22 @@ fn today() -> Option<i64> {
     Some((secs / SECONDS_PER_DAY) as i64).filter(|&d| d >= EARLIEST_DAY)
 }
 
-pub(crate) fn enabled() -> bool {
+pub fn enabled() -> bool {
     with(Statistics::enabled)
 }
 
 /// The user's choice. A yes makes a new id; a no deletes it.
-pub(crate) fn choose(on: bool) {
+pub fn choose(on: bool) {
     with(|s| s.choose(on));
 }
 
 /// After a reset has wiped the data folder: statistics are off again.
-pub(crate) fn forget() {
+pub fn forget() {
     with(Statistics::forget);
 }
 
 /// Every second of the session: `active` when it is due.
-pub(crate) fn tick(awake: bool, online: bool) {
+pub fn tick(awake: bool, online: bool) {
     let Some(day) = today() else { return };
     with(|s| s.tick(Instant::now(), day, awake, online));
 }

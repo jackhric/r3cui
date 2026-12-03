@@ -5,8 +5,8 @@
 use crate::{Dot, InputKind, KeyBadge, NavKey, PhysicalKey, RowGlyph};
 use r3cui_sdk::api::{Field, FieldKind, Health, PairError, Paired, Spec, Target, TargetKind};
 use crate::app::keypad::{self, Place};
-use crate::host::{Binding, HoldAction, Host, Input, KnownTargets, Modules, Role, Slot};
-use crate::input::Button;
+use host::{Binding, HoldAction, Host, Input, KnownTargets, Modules, Role, Slot};
+use buttons::Button;
 use crate::view::{add_input, inputs_place, status_word};
 use crate::app::global::own_mark;
 use crate::app::swatch::{self, SWATCHES};
@@ -1254,7 +1254,7 @@ mod tests {
     use super::*;
     use r3cui_sdk::api::Sources;
     use r3cui_sdk::api::PairError;
-    use crate::host::testing::{Fakes, FAKE_PAIRABLE, FAKE_PAIRABLE_CREDENTIAL};
+    use host::testing::{Fakes, FAKE_PAIRABLE, FAKE_PAIRABLE_CREDENTIAL};
 
     fn setup() -> (Host, Fakes, Integrations) {
         let fakes = Fakes::default();

@@ -3,12 +3,12 @@
 use std::time::{Duration, Instant};
 
 /// Awake and online this long before `active` is sent, so Wi-Fi has come back after a wake.
-pub(crate) const SETTLE: Duration = Duration::from_secs(30);
+pub const SETTLE: Duration = Duration::from_secs(30);
 /// After a send that failed, the next try waits this long.
-pub(crate) const RETRY: Duration = Duration::from_secs(3600);
+pub const RETRY: Duration = Duration::from_secs(3600);
 
 #[derive(Debug, Default)]
-pub(crate) struct Gate {
+pub struct Gate {
     /// The day `active` last went, in days since 1970 (UTC).
     active_day: Option<i64>,
     tried: Option<Instant>,
@@ -16,12 +16,12 @@ pub(crate) struct Gate {
 }
 
 impl Gate {
-    pub(crate) fn new(active_day: Option<i64>) -> Self {
+    pub fn new(active_day: Option<i64>) -> Self {
         Self { active_day, ..Self::default() }
     }
 
     /// Whether `active` is to go now. A yes counts as a try, so a failed send is not tried again for `RETRY`.
-    pub(crate) fn active_due(&mut self, now: Instant, today: i64, awake: bool, online: bool) -> bool {
+    pub fn active_due(&mut self, now: Instant, today: i64, awake: bool, online: bool) -> bool {
         if !(awake && online) {
             self.awake_since = None;
             return false;
@@ -34,7 +34,7 @@ impl Gate {
         due
     }
 
-    pub(crate) fn active_sent(&mut self, today: i64) {
+    pub fn active_sent(&mut self, today: i64) {
         self.active_day = Some(today);
     }
 }

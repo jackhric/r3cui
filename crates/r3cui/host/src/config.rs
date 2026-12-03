@@ -2,7 +2,7 @@
 //! Every edit the Integrations pages make is a method here, so the rules (removing a driver clears its slots, an
 //! input moved keeps the rest in order) are tested without a screen.
 
-use crate::input::Button;
+use buttons::Button;
 use r3cui_sdk::api::Field;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -325,8 +325,8 @@ impl Modules {
     }
 }
 
-pub(crate) const KNOWN_FILE: &str = "targets.json";
-pub(crate) const MODULES_FILE: &str = "modules.json";
+pub const KNOWN_FILE: &str = "targets.json";
+pub const MODULES_FILE: &str = "modules.json";
 
 /// Where `modules.json` lives: read and written in `dir`, with `seed` the copy shipped in the archive. Whichever was
 /// written last wins: a new archive (with a token pasted into its copy) takes over, and changes made on the remote

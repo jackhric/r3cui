@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/integrations/androidtv", "crates/integrations/appletv", "crates/integrations/homeassistant", "crates/integrations/kodi", "crates/r3ctl", "crates/r3cui", "crates/r3cui/clock", "crates/r3cui/coreapi", "crates/r3cui/i18n", "crates/r3cui/marks", "crates/r3cui/ui", "crates/sdk", "crates/bridge"]
+members = ["crates/integrations/androidtv", "crates/integrations/appletv", "crates/integrations/homeassistant", "crates/integrations/kodi", "crates/r3ctl", "crates/r3cui", "crates/r3cui/buttons", "crates/r3cui/clock", "crates/r3cui/coreapi", "crates/r3cui/host", "crates/r3cui/i18n", "crates/r3cui/marks", "crates/r3cui/statistics", "crates/r3cui/ui", "crates/sdk", "crates/bridge"]
 
 [workspace.package]
 version = "0.6.0"

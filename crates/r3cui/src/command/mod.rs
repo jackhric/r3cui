@@ -13,7 +13,7 @@ pub(crate) use table::{help, parse, Place};
 
 use crate::app::flags::Flag;
 use crate::hardware::audio::Sound;
-use crate::input::{keys, Button};
+use buttons::{keys, Button};
 use crate::{InputKind, PageId};
 use r3ctl::HardKey;
 use slint::platform::{PointerEventButton, WindowEvent};

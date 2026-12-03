@@ -1,6 +1,6 @@
 //! The building blocks of a recorded script: what a step does to the window or sends the session.
 
-use crate::input::Button;
+use buttons::Button;
 use crate::view::screen::Screen;
 use crate::{AppWindow, Lib, PageId, Picker, Tracks, UiAction};
 use crate::app::demo::data::{AUDIO, SUBTITLES, SUBTITLE_SHOWING};
@@ -51,7 +51,7 @@ pub(super) fn select_input(name: &'static str) -> Act {
 /// The physical power key, through real key events.
 pub(super) fn power_key(down: bool) -> Act {
     use slint::platform::WindowEvent;
-    let text = SharedString::from(crate::input::keys::POWER);
+    let text = SharedString::from(buttons::keys::POWER);
     Box::new(move |a, _| {
         let text = text.clone();
         a.window().dispatch_event(if down { WindowEvent::KeyPressed { text } } else { WindowEvent::KeyReleased { text } });

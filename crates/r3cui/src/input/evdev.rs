@@ -3,7 +3,7 @@
 //! the same key text the desktop build uses, so everything downstream is shared.
 
 use crate::Sys;
-use crate::input::{keys, Button};
+use buttons::{keys, Button};
 use crate::{AppWindow, app::UiAction};
 use tokio::sync::mpsc::UnboundedSender;
 use evdev::{Device, EventType};
