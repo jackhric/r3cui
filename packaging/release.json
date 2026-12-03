@@ -2,7 +2,7 @@
   "name": {
     "en": "Custom Remote UI"
   },
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": {
     "en": "Single-purpose theater remote: receiver volume and input, Kodi, in Rust."
   },

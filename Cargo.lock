@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "androidtv"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "androidtv",
  "prost",
@@ -133,7 +133,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "appletv"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "appletv",
  "num-bigint",
@@ -1755,7 +1755,7 @@ dependencies = [
 
 [[package]]
 name = "homeassistant"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "homeassistant",
  "r3cui-sdk",
@@ -2459,7 +2459,7 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "kodi"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "kodi",
  "r3cui-sdk",
@@ -3744,7 +3744,7 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "r3ctl"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -3759,7 +3759,7 @@ dependencies = [
 
 [[package]]
 name = "r3cui"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "androidtv",
  "anyhow",
@@ -3796,7 +3796,7 @@ dependencies = [
 
 [[package]]
 name = "r3cui-bridge"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -3813,7 +3813,7 @@ dependencies = [
 
 [[package]]
 name = "r3cui-sdk"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "futures-util",
  "r3cui-sdk",
