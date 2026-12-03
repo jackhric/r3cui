@@ -246,8 +246,8 @@ fn app_name(bundle: &str) -> String {
     chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
 }
 
-/// The Siri Remote has two buttons where r3cui has Back and Menu: its Back is the box's Menu, and r3cui's Menu
-/// takes the place of its TV button, the way to the home screen. The box has no stop or record.
+/// The Siri Remote's Back is the box's Menu, and its TV button, the way to the home screen, is Home. It has no menu
+/// key, so r3cui's Menu is the TV button too. The box has no stop or record.
 fn action(key: RemoteKey) -> Option<Action> {
     Some(match key {
         RemoteKey::Up => Action::Press(HidCommand::Up),
@@ -256,7 +256,7 @@ fn action(key: RemoteKey) -> Option<Action> {
         RemoteKey::Right => Action::Press(HidCommand::Right),
         RemoteKey::Select => Action::Press(HidCommand::Select),
         RemoteKey::Back => Action::Press(HidCommand::Menu),
-        RemoteKey::Menu => Action::Press(HidCommand::Home),
+        RemoteKey::Home | RemoteKey::Menu => Action::Press(HidCommand::Home),
         RemoteKey::ChannelUp => Action::Press(HidCommand::ChannelUp),
         RemoteKey::ChannelDown => Action::Press(HidCommand::ChannelDown),
         RemoteKey::PlayPause => Action::Press(HidCommand::PlayPause),
@@ -327,11 +327,11 @@ mod tests {
     async fn keys_arrive_mapped() {
         let (tv, credentials) = paired().await;
         let d = driver(&tv, &credentials).await;
-        for key in [RemoteKey::Up, RemoteKey::Select, RemoteKey::Back, RemoteKey::Menu, RemoteKey::Record, RemoteKey::PlayPause, RemoteKey::Next, RemoteKey::Stop] {
+        for key in [RemoteKey::Up, RemoteKey::Select, RemoteKey::Back, RemoteKey::Home, RemoteKey::Menu, RemoteKey::Record, RemoteKey::PlayPause, RemoteKey::Next, RemoteKey::Stop] {
             d.remote().unwrap().send(key).unwrap();
         }
-        eventually("the keys", || tv.presses().len() == 5 && tv.media().len() == 2).await;
-        assert_eq!(tv.presses(), [HidCommand::Up, HidCommand::Select, HidCommand::Menu, HidCommand::Home, HidCommand::PlayPause]);
+        eventually("the keys", || tv.presses().len() == 6 && tv.media().len() == 2).await;
+        assert_eq!(tv.presses(), [HidCommand::Up, HidCommand::Select, HidCommand::Menu, HidCommand::Home, HidCommand::Home, HidCommand::PlayPause]);
         assert_eq!(tv.media(), [MediaCommand::NextTrack, MediaCommand::Pause]);
     }
 
