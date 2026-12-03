@@ -14,7 +14,7 @@ rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"]
 rsa = { version = "0.9", features = ["pem"] }
 rand_core = { version = "0.6", features = ["getrandom"] }
 x509-parser = { version = "0.18", default-features = false }
-sha2 = "0.10"
+sha2 = "0.11"
 prost = "0.14"
 serde.workspace = true
 serde_json.workspace = true

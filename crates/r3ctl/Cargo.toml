@@ -8,7 +8,7 @@ description = "Drive and watch r3cui on a remote (or the desktop demo) over the 
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { workspace = true, optional = true }
 tokio-tungstenite = { workspace = true, optional = true }
 futures-util = { workspace = true, optional = true }
