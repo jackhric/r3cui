@@ -73,7 +73,10 @@ component RemoteKey inherits Rectangle {
 // are laid out on the app's screen and scaled to fit. `accent` is the key light, which lights only the keys' printed glyphs,
 // as on the device; the Remote Two's keys light only white. The ring round the key being taught is the accent on both. The keys the tour teaches, and the Remote 3's strip, take presses where they are in the photo (`Device`).
 export component RemoteArt inherits Rectangle {
+    // How wide the remote is drawn; with `crop-keys`, how wide the keys block is.
     in property <length> wide: 160px;
+    // Only the keys block of the photo, for a page that is about the keys (the keypad).
+    in property <bool> crop-keys;
     in property <color> accent: Theme.accent;
     // The tour's remote takes presses; the others are pictures.
     in property <bool> interactive;
@@ -97,124 +100,135 @@ export component RemoteArt inherits Rectangle {
     // While a key is being taught the other keys go dark, so only that one stands out.
     property <float> dark: root.target-key == PhysicalKey.none ? 0 : 1;
     animate dark { duration: Motion.lift; }
-    property <length> u: root.wide / Device.photo-w;
-    property <length> corner: Device.key-corner * root.u;
+    out property <length> u: root.wide / (root.crop-keys ? Device.keys.w : Device.photo-w);
+    property <length> photo-w: Device.photo-w * root.u;
+    property <length> photo-h: Device.photo-h * root.u;
+    out property <length> corner: Device.key-corner * root.u;
     property <color> light: Device.rgb-light ? root.accent : Device.white-light;
 
-    width: root.wide;
-    height: Device.photo-h * root.u;
+    width: root.crop-keys ? Device.keys.w * root.u : root.photo-w;
+    height: root.crop-keys ? Device.keys.h * root.u : root.photo-h;
+    clip: root.crop-keys;
 
-    Rectangle {
-        x: Device.screen-x * root.u;
-        y: Device.screen-y * root.u;
-        width: Layout.screen-w / 1px * root.u;
-        height: Layout.screen-h / 1px * root.u;
-        background: Theme.bg;
-        clip: true;
+    art := Rectangle {
+        x: root.crop-keys ? -Device.keys.x * root.u : 0px;
+        y: root.crop-keys ? -Device.keys.y * root.u : 0px;
+        width: root.photo-w;
+        height: root.photo-h;
+
         Rectangle {
-            x: 0;
-            y: 0;
-            width: Layout.screen-w;
-            height: Layout.screen-h;
-            transform-origin: { x: 0, y: 0 };
-            transform-scale: root.u / 1px;
-            @children
+            x: Device.screen-x * root.u;
+            y: Device.screen-y * root.u;
+            width: Layout.screen-w / 1px * root.u;
+            height: Layout.screen-h / 1px * root.u;
+            background: Theme.bg;
+            clip: true;
+            Rectangle {
+                x: 0;
+                y: 0;
+                width: Layout.screen-w;
+                height: Layout.screen-h;
+                transform-origin: { x: 0, y: 0 };
+                transform-scale: root.u / 1px;
+                @children
+            }
         }
-    }
-    Image {
-        width: root.width;
-        height: root.height;
-        source: Device.body;
-    }
-    // The glyphs twice: once as they are lit, once again for the light spilling off them.
-    Image {
-        width: root.width;
-        height: root.height;
-        source: Device.glyphs;
-        colorize: root.light;
-    }
-    Image {
-        width: root.width;
-        height: root.height;
-        source: Device.glyphs;
-        colorize: root.light;
-        opacity: 0.5;
-    }
-    for glow in Device.colour-keys ? [1, 0.5] : []: Image {
-        width: root.width;
-        height: root.height;
-        source: @image-url("../assets/remote-two/dots.png");
-        opacity: glow;
-    }
-    Rectangle {
-        x: Device.keys.x * root.u;
-        y: Device.keys.y * root.u;
-        width: Device.keys.w * root.u;
-        height: Device.keys.h * root.u;
-        border-radius: root.corner;
-        background: Theme.bg.with-alpha(0.72 * root.dark);
-    }
+        Image {
+            width: art.width;
+            height: art.height;
+            source: Device.body;
+        }
+        // The glyphs twice: once as they are lit, once again for the light spilling off them.
+        Image {
+            width: art.width;
+            height: art.height;
+            source: Device.glyphs;
+            colorize: root.light;
+        }
+        Image {
+            width: art.width;
+            height: art.height;
+            source: Device.glyphs;
+            colorize: root.light;
+            opacity: 0.5;
+        }
+        for glow in Device.colour-keys ? [1, 0.5] : []: Image {
+            width: art.width;
+            height: art.height;
+            source: @image-url("../assets/remote-two/dots.png");
+            opacity: glow;
+        }
+        Rectangle {
+            x: Device.keys.x * root.u;
+            y: Device.keys.y * root.u;
+            width: Device.keys.w * root.u;
+            height: Device.keys.h * root.u;
+            border-radius: root.corner;
+            background: Theme.bg.with-alpha(0.72 * root.dark);
+        }
 
-    // The touch strip: slid along, it steps the volume; tapped twice, it mutes.
-    if Sys.has-slider: Rectangle {
-        x: Device.strip.x * root.u;
-        y: Device.strip.y * root.u;
-        width: Device.strip.w * root.u;
-        height: Device.strip.h * root.u;
-        border-radius: self.height / 2;
-        border-width: root.target-key == PhysicalKey.volume-up ? max(1px, root.u * 6) : 0px;
-        border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
-        TouchArea {
-            property <length> last-x;
-            property <length> start-x;
-            property <duration> start-at;
-            property <duration> last-tap: -1s;
-            enabled: root.interactive;
-            mouse-cursor: Theme.cursor;
-            pointer-event(e) => {
-                if (e.kind == PointerEventKind.down) {
-                    self.last-x = self.mouse-x;
-                    self.start-x = self.mouse-x;
-                    self.start-at = animation-tick();
-                } else if (e.kind == PointerEventKind.up) {
-                    if (abs(self.mouse-x - self.start-x) < self.width * 0.05 && animation-tick() - self.start-at < Motion.hold-key-lag * 2) {
-                        if (animation-tick() - self.last-tap < Motion.hold-key-lag * 3) {
-                            self.last-tap = -1s;
-                            root.mute();
-                        } else {
-                            self.last-tap = animation-tick();
+        // The touch strip: slid along, it steps the volume; tapped twice, it mutes.
+        if Sys.has-slider && !root.crop-keys: Rectangle {
+            x: Device.strip.x * root.u;
+            y: Device.strip.y * root.u;
+            width: Device.strip.w * root.u;
+            height: Device.strip.h * root.u;
+            border-radius: self.height / 2;
+            border-width: root.target-key == PhysicalKey.volume-up ? max(1px, root.u * 6) : 0px;
+            border-color: root.accent.with-alpha(0.4 + 0.6 * root.swell);
+            TouchArea {
+                property <length> last-x;
+                property <length> start-x;
+                property <duration> start-at;
+                property <duration> last-tap: -1s;
+                enabled: root.interactive;
+                mouse-cursor: Theme.cursor;
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        self.last-x = self.mouse-x;
+                        self.start-x = self.mouse-x;
+                        self.start-at = animation-tick();
+                    } else if (e.kind == PointerEventKind.up) {
+                        if (abs(self.mouse-x - self.start-x) < self.width * 0.05 && animation-tick() - self.start-at < Motion.hold-key-lag * 2) {
+                            if (animation-tick() - self.last-tap < Motion.hold-key-lag * 3) {
+                                self.last-tap = -1s;
+                                root.mute();
+                            } else {
+                                self.last-tap = animation-tick();
+                            }
+                        }
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        let steps = (self.mouse-x - self.last-x) / (self.width / 100);
+                        if (abs(steps) >= 1) {
+                            self.last-x += floor(steps) * self.width / 100;
+                            root.slide(floor(steps));
                         }
                     }
                 }
             }
-            moved => {
-                if (self.pressed) {
-                    let steps = (self.mouse-x - self.last-x) / (self.width / 100);
-                    if (abs(steps) >= 1) {
-                        self.last-x += floor(steps) * self.width / 100;
-                        root.slide(floor(steps));
-                    }
-                }
-            }
+        }
+
+        for place in Device.keys-of: RemoteKey {
+            property <bool> taught: root.teaches(place.key);
+            x: place.box.x * root.u;
+            y: place.box.y * root.u;
+            width: place.box.w * root.u;
+            height: place.box.h * root.u;
+            corner: root.corner;
+            accent: root.accent;
+            light: root.light;
+            swell: root.swell;
+            art-w: art.width;
+            art-h: art.height;
+            interactive: root.interactive && self.taught;
+            pressed: self.taught && root.pressed-key == place.key;
+            target: self.taught && (root.target-key == place.key || (root.target-key == PhysicalKey.volume-up && place.key == PhysicalKey.volume-down));
+            down => { root.down(place.key); }
+            up => { root.up(place.key); }
         }
     }
-
-    for place in Device.keys-of: RemoteKey {
-        property <bool> taught: root.teaches(place.key);
-        x: place.box.x * root.u;
-        y: place.box.y * root.u;
-        width: place.box.w * root.u;
-        height: place.box.h * root.u;
-        corner: root.corner;
-        accent: root.accent;
-        light: root.light;
-        swell: root.swell;
-        art-w: root.width;
-        art-h: root.height;
-        interactive: root.interactive && self.taught;
-        pressed: self.taught && root.pressed-key == place.key;
-        target: self.taught && (root.target-key == place.key || (root.target-key == PhysicalKey.volume-up && place.key == PhysicalKey.volume-down));
-        down => { root.down(place.key); }
-        up => { root.up(place.key); }
-    }
 }
+
