@@ -100,7 +100,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/sdk.tar.gz" -C "$RUNNER_TEMP/sdk"
           echo "UC_SDK=$RUNNER_TEMP/sdk/aarch64-buildroot-linux-gnu_sdk-buildroot" >> "$GITHUB_ENV"
       # Only r3cui's own crates rebuild when the lockfile is unchanged; a lockfile change starts from
-      # the newest older cache, so most dependencies still come from it. The script pins the Rust
+      # the newest older cache, so most dependencies still come from it. The toolchain file pins the Rust
       # image, so a toolchain bump changes its hash and starts a fresh cache. Only main saves it, as with
       # the Rust jobs' caches; a release tag restores main's.
       - id: cache
@@ -109,8 +109,8 @@ jobs:
           path: |
             target-device
             ${{ runner.temp }}/cargo-registry
-          key: device-${{ hashFiles('scripts/build-device.sh') }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: device-${{ hashFiles('scripts/build-device.sh') }}-
+          key: device-${{ hashFiles('scripts/build-device.sh', 'rust-toolchain.toml') }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: device-${{ hashFiles('scripts/build-device.sh', 'rust-toolchain.toml') }}-
       - run: scripts/build-device.sh
         env:
           CARGO_REGISTRY: ${{ runner.temp }}/cargo-registry

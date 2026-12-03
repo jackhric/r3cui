@@ -9,6 +9,7 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/.." && pwd)
+rust=$(sed -n 's/^channel = "\(.*\)"/\1/p' "$repo/rust-toolchain.toml")
 UC_SDK=${UC_SDK:-$HOME/.cache/ucr3-toolchain/sdk/aarch64-buildroot-linux-gnu_sdk-buildroot}
 # A Docker volume name, or a host path so CI can cache the downloaded crates between runs.
 CARGO_REGISTRY=${CARGO_REGISTRY:-ucr3-ui-cargo-registry}
@@ -25,7 +26,7 @@ docker run --rm \
     -e R3CUI_VERSION -e R3CUI_COMMIT \
     -v "$repo":/src -v "$UC_SDK":/sdk \
     -v "$CARGO_REGISTRY":/usr/local/cargo/registry \
-    -w /src rust:1.100.0-bookworm sh -euc '
+    -w /src "rust:$rust-bookworm" sh -euc '
         apt-get update -qq && apt-get install -y -qq --no-install-recommends pkg-config clang libclang-dev >/dev/null
         rustup target add aarch64-unknown-linux-gnu >/dev/null
         /sdk/relocate-sdk.sh >/dev/null
