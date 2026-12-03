@@ -41,8 +41,6 @@ export global Theme {
     out property <length> page-offset: 56px;
     // Under whatever opens over the screen, a list or an overlay: the receded screen shows faintly through.
     out property <color> veil: #000000B8;
-    // Over a key of the photo that is not the user's to set.
-    out property <color> shade: #0000006B;
 }
 
 // The screen and the grid every page and row is laid out on.
@@ -335,4 +333,6 @@ export global Device {
     // The Remote Two's colour keys, lit in their own colours.
     out property <bool> colour-keys: self.two;
     out property <color> white-light: #FFFFFF;
+    // Whether the user may give the key an action: its light is on when it may. Rust answers.
+    pure callback takes-action(PhysicalKey) -> bool;
 }

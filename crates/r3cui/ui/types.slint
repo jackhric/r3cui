@@ -482,17 +482,16 @@ export struct KeyPlace {
     box: KeyBox,
 }
 
-// What a key of the keypad wears: an action, an action that replaces a hold that used to repeat, or a lock.
+// What a key of the keypad wears: an action, or an action that replaces a hold that used to repeat.
 export enum KeyBadge {
     action,
     replaces,
-    locked,
 }
 
 export struct KeyMarker {
     key: PhysicalKey,
     badge: KeyBadge,
-    // The action's mark, as path data; a lock has none.
+    // The action's mark, as path data.
     mark: string,
 }
 

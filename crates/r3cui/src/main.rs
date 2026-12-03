@@ -78,6 +78,7 @@ fn main() -> anyhow::Result<()> {
         sys.set_screen_w(w as f32);
         sys.set_screen_h(h as f32);
     }
+    app.global::<crate::Device>().on_takes_action(|key| app::keypad::settable(key).is_some());
     app.global::<Theme>().set_touch_only(cfg!(feature = "device"));
     let key_chars = app.global::<KeyChars>();
     key_chars.set_home(keys::HOME.into());

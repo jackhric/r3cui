@@ -9,6 +9,8 @@ component RemoteKey inherits Rectangle {
     in property <color> light;
     in property <bool> pressed;
     in property <bool> target;
+    // Draws its own piece of the photo with its glyphs lit, over a photo whose glyphs are dim or whose keys are dark.
+    in property <bool> lit;
     // 0..1, where the swell is; RemoteArt keeps one for all its keys.
     in property <float> swell;
     // The Remote's size: the taught key stands over the dark laid on the others, by drawing its own piece of the photo.
@@ -20,7 +22,7 @@ component RemoteKey inherits Rectangle {
     callback up();
 
     border-radius: root.corner;
-    if root.target: Rectangle {
+    if root.lit: Rectangle {
         clip: true;
         border-radius: root.corner;
         Image {
@@ -45,7 +47,7 @@ component RemoteKey inherits Rectangle {
             height: root.art-h;
             source: @image-url("../assets/remote-two/dots.png");
         }
-        Rectangle {
+        if root.target: Rectangle {
             border-radius: root.corner;
             background: root.accent.with-alpha(0.3 * root.swell);
             border-width: max(1px, root.height * 0.04);
@@ -78,6 +80,8 @@ export component RemoteArt inherits Rectangle {
     // Only the keys block of the photo, for a page that is about the keys (the keypad).
     in property <bool> crop-keys;
     in property <color> accent: Theme.accent;
+    // The glyphs print dim, and only the keys that take an action light: for the keypad, where some keys cannot be used.
+    in property <bool> dim-glyphs;
     // The tour's remote takes presses; the others are pictures.
     in property <bool> interactive;
     in property <PhysicalKey> pressed-key: PhysicalKey.none;
@@ -143,9 +147,9 @@ export component RemoteArt inherits Rectangle {
             width: art.width;
             height: art.height;
             source: Device.glyphs;
-            colorize: root.light;
+            colorize: root.dim-glyphs ? Theme.t3 : root.light;
         }
-        Image {
+        if !root.dim-glyphs: Image {
             width: art.width;
             height: art.height;
             source: Device.glyphs;
@@ -225,6 +229,7 @@ export component RemoteArt inherits Rectangle {
             art-h: art.height;
             interactive: root.interactive && self.taught;
             pressed: self.taught && root.pressed-key == place.key;
+            lit: self.target || (root.dim-glyphs && Device.takes-action(place.key));
             target: self.taught && (root.target-key == place.key || (root.target-key == PhysicalKey.volume-up && place.key == PhysicalKey.volume-down));
             down => { root.down(place.key); }
             up => { root.up(place.key); }

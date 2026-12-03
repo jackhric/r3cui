@@ -128,7 +128,7 @@ pub(crate) struct Keypad {
 pub(crate) struct Marker {
     pub key: PhysicalKey,
     pub badge: KeyBadge,
-    /// The action's mark as path data; a lock has none.
+    /// The action's mark as path data.
     pub mark: &'static str,
 }
 
@@ -690,17 +690,15 @@ impl Integrations {
         })
     }
 
-    /// What every key that has something to say wears: its action, or a lock.
+    /// What every key with an action wears.
     fn markers(&self, host: &Host) -> Vec<Marker> {
         let holds = &host.modules().global.holds;
         keypad::KEYS
             .into_iter()
-            .filter_map(|key| match keypad::settable(key) {
-                None => Some(Marker { key, badge: KeyBadge::Locked, mark: "" }),
-                Some(b) => {
-                    let hold = holds.get(&b)?;
-                    Some(Marker { key, badge: if keypad::repeats(b) { KeyBadge::Replaces } else { KeyBadge::Action }, mark: marks::by_id(&hold.mark).map_or(marks::GENERIC.path, |m| m.path) })
-                }
+            .filter_map(|key| {
+                let b = keypad::settable(key)?;
+                let hold = holds.get(&b)?;
+                Some(Marker { key, badge: if keypad::repeats(b) { KeyBadge::Replaces } else { KeyBadge::Action }, mark: marks::by_id(&hold.mark).map_or(marks::GENERIC.path, |m| m.path) })
             })
             .collect()
     }
@@ -1766,9 +1764,8 @@ mod tests {
             assert_eq!(ui.pick(0, &host), Effect::Stay);
             assert_eq!(ui.page(&host).keypad.map(|k| k.sheet), Some(false), "{key:?} opened nothing");
         }
-        let markers = ui.page(&host).keypad.unwrap().markers;
-        assert!(markers.iter().any(|m| m.key == PhysicalKey::Power && m.badge == KeyBadge::Locked));
-        assert!(!markers.iter().any(|m| m.key == PhysicalKey::Play));
+        let pad = ui.page(&host).keypad.unwrap();
+        assert!(!pad.markers.iter().any(|m| m.key == PhysicalKey::Power || m.key == PhysicalKey::Play));
     }
 
     #[tokio::test]

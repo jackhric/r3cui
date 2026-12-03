@@ -2,8 +2,7 @@
 # one, the action screens over the receded keypad, a target picker, the icon picker, a key whose hold used to repeat, and the
 # reset's hold. The demo starts with actions on Play and Record.
 #   cargo run -p r3cui -- --demo --steps scripts/key-actions.steps --out <dir>
-# The Remote Two has no Stop: there its free key is Red, which no hard key name reaches, so from Home `key stop` is
-# `key down`, `key left`, `key down`, `key down`, and from Red `key play` is `key down`, `key right`.
+# Every key it presses, both remotes have. Up from Play is a locked key on both (Menu, Down); Next is a free one, and a key press jumps the ring to it.
 awake
 wait 1500
 page menu
@@ -22,26 +21,23 @@ snap 01-global-control
 key ok
 wait 900
 snap 02-keypad-play
-key up
-key up
-key up
-key up
+wait 500
 key up
 wait 500
-snap 03-keypad-home-locked
-key stop
+snap 03-keypad-locked
+key next
 wait 500
-snap 04-keypad-stop-free
+snap 04-keypad-next-free
 key ok
 wait 900
-snap 06-action-stop-unset
+snap 06-action-next-unset
 key ok
 wait 900
 snap 07-script-picker
 key down
 key ok
 wait 900
-snap 06b-action-stop-set
+snap 06b-action-next-set
 key back
 wait 900
 key play
