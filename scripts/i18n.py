@@ -2,7 +2,7 @@
 """Gathers every string r3cui puts on screen into its translation files.
 
 Slint's are the @tr("...") in crates/r3cui/ui, Rust's the tr("...") and trf("...", ...) in the app and its crates
-(crates/r3cui/src, crates/r3cui/*/src), and the languages' English names in i18n/src/lib.rs. They go into crates/r3cui/translations/ui.pot, and into each language's
+(crates/r3cui/*/src), and the languages' English names in i18n/src/lib.rs. They go into crates/r3cui/translations/ui.pot, and into each language's
 <code>/LC_MESSAGES/ui.po: a translation already there is kept, a new string comes in untranslated (it shows in English),
 and a string no longer used is dropped.
 

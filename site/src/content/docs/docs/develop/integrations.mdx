@@ -177,13 +177,13 @@ pub const INTEGRATION: Integration = Integration { spec: &SPEC, start: |entry| A
 
 ## 5. Add it to the app
 
-Two lines. In `crates/r3cui/Cargo.toml`:
+Two lines. In `crates/r3cui/remote-ui/Cargo.toml`:
 
 ```toml
 mybox = { path = "../mybox" }
 ```
 
-In `crates/r3cui/src/app/registry.rs`, add it to the list:
+In `crates/r3cui/remote-ui/src/app/registry.rs`, add it to the list:
 
 ```rust
 const CARRIED: &[Integration] = &[

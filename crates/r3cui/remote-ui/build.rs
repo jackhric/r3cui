@@ -2,7 +2,7 @@ use std::path::Path;
 use std::process::Command;
 
 fn main() {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     // A commit or a tag changes the answers; these are where git records them.
     for watched in [".git/HEAD", ".git/refs", ".git/packed-refs", "Cargo.toml", "scripts/version.sh"] {
         let path = repo.join(watched);

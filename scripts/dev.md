@@ -113,13 +113,13 @@ like, to Power under Global control. The code is random, so in a steps file use 
 to connect to: an in-memory setup (`app::demo::integration::modules()`) puts the Demo driver behind global volume and source
 and every input's remote, and behind Kodi's screen, and a made-up remote stands in for the core (battery, Wi-Fi to
 join; keys `c` charger, `z` asleep, `x` every driver down). Nothing is written to `config/`. All the made-up values
-are in `crates/r3cui/src/app/demo/data.rs`; the `--shots` stills read the same ones. `R3CUI_LANGUAGE=de_DE` starts it in
+are in `crates/r3cui/remote-ui/src/app/demo/data.rs`; the `--shots` stills read the same ones. `R3CUI_LANGUAGE=de_DE` starts it in
 another language, as the remote's own setting would: take the tour in it to see that the longer words still fit.
 
 ## Driving the live app
 
 `--steps <file> --out <dir>` plays a file of r3cui's command language through the window and takes pictures along the way
-(`crates/r3cui/src/preview/steps.rs` plays it; the commands are `crates/r3cui/src/command/`, and `r3ctl help` lists them): the same lines
+(`crates/r3cui/remote-ui/src/preview/steps.rs` plays it; the commands are `crates/r3cui/remote-ui/src/command/`, and `r3ctl help` lists them): the same lines
 that `r3ctl` sends over the network (docs/configurator.md), with `snap <name>`, `type-file <path>` and `quit` for files
 only. `key ok` taps a hard key, `kbtap Done` an on-screen keyboard key, `page <name>` opens a page by name (the names `--page <name>`
 takes), `awake` puts away the charger card the simulator always shows. A line finishes before the next begins.
@@ -141,7 +141,7 @@ Settings, where a hold runs nothing (`Nav.holds-in-settings` in `ui/globals/nav.
 `scripts/system.steps` walks the System pages in the demo (Menu, System, Update r3cui and its install, Firmware and its install,
 Web configurator, Uninstall mid-hold); it also films with `--record <file.mp4> --frame <remote photo> --script steps:scripts/system.steps`.
 The demo's firmware 2.8.4 → 2.9.0 and r3cui 0.1.0 → 0.2.0 updates, their made-up installs and Unfolded Circle's web configurator PINs are in
-`crates/r3cui/src/app/demo/data.rs`; the demo never touches the network or the REST API. Outside the demo, `UC_RELEASES_URL` points
+`crates/r3cui/remote-ui/src/app/demo/data.rs`; the demo never touches the network or the REST API. Outside the demo, `UC_RELEASES_URL` points
 the r3cui update check at a stand-in for GitHub's `releases/latest`.
 
 Other preview flags (the default desktop build has the `preview` feature): `--shots <dir>` saves a still per screen

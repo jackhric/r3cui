@@ -13,21 +13,21 @@ tokio.workspace = true
 # The boot clock, for telling the remote turning on from the UI restarting.
 rustix = { version = "1", features = ["time"] }
 libc = "0.2"
-r3cui-sdk = { path = "../sdk" }
-ui = { path = "ui" }
-coreapi = { path = "coreapi" }
-i18n = { path = "i18n" }
-clock = { path = "clock" }
-marks = { path = "marks" }
-buttons = { path = "buttons" }
-host = { path = "host" }
-statistics = { path = "statistics" }
+r3cui-sdk = { path = "../../sdk" }
+ui = { path = "../ui" }
+coreapi = { path = "../coreapi" }
+i18n = { path = "../i18n" }
+clock = { path = "../clock" }
+marks = { path = "../marks" }
+buttons = { path = "../buttons" }
+host = { path = "../host" }
+statistics = { path = "../statistics" }
 # The integrations this build carries: each is listed once, in src/app/registry.rs.
-homeassistant = { path = "../integrations/homeassistant" }
-kodi = { path = "../integrations/kodi" }
-androidtv = { path = "../integrations/androidtv" }
-appletv = { path = "../integrations/appletv" }
-r3cui-bridge = { path = "../bridge" }
+homeassistant = { path = "../../integrations/homeassistant" }
+kodi = { path = "../../integrations/kodi" }
+androidtv = { path = "../../integrations/androidtv" }
+appletv = { path = "../../integrations/appletv" }
+r3cui-bridge = { path = "../../bridge" }
 serde.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
@@ -46,7 +46,7 @@ regex = "1"
 semver = "1"
 sha2 = "0.10"
 getrandom = "0.2"
-r3ctl = { path = "../r3ctl", default-features = false }
+r3ctl = { path = "../../r3ctl", default-features = false }
 futures-util.workspace = true
 tokio-tungstenite.workspace = true
 
@@ -72,10 +72,10 @@ preview = ["demo"]
 demo = []
 
 [dev-dependencies]
-coreapi = { path = "coreapi", features = ["testing"] }
-host = { path = "host", features = ["testing"] }
+coreapi = { path = "../coreapi", features = ["testing"] }
+host = { path = "../host", features = ["testing"] }
 i-slint-backend-testing = "1.19"
-r3cui-bridge = { path = "../bridge", features = ["testing"] }
-r3cui-sdk = { path = "../sdk", features = ["testing"] }
+r3cui-bridge = { path = "../../bridge", features = ["testing"] }
+r3cui-sdk = { path = "../../sdk", features = ["testing"] }
 tokio = { workspace = true, features = ["test-util"] }
 
