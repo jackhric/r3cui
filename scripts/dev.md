@@ -58,7 +58,7 @@ the keyboard stands in (`crates/r3cui/src/input/mod.rs`); the footer line shows 
 | arrows / Enter | d-pad / OK | `+` `-` `0` | volume up / down / mute |
 | Backspace, Esc | BACK | Space `,` `.` | play / prev / next |
 | `H` `M` | HOME, MENU | `S` `R` | stop, record |
-| PgUp / PgDn | channel up / down | | |
+| PgUp / PgDn | channel up / down | `1` `2` `3` | red, green, yellow (Remote Two) |
 
 Volume and mute go to global control; Home and the input key (`V`) are the remote's own; everything else goes to
 the current input's remote slot. What fills those is `config/modules.json` (see docs/drivers.md); on the first run

@@ -16,8 +16,6 @@ const ABS_MT_POSITION_X: u16 = 0x35;
 const ABS_MT_POSITION_Y: u16 = 0x36;
 const ABS_MT_TRACKING_ID: u16 = 0x39;
 const BTN_TOUCH: u16 = 0x14a;
-/// KEY_RED, KEY_GREEN and KEY_YELLOW: keys on purpose left without a job.
-const COLOUR_KEYS: std::ops::RangeInclusive<u16> = 398..=400;
 
 /// Linux key code → the key text the UI understands. The firmware's own table is not published;
 /// these are the standard codes for the names the stock UI uses, and unknown codes are logged.
@@ -45,7 +43,10 @@ fn key_text(code: u16) -> Option<SharedString> {
         139 | 62 | 127 => text(keys::MENU),                // MENU, F4, COMPOSE
         116 => text(keys::POWER),                          // POWER
         61 | 217 | 248 | 582 => text(keys::INPUT),         // F3, SEARCH, MICMUTE, VOICECOMMAND: the voice key
-        // The Remote Two has no Menu key, so its blue key is Menu; its other colour keys are `COLOUR_KEYS`.
+        398 => button(Button::Red),                        // RED
+        399 => button(Button::Green),                      // GREEN
+        400 => button(Button::Yellow),                     // YELLOW
+        // The Remote Two has no Menu key, so its blue key is Menu.
         401 => text(keys::MENU),                           // BLUE
         _ => None,
     }
@@ -185,7 +186,7 @@ fn read(mut device: Device, is_touch: bool, weak: slint::Weak<AppWindow>) {
                         _ => WindowEvent::KeyPressRepeated { text },
                     }),
                     // 143 is the wake signal from the power and motion sensors, not a key.
-                    None if value == 1 && code != 143 && !COLOUR_KEYS.contains(&code) => tracing::info!("unmapped key code {code}"),
+                    None if value == 1 && code != 143 => tracing::info!("unmapped key code {code}"),
                     None => {}
                 }
             } else if kind == EventType::ABSOLUTE && is_touch {
