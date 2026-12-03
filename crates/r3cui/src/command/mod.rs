@@ -75,6 +75,9 @@ impl Key {
             HardKey::Next => button(Button::Next),
             HardKey::Stop => button(Button::Stop),
             HardKey::Record => button(Button::Record),
+            HardKey::Red => button(Button::Red),
+            HardKey::Green => button(Button::Green),
+            HardKey::Yellow => button(Button::Yellow),
             HardKey::Voice => keys::INPUT.into(),
         }
     }
