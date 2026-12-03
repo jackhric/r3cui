@@ -12,6 +12,8 @@ pub mod registry;
 pub mod testing;
 
 pub use config::{Binding, Modules, Role, Slot, Store};
+#[allow(unused_imports)] // the demo makes holds today; the Key actions page comes next
+pub use config::HoldAction;
 pub use host::Host;
 pub use inputs::Input;
 pub use known::KnownTargets;
