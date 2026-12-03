@@ -265,6 +265,7 @@ impl Session<'_> {
         show_settings(weak, self.front.settings.page(&self.front.host));
         show_software(weak, self.front.software.view(Instant::now(), self.system.battery));
         crate::view::language::show(weak);
+        crate::view::clock::show(weak);
         crate::remote::power_saving::show(weak, self.system.power_saving);
         render(weak, &m);
     }
@@ -547,9 +548,13 @@ pub(crate) async fn serve(
     {
         let (link, later) = (link.clone(), later_tx.clone());
         tokio::spawn(async move {
-            match link.language().await {
-                Ok(code) => drop(later.send(Later::Language(code))),
-                Err(e) => tracing::warn!("the remote's language: {e}"),
+            match link.localization().await {
+                Ok(cfg) => drop(later.send(Later::Localization(cfg))),
+                Err(e) => tracing::warn!("the remote's language and time zone: {e}"),
+            }
+            match link.time_zones().await {
+                Ok(names) => drop(later.send(Later::TimeZones(names))),
+                Err(e) => tracing::warn!("the core's time zones: {e}"),
             }
         });
     }
@@ -587,6 +592,13 @@ pub(crate) async fn serve(
                     let _ = later_tx.send(Later::Joined(Outcome::TimedOut));
                 }
                 software::run(session.front.software.tick(Instant::now()), &link, &later_tx, weak);
+                if let Some(server) = crate::clock::change(|c| c.due(Instant::now())) {
+                    let (link, later) = (link.clone(), later_tx.clone());
+                    tokio::spawn(async move {
+                        let answer = link.time_offset(&server).await;
+                        let _ = later.send(Later::TimeSynced { server, answer });
+                    });
+                }
                 if crate::statistics::enabled() {
                     crate::statistics::tick(session.system.awake, !session.wifi.ssid.is_empty());
                 }
@@ -622,10 +634,15 @@ pub(crate) async fn serve(
                     Later::Wifi(found) => session.wifi.found(found),
                     Later::PowerSaving(cfg) => session.system.power_saving = Some(cfg),
                     // A language r3cui has no words for keeps the one it speaks.
-                    Later::Language(code) => match crate::i18n::find(&code) {
-                        Some(index) => crate::view::language::speak(weak, index),
-                        None => tracing::info!("the remote speaks {code}, which r3cui does not"),
-                    },
+                    Later::Localization(cfg) => {
+                        match crate::i18n::find(&cfg.language_code) {
+                            Some(index) => crate::view::language::speak(weak, index),
+                            None => tracing::info!("the remote speaks {}, which r3cui does not", cfg.language_code),
+                        }
+                        crate::clock::change(|c| c.localized(&cfg.time_zone, cfg.time_format_24h));
+                    }
+                    Later::TimeZones(names) => crate::clock::change(|c| c.zones_named(names)),
+                    Later::TimeSynced { server, answer } => crate::clock::change(|c| c.synced(&server, answer, Instant::now())),
                     Later::Targets { driver, kind, targets } => {
                         let front = &mut *session.front;
                         if front.settings.targets_loaded(&driver, kind, targets) {
@@ -855,6 +872,23 @@ pub(crate) async fn serve(
                         tokio::spawn(async move {
                             if let Err(e) = link.set_language(code).await {
                                 tracing::warn!("setting the remote's language to {code}: {e}");
+                            }
+                        });
+                    }
+                    UiAction::Clock(action) => {
+                        let tell = crate::clock::change(|c| c.act(action, chrono::Utc::now()));
+                        if let Err(e) = crate::clock::save(&data_dir()) {
+                            tracing::warn!("the clock's settings were not saved: {e}");
+                        }
+                        let link = link.clone();
+                        tokio::spawn(async move {
+                            let told = match tell {
+                                crate::clock::Tell::Nothing => Ok(()),
+                                crate::clock::Tell::Zone(name) => link.set_time_zone(name).await,
+                                crate::clock::Tell::H24(h24) => link.set_time_format(h24).await,
+                            };
+                            if let Err(e) = told {
+                                tracing::warn!("set_localization_cfg: {e}");
                             }
                         });
                     }

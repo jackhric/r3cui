@@ -53,11 +53,15 @@ pub(crate) fn page_name(page: PageId) -> &'static str {
         PageId::PowerChoice => "power-choice",
         PageId::ShareLogs => "share-logs",
         PageId::Statistics => "statistics",
+        PageId::Time => "time",
+        PageId::TimeRegion => "time-region",
+        PageId::TimeZone => "time-zone",
+        PageId::SetTime => "set-time",
         PageId::Onboarding => "onboarding",
     }
 }
 
-const PAGES: [PageId; 30] = [
+const PAGES: [PageId; 34] = [
     PageId::Home,
     PageId::Inputs,
     PageId::Menu,
@@ -87,6 +91,10 @@ const PAGES: [PageId; 30] = [
     PageId::PowerChoice,
     PageId::ShareLogs,
     PageId::Statistics,
+    PageId::Time,
+    PageId::TimeRegion,
+    PageId::TimeZone,
+    PageId::SetTime,
     PageId::Onboarding,
 ];
 

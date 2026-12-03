@@ -68,12 +68,12 @@ pub(crate) struct PlaybackTimes {
     pub(crate) left: String,
     pub(crate) ends_at: String,
 }
-pub(crate) fn playback_times(position: f64, duration: f64, now: chrono::DateTime<chrono::Local>) -> PlaybackTimes {
+pub(crate) fn playback_times(position: f64, duration: f64, now: chrono::DateTime<chrono::FixedOffset>, h24: bool) -> PlaybackTimes {
     let left = (duration - position).max(0.0);
     PlaybackTimes {
         elapsed: clock(position),
         left: format!("−{}", clock(left.ceil())),
-        ends_at: i18n::trf("ends {}", &[&(now + chrono::Duration::seconds(left as i64)).format("%H:%M")]),
+        ends_at: i18n::trf("ends {}", &[&crate::clock::time(&(now + chrono::Duration::seconds(left as i64)), h24)]),
     }
 }
 /// The badge for Kodi's audio stream: a logo id and what the logo does not already say. The

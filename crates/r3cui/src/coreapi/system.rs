@@ -130,6 +130,11 @@ pub struct LocalizationCfg {
     /// `en_US`, `de_CH`, `de`.
     #[serde(default)]
     pub language_code: String,
+    /// IANA, `Europe/Copenhagen`.
+    #[serde(default)]
+    pub time_zone: String,
+    #[serde(default)]
+    pub time_format_24h: Option<bool>,
 }
 
 impl Request for GetLocalizationCfg {
@@ -146,6 +151,37 @@ pub struct SetLanguage {
 impl Request for SetLanguage {
     const MSG: &'static str = messages::SET_LOCALIZATION_CFG;
     type Reply = LocalizationCfg;
+}
+
+/// `set_localization_cfg` with the time zone alone.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SetTimeZone {
+    pub time_zone: String,
+}
+
+impl Request for SetTimeZone {
+    const MSG: &'static str = messages::SET_LOCALIZATION_CFG;
+    type Reply = LocalizationCfg;
+}
+
+/// `set_localization_cfg` with the 12- or 24-hour clock alone.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SetTimeFormat {
+    pub time_format_24h: bool,
+}
+
+impl Request for SetTimeFormat {
+    const MSG: &'static str = messages::SET_LOCALIZATION_CFG;
+    type Reply = LocalizationCfg;
+}
+
+/// `get_timezone_names`: the IANA names the core takes for `time_zone`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct GetTimezoneNames {}
+
+impl Request for GetTimezoneNames {
+    const MSG: &'static str = messages::GET_TIMEZONE_NAMES;
+    type Reply = Vec<String>;
 }
 
 /// `get_power_saving_cfg`.

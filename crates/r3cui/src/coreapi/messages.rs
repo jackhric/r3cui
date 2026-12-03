@@ -13,6 +13,7 @@ pub const EXECUTE_ENTITY_COMMAND: &str = "execute_entity_command";
 pub const GET_VOICE_CONTROL_CFG: &str = "get_voice_control_cfg";
 pub const GET_LOCALIZATION_CFG: &str = "get_localization_cfg";
 pub const SET_LOCALIZATION_CFG: &str = "set_localization_cfg";
+pub const GET_TIMEZONE_NAMES: &str = "get_timezone_names";
 pub const GET_INTEGRATION_DRIVER: &str = "get_integration_driver";
 pub const SET_VOICE_CONTROL_CFG: &str = "set_voice_control_cfg";
 pub const GET_VOICE_ASSISTANTS: &str = "get_voice_assistants";

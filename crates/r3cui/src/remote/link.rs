@@ -200,13 +200,50 @@ impl Link {
         }
     }
 
-    /// The remote's own language, which r3cui follows. The demo speaks English, or `R3CUI_LANGUAGE` (`de_DE`), so the
-    /// tour can be taken in each language.
-    pub(crate) async fn language(&self) -> Result<String, String> {
+    /// The remote's language, zone and clock, which r3cui follows. The demo speaks English, or `R3CUI_LANGUAGE`
+    /// (`de_DE`), so the tour can be taken in each language, and keeps this machine's zone.
+    pub(crate) async fn localization(&self) -> Result<crate::coreapi::LocalizationCfg, String> {
         match self {
-            Self::Core(core) => core.call(&crate::coreapi::GetLocalizationCfg {}).await.map(|c| c.language_code).map_err(|e| e.to_string()),
+            Self::Core(core) => core.call(&crate::coreapi::GetLocalizationCfg {}).await.map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
-            Self::Demo(_) => Ok(std::env::var(DEMO_LANGUAGE_ENV).unwrap_or_else(|_| crate::i18n::LANGUAGES[0].code.to_string())),
+            Self::Demo(_) => Ok(crate::coreapi::LocalizationCfg {
+                language_code: std::env::var(DEMO_LANGUAGE_ENV).unwrap_or_else(|_| crate::i18n::LANGUAGES[0].code.to_string()),
+                ..Default::default()
+            }),
+        }
+    }
+
+    /// The zones the core takes; the demo takes every one r3cui knows.
+    pub(crate) async fn time_zones(&self) -> Result<Vec<String>, String> {
+        match self {
+            Self::Core(core) => core.call(&crate::coreapi::GetTimezoneNames {}).await.map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(crate::clock::zones::builtin()),
+        }
+    }
+
+    pub(crate) async fn set_time_zone(&self, name: String) -> Result<(), String> {
+        match self {
+            Self::Core(core) => core.call(&crate::coreapi::SetTimeZone { time_zone: name }).await.map(drop).map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(()),
+        }
+    }
+
+    pub(crate) async fn set_time_format(&self, h24: bool) -> Result<(), String> {
+        match self {
+            Self::Core(core) => core.call(&crate::coreapi::SetTimeFormat { time_format_24h: h24 }).await.map(drop).map_err(|e| e.to_string()),
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(()),
+        }
+    }
+
+    /// How far the system clock is behind `server`'s, in ms. The demo's clock is right, and asks no one.
+    pub(crate) async fn time_offset(&self, server: &str) -> Result<i64, String> {
+        match self {
+            Self::Core(_) => crate::clock::ntp::offset_ms(server).await,
+            #[cfg(feature = "demo")]
+            Self::Demo(_) => Ok(0),
         }
     }
 

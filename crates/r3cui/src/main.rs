@@ -5,6 +5,7 @@
 
 mod app;
 mod art;
+mod clock;
 mod command;
 mod coreapi;
 mod hardware;
@@ -152,6 +153,7 @@ fn main() -> anyhow::Result<()> {
                 }
             }
         });
+        clock::load(&data_dir());
         statistics::start(data_dir(), is_demo);
         let shown = app.global::<Statistics>();
         shown.set_on(statistics::enabled());
@@ -230,6 +232,28 @@ fn main() -> anyhow::Result<()> {
         software.on_share_logs(move |core| drop(tx.send(UiAction::Software(Action::ShareLogs { core }))));
         let tx = act_tx.clone();
         app.global::<Lang>().on_pick(move |i| drop(tx.send(UiAction::Language(i.max(0) as usize))));
+    }
+    {
+        use crate::clock::Action;
+        let clock = app.global::<Clock>();
+        let act = |action: fn() -> Action| {
+            let tx = act_tx.clone();
+            move || drop(tx.send(UiAction::Clock(action())))
+        };
+        clock.on_toggle_h24(act(|| Action::ToggleH24));
+        clock.on_toggle_auto(act(|| Action::ToggleAuto));
+        let tx = act_tx.clone();
+        clock.on_pick_zone(move |region, row| drop(tx.send(UiAction::Clock(Action::Zone { region: region.max(0) as usize, row: row.max(0) as usize }))));
+        let tx = act_tx.clone();
+        clock.on_adjust(move |minutes| drop(tx.send(UiAction::Clock(Action::Adjust(i64::from(minutes))))));
+        let weak = app.as_weak();
+        clock.on_edit_server(move || {
+            let Some(app) = weak.upgrade() else { return };
+            let kb = app.global::<Kb>();
+            kb.set_title(i18n::tr("Time server").into());
+            kb.set_caption(i18n::trf("Leave it empty for {}.", &[&clock::DEFAULT_SERVER]).into());
+            kb.invoke_start(clock::state().saved.server.as_str().into());
+        });
     }
     {
         let tx = act_tx.clone();
@@ -472,6 +496,7 @@ fn main() -> anyhow::Result<()> {
             app.global::<Prefs>().set_sound_on(first.sound);
             app.global::<Prefs>().set_haptics_on(first.haptics);
             configurator.reset();
+            clock::forget();
             statistics::forget();
             app.global::<Statistics>().set_on(false);
             let _ = tx.send(UiAction::Reset);
