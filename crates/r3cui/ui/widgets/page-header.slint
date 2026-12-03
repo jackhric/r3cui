@@ -1,6 +1,6 @@
 import { R3Wordmark, UcMark } from "../marks/brand.slint";
 import { Glyph, Icons } from "../marks/icons.slint";
-import { Spinner } from "spinner.slint";
+import { RoundButton } from "round-button.slint";
 
 import { Theme, Layout, Type } from "../theme.slint";
 
@@ -59,26 +59,12 @@ export component PageHeader inherits Rectangle {
         mouse-cursor: Theme.cursor;
         clicked => { root.back(); }
     }
-    if root.action != "": Rectangle {
+    if root.action != "": RoundButton {
         x: root.width - Layout.margin - self.width;
         y: (root.height - self.height) / 2;
-        width: Layout.header-action;
-        height: Layout.header-action;
-        border-radius: self.width / 2;
-        background: Theme.raised;
-        border-width: root.action-focused ? Layout.focus-ring : 0px;
-        border-color: Theme.accent;
-        if !root.action-busy: Glyph {
-            size: Layout.header-glyph;
-            commands: root.action;
-            tint: Theme.text;
-        }
-        if root.action-busy: Spinner {
-            size: Layout.header-glyph;
-        }
-        TouchArea {
-            mouse-cursor: Theme.cursor;
-            clicked => { root.act(); }
-        }
+        glyph: root.action;
+        focused: root.action-focused;
+        busy: root.action-busy;
+        tapped => { root.act(); }
     }
 }
