@@ -26,7 +26,7 @@ use crate::app::{UiAction, settings};
 use crate::app::session::{Frontend, RECONNECT_DELAY, run};
 use crate::art::grain;
 use crate::hardware::{backlight, feedback};
-use crate::input::{key_action, keys, wire_keyboard};
+use crate::input::{key_action, keys, wire_keyboard, Button};
 use crate::view::{parse_color, set_accent, set_status};
 use crate::view::screen::{Screen, page_by_name};
 use crate::view::idle::{animate_lava, poke, rest_on_charger};
@@ -39,7 +39,7 @@ use crate::input::evdev;
 use crate::preview::device;
 #[cfg(feature = "preview")]
 use crate::preview::shots;
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, Model as _, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -196,6 +196,22 @@ fn main() -> anyhow::Result<()> {
             if let Some(action) = key_action(&text) {
                 let _ = tx.send(action);
             }
+        }
+    });
+    app.global::<Control>().on_action_held({
+        let tx = act_tx.clone();
+        move |text| {
+            if let Some(button) = Button::from_key(&text) {
+                let _ = tx.send(UiAction::Hold(button));
+            }
+        }
+    });
+    app.global::<Control>().on_key_action({
+        let weak = app.as_weak();
+        move |text| {
+            let (Some(app), Some(button)) = (weak.upgrade(), Button::from_key(&text)) else { return KeyAction::default() };
+            let key = button.key_text();
+            app.global::<Control>().get_key_actions().iter().find(|a| a.key == key).unwrap_or_default()
         }
     });
     app.global::<Control>().on_select_input(send(UiAction::SelectInput));

@@ -9,7 +9,7 @@ export component HoldRing inherits Rectangle {
     in property <HoldKind> look;
     in property <float> progress;
     in property <color> tint: Theme.accent;
-    // Home's ring holds the input's own mark.
+    // Home's ring holds the input's own mark, and a key's action its own.
     in property <string> icon;
     in property <color> glyph-tint: Theme.text;
     in property <string> label;
@@ -27,7 +27,7 @@ export component HoldRing inherits Rectangle {
         progress: root.progress;
         tint: root.tint;
     }
-    if root.look == HoldKind.home: Logo {
+    if root.look == HoldKind.home || root.look == HoldKind.action: Logo {
         y: Layout.centring + 330px;
         size: 140px;
         commands: root.icon;

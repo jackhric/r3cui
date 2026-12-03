@@ -1,0 +1,44 @@
+# Hold a key that has an action, in the demo (Play runs "Movie night", Record "Garage door"): the ring fills round the
+# action's mark and name, the hold completes and the ring goes; a tap is still the key's own; in Settings a hold runs
+# nothing. A snap stops the clock the ring runs on, so each picture is its own press.
+#   cargo run -p r3cui -- --demo --steps scripts/holds.steps --out <dir>
+awake
+wait 800
+snap 00-home
+wait 600
+press play
+wait 500
+snap 01-play-held-early
+release play
+wait 600
+press play
+wait 500
+snap 02-play-held-mid
+release play
+wait 600
+press play
+wait 1100
+snap 03-play-held-done
+release play
+wait 600
+snap 04-play-released
+wait 600
+press record
+wait 500
+snap 05-record-held
+release record
+wait 600
+key play
+wait 500
+snap 06-play-tapped
+key next
+wait 300
+snap 07-next-tapped-no-action
+page menu
+wait 900
+snap 08-menu
+press play
+wait 450
+snap 09-menu-play-held-no-ring
+release play
+wait 600

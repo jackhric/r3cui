@@ -31,6 +31,8 @@ use crate::remote::wifi;
 pub(crate) enum UiAction {
     /// A remote button (on the desktop, a key standing in for one).
     Button(Button),
+    /// A key with an action was held long enough: run it.
+    Hold(Button),
     /// The play button on Now Playing: for the input's UI slot.
     PlayPause,
     /// Desktop only: a key that toggles part of the demo (see `demo::toggle`).

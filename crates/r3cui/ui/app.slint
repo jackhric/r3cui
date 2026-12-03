@@ -123,6 +123,85 @@ export component AppWindow inherits Window {
     // Smoothed again so the fade and zoom ease at both ends.
     property <float> reveal: root.wake * root.wake * (3 - 2 * root.wake);
 
+    // What a key does when nothing holds it: the page's own use of it, or the input's.
+    function normal-key(text: string, repeat: bool) {
+        // A join in progress has one thing to offer, and every key but the buttons' own gives it up.
+        if (Wifi.join-state == JoinState.joining) {
+            if (text == Key.Return || text == Key.Backspace || text == Key.Escape || text == Key.LeftArrow) {
+                Nav.cancel-join();
+            }
+            return;
+        }
+        if (Nav.page == PageId.keyboard) {
+            if (text == Key.UpArrow) {
+                Kb.nav(NavKey.up);
+            } else if (text == Key.DownArrow) {
+                Kb.nav(NavKey.down);
+            } else if (text == Key.LeftArrow) {
+                Kb.nav(NavKey.left);
+            } else if (text == Key.RightArrow) {
+                Kb.nav(NavKey.right);
+            } else if (text == Key.Return) {
+                Kb.nav(NavKey.ok);
+            } else if (text == Key.Backspace || text == Key.Escape) {
+                Kb.nav(NavKey.back);
+            }
+            return;
+        }
+        if ((Nav.page == PageId.uninstall || Nav.page == PageId.reset) && text == Key.Return) {
+            if (!repeat) {
+                Nav.page == PageId.reset ? reset.press() : uninstall.press();
+            }
+            return;
+        }
+        if (Power.shown) {
+            if (text == Key.UpArrow || text == Key.DownArrow) {
+                Power.move(text == Key.UpArrow ? -1 : 1);
+            } else if (text == Key.Return) {
+                Power.pick(Power.focus);
+            } else if (text == Key.Escape || text == Key.Backspace || text == Key.LeftArrow) {
+                Power.close();
+            }
+            return;
+        }
+        if (Nav.page != PageId.home) {
+            if (text == Key.Escape || text == Key.Backspace) {
+                Nav.back();
+                return;
+            }
+            if (text == Key.UpArrow) {
+                Nav.move(-1);
+                return;
+            }
+            if (text == Key.DownArrow) {
+                Nav.move(1);
+                return;
+            }
+            if (text == Key.Return) {
+                Nav.activate(Nav.focus);
+                return;
+            }
+            if (text == Key.LeftArrow || text == Key.RightArrow) {
+                if (Nav.sideways(text == Key.LeftArrow ? -1 : 1)) {
+                } else if (Nav.page == PageId.display && Nav.focus == Prefs.brightness-row) {
+                    if (!Prefs.auto-brightness) {
+                        Prefs.brightness = max(5, min(100, Prefs.brightness + (text == Key.LeftArrow ? -5 : 5)));
+                        Prefs.changed();
+                    }
+                } else if (Nav.page == PageId.set-time) {
+                    Clock.adjust((text == Key.LeftArrow ? -1 : 1) * (Nav.focus == Clock.hour-row ? 60 : 1));
+                } else if (text == Key.LeftArrow) {
+                    Nav.back();
+                }
+                return;
+            }
+        }
+        if (!repeat && text == Key.Return) {
+            Fx.haptic(Haptic.select);
+        }
+        Control.key(text);
+    }
+
     keys := FocusScope {
         transform-scale: 0.8 + 0.2 * root.reveal;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
@@ -180,81 +259,15 @@ export component AppWindow inherits Window {
                 }
                 return accept;
             }
-            // A join in progress has one thing to offer, and every key but the buttons' own gives it up.
-            if (Wifi.join-state == JoinState.joining) {
-                if (event.text == Key.Return || event.text == Key.Backspace || event.text == Key.Escape || event.text == Key.LeftArrow) {
-                    Nav.cancel-join();
-                }
-                return accept;
-            }
-            if (Nav.page == PageId.keyboard) {
-                if (event.text == Key.UpArrow) {
-                    Kb.nav(NavKey.up);
-                } else if (event.text == Key.DownArrow) {
-                    Kb.nav(NavKey.down);
-                } else if (event.text == Key.LeftArrow) {
-                    Kb.nav(NavKey.left);
-                } else if (event.text == Key.RightArrow) {
-                    Kb.nav(NavKey.right);
-                } else if (event.text == Key.Return) {
-                    Kb.nav(NavKey.ok);
-                } else if (event.text == Key.Backspace || event.text == Key.Escape) {
-                    Kb.nav(NavKey.back);
-                }
-                return accept;
-            }
-            if ((Nav.page == PageId.uninstall || Nav.page == PageId.reset) && event.text == Key.Return) {
+            // A key with an action is timed like Home: tapped it is what it always was, held it runs the action.
+            let action = Control.key-action(event.text);
+            if (action.key != "" && Nav.holds-run()) {
                 if (!event.repeat) {
-                    Nav.page == PageId.reset ? reset.press() : uninstall.press();
+                    hold.press-action(event.text, action);
                 }
                 return accept;
             }
-            if (Power.shown) {
-                if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
-                    Power.move(event.text == Key.UpArrow ? -1 : 1);
-                } else if (event.text == Key.Return) {
-                    Power.pick(Power.focus);
-                } else if (event.text == Key.Escape || event.text == Key.Backspace || event.text == Key.LeftArrow) {
-                    Power.close();
-                }
-                return accept;
-            }
-            if (Nav.page != PageId.home) {
-                if (event.text == Key.Escape || event.text == Key.Backspace) {
-                    Nav.back();
-                    return accept;
-                }
-                if (event.text == Key.UpArrow) {
-                    Nav.move(-1);
-                    return accept;
-                }
-                if (event.text == Key.DownArrow) {
-                    Nav.move(1);
-                    return accept;
-                }
-                if (event.text == Key.Return) {
-                    Nav.activate(Nav.focus);
-                    return accept;
-                }
-                if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
-                    if (Nav.sideways(event.text == Key.LeftArrow ? -1 : 1)) {
-                    } else if (Nav.page == PageId.display && Nav.focus == Prefs.brightness-row) {
-                        if (!Prefs.auto-brightness) {
-                            Prefs.brightness = max(5, min(100, Prefs.brightness + (event.text == Key.LeftArrow ? -5 : 5)));
-                            Prefs.changed();
-                        }
-                    } else if (Nav.page == PageId.set-time) {
-                        Clock.adjust((event.text == Key.LeftArrow ? -1 : 1) * (Nav.focus == Clock.hour-row ? 60 : 1));
-                    } else if (event.text == Key.LeftArrow) {
-                        Nav.back();
-                    }
-                    return accept;
-                }
-            }
-            if (!event.repeat && event.text == Key.Return) {
-                Fx.haptic(Haptic.select);
-            }
-            Control.key(event.text);
+            root.normal-key(event.text, event.repeat);
             return accept;
         }
 
@@ -276,6 +289,7 @@ export component AppWindow inherits Window {
             if (event.text.to-lowercase() == KeyChars.power) {
                 hold.release-power();
             }
+            hold.release-action(event.text);
             if (event.text.to-lowercase() == KeyChars.input) {
                 voice.release-notice();
                 if (Control.has-voice) {
@@ -374,7 +388,9 @@ export component AppWindow inherits Window {
         join := JoinOverlay { }
     }
 
-    hold := HoldOverlay { }
+    hold := HoldOverlay {
+        tap-key(text) => { root.normal-key(text, false); }
+    }
 
     // Charging: the battery, full screen, until the first touch or key.
     charge := ChargeCard { }

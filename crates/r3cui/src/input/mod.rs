@@ -145,7 +145,6 @@ impl Button {
 
     /// Whether the user can give this key a held action. The one place that says which keys are locked: Home, Power,
     /// Voice, Menu, volume and the d-pad's arrows are the remote's own.
-    #[allow(dead_code)] // the Key actions page and the router come next
     pub fn takes_action(self) -> bool {
         match self {
             Self::Back | Self::DpadMiddle | Self::ChannelUp | Self::ChannelDown | Self::Record | Self::Stop | Self::Prev | Self::Play | Self::Next | Self::Red | Self::Green | Self::Yellow => true,

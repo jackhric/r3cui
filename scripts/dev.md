@@ -136,6 +136,8 @@ cargo run -p r3cui -- --demo --steps scripts/tour.steps --out <dir>
 (`--onboarding` opens the tour in the demo, and anywhere else to see it again; it films with `--record` like the others). See docs/onboarding.md.
 `scripts/voice.steps` holds the voice key in the demo (listening, thinking, the made-up answer) and taps it
 (the input list).
+`scripts/holds.steps` holds the demo's two keys with an action (Play, Record) and snaps the ring, then a tap of one, then a hold in
+Settings, where a hold runs nothing (`Nav.holds-in-settings` in `ui/globals/nav.slint` turns that on).
 `scripts/system.steps` walks the System pages in the demo (Menu, System, Update r3cui and its install, Firmware and its install,
 Web configurator, Uninstall mid-hold); it also films with `--record <file.mp4> --frame <remote photo> --script steps:scripts/system.steps`.
 The demo's firmware 2.8.4 → 2.9.0 and r3cui 0.1.0 → 0.2.0 updates, their made-up installs and Unfolded Circle's web configurator PINs are in

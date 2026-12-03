@@ -31,6 +31,15 @@ export global Nav {
             : p == PageId.r3-update || p == PageId.fw-update || p == PageId.web-config || p == PageId.uninstall || p == PageId.reset || p == PageId.configurator || p == PageId.share-logs ? 3
             : 2
     }
+    // Whether a hold on a key with an action runs where the remote is now. Turn it on for Settings here.
+    out property <bool> holds-in-settings: false;
+    // The stage's pages are not Settings; the menu and everything under it are.
+    pure function in-settings() -> bool {
+        Nav.page != PageId.home && Nav.page != PageId.inputs && Nav.page != PageId.tracks
+    }
+    pure public function holds-run() -> bool {
+        Nav.holds-in-settings || !Nav.in-settings()
+    }
     pure public function shows-menu(p: PageId) -> bool {
         p == PageId.home || p == PageId.inputs
     }

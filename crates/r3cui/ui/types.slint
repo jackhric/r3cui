@@ -415,6 +415,15 @@ export enum HoldKind {
     home,
     menu,
     power,
+    // A key the user gave an action: its own name and mark.
+    action,
+}
+
+// What holding a key runs, as the ring shows it. `key` is the text the key arrives as; no `key` means none.
+export struct KeyAction {
+    key: string,
+    name: string,
+    mark: string,
 }
 
 // The pages of the first-run tour, in order.

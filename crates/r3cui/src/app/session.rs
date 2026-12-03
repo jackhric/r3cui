@@ -456,6 +456,7 @@ impl Session<'_> {
             inputs,
             no_inputs,
             has_voice: host.has_voice(),
+            holds: host.holds(),
             voice: self.voice.shown(host.voice().as_ref()).cloned(),
             input: current.map_or(g.input, |i| i.id.clone()),
             switching: g.switching,
@@ -752,6 +753,9 @@ pub(crate) async fn serve(
                         Some(Route::Remote(_)) => {}
                         None => {}
                     },
+                    UiAction::Hold(button) => {
+                        front.host.run_hold(button);
+                    }
                     UiAction::PlayPause => {
                         front.host.send_ui(front.current().as_ref(), UiIntent::PlayPause);
                     }

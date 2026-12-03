@@ -30,7 +30,7 @@ use crate::{Kb, Wifi};
 use crate::view::screen::Screen;
 use crate::PageId;
 use crate::remote::wifi::Outcome;
-use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, InputRow, NoInputs as NoInputsView, Notice, Theme, WifiRow};
+use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, InputRow, KeyAction, NoInputs as NoInputsView, Notice, Theme, WifiRow};
 
 use crate::app::settings;
 use crate::marks;
@@ -294,6 +294,10 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     }
     app.global::<Control>().set_no_inputs(no_inputs(&m.no_inputs));
     app.global::<Control>().set_has_voice(m.has_voice);
+    let actions: Vec<KeyAction> = m.holds.iter().map(|h| KeyAction { key: h.key.key_text(), name: (&h.name).into(), mark: h.mark.into() }).collect();
+    if app.global::<Control>().get_key_actions().iter().ne(actions.iter().cloned()) {
+        app.global::<Control>().set_key_actions(ModelRc::new(VecModel::from(actions)));
+    }
     voice::show(app, m.voice.as_ref());
 
     app.global::<Wifi>().set_name(m.wifi_ssid.as_str().into());
