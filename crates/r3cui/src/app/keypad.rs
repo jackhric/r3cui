@@ -148,13 +148,17 @@ impl Place {
     }
 }
 
+/// How far to the side of the way a key may lie, per unit along it, and still be ahead: one that lies further across than
+/// along is in another direction.
+const CONE: f32 = 1.0;
+
 /// How much a step to the side of the way counts against a key, next to a step along it: the key straight on wins over
 /// one that is nearer but off to the side.
 const ACROSS: f32 = 2.0;
 
-/// The key the ring goes to from `from` in the direction of `dir`: of the keys that lie ahead, the one with the least
-/// distance along the way plus `ACROSS` times the distance across it, judged from the middle of each box. Keys behind or
-/// level are skipped; `None` when nothing is ahead, or for `ok` and `back`, which are not directions.
+/// The key the ring goes to from `from` in the direction of `dir`: of the keys inside a cone round that direction, the one
+/// with the least distance along the way plus `ACROSS` times the distance across it, judged from the middle of each box.
+/// `None` when no key is inside the cone, or for `ok` and `back`, which are not directions.
 pub(crate) fn nearest(from: PhysicalKey, dir: NavKey, places: &[Place]) -> Option<PhysicalKey> {
     let (fx, fy) = places.iter().find(|p| p.key == from)?.centre();
     let ahead = |dx: f32, dy: f32| match dir {
@@ -170,7 +174,7 @@ pub(crate) fn nearest(from: PhysicalKey, dir: NavKey, places: &[Place]) -> Optio
         .filter_map(|p| {
             let (cx, cy) = p.centre();
             let (along, across) = ahead(cx - fx, cy - fy)?;
-            (along > 0.0).then(|| (p.key, along + ACROSS * across.abs()))
+            (along > 0.0 && across.abs() <= CONE * along).then(|| (p.key, along + ACROSS * across.abs()))
         })
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(key, _)| key)
@@ -233,10 +237,12 @@ mod tests {
         use {NavKey as N, PhysicalKey as K};
         let pad = pad();
         assert_eq!(nearest(K::Home, N::Up, &pad), None);
-        assert_eq!(nearest(K::Down, N::Right, &pad), Some(K::Right), "Play is level with it, not to its side");
+        assert_eq!(nearest(K::Down, N::Right, &pad), Some(K::Next), "the Right key is more above it than beside it");
+        assert_eq!(nearest(K::Prev, N::Left, &pad), None, "the leftmost key has nothing to its left");
+        assert_eq!(nearest(K::Prev, N::Up, &pad), Some(K::Left), "the key above it, not the farther one beyond");
         assert_eq!(nearest(K::Prev, N::Down, &pad), None);
         assert_eq!(nearest(K::Play, N::Down, &pad), None);
-        assert_eq!(nearest(K::Left, N::Left, &pad), Some(K::VolumeUp), "off to the side beats nothing");
+        assert_eq!(nearest(K::Left, N::Left, &pad), None, "a key far off to the side is no key to the left");
         assert_eq!(nearest(K::Home, N::Ok, &pad), None, "OK is not a direction");
         assert_eq!(nearest(K::Voice, N::Down, &pad), None, "a key the pad has not");
     }
@@ -298,5 +304,36 @@ mod tests {
     fn only_the_channel_keys_lose_a_repeating_hold() {
         let all: Vec<Button> = KEYS.into_iter().filter_map(button_of).filter(|b| repeats(*b)).collect();
         assert_eq!(all, [Button::ChannelUp, Button::ChannelDown]);
+    }
+
+    fn reached_from_ok(model: crate::RemoteModel) {
+        use slint::ComponentHandle;
+        i_slint_backend_testing::init_no_event_loop();
+        let app = crate::AppWindow::new().unwrap();
+        app.global::<crate::Sys>().set_model(model);
+        let pad = places(&app);
+        assert!(pad.len() >= 20);
+        let mut seen = vec![PhysicalKey::Ok];
+        let mut at = 0;
+        while let Some(&k) = seen.get(at) {
+            for dir in [NavKey::Up, NavKey::Down, NavKey::Left, NavKey::Right] {
+                if let Some(to) = nearest(k, dir, &pad).filter(|to| !seen.contains(to)) {
+                    seen.push(to);
+                }
+            }
+            at += 1;
+        }
+        let missed: Vec<_> = pad.iter().map(|p| p.key).filter(|k| !seen.contains(k)).collect();
+        assert!(missed.is_empty(), "not reached from OK by the arrows: {missed:?}");
+    }
+
+    #[test]
+    fn every_key_of_the_remote_3_is_reached_from_ok_by_the_arrows() {
+        reached_from_ok(crate::RemoteModel::Remote3);
+    }
+
+    #[test]
+    fn every_key_of_the_remote_two_is_reached_from_ok_by_the_arrows() {
+        reached_from_ok(crate::RemoteModel::RemoteTwo);
     }
 }
