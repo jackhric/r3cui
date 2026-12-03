@@ -3769,7 +3769,7 @@ dependencies = [
  "chrono-tz",
  "evdev",
  "futures-util",
- "getrandom 0.2.17",
+ "getrandom 0.4.3",
  "homeassistant",
  "i-slint-backend-testing",
  "image",
