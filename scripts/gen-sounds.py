@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the UI's short cue sounds (16 kHz mono 16-bit WAV, the rate the remote's card plays cleanly) into crates/r3cui/assets/sounds, a folder per set.
+"""Writes the UI's short cue sounds (16 kHz mono 16-bit WAV, the rate the remote's card plays cleanly) into crates/r3cui/remote-ui/assets/sounds, a folder per set.
 
 The remote's speaker is small: it is loudest from 2 to 5 kHz and gives little under 500 Hz, so every set but the
 first sits high."""
@@ -10,7 +10,7 @@ RATE = 16000
 # Nothing is made this near half the rate or over it: it would come out as some other pitch.
 TOP = 7000
 PEAK = 0.9
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "crates/r3cui/assets/sounds"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "crates/r3cui/remote-ui/assets/sounds"
 
 
 def silence(ms):

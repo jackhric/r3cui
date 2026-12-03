@@ -7,7 +7,7 @@ msgstr ""
 "Language: pt_PT\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint src/app/integrations.rs
+#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint remote-ui/src/app/integrations.rs
 msgid "Integrations"
 msgstr "Integrações"
 
@@ -19,7 +19,7 @@ msgstr "Ecrã e iluminação"
 msgid "Sound & Haptics"
 msgstr "Som e vibração"
 
-#: ui/globals/hardware.slint ui/pages/time.slint src/view/clock.rs
+#: ui/globals/hardware.slint ui/pages/time.slint remote-ui/src/view/clock.rs
 msgid "Time"
 msgstr ""
 
@@ -91,11 +91,11 @@ msgstr "Se tiveres dúvidas ou preocupações, fala comigo pessoalmente:"
 msgid "Connecting…"
 msgstr "A ligar…"
 
-#: ui/globals/wifi.slint src/view/keyboard.rs
+#: ui/globals/wifi.slint remote-ui/src/view/keyboard.rs
 msgid "Join"
 msgstr "Ligar"
 
-#: ui/globals/wifi.slint src/view/wifi.rs
+#: ui/globals/wifi.slint remote-ui/src/view/wifi.rs
 msgid "Forget this network"
 msgstr "Esquecer esta rede"
 
@@ -103,7 +103,7 @@ msgstr "Esquecer esta rede"
 msgid "Forget {}"
 msgstr "Esquecer {}"
 
-#: ui/globals/wifi.slint ui/overlays/join.slint src/app/integrations.rs
+#: ui/globals/wifi.slint ui/overlays/join.slint remote-ui/src/app/integrations.rs
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -111,19 +111,19 @@ msgstr "Cancelar"
 msgid "{}% Charged"
 msgstr "{}% carregada"
 
-#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint src/app/integrations.rs src/view/mod.rs
+#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint remote-ui/src/app/integrations.rs remote-ui/src/view/mod.rs
 msgid "Inputs"
 msgstr "Entradas"
 
-#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint src/app/keypad.rs
+#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint remote-ui/src/app/keypad.rs
 msgid "Menu"
 msgstr "Menu"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs src/view/clock.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint remote-ui/src/app/integrations.rs remote-ui/src/app/session.rs remote-ui/src/remote/power_saving.rs remote-ui/src/view/clock.rs
 msgid "Off"
 msgstr "Desligada"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs src/view/clock.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint remote-ui/src/app/integrations.rs remote-ui/src/app/software.rs remote-ui/src/view/clock.rs
 msgid "On"
 msgstr "Ligada"
 
@@ -155,7 +155,7 @@ msgstr "«{}»"
 msgid "Brightness"
 msgstr "Brilho"
 
-#: ui/pages/display.slint src/app/integrations.rs
+#: ui/pages/display.slint remote-ui/src/app/integrations.rs
 msgid "Automatic"
 msgstr "Automático"
 
@@ -167,11 +167,11 @@ msgstr "Brilho automático"
 msgid "Wrong password"
 msgstr "Palavra-passe errada"
 
-#: ui/pages/keyboard.slint src/app/integrations.rs
+#: ui/pages/keyboard.slint remote-ui/src/app/integrations.rs
 msgid "Password"
 msgstr "Palavra-passe"
 
-#: ui/pages/onboarding/global-control.slint src/app/integrations.rs src/view/mod.rs
+#: ui/pages/onboarding/global-control.slint remote-ui/src/app/integrations.rs remote-ui/src/view/mod.rs
 msgid "Global control"
 msgstr "Controlo global"
 
@@ -179,7 +179,7 @@ msgstr "Controlo global"
 msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
 msgstr "Escolhe o dispositivo que controla a tua divisão, normalmente um recetor ou TV. Quatro coisas respondem então em qualquer ecrã do r3cui."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint remote-ui/src/app/integrations.rs
 msgid "Volume"
 msgstr "Volume"
 
@@ -195,7 +195,7 @@ msgstr "As teclas + e -."
 msgid "Hold Home, then pick one."
 msgstr "Mantém Home premido e escolhe uma."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint remote-ui/src/app/integrations.rs remote-ui/src/app/keypad.rs
 msgid "Power"
 msgstr "Alimentação"
 
@@ -203,7 +203,7 @@ msgstr "Alimentação"
 msgid "Hold Power to turn it on or off."
 msgstr "Mantém Power premido para ligar ou desligar."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint remote-ui/src/app/integrations.rs remote-ui/src/app/keypad.rs
 msgid "Voice"
 msgstr "Voz"
 
@@ -223,7 +223,7 @@ msgstr "Comunica ele próprio com os teus dispositivos. Já não usa as integra�
 msgid "More on the way"
 msgstr "Mais a caminho"
 
-#: ui/pages/onboarding/keys.slint src/app/keypad.rs
+#: ui/pages/onboarding/keys.slint remote-ui/src/app/keypad.rs
 msgid "Home"
 msgstr "Home"
 
@@ -283,7 +283,7 @@ msgstr "Configura as tuas integrações"
 msgid "Nothing is connected yet. Add your devices once, then pick them for each key."
 msgstr "Ainda nada está ligado. Adiciona os teus dispositivos uma vez e escolhe-os para cada tecla."
 
-#: ui/pages/onboarding/setup.slint src/app/integrations.rs
+#: ui/pages/onboarding/setup.slint remote-ui/src/app/integrations.rs
 msgid "Add integration"
 msgstr "Adicionar integração"
 
@@ -291,7 +291,7 @@ msgstr "Adicionar integração"
 msgid "Anonymous statistics"
 msgstr "Estatísticas anónimas"
 
-#: ui/pages/onboarding.slint src/app/keypad.rs
+#: ui/pages/onboarding.slint remote-ui/src/app/keypad.rs
 msgid "Back"
 msgstr "Voltar"
 
@@ -299,7 +299,7 @@ msgstr "Voltar"
 msgid "Skip"
 msgstr "Saltar"
 
-#: ui/pages/onboarding.slint src/app/keypad.rs src/view/keyboard.rs
+#: ui/pages/onboarding.slint remote-ui/src/app/keypad.rs remote-ui/src/view/keyboard.rs
 msgid "Next"
 msgstr "Seguinte"
 
@@ -375,7 +375,7 @@ msgstr "Configurador"
 msgid "Set up integrations and control this remote from a computer on the same Wi-Fi."
 msgstr "Configura integrações e controla este telecomando a partir de um computador na mesma rede Wi-Fi."
 
-#: ui/pages/system/configurator.slint src/app/integrations.rs
+#: ui/pages/system/configurator.slint remote-ui/src/app/integrations.rs
 msgid "Key"
 msgstr "Chave"
 
@@ -403,7 +403,7 @@ msgstr "Nova chave"
 msgid "Downloading"
 msgstr "A transferir"
 
-#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint src/app/software.rs
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint remote-ui/src/app/software.rs
 msgid "Restarting"
 msgstr "A reiniciar"
 
@@ -439,7 +439,7 @@ msgstr "Firmware"
 msgid "What’s new"
 msgstr "Novidades"
 
-#: ui/pages/system/fw-update.slint ui/pages/system/system.slint src/app/software.rs
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint remote-ui/src/app/software.rs
 msgid "Checking…"
 msgstr "A verificar…"
 
@@ -511,7 +511,7 @@ msgstr "Configurar"
 msgid "Web configurator"
 msgstr "Configurador Web"
 
-#: ui/pages/system/system.slint src/app/integrations.rs
+#: ui/pages/system/system.slint remote-ui/src/app/integrations.rs
 msgid "Reset"
 msgstr "Repor"
 
@@ -559,7 +559,7 @@ msgstr "Mesmo Wi-Fi do telecomando · utilizador web-configurator"
 msgid "New PIN"
 msgstr "Novo PIN"
 
-#: ui/pages/time-region.slint src/view/clock.rs
+#: ui/pages/time-region.slint remote-ui/src/view/clock.rs
 msgid "Time zone"
 msgstr ""
 
@@ -571,7 +571,7 @@ msgstr "Áudio"
 msgid "Subtitles"
 msgstr "Legendas"
 
-#: ui/pages/tracks.slint src/app/integrations.rs
+#: ui/pages/tracks.slint remote-ui/src/app/integrations.rs
 msgid "Loading…"
 msgstr "A carregar…"
 
@@ -595,7 +595,7 @@ msgstr "A rede não respondeu a tempo."
 msgid "The remote couldn’t start joining it."
 msgstr "O telecomando não conseguiu iniciar a ligação."
 
-#: ui/pages/wifi/join-failed.slint src/app/integrations.rs
+#: ui/pages/wifi/join-failed.slint remote-ui/src/app/integrations.rs
 msgid "Try again"
 msgstr "Tentar novamente"
 
@@ -731,839 +731,839 @@ msgstr ""
 msgid "Media"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Pairing code"
 msgstr "Código de emparelhamento"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Name"
 msgstr "Nome"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Shown on the device"
 msgstr "Mostrado no dispositivo"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Wrong code, try again"
 msgstr "Código errado, tenta novamente"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Run a script"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Press a button"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Activate a scene"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Presses"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Activates"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Runs"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Presses {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Activates {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Runs {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Key actions"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Hold a key to run {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Hold a key to run an action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "1 key runs an action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "{} keys run an action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Manage integrations"
 msgstr "Gerir integrações"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Delete input"
 msgstr "Eliminar entrada"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Waiting for the source's inputs"
 msgstr "À espera das entradas da fonte"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "None"
 msgstr "Nenhum"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Icon"
 msgstr "Ícone"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Colour"
 msgstr "Cor"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Set up from a computer"
 msgstr "Configurar a partir de um computador"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Host"
 msgstr "Servidor"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Address"
 msgstr "Endereço"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "WebSocket port"
 msgstr "Porta WebSocket"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Web server port"
 msgstr "Porta do servidor web"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Username"
 msgstr "Nome de utilizador"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Self-signed"
 msgstr "Autoassinado"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Port"
 msgstr "Porta"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Credential"
 msgstr "Credencial"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Certificate"
 msgstr "Certificado"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Allow self-signed certificate"
 msgstr "Permitir certificado autoassinado"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Access token"
 msgstr "Token de acesso"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Unknown type"
 msgstr "Tipo desconhecido"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "From a browser on the same Wi-Fi"
 msgstr "A partir de um navegador no mesmo Wi-Fi"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Volume and mute"
 msgstr "Volume e silenciar"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "The input list"
 msgstr "A lista de entradas"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "On and off"
 msgstr "Ligar e desligar"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Where the voice key sends speech"
 msgstr "Para onde a tecla de voz envia a fala"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Custom"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Add Home Assistant first"
 msgstr "Adiciona primeiro o Home Assistant"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Set"
 msgstr "Definido"
 
-#: src/app/integrations.rs src/view/clock.rs
+#: remote-ui/src/app/integrations.rs remote-ui/src/view/clock.rs
 msgid "Not set"
 msgstr "Não definido"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Needed"
 msgstr "Necessário"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Type the code the device shows"
 msgstr "Escreve o código mostrado no dispositivo"
 
-#: src/app/integrations.rs src/view/keyboard.rs
+#: remote-ui/src/app/integrations.rs remote-ui/src/view/keyboard.rs
 msgid "Pair"
 msgstr "Emparelhar"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remove {}"
 msgstr "Remover {}"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Contacting {}…"
 msgstr "A contactar {}…"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Enter the code"
 msgstr "Introduz o código"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Checking the code…"
 msgstr "A verificar o código…"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Pair {}"
 msgstr "Emparelhar {}"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remove {}?"
 msgstr "Remover {}?"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "volume, inputs and power"
 msgstr "volume, entradas e alimentação"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "buttons"
 msgstr "botões"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "screen"
 msgstr "ecrã"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "power"
 msgstr "alimentação"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Hidden"
 msgstr "Oculta"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Nothing"
 msgstr "Nenhuma ação"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Show in the list"
 msgstr "Mostrar na lista"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Move up"
 msgstr "Subir"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Move down"
 msgstr "Descer"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Where the buttons go"
 msgstr "Para onde vão os botões"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remote"
 msgstr "Telecomando"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "What the screen shows"
 msgstr "O que o ecrã mostra"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Screen"
 msgstr "Ecrã"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Its own name, shown, in its own place"
 msgstr "O seu próprio nome, mostrado no seu lugar"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "The source no longer lists it"
 msgstr "A fonte já não a lista"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Give it a name first"
 msgstr "Dá-lhe primeiro um nome"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Delete {}?"
 msgstr "Eliminar {}?"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Holding {} keeps changing channel. An action takes that hold; a tap still does what it always did."
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Locked"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Replaces: holding keeps changing channel"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "OK to set one"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "No action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remove"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "When held"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "{} · offline"
 msgstr "{} · offline"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Nothing found"
 msgstr "Nada encontrado"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Wrong code"
 msgstr "Código errado"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "{} shown"
 msgstr "{} visíveis"
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Volume up"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Volume down"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Channel up"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Channel down"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Up"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Down"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Left"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Right"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "OK"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Mute"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Record"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Stop"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Previous"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Play"
 msgstr ""
 
-#: src/app/keypad.rs src/app/swatch.rs
+#: remote-ui/src/app/keypad.rs remote-ui/src/app/swatch.rs
 msgid "Red"
 msgstr "Vermelho"
 
-#: src/app/keypad.rs src/app/swatch.rs
+#: remote-ui/src/app/keypad.rs remote-ui/src/app/swatch.rs
 msgid "Green"
 msgstr "Verde"
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Yellow"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Belongs to Global control"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Opens Settings"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Push to talk"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Moves around every screen"
 msgstr ""
 
-#: src/app/session.rs
+#: remote-ui/src/app/session.rs
 msgid "Set it up first"
 msgstr "Configura primeiro"
 
-#: src/app/session.rs
+#: remote-ui/src/app/session.rs
 msgid "Pairing was interrupted"
 msgstr "O emparelhamento foi interrompido"
 
-#: src/app/session.rs src/view/mod.rs
+#: remote-ui/src/app/session.rs remote-ui/src/view/mod.rs
 msgid "Connecting to {}…"
 msgstr "A ligar a {}…"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Not checked yet"
 msgstr "Ainda não verificado"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Couldn’t check"
 msgstr "Não foi possível verificar"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Update available · {}"
 msgstr "Atualização disponível · {}"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Couldn’t check for updates"
 msgstr "Não foi possível procurar atualizações"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Up to date · checked {}"
 msgstr "Atualizado · verificado {}"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "The download failed"
 msgstr "A transferência falhou"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "The remote would not start the installation"
 msgstr "O telecomando não iniciou a instalação"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Battery too low: installing needs {}% or more"
 msgstr "Bateria fraca: a instalação precisa de {}% ou mais"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "The update failed"
 msgstr "A atualização falhou"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Step {} of {} · {}%"
 msgstr "Passo {} de {} · {}%"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Downloading · {}%"
 msgstr "A transferir · {}%"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Set up"
 msgstr "Configurar"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Setting up…"
 msgstr "A configurar…"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Failed · try again"
 msgstr "Falhou · tenta novamente"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Battery {}% · installing needs {}% or more"
 msgstr "Bateria {}% · a instalação precisa de {}% ou mais"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "{} is not four digits"
 msgstr "{} não tem quatro dígitos"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Orange"
 msgstr "Laranja"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Amber"
 msgstr "Âmbar"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Teal"
 msgstr "Verde-azulado"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Blue"
 msgstr "Azul"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Indigo"
 msgstr "Índigo"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Violet"
 msgstr "Violeta"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Pink"
 msgstr "Rosa"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "White"
 msgstr "Branco"
 
-#: src/main.rs src/view/clock.rs
+#: remote-ui/src/main.rs remote-ui/src/view/clock.rs
 msgid "Time server"
 msgstr ""
 
-#: src/main.rs
+#: remote-ui/src/main.rs
 msgid "Leave it empty for {}."
 msgstr ""
 
-#: src/main.rs
+#: remote-ui/src/main.rs
 msgid "Disconnected, retrying…"
 msgstr "Desligado, a tentar novamente…"
 
-#: src/main.rs
+#: remote-ui/src/main.rs
 msgid "Could not erase everything: {}"
 msgstr "Não foi possível apagar tudo: {}"
 
-#: src/remote/health.rs
+#: remote-ui/src/remote/health.rs
 msgid "Wi-Fi disconnected"
 msgstr "Wi-Fi desligado"
 
-#: src/remote/health.rs
+#: remote-ui/src/remote/health.rs
 msgid "{} unreachable"
 msgstr "{} inacessível"
 
-#: src/remote/health.rs
+#: remote-ui/src/remote/health.rs
 msgid "{}: {}"
 msgstr "{}: {}"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "Never"
 msgstr "Nunca"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "Low"
 msgstr "Baixa"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "Medium"
 msgstr "Média"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "High"
 msgstr "Alta"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "{} h"
 msgstr "{} h"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"
 msgstr "a API REST do telecomando não respondeu: {}"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote did not accept the PIN"
 msgstr "o telecomando não aceitou o PIN"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote did not allow it (403)"
 msgstr "o telecomando não o permitiu (403)"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote refused it ({} {})"
 msgstr "o telecomando recusou ({} {})"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote answered unexpectedly: {}"
 msgstr "o telecomando respondeu de forma inesperada: {}"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "making {}"
 msgstr "a criar {}"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "the download is damaged (checksum {}, expected {})"
 msgstr "a transferência está danificada (checksum {}, esperado {})"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "downloading {}"
 msgstr "a transferir {}"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "writing {}"
 msgstr "a escrever {}"
 
-#: src/remote/software.rs
+#: remote-ui/src/remote/software.rs
 msgid "Could not switch the web configurator on: {}"
 msgstr "Não foi possível ativar o configurador web: {}"
 
-#: src/remote/software.rs
+#: remote-ui/src/remote/software.rs
 msgid "The remote did not restart into the new version"
 msgstr "O telecomando não reiniciou na nova versão"
 
-#: src/remote/software.rs
+#: remote-ui/src/remote/software.rs
 msgid "The remote did not restart into its stock interface"
 msgstr "O telecomando não reiniciou na interface original"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "Signal"
 msgstr "Sinal"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "IP address"
 msgstr "Endereço IP"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "DNS server"
 msgstr "Servidor DNS"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "MAC address"
 msgstr "Endereço MAC"
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Set by hand"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "From {}"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Asking {}…"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Could not reach {}"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "24-hour clock"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Set automatically"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "From a time server"
 msgstr ""
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "just now"
 msgstr "agora mesmo"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} min ago"
 msgstr "há {} min"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} h ago"
 msgstr "há {} h"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} d ago"
 msgstr "há {} d"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} min"
 msgstr "{} min"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} s"
 msgstr "{} s"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "ends {}"
 msgstr "termina {}"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "Stereo"
 msgstr "Estéreo"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "Mono"
 msgstr "Mono"
 
-#: src/view/keyboard.rs
+#: remote-ui/src/view/keyboard.rs
 msgid "Done"
 msgstr "Concluído"
 
-#: src/view/keyboard.rs
+#: remote-ui/src/view/keyboard.rs
 msgid "Save"
 msgstr "Guardar"
 
-#: src/view/language.rs
+#: remote-ui/src/view/language.rs
 msgid "Draft translation"
 msgstr "Tradução provisória"
 
-#: src/view/language.rs
+#: remote-ui/src/view/language.rs
 msgid "{} · draft translation"
 msgstr "{} · tradução provisória"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No volume control"
 msgstr "Sem controlo de volume"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up volume"
 msgstr "Configurar volume"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No inputs found"
 msgstr "Nenhuma entrada encontrada"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up your inputs"
 msgstr "Configura as tuas entradas"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No power control"
 msgstr "Sem controlo de alimentação"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up power"
 msgstr "Configurar alimentação"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No voice assistant"
 msgstr "Sem assistente de voz"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up voice"
 msgstr "Configurar voz"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "{} in\nMenu › Integrations › {}"
 msgstr "{} em\nMenu › Integrações › {}"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Add input"
 msgstr "Adicionar entrada"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Show inputs"
 msgstr "Mostrar entradas"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Connecting"
 msgstr "A ligar"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Connected"
 msgstr "Ligado"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Unreachable"
 msgstr "Inacessível"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Not set up"
 msgstr "Não configurado"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Needs pairing"
 msgstr "Requer emparelhamento"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Can't connect to {},\nis it online?"
 msgstr "Sem ligação a {},\nestá online?"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Finish setting up {}"
 msgstr "Conclui a configuração de {}"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Assign a source, like an AV receiver,"
 msgstr "Atribui uma fonte, como um recetor AV,"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Or make a basic input by hand"
 msgstr "Ou cria uma entrada básica manualmente"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "{}\n\n{}\n(not recommended)"
 msgstr "{}\n\n{}\n(não recomendado)"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Show an input"
 msgstr "Mostrar uma entrada"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "Didn't catch that"
 msgstr "Não percebi"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "No answer in time"
 msgstr "Sem resposta a tempo"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "Voice isn't reachable"
 msgstr "A voz não está acessível"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "The audio didn't come through"
 msgstr "O áudio não chegou"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "Something went wrong"
 msgstr "Algo correu mal"
 
-#: src/view/wifi.rs
+#: remote-ui/src/view/wifi.rs
 msgid "Saved"
 msgstr "Guardadas"
 
-#: src/view/wifi.rs
+#: remote-ui/src/view/wifi.rs
 msgid "Nearby"
 msgstr "Próximas"
 
-#: src/view/wifi.rs
+#: remote-ui/src/view/wifi.rs
 msgid "Disconnect"
 msgstr "Desligar"
 

@@ -323,7 +323,7 @@ mod tests {
     // A bridge whose driver.json disagrees with r3cui would look outdated at every start, and be put in again each time.
     #[test]
     fn the_bridge_carries_r3cuis_version() {
-        let driver: Driver = serde_json::from_str(include_str!("../../../bridge/driver.json")).unwrap();
+        let driver: Driver = serde_json::from_str(include_str!("../../../../bridge/driver.json")).unwrap();
         assert_eq!(driver.version, VERSION);
     }
 

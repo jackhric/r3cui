@@ -7,7 +7,7 @@ msgstr ""
 "Language: hu_HU\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint src/app/integrations.rs
+#: ui/globals/cfg.slint ui/globals/menu.slint ui/pages/onboarding/setup.slint remote-ui/src/app/integrations.rs
 msgid "Integrations"
 msgstr "Integrációk"
 
@@ -19,7 +19,7 @@ msgstr "Képernyő és világítás"
 msgid "Sound & Haptics"
 msgstr "Hang és rezgés"
 
-#: ui/globals/hardware.slint ui/pages/time.slint src/view/clock.rs
+#: ui/globals/hardware.slint ui/pages/time.slint remote-ui/src/view/clock.rs
 msgid "Time"
 msgstr ""
 
@@ -91,11 +91,11 @@ msgstr "Ha kérdésed vagy aggályod van, keress meg személyesen:"
 msgid "Connecting…"
 msgstr "Csatlakozás…"
 
-#: ui/globals/wifi.slint src/view/keyboard.rs
+#: ui/globals/wifi.slint remote-ui/src/view/keyboard.rs
 msgid "Join"
 msgstr "Csatlakozás"
 
-#: ui/globals/wifi.slint src/view/wifi.rs
+#: ui/globals/wifi.slint remote-ui/src/view/wifi.rs
 msgid "Forget this network"
 msgstr "Hálózat elfelejtése"
 
@@ -103,7 +103,7 @@ msgstr "Hálózat elfelejtése"
 msgid "Forget {}"
 msgstr "Elfelejtés: {}"
 
-#: ui/globals/wifi.slint ui/overlays/join.slint src/app/integrations.rs
+#: ui/globals/wifi.slint ui/overlays/join.slint remote-ui/src/app/integrations.rs
 msgid "Cancel"
 msgstr "Mégse"
 
@@ -111,19 +111,19 @@ msgstr "Mégse"
 msgid "{}% Charged"
 msgstr "{}% töltve"
 
-#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint src/app/integrations.rs src/view/mod.rs
+#: ui/overlays/hold.slint ui/pages/inputs.slint ui/pages/onboarding/global-control.slint ui/widgets/mini-screen.slint remote-ui/src/app/integrations.rs remote-ui/src/view/mod.rs
 msgid "Inputs"
 msgstr "Bemenetek"
 
-#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint src/app/keypad.rs
+#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint remote-ui/src/app/keypad.rs
 msgid "Menu"
 msgstr "Menü"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint src/app/integrations.rs src/app/session.rs src/remote/power_saving.rs src/view/clock.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint ui/stage/off.slint remote-ui/src/app/integrations.rs remote-ui/src/app/session.rs remote-ui/src/remote/power_saving.rs remote-ui/src/view/clock.rs
 msgid "Off"
 msgstr "Ki"
 
-#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint src/app/integrations.rs src/app/software.rs src/view/clock.rs
+#: ui/overlays/hold.slint ui/pages/sound.slint ui/pages/statistics.slint ui/pages/system/system.slint remote-ui/src/app/integrations.rs remote-ui/src/app/software.rs remote-ui/src/view/clock.rs
 msgid "On"
 msgstr "Be"
 
@@ -155,7 +155,7 @@ msgstr "„{}”"
 msgid "Brightness"
 msgstr "Fényerő"
 
-#: ui/pages/display.slint src/app/integrations.rs
+#: ui/pages/display.slint remote-ui/src/app/integrations.rs
 msgid "Automatic"
 msgstr "Automatikus"
 
@@ -167,11 +167,11 @@ msgstr "Automatikus fényerő"
 msgid "Wrong password"
 msgstr "Hibás jelszó"
 
-#: ui/pages/keyboard.slint src/app/integrations.rs
+#: ui/pages/keyboard.slint remote-ui/src/app/integrations.rs
 msgid "Password"
 msgstr "Jelszó"
 
-#: ui/pages/onboarding/global-control.slint src/app/integrations.rs src/view/mod.rs
+#: ui/pages/onboarding/global-control.slint remote-ui/src/app/integrations.rs remote-ui/src/view/mod.rs
 msgid "Global control"
 msgstr "Globális vezérlés"
 
@@ -179,7 +179,7 @@ msgstr "Globális vezérlés"
 msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
 msgstr "Válaszd ki a szobádat vezérlő eszközt, általában a vevőt vagy a tévét. Így négy dolog bármelyik képernyőről működik."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint remote-ui/src/app/integrations.rs
 msgid "Volume"
 msgstr "Hangerő"
 
@@ -195,7 +195,7 @@ msgstr "A + és - gombok."
 msgid "Hold Home, then pick one."
 msgstr "Tartsd lenyomva a Home gombot, majd válassz."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint remote-ui/src/app/integrations.rs remote-ui/src/app/keypad.rs
 msgid "Power"
 msgstr "Be/ki"
 
@@ -203,7 +203,7 @@ msgstr "Be/ki"
 msgid "Hold Power to turn it on or off."
 msgstr "Tartsd lenyomva a Power gombot a be- és kikapcsoláshoz."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint remote-ui/src/app/integrations.rs remote-ui/src/app/keypad.rs
 msgid "Voice"
 msgstr "Hang"
 
@@ -223,7 +223,7 @@ msgstr "Maga beszél az eszközeiddel. Már nem használja az Unfolded Circle in
 msgid "More on the way"
 msgstr "Hamarosan több"
 
-#: ui/pages/onboarding/keys.slint src/app/keypad.rs
+#: ui/pages/onboarding/keys.slint remote-ui/src/app/keypad.rs
 msgid "Home"
 msgstr "Home"
 
@@ -283,7 +283,7 @@ msgstr "Állítsd be az integrációkat"
 msgid "Nothing is connected yet. Add your devices once, then pick them for each key."
 msgstr "Még nincs semmi csatlakoztatva. Add hozzá az eszközeidet egyszer, majd válaszd ki őket az egyes gombokhoz."
 
-#: ui/pages/onboarding/setup.slint src/app/integrations.rs
+#: ui/pages/onboarding/setup.slint remote-ui/src/app/integrations.rs
 msgid "Add integration"
 msgstr "Integráció hozzáadása"
 
@@ -291,7 +291,7 @@ msgstr "Integráció hozzáadása"
 msgid "Anonymous statistics"
 msgstr "Névtelen statisztika"
 
-#: ui/pages/onboarding.slint src/app/keypad.rs
+#: ui/pages/onboarding.slint remote-ui/src/app/keypad.rs
 msgid "Back"
 msgstr "Vissza"
 
@@ -299,7 +299,7 @@ msgstr "Vissza"
 msgid "Skip"
 msgstr "Kihagyás"
 
-#: ui/pages/onboarding.slint src/app/keypad.rs src/view/keyboard.rs
+#: ui/pages/onboarding.slint remote-ui/src/app/keypad.rs remote-ui/src/view/keyboard.rs
 msgid "Next"
 msgstr "Következő"
 
@@ -375,7 +375,7 @@ msgstr "Konfigurátor"
 msgid "Set up integrations and control this remote from a computer on the same Wi-Fi."
 msgstr "Állíts be integrációkat és vezéreld a távirányítót számítógépről, ugyanazon a Wi-Fi-n."
 
-#: ui/pages/system/configurator.slint src/app/integrations.rs
+#: ui/pages/system/configurator.slint remote-ui/src/app/integrations.rs
 msgid "Key"
 msgstr "Kulcs"
 
@@ -403,7 +403,7 @@ msgstr "Új kulcs"
 msgid "Downloading"
 msgstr "Letöltés folyamatban"
 
-#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint src/app/software.rs
+#: ui/pages/system/fw-installing.slint ui/pages/system/r3-installing.slint remote-ui/src/app/software.rs
 msgid "Restarting"
 msgstr "Újraindítás folyamatban"
 
@@ -439,7 +439,7 @@ msgstr "Firmware"
 msgid "What’s new"
 msgstr "Újdonságok"
 
-#: ui/pages/system/fw-update.slint ui/pages/system/system.slint src/app/software.rs
+#: ui/pages/system/fw-update.slint ui/pages/system/system.slint remote-ui/src/app/software.rs
 msgid "Checking…"
 msgstr "Keresés…"
 
@@ -511,7 +511,7 @@ msgstr "Beállítás"
 msgid "Web configurator"
 msgstr "Webes konfigurátor"
 
-#: ui/pages/system/system.slint src/app/integrations.rs
+#: ui/pages/system/system.slint remote-ui/src/app/integrations.rs
 msgid "Reset"
 msgstr "Visszaállítás"
 
@@ -559,7 +559,7 @@ msgstr "Ugyanaz a Wi-Fi, mint a távirányítón · felhasználó: web-configura
 msgid "New PIN"
 msgstr "Új PIN"
 
-#: ui/pages/time-region.slint src/view/clock.rs
+#: ui/pages/time-region.slint remote-ui/src/view/clock.rs
 msgid "Time zone"
 msgstr ""
 
@@ -571,7 +571,7 @@ msgstr "Hang"
 msgid "Subtitles"
 msgstr "Feliratok"
 
-#: ui/pages/tracks.slint src/app/integrations.rs
+#: ui/pages/tracks.slint remote-ui/src/app/integrations.rs
 msgid "Loading…"
 msgstr "Betöltés…"
 
@@ -595,7 +595,7 @@ msgstr "A hálózat nem válaszolt időben."
 msgid "The remote couldn’t start joining it."
 msgstr "A távirányító nem tudta elindítani a csatlakozást."
 
-#: ui/pages/wifi/join-failed.slint src/app/integrations.rs
+#: ui/pages/wifi/join-failed.slint remote-ui/src/app/integrations.rs
 msgid "Try again"
 msgstr "Újrapróbálkozás"
 
@@ -731,839 +731,839 @@ msgstr ""
 msgid "Media"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Pairing code"
 msgstr "Párosítási kód"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Name"
 msgstr "Név"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Shown on the device"
 msgstr "Az eszközön látható"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Wrong code, try again"
 msgstr "Hibás kód, próbáld újra"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Run a script"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Press a button"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Activate a scene"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Presses"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Activates"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Runs"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Presses {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Activates {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Runs {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Key actions"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Hold a key to run {}"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Hold a key to run an action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "1 key runs an action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "{} keys run an action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Manage integrations"
 msgstr "Integrációk kezelése"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Delete input"
 msgstr "Bemenet törlése"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Waiting for the source's inputs"
 msgstr "Várakozás a forrás bemeneteire"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "None"
 msgstr "Nincs"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Icon"
 msgstr "Ikon"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Colour"
 msgstr "Szín"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Set up from a computer"
 msgstr "Beállítás számítógépről"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Host"
 msgstr "Gazdagép"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Address"
 msgstr "Cím"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "WebSocket port"
 msgstr "WebSocket-port"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Web server port"
 msgstr "Webszerver-port"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Username"
 msgstr "Felhasználónév"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Self-signed"
 msgstr "Önaláírt"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Port"
 msgstr "Port"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Credential"
 msgstr "Hitelesítő adat"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Certificate"
 msgstr "Tanúsítvány"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Allow self-signed certificate"
 msgstr "Önaláírt tanúsítvány engedélyezése"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Access token"
 msgstr "Hozzáférési token"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Unknown type"
 msgstr "Ismeretlen típus"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "From a browser on the same Wi-Fi"
 msgstr "Böngészőből, ugyanazon a Wi-Fi-n"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Volume and mute"
 msgstr "Hangerő és némítás"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "The input list"
 msgstr "A bemenetek listája"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "On and off"
 msgstr "Be- és kikapcsolás"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Where the voice key sends speech"
 msgstr "Hová küldi a Hang gomb a beszédet"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Custom"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Add Home Assistant first"
 msgstr "Előbb add hozzá a Home Assistantot"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Set"
 msgstr "Beállítva"
 
-#: src/app/integrations.rs src/view/clock.rs
+#: remote-ui/src/app/integrations.rs remote-ui/src/view/clock.rs
 msgid "Not set"
 msgstr "Nincs beállítva"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Needed"
 msgstr "Szükséges"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Type the code the device shows"
 msgstr "Írd be az eszközön látható kódot"
 
-#: src/app/integrations.rs src/view/keyboard.rs
+#: remote-ui/src/app/integrations.rs remote-ui/src/view/keyboard.rs
 msgid "Pair"
 msgstr "Párosítás"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remove {}"
 msgstr "Eltávolítás: {}"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Contacting {}…"
 msgstr "Kapcsolódás: {}…"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Enter the code"
 msgstr "Add meg a kódot"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Checking the code…"
 msgstr "Kód ellenőrzése…"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Pair {}"
 msgstr "Párosítás: {}"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remove {}?"
 msgstr "Eltávolítod: {}?"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "volume, inputs and power"
 msgstr "hangerő, bemenetek és be/ki"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "buttons"
 msgstr "gombok"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "screen"
 msgstr "képernyő"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "power"
 msgstr "be/ki"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Hidden"
 msgstr "Rejtett"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Nothing"
 msgstr "Nincs művelet"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Show in the list"
 msgstr "Megjelenítés a listában"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Move up"
 msgstr "Feljebb"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Move down"
 msgstr "Lejjebb"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Where the buttons go"
 msgstr "Hová mennek a gombok"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remote"
 msgstr "Távirányító"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "What the screen shows"
 msgstr "Mit mutat a képernyő"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Screen"
 msgstr "Képernyő"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Its own name, shown, in its own place"
 msgstr "Saját név, megjelenítve, a saját helyén"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "The source no longer lists it"
 msgstr "A forrás már nem sorolja fel"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Give it a name first"
 msgstr "Előbb adj neki nevet"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Delete {}?"
 msgstr "Törlöd: {}?"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Holding {} keeps changing channel. An action takes that hold; a tap still does what it always did."
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Locked"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Replaces: holding keeps changing channel"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "OK to set one"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "No action"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Remove"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "When held"
 msgstr ""
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "{} · offline"
 msgstr "{} · offline"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Nothing found"
 msgstr "Nincs találat"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "Wrong code"
 msgstr "Hibás kód"
 
-#: src/app/integrations.rs
+#: remote-ui/src/app/integrations.rs
 msgid "{} shown"
 msgstr "{} megjelenítve"
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Volume up"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Volume down"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Channel up"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Channel down"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Up"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Down"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Left"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Right"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "OK"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Mute"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Record"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Stop"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Previous"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Play"
 msgstr ""
 
-#: src/app/keypad.rs src/app/swatch.rs
+#: remote-ui/src/app/keypad.rs remote-ui/src/app/swatch.rs
 msgid "Red"
 msgstr "Piros"
 
-#: src/app/keypad.rs src/app/swatch.rs
+#: remote-ui/src/app/keypad.rs remote-ui/src/app/swatch.rs
 msgid "Green"
 msgstr "Zöld"
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Yellow"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Belongs to Global control"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Opens Settings"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Push to talk"
 msgstr ""
 
-#: src/app/keypad.rs
+#: remote-ui/src/app/keypad.rs
 msgid "Moves around every screen"
 msgstr ""
 
-#: src/app/session.rs
+#: remote-ui/src/app/session.rs
 msgid "Set it up first"
 msgstr "Előbb állítsd be"
 
-#: src/app/session.rs
+#: remote-ui/src/app/session.rs
 msgid "Pairing was interrupted"
 msgstr "A párosítás megszakadt"
 
-#: src/app/session.rs src/view/mod.rs
+#: remote-ui/src/app/session.rs remote-ui/src/view/mod.rs
 msgid "Connecting to {}…"
 msgstr "Csatlakozás: {}…"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Not checked yet"
 msgstr "Még nincs ellenőrizve"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Couldn’t check"
 msgstr "Nem sikerült ellenőrizni"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Update available · {}"
 msgstr "Frissítés érhető el · {}"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Couldn’t check for updates"
 msgstr "A frissítések keresése nem sikerült"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Up to date · checked {}"
 msgstr "Naprakész · ellenőrizve: {}"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "The download failed"
 msgstr "A letöltés nem sikerült"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "The remote would not start the installation"
 msgstr "A távirányító nem indította el a telepítést"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Battery too low: installing needs {}% or more"
 msgstr "Az akku túl gyenge: a telepítéshez legalább {}% kell"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "The update failed"
 msgstr "A frissítés nem sikerült"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Step {} of {} · {}%"
 msgstr "{}. lépés / {} · {}%"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Downloading · {}%"
 msgstr "Letöltés · {}%"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Set up"
 msgstr "Beállítás"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Setting up…"
 msgstr "Beállítás…"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Failed · try again"
 msgstr "Sikertelen · próbáld újra"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "Battery {}% · installing needs {}% or more"
 msgstr "Akku {}% · a telepítéshez legalább {}% kell"
 
-#: src/app/software.rs
+#: remote-ui/src/app/software.rs
 msgid "{} is not four digits"
 msgstr "{} nem négy számjegy"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Orange"
 msgstr "Narancs"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Amber"
 msgstr "Borostyán"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Teal"
 msgstr "Pávakék"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Blue"
 msgstr "Kék"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Indigo"
 msgstr "Indigó"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Violet"
 msgstr "Ibolya"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "Pink"
 msgstr "Rózsaszín"
 
-#: src/app/swatch.rs
+#: remote-ui/src/app/swatch.rs
 msgid "White"
 msgstr "Fehér"
 
-#: src/main.rs src/view/clock.rs
+#: remote-ui/src/main.rs remote-ui/src/view/clock.rs
 msgid "Time server"
 msgstr ""
 
-#: src/main.rs
+#: remote-ui/src/main.rs
 msgid "Leave it empty for {}."
 msgstr ""
 
-#: src/main.rs
+#: remote-ui/src/main.rs
 msgid "Disconnected, retrying…"
 msgstr "Nincs kapcsolat, újrapróbálkozás…"
 
-#: src/main.rs
+#: remote-ui/src/main.rs
 msgid "Could not erase everything: {}"
 msgstr "Nem sikerült mindent törölni: {}"
 
-#: src/remote/health.rs
+#: remote-ui/src/remote/health.rs
 msgid "Wi-Fi disconnected"
 msgstr "A Wi-Fi nincs csatlakoztatva"
 
-#: src/remote/health.rs
+#: remote-ui/src/remote/health.rs
 msgid "{} unreachable"
 msgstr "Nem elérhető: {}"
 
-#: src/remote/health.rs
+#: remote-ui/src/remote/health.rs
 msgid "{}: {}"
 msgstr "{}: {}"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "Never"
 msgstr "Soha"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "Low"
 msgstr "Alacsony"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "Medium"
 msgstr "Közepes"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "High"
 msgstr "Magas"
 
-#: src/remote/power_saving.rs
+#: remote-ui/src/remote/power_saving.rs
 msgid "{} h"
 msgstr "{} óra"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote's REST API did not answer: {}"
 msgstr "a távirányító REST API-ja nem válaszolt: {}"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote did not accept the PIN"
 msgstr "a távirányító nem fogadta el a PIN-t"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote did not allow it (403)"
 msgstr "a távirányító nem engedte (403)"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote refused it ({} {})"
 msgstr "a távirányító elutasította ({} {})"
 
-#: src/remote/rest.rs
+#: remote-ui/src/remote/rest.rs
 msgid "the remote answered unexpectedly: {}"
 msgstr "a távirányító váratlanul válaszolt: {}"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "making {}"
 msgstr "létrehozás: {}"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "the download is damaged (checksum {}, expected {})"
 msgstr "a letöltés sérült (ellenőrzőösszeg: {}, várt: {})"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "downloading {}"
 msgstr "letöltés: {}"
 
-#: src/remote/selfupdate/mod.rs
+#: remote-ui/src/remote/selfupdate/mod.rs
 msgid "writing {}"
 msgstr "írás: {}"
 
-#: src/remote/software.rs
+#: remote-ui/src/remote/software.rs
 msgid "Could not switch the web configurator on: {}"
 msgstr "Nem sikerült bekapcsolni a webes konfigurátort: {}"
 
-#: src/remote/software.rs
+#: remote-ui/src/remote/software.rs
 msgid "The remote did not restart into the new version"
 msgstr "A távirányító nem indult újra az új verzióval"
 
-#: src/remote/software.rs
+#: remote-ui/src/remote/software.rs
 msgid "The remote did not restart into its stock interface"
 msgstr "A távirányító nem indult újra az eredeti felülettel"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "Signal"
 msgstr "Jel"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "IP address"
 msgstr "IP-cím"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "DNS server"
 msgstr "DNS-kiszolgáló"
 
-#: src/remote/wifi.rs
+#: remote-ui/src/remote/wifi.rs
 msgid "MAC address"
 msgstr "MAC-cím"
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Set by hand"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "From {}"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Asking {}…"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Could not reach {}"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "24-hour clock"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "Set automatically"
 msgstr ""
 
-#: src/view/clock.rs
+#: remote-ui/src/view/clock.rs
 msgid "From a time server"
 msgstr ""
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "just now"
 msgstr "most"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} min ago"
 msgstr "{} perce"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} h ago"
 msgstr "{} órája"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} d ago"
 msgstr "{} napja"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} min"
 msgstr "{} perc"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "{} s"
 msgstr "{} mp"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "ends {}"
 msgstr "vége: {}"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "Stereo"
 msgstr "Sztereó"
 
-#: src/view/format.rs
+#: remote-ui/src/view/format.rs
 msgid "Mono"
 msgstr "Mono"
 
-#: src/view/keyboard.rs
+#: remote-ui/src/view/keyboard.rs
 msgid "Done"
 msgstr "Kész"
 
-#: src/view/keyboard.rs
+#: remote-ui/src/view/keyboard.rs
 msgid "Save"
 msgstr "Mentés"
 
-#: src/view/language.rs
+#: remote-ui/src/view/language.rs
 msgid "Draft translation"
 msgstr "Előzetes fordítás"
 
-#: src/view/language.rs
+#: remote-ui/src/view/language.rs
 msgid "{} · draft translation"
 msgstr "{} · előzetes fordítás"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No volume control"
 msgstr "Nincs hangerőszabályzás"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up volume"
 msgstr "Hangerő beállítása"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No inputs found"
 msgstr "Nem található bemenet"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up your inputs"
 msgstr "Állítsd be a bemeneteket"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No power control"
 msgstr "Nincs be/ki vezérlés"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up power"
 msgstr "Be/ki beállítása"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "No voice assistant"
 msgstr "Nincs hangasszisztens"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Set up voice"
 msgstr "Hang beállítása"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "{} in\nMenu › Integrations › {}"
 msgstr "{}: \nMenü › Integrációk › {}"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Add input"
 msgstr "Bemenet hozzáadása"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Show inputs"
 msgstr "Bemenetek megjelenítése"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Connecting"
 msgstr "Csatlakozás folyamatban"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Connected"
 msgstr "Csatlakoztatva"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Unreachable"
 msgstr "Nem elérhető"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Not set up"
 msgstr "Nincs beállítva"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Needs pairing"
 msgstr "Párosítás szükséges"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Can't connect to {},\nis it online?"
 msgstr "Nem lehet csatlakozni: {},\nonline van?"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Finish setting up {}"
 msgstr "Fejezd be a beállítást: {}"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Assign a source, like an AV receiver,"
 msgstr "Rendelj hozzá egy forrást, például AV-vevőt,"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Or make a basic input by hand"
 msgstr "Vagy hozz létre egy alap bemenetet kézzel"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "{}\n\n{}\n(not recommended)"
 msgstr "{}\n\n{}\n(nem ajánlott)"
 
-#: src/view/mod.rs
+#: remote-ui/src/view/mod.rs
 msgid "Show an input"
 msgstr "Bemenet megjelenítése"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "Didn't catch that"
 msgstr "Nem értettem"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "No answer in time"
 msgstr "Nem jött válasz időben"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "Voice isn't reachable"
 msgstr "A hang nem érhető el"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "The audio didn't come through"
 msgstr "A hang nem érkezett meg"
 
-#: src/view/voice.rs
+#: remote-ui/src/view/voice.rs
 msgid "Something went wrong"
 msgstr "Valami elromlott"
 
-#: src/view/wifi.rs
+#: remote-ui/src/view/wifi.rs
 msgid "Saved"
 msgstr "Mentett"
 
-#: src/view/wifi.rs
+#: remote-ui/src/view/wifi.rs
 msgid "Nearby"
 msgstr "Közelben"
 
-#: src/view/wifi.rs
+#: remote-ui/src/view/wifi.rs
 msgid "Disconnect"
 msgstr "Kapcsolat bontása"
 

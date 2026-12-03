@@ -287,7 +287,7 @@ const fonts = `
     return s.active ? LOGO + ' ' + esc(s.version) : base + `<br><span class="aside">${LOGO} ${esc(s.version)} is installed but switched off</span>`;
   }
 
-  // The field behind the page: the lava from r3cui's home screen (crates/r3cui/src/view/lava.rs), at a finer grain.
+  // The field behind the page: the lava from r3cui's home screen (crates/r3cui/remote-ui/src/view/lava.rs), at a finer grain.
   // Slow blobs of the accent in three colours, cut by a 4x4 ordered dither into hard pixels. It follows the page, fading
   // from one state to the next: it runs faster while something is working, it brightens below a line that climbs with
   // an install, an error flashes it, and a finished install turns it rainbow and throws confetti.

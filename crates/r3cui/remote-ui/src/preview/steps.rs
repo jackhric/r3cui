@@ -82,7 +82,7 @@ mod tests {
 
     #[test]
     fn every_script_in_the_repo_parses() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts");
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../scripts");
         let mut found = 0;
         for file in std::fs::read_dir(dir).unwrap().flatten().map(|f| f.path()).filter(|p| p.extension().is_some_and(|e| e == "steps")) {
             load(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));

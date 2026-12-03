@@ -141,9 +141,9 @@ pub(crate) async fn run(weak: &slint::Weak<AppWindow>, actions: &mut mpsc::Unbou
 
 #[cfg(test)]
 mod placeholder_tests {
-    const PLAYBACK: &str = include_str!("../../../ui/globals/playback.slint");
-    const SCREEN: &str = include_str!("../../../ui/stage/playing-screen.slint");
-    const STAND_IN: &str = include_str!("../../../ui/stage/poster-stand-in.slint");
+    const PLAYBACK: &str = include_str!("../../../../ui/globals/playback.slint");
+    const SCREEN: &str = include_str!("../../../../ui/stage/playing-screen.slint");
+    const STAND_IN: &str = include_str!("../../../../ui/stage/poster-stand-in.slint");
 
     // A real remote waiting for a film's artwork must not draw anyone's film: the sample poster is the demo's alone.
     #[test]

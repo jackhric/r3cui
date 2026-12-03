@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn the_shipped_file_parses() {
-        let s = parse(include_str!("../../../../config/settings.json")).unwrap();
+        let s = parse(include_str!("../../../../../config/settings.json")).unwrap();
         assert!(s.accent_for("PlayStation 5").is_some());
     }
 

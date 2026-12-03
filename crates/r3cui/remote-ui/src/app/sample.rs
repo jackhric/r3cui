@@ -10,18 +10,18 @@ use crate::{AppWindow, Choice, Sample};
 use kodi::methods::library::FileItem;
 use slint::{ComponentHandle, ModelRc, VecModel};
 
-const LIBRARY: &str = include_str!("../../ui/assets/onboarding/library.json");
+const LIBRARY: &str = include_str!("../../../ui/assets/onboarding/library.json");
 
 macro_rules! posters {
-    ($($file:literal),+) => { &[$(($file, include_bytes!(concat!("../../ui/assets/onboarding/", $file)))),+] };
+    ($($file:literal),+) => { &[$(($file, include_bytes!(concat!("../../../ui/assets/onboarding/", $file)))),+] };
 }
 const POSTERS: &[(&str, &[u8])] = posters!("m00.jpg", "m01.jpg", "m02.jpg", "m03.jpg", "m04.jpg", "m05.jpg", "m06.jpg", "m07.jpg", "m08.jpg", "m09.jpg", "m10.jpg", "m11.jpg");
 
 /// The title the wall rests on.
 const FOCUSED: &str = "Kill Bill: Vol. 2";
 
-const MATRIX_POSTER: &[u8] = include_bytes!("../../ui/assets/onboarding/matrix-poster.jpg");
-const MATRIX_BACKDROP: &[u8] = include_bytes!("../../ui/assets/onboarding/matrix-backdrop.jpg");
+const MATRIX_POSTER: &[u8] = include_bytes!("../../../ui/assets/onboarding/matrix-poster.jpg");
+const MATRIX_BACKDROP: &[u8] = include_bytes!("../../../ui/assets/onboarding/matrix-backdrop.jpg");
 const MATRIX_TITLE: &str = "The Matrix";
 const MATRIX_YEAR: &str = "1999";
 const MATRIX_FORMAT: &str = "TrueHD 7.1";

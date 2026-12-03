@@ -105,16 +105,16 @@ mod tests {
         assert_eq!(strip_goes(false, &Gesture::Steps(3)), Strip::Volume);
     }
 
-    const APP: &str = include_str!("../../ui/app.slint");
-    const THEME: &str = include_str!("../../ui/theme.slint");
-    const HOLD: &str = include_str!("../../ui/overlays/hold.slint");
-    const HOLD_RING: &str = include_str!("../../ui/widgets/hold-ring.slint");
-    const MINI: &str = include_str!("../../ui/widgets/mini-screen.slint");
-    const ONBOARD: &str = include_str!("../../ui/globals/onboard.slint");
-    const PAGE: &str = include_str!("../../ui/pages/onboarding.slint");
-    const WELCOME: &str = include_str!("../../ui/pages/onboarding/welcome.slint");
-    const PLAYING: &str = include_str!("../../ui/stage/playing.slint");
-    const VOICE: &str = include_str!("../../ui/overlays/voice.slint");
+    const APP: &str = include_str!("../../../ui/app.slint");
+    const THEME: &str = include_str!("../../../ui/theme.slint");
+    const HOLD: &str = include_str!("../../../ui/overlays/hold.slint");
+    const HOLD_RING: &str = include_str!("../../../ui/widgets/hold-ring.slint");
+    const MINI: &str = include_str!("../../../ui/widgets/mini-screen.slint");
+    const ONBOARD: &str = include_str!("../../../ui/globals/onboard.slint");
+    const PAGE: &str = include_str!("../../../ui/pages/onboarding.slint");
+    const WELCOME: &str = include_str!("../../../ui/pages/onboarding/welcome.slint");
+    const PLAYING: &str = include_str!("../../../ui/stage/playing.slint");
+    const VOICE: &str = include_str!("../../../ui/overlays/voice.slint");
 
     fn at(source: &str, needle: &str) -> usize {
         source.find(needle).unwrap_or_else(|| panic!("{needle:?} is not in the source"))

@@ -133,7 +133,7 @@ mod tests {
     #[test]
     fn an_image_handed_over_whole_is_read_without_fetching() {
         use base64::Engine;
-        let jpeg = include_bytes!("../../ui/assets/onboarding/matrix-poster.jpg");
+        let jpeg = include_bytes!("../../../ui/assets/onboarding/matrix-poster.jpg");
         let address = format!("data:image;base64,{}", base64::engine::general_purpose::STANDARD.encode(jpeg));
         let direct = image::load_from_memory(jpeg).unwrap();
         let read = fetch_image(&address).unwrap();

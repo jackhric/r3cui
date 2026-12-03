@@ -21,9 +21,9 @@ const PAGE: &str = include_str!("page.html");
 const TUNE_PAGE: &str = include_str!("tune.html");
 const SOUND_PAGE: &str = include_str!("sound.html");
 const FONTS: [(&str, &[u8]); 3] = [
-    ("/fonts/Inter-400.ttf", include_bytes!("../../ui/assets/fonts/Inter-400.ttf")),
-    ("/fonts/Inter-500.ttf", include_bytes!("../../ui/assets/fonts/Inter-500.ttf")),
-    ("/fonts/JetBrainsMono-500.ttf", include_bytes!("../../ui/assets/fonts/JetBrainsMono-500.ttf")),
+    ("/fonts/Inter-400.ttf", include_bytes!("../../../ui/assets/fonts/Inter-400.ttf")),
+    ("/fonts/Inter-500.ttf", include_bytes!("../../../ui/assets/fonts/Inter-500.ttf")),
+    ("/fonts/JetBrainsMono-500.ttf", include_bytes!("../../../ui/assets/fonts/JetBrainsMono-500.ttf")),
 ];
 const MAX_HEAD: usize = 16 << 10;
 /// Room for a MIDI file, the largest thing a browser sends.
