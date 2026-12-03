@@ -175,6 +175,7 @@ fn press(kodi: &KodiHandle, key: RemoteKey) {
         RemoteKey::Right => kodi.nav(Nav::Right),
         RemoteKey::Select => kodi.nav(Nav::Select),
         RemoteKey::Back => kodi.nav(Nav::Back),
+        RemoteKey::Home => kodi.nav(Nav::Home),
         RemoteKey::Menu => kodi.nav(if playing { Nav::Osd } else { Nav::ContextMenu }),
         RemoteKey::ChannelUp => kodi.action(if playing { InputAction::ChapterOrBigStepForward } else { InputAction::PageUp }),
         RemoteKey::ChannelDown => kodi.action(if playing { InputAction::ChapterOrBigStepBack } else { InputAction::PageDown }),
@@ -273,5 +274,13 @@ mod tests {
         until(&mut stage, |s| s.media.as_ref().is_some_and(|m| m.paused)).await;
         kodi.remote().unwrap().send(RemoteKey::Stop).unwrap();
         until(&mut stage, |s| s.media.is_none()).await;
+    }
+
+    #[tokio::test]
+    async fn home_goes_to_kodis_home() {
+        let fake = FakeKodi::start().await;
+        let kodi = driver(&fake).await;
+        kodi.remote().unwrap().send(RemoteKey::Home).unwrap();
+        r3cui_sdk::ws::testing::eventually("Input.Home", || std::future::ready(fake.calls().iter().any(|c| c == "Input.Home"))).await;
     }
 }

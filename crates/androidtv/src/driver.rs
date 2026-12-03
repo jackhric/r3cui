@@ -224,6 +224,7 @@ fn key_code(key: RemoteKey) -> KeyCode {
         RemoteKey::Right => KeyCode::DpadRight,
         RemoteKey::Select => KeyCode::DpadCenter,
         RemoteKey::Back => KeyCode::Back,
+        RemoteKey::Home => KeyCode::Home,
         RemoteKey::Menu => KeyCode::Menu,
         RemoteKey::ChannelUp => KeyCode::ChannelUp,
         RemoteKey::ChannelDown => KeyCode::ChannelDown,
@@ -318,10 +319,10 @@ mod tests {
     async fn keys_arrive_mapped() {
         let (tv, credentials) = paired().await;
         let d = driver(&tv, &credentials).await;
-        for key in [RemoteKey::Up, RemoteKey::Select, RemoteKey::PlayPause] {
+        for key in [RemoteKey::Up, RemoteKey::Select, RemoteKey::Home, RemoteKey::PlayPause] {
             d.remote().unwrap().send(key).unwrap();
         }
-        keys_reach(&tv, &[(KeyCode::DpadUp, Direction::Short), (KeyCode::DpadCenter, Direction::Short), (KeyCode::MediaPlayPause, Direction::Short)]).await;
+        keys_reach(&tv, &[(KeyCode::DpadUp, Direction::Short), (KeyCode::DpadCenter, Direction::Short), (KeyCode::Home, Direction::Short), (KeyCode::MediaPlayPause, Direction::Short)]).await;
     }
 
     #[tokio::test]

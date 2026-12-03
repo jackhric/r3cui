@@ -116,8 +116,8 @@ pub type PowerPort = Port<Option<Power>, PowerIntent>;
 pub type VoicePort = Port<Option<Voice>, VoiceIntent>;
 pub type UiPort = Port<Stage, UiIntent>;
 
-/// The buttons that go to the current input's remote slot. Volume, mute, power, Home and the input key are the
-/// remote's own and never reach a driver.
+/// The buttons that go to the current input's remote slot. Volume, mute, power and the input key are the remote's own
+/// and never reach a driver. Home arrives only as a tap on r3cui's home screen: held, or elsewhere, it is r3cui's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RemoteKey {
     Up,
@@ -126,6 +126,7 @@ pub enum RemoteKey {
     Right,
     Select,
     Back,
+    Home,
     Menu,
     ChannelUp,
     ChannelDown,
