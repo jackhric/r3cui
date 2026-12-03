@@ -1,6 +1,5 @@
 //! Text for the screen: times, volume, audio codecs and channel layouts, input and codec logos.
 
-use crate::i18n;
 use crate::{AppWindow, Codecs, FormatMark, Logos};
 use slint::{ComponentHandle, SharedString};
 
@@ -73,7 +72,7 @@ pub(crate) fn playback_times(position: f64, duration: f64, now: chrono::DateTime
     PlaybackTimes {
         elapsed: clock(position),
         left: format!("−{}", clock(left.ceil())),
-        ends_at: i18n::trf("ends {}", &[&crate::clock::time(&(now + chrono::Duration::seconds(left as i64)), h24)]),
+        ends_at: i18n::trf("ends {}", &[&clock::time(&(now + chrono::Duration::seconds(left as i64)), h24)]),
     }
 }
 /// The badge for Kodi's audio stream: a logo id and what the logo does not already say. The

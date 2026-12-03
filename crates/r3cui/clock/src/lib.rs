@@ -2,8 +2,8 @@
 //! its other screens agree. How far the system clock is off is r3cui's: an NTP server says, or the user sets the time
 //! by hand. r3cui runs unprivileged and cannot set the system clock, so it corrects the time it shows and nothing else.
 
-pub(crate) mod ntp;
-pub(crate) mod zones;
+pub mod ntp;
+pub mod zones;
 
 use chrono::{DateTime, FixedOffset, Local, Timelike, Utc};
 use chrono_tz::Tz;
@@ -12,15 +12,15 @@ use std::path::Path;
 use std::sync::{LazyLock, RwLock, RwLockReadGuard};
 use std::time::{Duration, Instant};
 
-pub(crate) const FILE: &str = "clock.json";
-pub(crate) const DEFAULT_SERVER: &str = "pool.ntp.org";
+pub const FILE: &str = "clock.json";
+pub const DEFAULT_SERVER: &str = "pool.ntp.org";
 const SYNC_EVERY: Duration = Duration::from_secs(60 * 60);
 const RETRY_AFTER: Duration = Duration::from_secs(5 * 60);
 
 /// What r3cui keeps of the clock, in `clock.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
-pub(crate) struct Saved {
+pub struct Saved {
     /// The time comes from `server`; otherwise it is the system clock moved by `offset_secs`.
     pub auto: bool,
     pub server: String,
@@ -34,7 +34,7 @@ impl Default for Saved {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Sync {
+pub enum Sync {
     Asking,
     Synced,
     Failed,
@@ -42,7 +42,7 @@ pub(crate) enum Sync {
 
 /// A change from the Time pages.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Action {
+pub enum Action {
     ToggleH24,
     /// A city, by its region and row in `State::regions`.
     Zone { region: usize, row: usize },
@@ -54,13 +54,13 @@ pub(crate) enum Action {
 
 /// What the core is to be told after an action.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Tell {
+pub enum Tell {
     Nothing,
     Zone(String),
     H24(bool),
 }
 
-pub(crate) struct State {
+pub struct State {
     pub saved: Saved,
     /// The remote's zone; until the core says, the system's.
     pub zone: Option<Tz>,
@@ -82,7 +82,7 @@ impl State {
     }
 
     /// The time to show when the system clock says `utc`.
-    pub(crate) fn at(&self, utc: DateTime<Utc>) -> DateTime<FixedOffset> {
+    pub fn at(&self, utc: DateTime<Utc>) -> DateTime<FixedOffset> {
         let t = utc + chrono::Duration::milliseconds(self.offset_ms());
         match self.zone {
             Some(zone) => t.with_timezone(&zone).fixed_offset(),
@@ -91,7 +91,7 @@ impl State {
     }
 
     /// The server to ask now, if it is time to; asking again waits for its answer.
-    pub(crate) fn due(&mut self, now: Instant) -> Option<String> {
+    pub fn due(&mut self, now: Instant) -> Option<String> {
         if !self.saved.auto || self.asking || self.next_sync.is_some_and(|at| now < at) {
             return None;
         }
@@ -100,7 +100,7 @@ impl State {
     }
 
     /// What `server` answered. An answer from a server since replaced is dropped, and the new one asked.
-    pub(crate) fn synced(&mut self, server: &str, answer: Result<i64, String>, now: Instant) {
+    pub fn synced(&mut self, server: &str, answer: Result<i64, String>, now: Instant) {
         self.asking = false;
         if server != self.saved.server {
             return;
@@ -125,7 +125,7 @@ impl State {
     }
 
     /// The core's localization settings: an empty or unknown zone keeps the one r3cui has.
-    pub(crate) fn localized(&mut self, zone: &str, h24: Option<bool>) {
+    pub fn localized(&mut self, zone: &str, h24: Option<bool>) {
         if let Ok(tz) = zone.parse::<Tz>() {
             self.zone = Some(tz);
         }
@@ -135,14 +135,14 @@ impl State {
     }
 
     /// The core's own list of zones; one r3cui can show none of is passed over.
-    pub(crate) fn zones_named(&mut self, names: Vec<String>) {
+    pub fn zones_named(&mut self, names: Vec<String>) {
         let regions = zones::group(names);
         if !regions.is_empty() {
             self.regions = regions;
         }
     }
 
-    pub(crate) fn act(&mut self, action: Action, utc: DateTime<Utc>) -> Tell {
+    pub fn act(&mut self, action: Action, utc: DateTime<Utc>) -> Tell {
         match action {
             Action::ToggleH24 => {
                 self.h24 = !self.h24;
@@ -190,31 +190,31 @@ fn system_zone() -> Option<Tz> {
 
 static STATE: LazyLock<RwLock<State>> = LazyLock::new(|| RwLock::new(State::new(Saved::default())));
 
-pub(crate) fn state() -> RwLockReadGuard<'static, State> {
+pub fn state() -> RwLockReadGuard<'static, State> {
     STATE.read().unwrap_or_else(|e| e.into_inner())
 }
 
-pub(crate) fn change<R>(f: impl FnOnce(&mut State) -> R) -> R {
+pub fn change<R>(f: impl FnOnce(&mut State) -> R) -> R {
     f(&mut STATE.write().unwrap_or_else(|e| e.into_inner()))
 }
 
 /// The time to show now.
-pub(crate) fn now() -> DateTime<FixedOffset> {
+pub fn now() -> DateTime<FixedOffset> {
     state().at(Utc::now())
 }
 
 /// `9:41 PM` or `21:41`.
-pub(crate) fn time(t: &DateTime<FixedOffset>, h24: bool) -> String {
+pub fn time(t: &DateTime<FixedOffset>, h24: bool) -> String {
     t.format(if h24 { "%H:%M" } else { "%-I:%M %p" }).to_string()
 }
 
 /// The navbar's: `9:41` or `21:41`, with no room for the half of the day.
-pub(crate) fn short(t: &DateTime<FixedOffset>, h24: bool) -> String {
+pub fn short(t: &DateTime<FixedOffset>, h24: bool) -> String {
     t.format(if h24 { "%H:%M" } else { "%-I:%M" }).to_string()
 }
 
 /// What was saved in `dir`, or the defaults. A file that does not parse is said so and passed over.
-pub(crate) fn load(dir: &Path) {
+pub fn load(dir: &Path) {
     let path = dir.join(FILE);
     let saved = match std::fs::read_to_string(&path) {
         Ok(text) => serde_json::from_str(&text).unwrap_or_else(|e| {
@@ -227,7 +227,7 @@ pub(crate) fn load(dir: &Path) {
 }
 
 /// Written beside and renamed over, so a power loss leaves the old file or the new one.
-pub(crate) fn save(dir: &Path) -> std::io::Result<()> {
+pub fn save(dir: &Path) -> std::io::Result<()> {
     let saved = state().saved.clone();
     std::fs::create_dir_all(dir)?;
     let tmp = dir.join(format!("{FILE}.tmp"));
@@ -236,7 +236,7 @@ pub(crate) fn save(dir: &Path) -> std::io::Result<()> {
 }
 
 /// r3cui's data was wiped: the clock is as it comes. The zone and the 12- or 24-hour clock are the core's and stay.
-pub(crate) fn forget() {
+pub fn forget() {
     change(|c| {
         c.saved = Saved::default();
         c.resync();

@@ -17,7 +17,7 @@ const DEMO_LANGUAGE_ENV: &str = "R3CUI_LANGUAGE";
 
 #[derive(Clone)]
 pub(crate) enum Link {
-    Core(crate::coreapi::Core),
+    Core(coreapi::Core),
     #[cfg(feature = "demo")]
     Demo(crate::app::demo::Remote),
 }
@@ -82,7 +82,7 @@ impl Link {
     /// The core's Wi-Fi status, to see which network the remote is on.
     pub(crate) async fn wifi_status(&self) -> Option<serde_json::Value> {
         match self {
-            Self::Core(core) => core.fetch(crate::coreapi::messages::GET_WIFI_STATUS).await,
+            Self::Core(core) => core.fetch(coreapi::messages::GET_WIFI_STATUS).await,
             #[cfg(feature = "demo")]
             Self::Demo(_) => None,
         }
@@ -121,7 +121,7 @@ impl Link {
         }
     }
 
-    pub(crate) async fn firmware_info(&self, force: bool) -> Result<crate::coreapi::SystemUpdateInfo, String> {
+    pub(crate) async fn firmware_info(&self, force: bool) -> Result<coreapi::SystemUpdateInfo, String> {
         match self {
             Self::Core(core) => software::firmware_info(core, force).await,
             #[cfg(feature = "demo")]
@@ -130,7 +130,7 @@ impl Link {
     }
 
     #[cfg_attr(not(feature = "demo"), allow(unused_variables))]
-    pub(crate) async fn start_firmware(&self, id: &str, later: &UnboundedSender<Later>) -> Result<crate::coreapi::UpdateStart, crate::coreapi::UpdateRefusal> {
+    pub(crate) async fn start_firmware(&self, id: &str, later: &UnboundedSender<Later>) -> Result<coreapi::UpdateStart, coreapi::UpdateRefusal> {
         match self {
             Self::Core(core) => software::start_firmware(core, id).await,
             #[cfg(feature = "demo")]
@@ -202,12 +202,12 @@ impl Link {
 
     /// The remote's language, zone and clock, which r3cui follows. The demo speaks English, or `R3CUI_LANGUAGE`
     /// (`de_DE`), so the tour can be taken in each language, and keeps this machine's zone.
-    pub(crate) async fn localization(&self) -> Result<crate::coreapi::LocalizationCfg, String> {
+    pub(crate) async fn localization(&self) -> Result<coreapi::LocalizationCfg, String> {
         match self {
-            Self::Core(core) => core.call(&crate::coreapi::GetLocalizationCfg {}).await.map_err(|e| e.to_string()),
+            Self::Core(core) => core.call(&coreapi::GetLocalizationCfg {}).await.map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
-            Self::Demo(_) => Ok(crate::coreapi::LocalizationCfg {
-                language_code: std::env::var(DEMO_LANGUAGE_ENV).unwrap_or_else(|_| crate::i18n::LANGUAGES[0].code.to_string()),
+            Self::Demo(_) => Ok(coreapi::LocalizationCfg {
+                language_code: std::env::var(DEMO_LANGUAGE_ENV).unwrap_or_else(|_| i18n::LANGUAGES[0].code.to_string()),
                 ..Default::default()
             }),
         }
@@ -216,15 +216,15 @@ impl Link {
     /// The zones the core takes; the demo takes every one r3cui knows.
     pub(crate) async fn time_zones(&self) -> Result<Vec<String>, String> {
         match self {
-            Self::Core(core) => core.call(&crate::coreapi::GetTimezoneNames {}).await.map_err(|e| e.to_string()),
+            Self::Core(core) => core.call(&coreapi::GetTimezoneNames {}).await.map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
-            Self::Demo(_) => Ok(crate::clock::zones::builtin()),
+            Self::Demo(_) => Ok(clock::zones::builtin()),
         }
     }
 
     pub(crate) async fn set_time_zone(&self, name: String) -> Result<(), String> {
         match self {
-            Self::Core(core) => core.call(&crate::coreapi::SetTimeZone { time_zone: name }).await.map(drop).map_err(|e| e.to_string()),
+            Self::Core(core) => core.call(&coreapi::SetTimeZone { time_zone: name }).await.map(drop).map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
             Self::Demo(_) => Ok(()),
         }
@@ -232,7 +232,7 @@ impl Link {
 
     pub(crate) async fn set_time_format(&self, h24: bool) -> Result<(), String> {
         match self {
-            Self::Core(core) => core.call(&crate::coreapi::SetTimeFormat { time_format_24h: h24 }).await.map(drop).map_err(|e| e.to_string()),
+            Self::Core(core) => core.call(&coreapi::SetTimeFormat { time_format_24h: h24 }).await.map(drop).map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
             Self::Demo(_) => Ok(()),
         }
@@ -241,14 +241,14 @@ impl Link {
     /// How far the system clock is behind `server`'s, in ms. The demo's clock is right, and asks no one.
     pub(crate) async fn time_offset(&self, server: &str) -> Result<i64, String> {
         match self {
-            Self::Core(_) => crate::clock::ntp::offset_ms(server).await,
+            Self::Core(_) => clock::ntp::offset_ms(server).await,
             #[cfg(feature = "demo")]
             Self::Demo(_) => Ok(0),
         }
     }
 
     /// Sends the remote's power-saving settings, whole; the core answers with what it now has.
-    pub(crate) async fn set_power_saving(&self, cfg: crate::coreapi::PowerSavingCfg) -> Result<crate::coreapi::PowerSavingCfg, String> {
+    pub(crate) async fn set_power_saving(&self, cfg: coreapi::PowerSavingCfg) -> Result<coreapi::PowerSavingCfg, String> {
         match self {
             Self::Core(core) => core.call(&cfg).await.map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
@@ -259,7 +259,7 @@ impl Link {
     /// Makes `code` the remote's language too, so its other screens agree with r3cui.
     pub(crate) async fn set_language(&self, code: &str) -> Result<(), String> {
         match self {
-            Self::Core(core) => core.call(&crate::coreapi::SetLanguage { language_code: code.to_string() }).await.map(drop).map_err(|e| e.to_string()),
+            Self::Core(core) => core.call(&coreapi::SetLanguage { language_code: code.to_string() }).await.map(drop).map_err(|e| e.to_string()),
             #[cfg(feature = "demo")]
             Self::Demo(_) => Ok(()),
         }
@@ -339,7 +339,7 @@ impl Link {
             Self::Core(core) => {
                 let core = core.clone();
                 tokio::spawn(async move {
-                    if let Err(e) = core.set_power_mode(crate::coreapi::PowerMode::Normal).await {
+                    if let Err(e) = core.set_power_mode(coreapi::PowerMode::Normal).await {
                         tracing::warn!("waking the remote: {e}");
                     }
                 });
@@ -350,7 +350,7 @@ impl Link {
     }
 
     /// Reboots or switches off the remote. The demo has nothing to switch off, so it only says so.
-    pub(crate) fn system_command(&self, command: crate::coreapi::SystemCommand) {
+    pub(crate) fn system_command(&self, command: coreapi::SystemCommand) {
         match self {
             Self::Core(core) => {
                 let core = core.clone();

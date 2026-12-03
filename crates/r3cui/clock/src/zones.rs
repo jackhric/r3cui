@@ -1,6 +1,6 @@
 //! The time zones to pick from, by region then city: the core's list of names when it gives one, or chrono-tz's.
 
-use crate::i18n;
+use i18n;
 use chrono::{DateTime, Offset, Utc};
 use chrono_tz::Tz;
 
@@ -9,21 +9,21 @@ const REGIONS: [&str; 10] = ["Africa", "America", "Antarctica", "Arctic", "Asia"
 const UTC: &str = "UTC";
 
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct Region {
+pub struct Region {
     /// The IANA area, or `UTC`.
     pub key: &'static str,
     pub zones: Vec<Zone>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct Zone {
+pub struct Zone {
     pub name: String,
     pub tz: Tz,
 }
 
 /// The regions the names fall in, each city once and in order. A name chrono-tz does not know is left out: r3cui could
 /// not show its time.
-pub(crate) fn group(names: impl IntoIterator<Item = String>) -> Vec<Region> {
+pub fn group(names: impl IntoIterator<Item = String>) -> Vec<Region> {
     let mut regions: Vec<Region> = REGIONS.iter().chain([&UTC]).map(|&key| Region { key, zones: Vec::new() }).collect();
     for name in names {
         let Ok(tz) = name.parse::<Tz>() else { continue };
@@ -41,27 +41,27 @@ pub(crate) fn group(names: impl IntoIterator<Item = String>) -> Vec<Region> {
 }
 
 /// Every zone chrono-tz knows, for when there is no core to ask.
-pub(crate) fn builtin() -> Vec<String> {
+pub fn builtin() -> Vec<String> {
     chrono_tz::TZ_VARIANTS.iter().map(|tz| tz.name().to_string()).collect()
 }
 
 /// Where in `regions` a zone is: its region and its row there.
-pub(crate) fn find(regions: &[Region], name: &str) -> Option<(usize, usize)> {
+pub fn find(regions: &[Region], name: &str) -> Option<(usize, usize)> {
     regions.iter().enumerate().find_map(|(r, region)| region.zones.iter().position(|z| z.name == name).map(|z| (r, z)))
 }
 
 /// `America/Argentina/Buenos_Aires` is Buenos Aires.
-pub(crate) fn city(name: &str) -> String {
+pub fn city(name: &str) -> String {
     name.rsplit('/').next().unwrap_or(name).replace('_', " ")
 }
 
 /// What lies between the region and the city, `Argentina` for `America/Argentina/Buenos_Aires`; empty for most.
-pub(crate) fn area(name: &str) -> String {
+pub fn area(name: &str) -> String {
     let parts: Vec<&str> = name.split('/').collect();
     if parts.len() > 2 { parts[1..parts.len() - 1].join(", ").replace('_', " ") } else { String::new() }
 }
 
-pub(crate) fn region_label(key: &'static str) -> &'static str {
+pub fn region_label(key: &'static str) -> &'static str {
     match key {
         "Africa" => i18n::tr("Africa"),
         "America" => i18n::tr("Americas"),
@@ -78,7 +78,7 @@ pub(crate) fn region_label(key: &'static str) -> &'static str {
 }
 
 /// `UTC+5:30`, `UTC−3`, `UTC`: the zone's offset at `at`, summer time and all.
-pub(crate) fn offset_label(tz: Tz, at: DateTime<Utc>) -> String {
+pub fn offset_label(tz: Tz, at: DateTime<Utc>) -> String {
     let secs = at.with_timezone(&tz).offset().fix().local_minus_utc();
     if secs == 0 {
         return UTC.to_string();

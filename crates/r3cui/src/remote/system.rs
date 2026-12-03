@@ -6,7 +6,7 @@ use crate::Prefs;
 use crate::view::ui;
 use crate::hardware::feedback;
 use crate::AppWindow;
-use crate::coreapi::{BatteryStatus, PowerMode, PowerModeChange, PowerSavingCfg};
+use coreapi::{BatteryStatus, PowerMode, PowerModeChange, PowerSavingCfg};
 use serde_json::{json, Value};
 
 pub(crate) struct System {
@@ -21,7 +21,7 @@ pub(crate) struct System {
 }
 
 impl System {
-    pub(crate) async fn load(core: &crate::coreapi::Core) -> Self {
+    pub(crate) async fn load(core: &coreapi::Core) -> Self {
         let (power, charger) = tokio::join!(core.fetch("get_power_mode"), core.fetch("get_battery_charger"));
         let (power, charger) = (power.unwrap_or(Value::Null), charger.unwrap_or(Value::Null));
         tracing::info!(%power, %charger, "power");
@@ -72,9 +72,9 @@ fn on_charger(reported: Option<bool>) -> Option<bool> {
 
 /// The menu's current values. Each is optional: a core that lacks a message just leaves a blank. The power-saving
 /// settings come back for the session to keep, since changing one sends them all.
-pub(crate) async fn load_settings(weak: &slint::Weak<AppWindow>, core: &crate::coreapi::Core) -> Option<PowerSavingCfg> {
+pub(crate) async fn load_settings(weak: &slint::Weak<AppWindow>, core: &coreapi::Core) -> Option<PowerSavingCfg> {
     let (display, haptic, power, sound) =
-        tokio::join!(core.fetch("get_display_cfg"), core.fetch("get_haptic_cfg"), core.call(&crate::coreapi::GetPowerSavingCfg {}), core.fetch("get_sound_cfg"));
+        tokio::join!(core.fetch("get_display_cfg"), core.fetch("get_haptic_cfg"), core.call(&coreapi::GetPowerSavingCfg {}), core.fetch("get_sound_cfg"));
     feedback::set_core_config(
         haptic.as_ref().and_then(|v| v.get("enabled")).and_then(Value::as_bool),
         sound.as_ref().and_then(|v| v.get("enabled")).and_then(Value::as_bool),
@@ -97,7 +97,7 @@ pub(crate) async fn load_settings(weak: &slint::Weak<AppWindow>, core: &crate::c
     power.map_err(|e| tracing::warn!("get_power_saving_cfg: {e}")).ok()
 }
 
-pub(crate) fn set_display(core: &crate::coreapi::Core, brightness: i32, auto: bool) {
+pub(crate) fn set_display(core: &coreapi::Core, brightness: i32, auto: bool) {
     let core = core.clone();
     tokio::spawn(async move {
         let cfg = json!({ "brightness": brightness, "auto_brightness": auto });

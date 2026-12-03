@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Gathers every string r3cui puts on screen into its translation files.
 
-Slint's are the @tr("...") in crates/r3cui/ui, Rust's the tr("...") and trf("...", ...) in crates/r3cui/src, and the
-languages' English names in src/i18n.rs. They go into crates/r3cui/translations/ui.pot, and into each language's
+Slint's are the @tr("...") in crates/r3cui/ui, Rust's the tr("...") and trf("...", ...) in the app and its crates
+(crates/r3cui/src, crates/r3cui/*/src), and the languages' English names in i18n/src/lib.rs. They go into crates/r3cui/translations/ui.pot, and into each language's
 <code>/LC_MESSAGES/ui.po: a translation already there is kept, a new string comes in untranslated (it shows in English),
 and a string no longer used is dropped.
 
@@ -15,6 +15,7 @@ from pathlib import Path
 
 CRATE = Path(__file__).resolve().parent.parent / "crates" / "r3cui"
 OUT = CRATE / "translations"
+LANGUAGES = CRATE / "i18n" / "src" / "lib.rs"
 # slint-build names the files after the crate that compiles the .slint files, ui.
 DOMAIN = "ui"
 STRING = r'"((?:[^"\\]|\\.)*)"'
@@ -60,15 +61,15 @@ def gather():
     for path in sorted((CRATE / "ui").rglob("*.slint")):
         for m in SLINT.finditer(path.read_text()):
             add(unescape(m.group(1)), path.relative_to(CRATE).as_posix())
-    for path in sorted((CRATE / "src").rglob("*.rs")):
+    for path in sorted(CRATE.glob("**/src/**/*.rs")):
         text = path.read_text()
         # Tests say what they check in plain strings, never through tr.
         text = text.split("#[cfg(test)]")[0]
         for m in RUST.finditer(text):
             add(unescape(m.group(1)), path.relative_to(CRATE).as_posix())
-    languages = LANGUAGE.findall((CRATE / "src" / "i18n.rs").read_text())
+    languages = LANGUAGE.findall(LANGUAGES.read_text())
     for _, english in languages:
-        add(english, "src/i18n.rs")
+        add(english, LANGUAGES.relative_to(CRATE).as_posix())
     return found, [code for code, _ in languages if code != "en_US"]
 
 

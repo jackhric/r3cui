@@ -251,7 +251,7 @@ impl Default for Fader {
 pub struct Backlight(Arc<watch::Sender<(Light, u64)>>);
 
 impl Backlight {
-    pub fn start(core: crate::coreapi::Core) -> Self {
+    pub fn start(core: coreapi::Core) -> Self {
         let (tx, mut wanted) = watch::channel((Light::Keys(Keys::OFF), 0u64));
         tokio::spawn(async move {
             let origin = Instant::now();
@@ -321,7 +321,7 @@ fn changed_groups(painted: Option<Zones>, frame: Zones) -> Vec<(Rgb, Vec<u8>)> {
 
 /// Paints the zones that differ from `painted`, one message per colour; how many were sent, or `None`
 /// if the core refused one.
-async fn paint_zones(core: &crate::coreapi::Core, painted: Option<Zones>, frame: Zones) -> Option<usize> {
+async fn paint_zones(core: &coreapi::Core, painted: Option<Zones>, frame: Zones) -> Option<usize> {
     let groups = changed_groups(painted, frame);
     let mut ok = true;
     for (colour, zones) in &groups {

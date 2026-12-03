@@ -38,7 +38,7 @@ impl Scene {
             input: var("UC_DEMO_SOURCE").unwrap_or_else(|| START_INPUT.into()),
             inputs: INPUTS
                 .into_iter()
-                .map(|s| InputEntry { id: s.into(), name: s.into(), icon: if s == KODI { kodi::driver::SPEC.icon } else { crate::marks::guess(s).path }, colour: None })
+                .map(|s| InputEntry { id: s.into(), name: s.into(), icon: if s == KODI { kodi::driver::SPEC.icon } else { marks::guess(s).path }, colour: None })
                 .collect(),
             title: var("UC_DEMO_TITLE").unwrap_or_else(|| FILM_TITLE.into()),
             duration: FILM_LENGTH.as_secs_f64(),

@@ -1,7 +1,7 @@
 //! A fake core for tests: it signs a client in by its token and answers the requests the UI makes, from state the
 //! test can read and change.
 
-use crate::coreapi::messages;
+use crate::messages;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use r3cui_sdk::ws::testing::{FakeServer, Peer, Reply};

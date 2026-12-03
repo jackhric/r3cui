@@ -698,6 +698,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "clock"
+version = "0.6.0"
+dependencies = [
+ "chrono",
+ "chrono-tz",
+ "i18n",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "clru"
 version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -814,6 +827,21 @@ dependencies = [
  "bitflags 1.3.2",
  "core-foundation",
  "libc",
+]
+
+[[package]]
+name = "coreapi"
+version = "0.6.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "coreapi",
+ "r3cui-sdk",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
 ]
 
 [[package]]
@@ -2085,6 +2113,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "i18n"
+version = "0.6.0"
+dependencies = [
+ "slint",
+]
+
+[[package]]
 name = "iana-time-zone"
 version = "0.1.65"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2616,6 +2651,13 @@ checksum = "5c463f9c428b7fc5ec885dcd39ce4aa61e29111d0e33483f6f98c74e89d8621e"
 dependencies = [
  "lyon_geom",
  "num-traits",
+]
+
+[[package]]
+name = "marks"
+version = "0.6.0"
+dependencies = [
+ "i18n",
 ]
 
 [[package]]
@@ -3767,14 +3809,18 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "chrono-tz",
+ "clock",
+ "coreapi",
  "evdev",
  "futures-util",
  "getrandom 0.2.17",
  "homeassistant",
  "i-slint-backend-testing",
+ "i18n",
  "image",
  "kodi",
  "libc",
+ "marks",
  "qrcode",
  "r3ctl",
  "r3cui-bridge",

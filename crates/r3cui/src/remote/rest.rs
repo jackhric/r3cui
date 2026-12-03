@@ -2,7 +2,6 @@
 //! installing and setting up the r3cui bridge. All need the web configurator's PIN (basic auth as
 //! `web-configurator`).
 
-use crate::i18n;
 use base64::Engine as _;
 use serde::de::DeserializeOwned;
 use std::fmt;

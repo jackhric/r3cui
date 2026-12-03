@@ -6,7 +6,6 @@ use crate::host::config::{Binding, DriverEntry, Modules, Role};
 use crate::host::inputs::{self, Input};
 use crate::host::registry::Registry;
 use crate::input::Button;
-use crate::marks;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use tokio::sync::watch;

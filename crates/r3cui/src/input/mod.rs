@@ -244,7 +244,7 @@ pub(crate) fn wire_keyboard(app: &AppWindow, tx: mpsc::UnboundedSender<UiAction>
                 keyboard::Outcome::Stay => {}
                 keyboard::Outcome::Leave => app.global::<Nav>().invoke_back(),
                 keyboard::Outcome::Done(server) if state.get_purpose() == KbPurpose::TimeServer => {
-                    let _ = tx.send(UiAction::Clock(crate::clock::Action::Server(server)));
+                    let _ = tx.send(UiAction::Clock(clock::Action::Server(server)));
                     app.global::<Nav>().invoke_back();
                 }
                 keyboard::Outcome::Done(text) if state.get_purpose() != KbPurpose::WifiPassword => {

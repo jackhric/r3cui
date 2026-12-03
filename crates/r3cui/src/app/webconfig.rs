@@ -4,7 +4,6 @@
 
 use crate::app::global::own_mark;
 use crate::app::swatch::{self, SWATCHES};
-use crate::marks;
 use crate::app::integrations::{addable, global_driver, name_of, power_providers, role_kind, set_field, short, slot_drivers, spec_of, GLOBAL_ROLES};
 use crate::host::config::{Binding, Modules, Role, Slot};
 use crate::host::known::KnownTargets;

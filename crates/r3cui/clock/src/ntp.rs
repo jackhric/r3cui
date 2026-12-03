@@ -4,7 +4,7 @@ use std::net::SocketAddr;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::net::UdpSocket;
 
-pub(crate) const PORT: u16 = 123;
+pub const PORT: u16 = 123;
 const TIMEOUT: Duration = Duration::from_secs(5);
 const PACKET: usize = 48;
 /// Seconds from 1900, where NTP counts from, to 1970.
@@ -14,7 +14,7 @@ const MODE_CLIENT: u8 = 3;
 const MODE_SERVER: u8 = 4;
 
 /// How many milliseconds `server` (`host`, `host:port` or `[v6]:port`) says this machine's clock is behind.
-pub(crate) async fn offset_ms(server: &str) -> Result<i64, String> {
+pub async fn offset_ms(server: &str) -> Result<i64, String> {
     let addr = resolve(server).await?;
     let local: SocketAddr = if addr.is_ipv6() { "[::]:0" } else { "0.0.0.0:0" }.parse().expect("an unspecified address");
     let socket = UdpSocket::bind(local).await.map_err(|e| e.to_string())?;

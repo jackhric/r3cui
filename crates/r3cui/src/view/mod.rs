@@ -17,7 +17,6 @@ pub(crate) mod wifi;
 pub(crate) mod stage;
 pub(crate) mod voice;
 
-use crate::i18n;
 use crate::Nav;
 use crate::Health;
 use crate::Playback;
@@ -33,7 +32,6 @@ use crate::remote::wifi::Outcome;
 use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, InputRow, KeyAction, KeyMarker, NoInputs as NoInputsView, Notice, Theme, WifiRow};
 
 use crate::app::settings;
-use crate::marks;
 use crate::app::model::{Model, NoInputs, Reach, Source};
 use crate::host::Role;
 use r3cui_sdk::api::Health as DriverHealth;
@@ -271,8 +269,8 @@ pub(crate) fn apply(app: &AppWindow, m: &Model) {
 pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     #[cfg(feature = "device")]
     kick_if_changed(m);
-    let now = crate::clock::now();
-    app.global::<Sys>().set_clock(crate::clock::short(&now, crate::clock::state().h24).into());
+    let now = ::clock::now();
+    app.global::<Sys>().set_clock(::clock::short(&now, ::clock::state().h24).into());
     if std::env::var_os("UC_ACCENT").is_none() {
         let film_on_screen = m.power_on && m.staged && !m.title.is_empty() && app.global::<Playback>().get_poster_tinted();
         let base = BASE_ACCENT.with(|b| *b.get_or_init(|| app.global::<Theme>().get_accent()));
@@ -356,7 +354,7 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     app.global::<Playback>().set_sub(m.media_sub.as_str().into());
     app.global::<Playback>().set_paused(m.paused);
     let known = m.duration > 0.0;
-    let times = known.then(|| playback_times(m.position, m.duration, now, crate::clock::state().h24));
+    let times = known.then(|| playback_times(m.position, m.duration, now, ::clock::state().h24));
     app.global::<Playback>().set_progress(if known { (m.position / m.duration) as f32 } else { 0.0 });
     app.global::<Playback>().set_elapsed(times.as_ref().map_or_else(SharedString::new, |t| t.elapsed.as_str().into()));
     app.global::<Playback>().set_time_left(times.as_ref().map_or_else(SharedString::new, |t| t.left.as_str().into()));
