@@ -14,6 +14,8 @@ export global Theme {
     // Fixed meanings, independent of the accent: red turns off, green turns on.
     out property <color> good: #3DDC84;
     out property <color> off: #E8343A;
+    // Takes something over: a key action that replaces what holding the key did.
+    out property <color> warn: #F2B53A;
     out property <color> on: #3DDC84;
     out property <color> bg: #000000;
     out property <color> text: #F1F3F3;
@@ -39,6 +41,8 @@ export global Theme {
     out property <length> page-offset: 56px;
     // Under whatever opens over the screen, a list or an overlay: the receded screen shows faintly through.
     out property <color> veil: #000000B8;
+    // Over a key of the photo that is not the user's to set.
+    out property <color> shade: #0000006B;
 }
 
 // The screen and the grid every page and row is laid out on.
@@ -96,6 +100,9 @@ export global Layout {
     out property <length> focus-bar-radius: 2px;
     // A focused block (a tile, a pill) is outlined in the accent instead of barred.
     out property <length> focus-ring: 4px;
+    // The round badge on a key of the keypad, and how far in from the key's corner it sits.
+    out property <length> key-badge: 22px;
+    out property <length> key-badge-inset: 3px;
     // A tile in a grid of actions, two to a row across the content width; a wide one spans the row at row-compact.
     out property <length> tile-h: 112px;
     // The mark or colour that is all a picker's tile shows.
