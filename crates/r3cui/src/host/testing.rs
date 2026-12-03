@@ -10,14 +10,14 @@ use tokio::sync::{mpsc, watch};
 
 pub const FAKE_HOST: &str = "host";
 
-pub static FAKE_GLOBAL: Spec = Spec { id: "fake-global", name: "Fake", trademark: Trademark::None, icon: "", fields: &[], address: None, provides: Provides { global: true, remote: false, ui: false, power: false, voice: false }, pairing: None };
+pub static FAKE_GLOBAL: Spec = Spec { id: "fake-global", name: "Fake", trademark: Trademark::None, icon: "", fields: &[], address: None, provides: Provides { global: true, remote: false, ui: false, power: false, voice: false, actions: true }, pairing: None };
 pub static FAKE_PLAYER: Spec = Spec {
     id: "fake-player",
     name: "Fake",
     trademark: Trademark::None,
     icon: "",
     fields: &[Field { key: FAKE_HOST, label: "Host", kind: FieldKind::Text, required: true, default: None }],
-    provides: Provides { global: false, remote: true, ui: true, power: false, voice: false },
+    provides: Provides { global: false, remote: true, ui: true, power: false, voice: false, actions: false },
     address: Some(FAKE_HOST),
     pairing: None,
 };
@@ -32,7 +32,7 @@ pub static FAKE_PAIRABLE: Spec = Spec {
         Field { key: FAKE_HOST, label: "Host", kind: FieldKind::Text, required: true, default: None },
         Field { key: FAKE_PAIRABLE_CREDENTIAL, label: "Credential", kind: FieldKind::Credential, required: false, default: None },
     ],
-    provides: Provides { global: false, remote: true, ui: true, power: true, voice: false },
+    provides: Provides { global: false, remote: true, ui: true, power: true, voice: false, actions: false },
     address: None,
     pairing: Some(CodePairing { code_len: 6 }),
 };
@@ -49,6 +49,7 @@ struct Inner {
     ui: (watch::Sender<Stage>, Mutex<mpsc::UnboundedReceiver<UiIntent>>, UiPort),
     keys: (mpsc::UnboundedSender<RemoteKey>, Mutex<mpsc::UnboundedReceiver<RemoteKey>>),
     bound: Mutex<Vec<String>>,
+    activations: Mutex<Vec<(String, mpsc::UnboundedReceiver<Activate>)>>,
 }
 
 fn drain<T>(rx: &Mutex<mpsc::UnboundedReceiver<T>>) -> Vec<T> {
@@ -72,6 +73,7 @@ impl FakeDriver {
             ui: (u, Mutex::new(ur), up),
             keys: (ktx, Mutex::new(krx)),
             bound: Mutex::default(),
+            activations: Mutex::default(),
         }))
     }
 
@@ -115,6 +117,18 @@ impl FakeDriver {
         drain(&self.0.ui.1)
     }
 
+    /// The targets that were activated, in order.
+    pub fn activated(&self) -> Vec<String> {
+        let mut all = self.0.activations.lock().unwrap();
+        let mut done = Vec::new();
+        for (target, rx) in all.iter_mut() {
+            while rx.try_recv().is_ok() {
+                done.push(target.clone());
+            }
+        }
+        done
+    }
+
     /// The targets global control was bound to, in order.
     pub fn targets_bound(&self) -> Vec<String> {
         self.0.bound.lock().unwrap().clone()
@@ -143,6 +157,12 @@ impl Driver for FakeDriver {
     fn power(&self, target: &str) -> Option<PowerPort> {
         self.0.bound.lock().unwrap().push(target.to_string());
         Some(self.0.power.2.clone())
+    }
+
+    fn activate(&self, target: &str) -> Option<ActivatePort> {
+        let (tx, rx) = mpsc::unbounded_channel();
+        self.0.activations.lock().unwrap().push((target.to_string(), rx));
+        Some(tx)
     }
 
     fn remote(&self) -> Option<mpsc::UnboundedSender<RemoteKey>> {

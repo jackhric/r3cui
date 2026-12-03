@@ -1,4 +1,4 @@
-import { Choice, GridTile } from "../types.slint";
+import { Choice, GridTile, KeyMarker, NavKey, PhysicalKey } from "../types.slint";
 
 export global Cfg {
     // Integrations: Rust draws each of its screens into one list, and decides where a pick or back leads.
@@ -7,11 +7,32 @@ export global Cfg {
     // A picker that is a grid (an input's icon, its colour) has tiles instead of rows.
     in property <[GridTile]> tiles;
     in property <int> columns: 1;
+    // A line over the rows, in the warning colour.
+    in property <string> note;
+    // The header's round button clears global control: the screen is Global control.
+    in property <bool> can-reset;
     // The row to come back to from the keyboard.
     in property <int> focus;
+    // The keypad is on screen: Key actions itself, or an action screen (a `sheet`) over it. Its own title, caption and
+    // row stay put while a sheet takes `title` and `rows`.
+    in property <bool> keypad;
+    in property <bool> sheet;
+    in property <PhysicalKey> pad-key;
+    in property <[KeyMarker]> pad-markers;
+    in property <string> pad-title;
+    in property <string> pad-value;
+    in property <Choice> pad-row;
     callback open();
     // Opens where an empty input list gets fixed.
     callback open-for-inputs();
     callback pick(int);
     callback back();
+    // The d-pad on the keypad moves the ring.
+    callback step(NavKey);
+    // A key pressed on the keypad that is not for moving takes the ring instead; true when it did.
+    callback jump(string, bool) -> bool;
+    // A touch on a key of the photo.
+    callback tap-key(PhysicalKey);
+    // The hold on the Reset page was kept.
+    callback reset();
 }

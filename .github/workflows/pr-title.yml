@@ -1,11 +1,13 @@
 name: PR title
 
-# pull_request_target so fork PRs get a result too; safe because nothing from the PR is checked out or run.
+# pull_request, so a PR into main runs the PR's own copy of this and a fix to it applies at once; the token only reads.
+# Without contents: read every run fails at startup (since 2026-12-03).
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
+  contents: read
   pull-requests: read
 
 jobs:

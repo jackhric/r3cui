@@ -58,6 +58,8 @@ export enum PageId {
     r3-installing,
     uninstall,
     reset,
+    // Asks before global control's bindings and key actions are cleared.
+    reset-global,
     fw-update,
     fw-installing,
     web-config,
@@ -163,6 +165,7 @@ export enum RowGlyph {
     more,
     add,
     computer,
+    lock,
 }
 
 export enum Dot {
@@ -377,6 +380,8 @@ export struct Choice {
     danger: bool,
     // Shown but not available now.
     dimmed: bool,
+    // Its second line warns: it takes the warning colour.
+    warn: bool,
     // A caption over this row, which starts a section of the list.
     head: string,
     // How many sections have started by this row, its own included: each takes a caption's height.
@@ -415,6 +420,15 @@ export enum HoldKind {
     home,
     menu,
     power,
+    // A key the user gave an action: its own name and mark.
+    action,
+}
+
+// What holding a key runs, as the ring shows it. `key` is the text the key arrives as; no `key` means none.
+export struct KeyAction {
+    key: string,
+    name: string,
+    mark: string,
 }
 
 // The pages of the first-run tour, in order.
@@ -434,22 +448,51 @@ export enum TourButton {
     secondary,
 }
 
-// A hard key, or a touch of the strip, as the tour sees it.
-export enum OnboardKey {
+// A hard key of either remote, or none. The Remote 3 has no red, green or yellow; the Remote Two has no record or stop.
+export enum PhysicalKey {
     none,
-    menu,
+    back,
     home,
     power,
     voice,
     volume-up,
     volume-down,
-    mute,
+    channel-up,
+    channel-down,
     up,
     down,
     left,
     right,
     ok,
-    back,
+    mute,
+    record,
+    stop,
+    menu,
+    prev,
+    play,
+    next,
+    red,
+    green,
+    yellow,
+}
+
+// Where one hard key is on the photo.
+export struct KeyPlace {
+    key: PhysicalKey,
+    box: KeyBox,
+}
+
+// What a key of the keypad wears: an action, or an action that replaces a hold that used to repeat.
+export enum KeyBadge {
+    action,
+    replaces,
+}
+
+export struct KeyMarker {
+    key: PhysicalKey,
+    badge: KeyBadge,
+    // The action's mark, as path data.
+    mark: string,
 }
 
 // What the tour's small screen is showing.

@@ -48,7 +48,7 @@ export global Icons {
     out property <string> skip-forward: "M12 3.5a8.5 8.5 0 1 0 8.5 8.5M12 3.5l-3-2.6M12 3.5l-3 2.6";
 
     public pure function row(g: RowGlyph) -> string {
-        g == RowGlyph.more ? Icons.more : g == RowGlyph.add ? Icons.add : g == RowGlyph.computer ? Icons.computer : "";
+        g == RowGlyph.more ? Icons.more : g == RowGlyph.add ? Icons.add : g == RowGlyph.computer ? Icons.computer : g == RowGlyph.lock ? Icons.lock : "";
     }
 }
 

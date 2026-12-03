@@ -39,7 +39,7 @@ pub static SPEC: Spec = Spec {
         Field { key: field::USERNAME, label: "Username", kind: FieldKind::Text, required: false, default: None },
         Field { key: field::PASSWORD, label: "Password", kind: FieldKind::Secret, required: false, default: None },
     ],
-    provides: Provides { global: false, remote: true, ui: true, power: false, voice: false },
+    provides: Provides { global: false, remote: true, ui: true, power: false, voice: false, actions: false },
     address: Some(field::HOST),
     pairing: None,
 };

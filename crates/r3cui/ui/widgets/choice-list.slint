@@ -18,6 +18,8 @@ export component ChoiceList inherits Rectangle {
     in property <bool> show-title: true;
     // Rows' signal bars end at the value edge (`Row.bars-flush`).
     in property <bool> bars-flush;
+    // A line or two over the rows, in the warning colour.
+    in property <string> note;
     // The header's round button (`PageHeader.action`).
     in property <string> action;
     in property <bool> action-focused;
@@ -26,7 +28,8 @@ export component ChoiceList inherits Rectangle {
     callback back();
     callback act();
 
-    property <length> top: root.show-title ? Layout.list-top : 68px;
+    property <length> note-h: root.note == "" ? 0px : note-text.preferred-height + Layout.gap-m;
+    property <length> top: (root.show-title ? Layout.list-top : 68px) + root.note-h;
     property <length> room: Layout.screen-h - Layout.bottom-inset - root.top;
     // Rows shrink to fit a short list on screen, but never below a comfortable touch target;
     // a longer list scrolls instead.
@@ -53,6 +56,16 @@ export component ChoiceList inherits Rectangle {
         action-busy: root.action-busy;
         back => { root.back(); }
         act => { root.act(); }
+    }
+    note-text := Text {
+        visible: root.note != "";
+        x: Layout.margin;
+        y: root.top - root.note-h;
+        width: Layout.content-w;
+        wrap: word-wrap;
+        text: root.note;
+        font-size: Type.body;
+        color: Theme.warn;
     }
     if root.rows.length == 0: Text {
         y: root.top + 52px;

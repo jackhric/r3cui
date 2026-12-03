@@ -1,10 +1,12 @@
 //! Runs the drivers `modules.json` sets up and routes between them and the frontend: global control to its
 //! bindings, keys and the stage to the current input's slots. The frontend sees ports and inputs, never a driver.
 
-use r3cui_sdk::api::{Driver, KeyLight, Power, PowerIntent, PowerPort, RemoteKey, SourceIntent, SourcePort, Sources, Stage, Status, UiIntent, Voice, VoiceIntent, VoicePort, Volume, VolumeIntent, VolumePort};
+use r3cui_sdk::api::{Activate, Driver, KeyLight, Power, PowerIntent, PowerPort, RemoteKey, SourceIntent, SourcePort, Sources, Stage, Status, UiIntent, Voice, VoiceIntent, VoicePort, Volume, VolumeIntent, VolumePort};
 use crate::host::config::{Binding, DriverEntry, Modules, Role};
 use crate::host::inputs::{self, Input};
 use crate::host::registry::Registry;
+use crate::input::Button;
+use crate::marks;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use tokio::sync::watch;
@@ -22,6 +24,14 @@ struct Bound<P> {
     port: P,
     start: u64,
     target: String,
+}
+
+/// A key given an action, as the screen shows it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KeyHold {
+    pub key: Button,
+    pub name: String,
+    pub mark: &'static str,
 }
 
 pub struct Host {
@@ -274,6 +284,23 @@ impl Host {
         mark(&input.ui).or_else(|| mark(&input.remote))
     }
 
+    /// The keys that run something when held, with the mark each wears (a generic one when it was removed).
+    pub fn holds(&self) -> Vec<KeyHold> {
+        let mark = |id: &str| marks::by_id(id).unwrap_or(marks::GENERIC).path;
+        self.modules.global.holds.iter().map(|(key, h)| KeyHold { key: *key, name: h.name.clone(), mark: mark(&h.mark) }).collect()
+    }
+
+    /// Runs what holding `button` is set to. `false` when it has no action, or its driver is gone or gives no port.
+    pub fn run_hold(&self, button: Button) -> bool {
+        let Some(hold) = self.modules.global.holds.get(&button) else { return false };
+        let Binding { driver, target } = &hold.binding;
+        let Some(port) = self.running.get(driver).and_then(|r| r.driver.activate(target)) else {
+            tracing::warn!("{button:?} held: {driver} cannot run {target}");
+            return false;
+        };
+        port.send(Activate).is_ok()
+    }
+
     /// Whether global control or `input` relies on the driver `id`.
     pub fn in_use(&self, id: &str, input: Option<&Input>) -> bool {
         let g = &self.modules.global;
@@ -311,7 +338,7 @@ fn forward<T: Send + Sync + 'static>(mut rx: watch::Receiver<T>, changed: watch:
 mod tests {
     use super::*;
     use r3cui_sdk::api::{Health, Media};
-    use crate::host::config::{Role, Slot};
+    use crate::host::config::{HoldAction, Role, Slot};
     use crate::host::testing::{FakeDriver, Fakes, FAKE_GLOBAL, FAKE_HOST, FAKE_PLAYER};
     use std::time::{Duration, Instant};
 
@@ -330,6 +357,46 @@ mod tests {
 
     fn report_sources(fake: &FakeDriver, current: &str) {
         fake.set_sources(Sources { current: current.into(), list: vec!["TV".into(), "KODI".into()] });
+    }
+
+    fn hold(target: &str, mark: &str) -> HoldAction {
+        HoldAction { binding: Binding { driver: FAKE_PLAYER.id.into(), target: target.into() }, name: "Movie night".into(), mark: mark.into() }
+    }
+
+    #[tokio::test]
+    async fn holding_a_key_runs_its_action_on_its_driver() {
+        let (mut host, fakes) = setup();
+        let player = fakes.get(FAKE_PLAYER.id);
+        let mut m = host.modules().clone();
+        assert!(m.set_hold(Button::Play, hold("script.movie_night", "tv")));
+        host.apply(m);
+        assert!(!host.run_hold(Button::Stop), "no action on it");
+        assert!(host.run_hold(Button::Play));
+        assert_eq!(player.activated(), ["script.movie_night"]);
+        assert_eq!(player.keys(), [], "the hold is not also a tap");
+    }
+
+    #[tokio::test]
+    async fn a_hold_whose_driver_is_gone_does_nothing() {
+        let (mut host, fakes) = setup();
+        let mut m = host.modules().clone();
+        m.set_hold(Button::Play, HoldAction { binding: Binding { driver: "gone".into(), target: "script.x".into() }, ..hold("", "tv") });
+        host.apply(m);
+        assert!(!host.run_hold(Button::Play));
+        assert_eq!(fakes.get(FAKE_PLAYER.id).activated(), Vec::<String>::new());
+    }
+
+    #[tokio::test]
+    async fn the_holds_are_listed_with_their_marks_and_a_removed_mark_is_generic() {
+        let (mut host, _fakes) = setup();
+        let mut m = host.modules().clone();
+        m.set_hold(Button::Play, hold("script.a", "tv"));
+        m.set_hold(Button::Record, hold("script.b", "no-such-mark"));
+        host.apply(m);
+        let holds = host.holds();
+        assert_eq!(holds.iter().map(|h| h.key).collect::<Vec<_>>(), [Button::Play, Button::Record]);
+        assert_eq!(holds[0].mark, marks::by_id("tv").unwrap().path);
+        assert_eq!(holds[1].mark, marks::GENERIC.path);
     }
 
     #[tokio::test]

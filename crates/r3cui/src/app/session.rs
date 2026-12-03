@@ -336,6 +336,16 @@ impl Session<'_> {
             }
             Settings::Pick(i) => front.settings.pick(i, &front.host),
             Settings::Back => front.settings.back(),
+            Settings::Step(dir, places) => {
+                front.settings.step(dir, &places);
+                Effect::Stay
+            }
+            Settings::Jump(key, places) => {
+                front.settings.jump(key, &places);
+                Effect::Stay
+            }
+            Settings::Tap(key) => front.settings.tap_key(key, &front.host),
+            Settings::Reset => front.settings.reset(&front.host),
             Settings::Text(text) => {
                 let focus = front.settings.page(&front.host).focus as i32;
                 ui(weak, move |app| app.go_to(PageId::Integrations, focus));
@@ -456,6 +466,7 @@ impl Session<'_> {
             inputs,
             no_inputs,
             has_voice: host.has_voice(),
+            holds: host.holds(),
             voice: self.voice.shown(host.voice().as_ref()).cloned(),
             input: current.map_or(g.input, |i| i.id.clone()),
             switching: g.switching,
@@ -752,6 +763,9 @@ pub(crate) async fn serve(
                         Some(Route::Remote(_)) => {}
                         None => {}
                     },
+                    UiAction::Hold(button) => {
+                        front.host.run_hold(button);
+                    }
                     UiAction::PlayPause => {
                         front.host.send_ui(front.current().as_ref(), UiIntent::PlayPause);
                     }

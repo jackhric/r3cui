@@ -1,0 +1,21 @@
+import { Cfg } from "../globals/cfg.slint";
+import { Nav } from "../globals/nav.slint";
+import { Icons } from "../marks/icons.slint";
+import { PageId } from "../types.slint";
+import { HoldPage } from "../widgets/hold-page.slint";
+
+export component ResetGlobalPage inherits HoldPage {
+    page: PageId.reset-global;
+    title: @tr("Reset global control");
+    glyph: Icons.restart;
+    hold-prompt: @tr("Hold OK to reset");
+    notes: [
+        @tr("Volume, inputs, power and voice are unset."),
+        @tr("Every key action is removed."),
+        @tr("Your integrations and inputs stay as they are."),
+    ];
+    confirmed => {
+        Cfg.reset();
+        Nav.back();
+    }
+}

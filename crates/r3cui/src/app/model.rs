@@ -2,6 +2,7 @@
 
 use crate::app::swatch::Swatch;
 use r3cui_sdk::api::{KeyLight, Status};
+use crate::host::KeyHold;
 use crate::remote::wifi;
 
 /// Everything the screen shows, independent of where it came from.
@@ -23,6 +24,8 @@ pub(crate) struct Model {
     pub no_inputs: NoInputs,
     /// Something takes voice: the voice key talks instead of opening the inputs.
     pub has_voice: bool,
+    /// The keys that run something when held.
+    pub holds: Vec<KeyHold>,
     /// The voice session on screen.
     pub voice: Option<r3cui_sdk::api::Voice>,
     /// The input on now has something in its UI slot: the home page is its stage.

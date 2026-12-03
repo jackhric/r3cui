@@ -115,7 +115,7 @@ msgstr "{}% opladet"
 msgid "Inputs"
 msgstr "Indgange"
 
-#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint
+#: ui/overlays/hold.slint ui/pages/menu.slint ui/pages/onboarding/keys.slint ui/widgets/mini-screen.slint src/app/keypad.rs
 msgid "Menu"
 msgstr "Menu"
 
@@ -195,7 +195,7 @@ msgstr "Tasterne + og -."
 msgid "Hold Home, then pick one."
 msgstr "Hold Home, og vælg så en."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
 msgid "Power"
 msgstr "Strøm"
 
@@ -203,7 +203,7 @@ msgstr "Strøm"
 msgid "Hold Power to turn it on or off."
 msgstr "Hold Power for at tænde eller slukke."
 
-#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
+#: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs src/app/keypad.rs
 msgid "Voice"
 msgstr "Stemme"
 
@@ -223,7 +223,7 @@ msgstr "Den taler selv med dine enheder. Den bruger ikke længere Unfolded Circl
 msgid "More on the way"
 msgstr "Mere på vej"
 
-#: ui/pages/onboarding/keys.slint
+#: ui/pages/onboarding/keys.slint src/app/keypad.rs
 msgid "Home"
 msgstr "Home"
 
@@ -291,7 +291,7 @@ msgstr "Tilføj integration"
 msgid "Anonymous statistics"
 msgstr "Anonym statistik"
 
-#: ui/pages/onboarding.slint
+#: ui/pages/onboarding.slint src/app/keypad.rs
 msgid "Back"
 msgstr "Tilbage"
 
@@ -299,7 +299,7 @@ msgstr "Tilbage"
 msgid "Skip"
 msgstr "Spring over"
 
-#: ui/pages/onboarding.slint src/view/keyboard.rs
+#: ui/pages/onboarding.slint src/app/keypad.rs src/view/keyboard.rs
 msgid "Next"
 msgstr "Næste"
 
@@ -318,6 +318,26 @@ msgstr "Aktivér ikke statistik"
 #: ui/pages/onboarding.slint ui/pages/statistics.slint
 msgid "Enable statistics"
 msgstr "Aktivér statistik"
+
+#: ui/pages/reset-global.slint
+msgid "Reset global control"
+msgstr ""
+
+#: ui/pages/reset-global.slint ui/pages/system/reset.slint
+msgid "Hold OK to reset"
+msgstr "Hold OK for at nulstille"
+
+#: ui/pages/reset-global.slint
+msgid "Volume, inputs, power and voice are unset."
+msgstr ""
+
+#: ui/pages/reset-global.slint
+msgid "Every key action is removed."
+msgstr ""
+
+#: ui/pages/reset-global.slint
+msgid "Your integrations and inputs stay as they are."
+msgstr ""
 
 #: ui/pages/set-time.slint
 msgid "Set time"
@@ -458,10 +478,6 @@ msgstr "Installér opdatering"
 #: ui/pages/system/reset.slint
 msgid "Reset r3cui"
 msgstr "Nulstil r3cui"
-
-#: ui/pages/system/reset.slint
-msgid "Hold OK to reset"
-msgstr "Hold OK for at nulstille"
 
 #: ui/pages/system/reset.slint
 msgid "Resetting…"
@@ -664,6 +680,62 @@ msgid "Wrong code, try again"
 msgstr "Forkert kode, prøv igen"
 
 #: src/app/integrations.rs
+msgid "Run a script"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Press a button"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Activate a scene"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Presses"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Activates"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Runs"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Presses {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Activates {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Runs {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Key actions"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Hold a key to run {}"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Hold a key to run an action"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "1 key runs an action"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "{} keys run an action"
+msgstr ""
+
+#: src/app/integrations.rs
 msgid "Manage integrations"
 msgstr "Administrér integrationer"
 
@@ -758,6 +830,10 @@ msgstr "Tænd og sluk"
 #: src/app/integrations.rs
 msgid "Where the voice key sends speech"
 msgstr "Hvor stemmetasten sender tale"
+
+#: src/app/integrations.rs
+msgid "Custom"
+msgstr ""
 
 #: src/app/integrations.rs
 msgid "Add Home Assistant first"
@@ -876,6 +952,34 @@ msgid "Delete {}?"
 msgstr "Slet {}?"
 
 #: src/app/integrations.rs
+msgid "Holding {} keeps changing channel. An action takes that hold; a tap still does what it always did."
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Locked"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Replaces: holding keeps changing channel"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "OK to set one"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "No action"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "Remove"
+msgstr ""
+
+#: src/app/integrations.rs
+msgid "When held"
+msgstr ""
+
+#: src/app/integrations.rs
 msgid "{} · offline"
 msgstr "{} · offline"
 
@@ -890,6 +994,90 @@ msgstr "Forkert kode"
 #: src/app/integrations.rs
 msgid "{} shown"
 msgstr "{} vist"
+
+#: src/app/keypad.rs
+msgid "Volume up"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Volume down"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Channel up"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Channel down"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Up"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Down"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Left"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Right"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "OK"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Mute"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Record"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Stop"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Previous"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Play"
+msgstr ""
+
+#: src/app/keypad.rs src/app/swatch.rs
+msgid "Red"
+msgstr "Rød"
+
+#: src/app/keypad.rs src/app/swatch.rs
+msgid "Green"
+msgstr "Grøn"
+
+#: src/app/keypad.rs
+msgid "Yellow"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Belongs to Global control"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Opens Settings"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Push to talk"
+msgstr ""
+
+#: src/app/keypad.rs
+msgid "Moves around every screen"
+msgstr ""
 
 #: src/app/session.rs
 msgid "Set it up first"
@@ -968,20 +1156,12 @@ msgid "{} is not four digits"
 msgstr "{} er ikke fire cifre"
 
 #: src/app/swatch.rs
-msgid "Red"
-msgstr "Rød"
-
-#: src/app/swatch.rs
 msgid "Orange"
 msgstr "Orange"
 
 #: src/app/swatch.rs
 msgid "Amber"
 msgstr "Rav"
-
-#: src/app/swatch.rs
-msgid "Green"
-msgstr "Grøn"
 
 #: src/app/swatch.rs
 msgid "Teal"

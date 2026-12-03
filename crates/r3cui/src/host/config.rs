@@ -2,6 +2,7 @@
 //! Every edit the Integrations pages make is a method here, so the rules (removing a driver clears its slots, an
 //! input moved keeps the rest in order) are tested without a screen.
 
+use crate::input::Button;
 use r3cui_sdk::api::Field;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -40,6 +41,19 @@ pub struct Global {
     pub power: Option<Binding>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voice: Option<Binding>,
+    /// What holding a key runs. Only keys with `Button::takes_action`.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub holds: BTreeMap<Button, HoldAction>,
+}
+
+/// A script, button or scene a held key runs; its kind is the target's domain.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HoldAction {
+    #[serde(flatten)]
+    pub binding: Binding,
+    pub name: String,
+    /// The id of one of `marks`, as an input's `icon` is.
+    pub mark: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,11 +176,12 @@ impl Modules {
     /// Removes a driver and everything that pointed at it.
     pub fn remove_driver(&mut self, id: &str) {
         self.drivers.remove(id);
-        for role in [&mut self.global.volume, &mut self.global.source, &mut self.global.power] {
+        for role in [&mut self.global.volume, &mut self.global.source, &mut self.global.power, &mut self.global.voice] {
             if role.as_ref().is_some_and(|b| b.driver == id) {
                 *role = None;
             }
         }
+        self.global.holds.retain(|_, h| h.binding.driver != id);
         for input in &mut self.inputs {
             for slot in [&mut input.remote, &mut input.ui] {
                 if slot.as_deref() == Some(id) {
@@ -197,6 +212,24 @@ impl Modules {
             Role::Power => self.global.power = binding,
             Role::Voice => self.global.voice = binding,
         }
+    }
+
+    /// Gives `button` a held action, replacing any it had. A key that is not `takes_action` is refused.
+    pub fn set_hold(&mut self, button: Button, action: HoldAction) -> bool {
+        if !button.takes_action() {
+            return false;
+        }
+        self.global.holds.insert(button, action);
+        true
+    }
+
+    pub fn remove_hold(&mut self, button: Button) {
+        self.global.holds.remove(&button);
+    }
+
+    /// Clears every global binding and every hold.
+    pub fn reset_global(&mut self) {
+        self.global = Global::default();
     }
 
     pub fn set_slot(&mut self, input: &str, slot: Slot, driver: Option<String>) {
@@ -392,6 +425,65 @@ mod tests {
         m.remove_driver("homeassistant");
         assert_eq!(m.global, Global::default());
         assert!(m.input("NET").unwrap().hidden);
+    }
+
+    fn movie_night() -> HoldAction {
+        HoldAction { binding: Binding { driver: "homeassistant".into(), target: "script.movie_night".into() }, name: "Movie night".into(), mark: "tv".into() }
+    }
+
+    #[test]
+    fn a_file_without_holds_is_written_back_unchanged() {
+        let text = sample().to_json();
+        assert!(!text.contains("holds"));
+        assert_eq!(Modules::parse(&text).unwrap().to_json(), text);
+    }
+
+    #[test]
+    fn a_hold_is_kept_as_its_target_name_and_mark() {
+        let mut m = sample();
+        assert!(m.set_hold(Button::Play, movie_night()));
+        let json: Value = serde_json::from_str(&m.to_json()).unwrap();
+        assert_eq!(json["global"]["holds"], serde_json::json!({ "play": { "driver": "homeassistant", "target": "script.movie_night", "name": "Movie night", "mark": "tv" } }));
+        assert_eq!(Modules::parse(&m.to_json()).unwrap(), m);
+        m.set_hold(Button::DpadMiddle, movie_night());
+        assert!(m.to_json().contains("\"ok\""));
+    }
+
+    #[test]
+    fn holds_are_replaced_removed_and_refused_on_locked_keys() {
+        let mut m = sample();
+        assert!(!m.set_hold(Button::Home, movie_night()), "Home is the remote's own");
+        assert!(m.global.holds.is_empty());
+        m.set_hold(Button::Play, movie_night());
+        let goodnight = HoldAction { name: "Goodnight".into(), ..movie_night() };
+        m.set_hold(Button::Play, goodnight.clone());
+        assert_eq!(m.global.holds, BTreeMap::from([(Button::Play, goodnight)]));
+        m.remove_hold(Button::Play);
+        m.remove_hold(Button::Play);
+        assert!(m.global.holds.is_empty());
+    }
+
+    #[test]
+    fn resetting_global_control_clears_the_roles_and_the_holds() {
+        let mut m = sample();
+        let binding = m.global.volume.clone();
+        m.bind(Role::Power, binding.clone());
+        m.bind(Role::Voice, binding);
+        m.set_hold(Button::Stop, movie_night());
+        m.reset_global();
+        assert_eq!(m.global, Global::default());
+        assert_eq!(m.drivers.len(), 2, "the drivers stay");
+        assert!(m.input("KODI").is_some(), "so do the inputs");
+    }
+
+    #[test]
+    fn removing_a_driver_drops_its_holds() {
+        let mut m = sample();
+        m.set_hold(Button::Play, movie_night());
+        m.remove_driver("kodi");
+        assert_eq!(m.global.holds.len(), 1);
+        m.remove_driver("homeassistant");
+        assert!(m.global.holds.is_empty());
     }
 
     #[test]

@@ -30,7 +30,7 @@ use crate::{Kb, Wifi};
 use crate::view::screen::Screen;
 use crate::PageId;
 use crate::remote::wifi::Outcome;
-use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, InputRow, NoInputs as NoInputsView, Notice, Theme, WifiRow};
+use crate::{AppWindow, Choice, Dot, JoinFail, JoinState, InputRow, KeyAction, KeyMarker, NoInputs as NoInputsView, Notice, Theme, WifiRow};
 
 use crate::app::settings;
 use crate::marks;
@@ -122,45 +122,74 @@ pub(crate) fn show_tracks(weak: &slint::Weak<AppWindow>, rows: Vec<(String, Stri
     });
 }
 thread_local! {
-    /// The depth of the Integrations screen last shown, and whether its page was on screen then.
-    static SETTINGS_SHOWN: std::cell::Cell<(usize, bool)> = const { std::cell::Cell::new((0, false)) };
+    /// The depth of the Integrations screen last shown, whether its page was on screen then, and whether it was a sheet
+    /// over the keypad.
+    static SETTINGS_SHOWN: std::cell::Cell<(usize, bool, bool)> = const { std::cell::Cell::new((0, false, false)) };
+}
+
+fn choice(r: &crate::app::integrations::Row, section: i32) -> Choice {
+    Choice {
+        icon: r.icon.into(),
+        glyph: r.glyph,
+        label: (&r.label).into(),
+        detail: (&r.detail).into(),
+        value: (&r.value).into(),
+        chevron: r.chevron,
+        checked: r.checked,
+        dot: r.dot,
+        danger: r.danger,
+        warn: r.warn,
+        head: r.head.into(),
+        section,
+        ..Default::default()
+    }
 }
 
 /// Draw the Integrations screen on show, keeping the focus where the logic says.
 pub(crate) fn show_settings(weak: &slint::Weak<AppWindow>, page: crate::app::integrations::Page) {
     ui(weak, move |app| {
+        let mut sections = 0;
         let rows: Vec<Choice> = page
             .rows
             .iter()
-            .map(|r| Choice {
-                icon: r.icon.into(),
-                glyph: r.glyph,
-                label: (&r.label).into(),
-                detail: (&r.detail).into(),
-                value: (&r.value).into(),
-                chevron: r.chevron,
-                checked: r.checked,
-                dot: r.dot,
-                ..Default::default()
+            .map(|r| {
+                sections += i32::from(!r.head.is_empty());
+                choice(r, sections)
             })
             .collect();
         let here = app.on_page(PageId::Integrations);
+        let sheet = page.keypad.as_ref().is_some_and(|k| k.sheet);
         // A move between its screens slides like a page, but only one made on it: arriving from the keyboard or
-        // another page already slid.
-        let (was_depth, was_here) = SETTINGS_SHOWN.replace((page.depth, here));
+        // another page already slid. A sheet over the keypad opens and closes without moving the keypad.
+        let (was_depth, was_here, was_sheet) = SETTINGS_SHOWN.replace((page.depth, here, sheet));
         let moved = page.depth != was_depth;
-        if moved && here && was_here {
+        if moved && here && was_here && !sheet && !was_sheet {
             app.global::<Nav>().invoke_inner(page.depth > was_depth);
         }
+        let cfg = app.global::<Cfg>();
+        cfg.set_note(page.note.as_str().into());
+        cfg.set_can_reset(page.reset);
+        cfg.set_keypad(page.keypad.is_some());
+        cfg.set_sheet(sheet);
+        if let Some(pad) = &page.keypad {
+            let markers: Vec<KeyMarker> = pad.markers.iter().map(|m| KeyMarker { key: m.key, badge: m.badge, mark: m.mark.into() }).collect();
+            if !cfg.get_pad_markers().iter().eq(markers.iter().cloned()) {
+                cfg.set_pad_markers(ModelRc::new(VecModel::from(markers)));
+            }
+            cfg.set_pad_key(pad.focused);
+            cfg.set_pad_title(pad.title.as_str().into());
+            cfg.set_pad_value(pad.value.as_str().into());
+            cfg.set_pad_row(choice(&pad.row, 0));
+        }
         let tiles = grid::tiles(&page.grid);
-        let new_screen = moved || app.global::<Cfg>().get_title() != page.title.as_str();
-        if !new_screen && app.global::<Cfg>().get_rows().iter().eq(rows.iter().cloned()) && app.global::<Cfg>().get_tiles().iter().eq(tiles.iter().cloned()) {
+        let new_screen = moved || cfg.get_title() != page.title.as_str();
+        if !new_screen && cfg.get_rows().iter().eq(rows.iter().cloned()) && cfg.get_tiles().iter().eq(tiles.iter().cloned()) {
             return;
         }
-        app.global::<Cfg>().set_title(page.title.as_str().into());
-        app.global::<Cfg>().set_rows(ModelRc::new(VecModel::from(rows)));
-        app.global::<Cfg>().set_columns(grid::COLUMNS as i32);
-        app.global::<Cfg>().set_tiles(ModelRc::new(VecModel::from(tiles)));
+        cfg.set_title(page.title.as_str().into());
+        cfg.set_rows(ModelRc::new(VecModel::from(rows)));
+        cfg.set_columns(grid::COLUMNS as i32);
+        cfg.set_tiles(ModelRc::new(VecModel::from(tiles)));
         if new_screen && app.on_page(PageId::Integrations) {
             app.global::<Nav>().set_focus(page.focus as i32);
         }
@@ -294,6 +323,10 @@ pub(crate) fn apply_now(app: &AppWindow, m: &Model) {
     }
     app.global::<Control>().set_no_inputs(no_inputs(&m.no_inputs));
     app.global::<Control>().set_has_voice(m.has_voice);
+    let actions: Vec<KeyAction> = m.holds.iter().map(|h| KeyAction { key: h.key.key_text(), name: (&h.name).into(), mark: h.mark.into() }).collect();
+    if app.global::<Control>().get_key_actions().iter().ne(actions.iter().cloned()) {
+        app.global::<Control>().set_key_actions(ModelRc::new(VecModel::from(actions)));
+    }
     voice::show(app, m.voice.as_ref());
 
     app.global::<Wifi>().set_name(m.wifi_ssid.as_str().into());

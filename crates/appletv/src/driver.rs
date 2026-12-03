@@ -30,7 +30,7 @@ pub static SPEC: Spec = Spec {
         Field { key: field::CREDENTIALS, label: "Credentials", kind: FieldKind::Credential, required: false, default: None },
         Field { key: field::PORT, label: "Port", kind: FieldKind::Credential, required: false, default: None },
     ],
-    provides: Provides { global: false, remote: true, ui: true, power: true, voice: false },
+    provides: Provides { global: false, remote: true, ui: true, power: true, voice: false, actions: false },
     address: Some(field::HOST),
     pairing: Some(CodePairing { code_len: CODE_LEN }),
 };

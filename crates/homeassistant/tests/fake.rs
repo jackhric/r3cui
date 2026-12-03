@@ -93,6 +93,21 @@ async fn a_service_call_changes_state_and_the_change_arrives() {
 }
 
 #[tokio::test]
+async fn scripts_buttons_and_scenes_run_by_their_domain() {
+    let ha = fake().await;
+    let handle = HaService::start(ha.config(), vec![]);
+    until_state(&handle, "up", |s| s.link == Link::Up).await;
+    for entity in ["script.goodnight", "button.garage", "scene.dim"] {
+        handle.activate(&id(entity)).await.unwrap();
+    }
+    let calls = ha.calls();
+    let names: Vec<_> = calls.iter().map(|(d, s, _)| format!("{d}.{s}")).collect();
+    assert_eq!(names, ["script.turn_on", "button.press", "scene.turn_on"]);
+    assert!(matches!(handle.activate(&id(RECEIVER)).await, Err(Error::Unsupported(_))));
+    assert_eq!(ha.calls().len(), 3, "a media player is not sent anything");
+}
+
+#[tokio::test]
 async fn changes_made_elsewhere_arrive_too() {
     let ha = fake().await;
     let handle = HaService::start(ha.config(), vec![id(RECEIVER)]);

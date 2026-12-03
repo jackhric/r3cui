@@ -58,7 +58,7 @@ the keyboard stands in (`crates/r3cui/src/input/mod.rs`); the footer line shows 
 | arrows / Enter | d-pad / OK | `+` `-` `0` | volume up / down / mute |
 | Backspace, Esc | BACK | Space `,` `.` | play / prev / next |
 | `H` `M` | HOME, MENU | `S` `R` | stop, record |
-| PgUp / PgDn | channel up / down | | |
+| PgUp / PgDn | channel up / down | `1` `2` `3` | red, green, yellow (Remote Two) |
 
 Volume and mute go to global control; Home and the input key (`V`) are the remote's own; everything else goes to
 the current input's remote slot. What fills those is `config/modules.json` (see docs/drivers.md); on the first run
@@ -123,7 +123,7 @@ another language, as the remote's own setting would: take the tour in it to see 
 that `r3ctl` sends over the network (docs/configurator.md), with `snap <name>`, `type-file <path>` and `quit` for files
 only. `key ok` taps a hard key, `kbtap Done` an on-screen keyboard key, `page <name>` opens a page by name (the names `--page <name>`
 takes), `awake` puts away the charger card the simulator always shows. A line finishes before the next begins.
-`scripts/tour.steps` visits every page and overlay (86 pictures): run it before and after a change to the Slint files
+`scripts/tour.steps` visits every page and overlay (92 pictures): run it before and after a change to the Slint files
 and compare the pictures to see that nothing moved:
 
 ```sh
@@ -136,6 +136,8 @@ cargo run -p r3cui -- --demo --steps scripts/tour.steps --out <dir>
 (`--onboarding` opens the tour in the demo, and anywhere else to see it again; it films with `--record` like the others). See docs/onboarding.md.
 `scripts/voice.steps` holds the voice key in the demo (listening, thinking, the made-up answer) and taps it
 (the input list).
+`scripts/holds.steps` holds the demo's two keys with an action (Play, Record) and snaps the ring, then a tap of one, then a hold in
+Settings, where a hold runs nothing (`Nav.holds-in-settings` in `ui/globals/nav.slint` turns that on).
 `scripts/system.steps` walks the System pages in the demo (Menu, System, Update r3cui and its install, Firmware and its install,
 Web configurator, Uninstall mid-hold); it also films with `--record <file.mp4> --frame <remote photo> --script steps:scripts/system.steps`.
 The demo's firmware 2.8.4 → 2.9.0 and r3cui 0.1.0 → 0.2.0 updates, their made-up installs and Unfolded Circle's web configurator PINs are in

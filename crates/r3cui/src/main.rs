@@ -22,11 +22,11 @@ mod remote_control;
 mod webconfig;
 mod view;
 
-use crate::app::{UiAction, settings};
+use crate::app::{keypad, UiAction, settings};
 use crate::app::session::{Frontend, RECONNECT_DELAY, run};
 use crate::art::grain;
 use crate::hardware::{backlight, feedback};
-use crate::input::{key_action, keys, wire_keyboard};
+use crate::input::{key_action, keys, wire_keyboard, Button};
 use crate::view::{parse_color, set_accent, set_status};
 use crate::view::screen::{Screen, page_by_name};
 use crate::view::idle::{animate_lava, poke, rest_on_charger};
@@ -39,7 +39,7 @@ use crate::input::evdev;
 use crate::preview::device;
 #[cfg(feature = "preview")]
 use crate::preview::shots;
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, Model as _, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -78,6 +78,7 @@ fn main() -> anyhow::Result<()> {
         sys.set_screen_w(w as f32);
         sys.set_screen_h(h as f32);
     }
+    app.global::<crate::Device>().on_takes_action(|key| app::keypad::settable(key).is_some());
     app.global::<Theme>().set_touch_only(cfg!(feature = "device"));
     let key_chars = app.global::<KeyChars>();
     key_chars.set_home(keys::HOME.into());
@@ -198,6 +199,22 @@ fn main() -> anyhow::Result<()> {
             }
         }
     });
+    app.global::<Control>().on_action_held({
+        let tx = act_tx.clone();
+        move |text| {
+            if let Some(button) = Button::from_key(&text) {
+                let _ = tx.send(UiAction::Hold(button));
+            }
+        }
+    });
+    app.global::<Control>().on_key_action({
+        let weak = app.as_weak();
+        move |text| {
+            let (Some(app), Some(button)) = (weak.upgrade(), Button::from_key(&text)) else { return KeyAction::default() };
+            let key = button.key_text();
+            app.global::<Control>().get_key_actions().iter().find(|a| a.key == key).unwrap_or_default()
+        }
+    });
     app.global::<Control>().on_select_input(send(UiAction::SelectInput));
     {
         use crate::app::Settings;
@@ -209,6 +226,24 @@ fn main() -> anyhow::Result<()> {
         app.global::<Cfg>().on_pick(move |i| drop(tx.send(UiAction::Integrations(Settings::Pick(i.max(0) as usize)))));
         let tx = act_tx.clone();
         app.global::<Cfg>().on_back(move || drop(tx.send(UiAction::Integrations(Settings::Back))));
+        let (tx, weak) = (act_tx.clone(), app.as_weak());
+        app.global::<Cfg>().on_step(move |dir| {
+            if let Some(app) = weak.upgrade() {
+                drop(tx.send(UiAction::Integrations(Settings::Step(dir, keypad::places(&app)))));
+            }
+        });
+        let (tx, weak) = (act_tx.clone(), app.as_weak());
+        app.global::<Cfg>().on_jump(move |text, repeat| {
+            let (Some(key), Some(app)) = (keypad::jump_of(&text), weak.upgrade()) else { return false };
+            if !repeat {
+                drop(tx.send(UiAction::Integrations(Settings::Jump(key, keypad::places(&app)))));
+            }
+            true
+        });
+        let tx = act_tx.clone();
+        app.global::<Cfg>().on_tap_key(move |key| drop(tx.send(UiAction::Integrations(Settings::Tap(key)))));
+        let tx = act_tx.clone();
+        app.global::<Cfg>().on_reset(move || drop(tx.send(UiAction::Integrations(Settings::Reset))));
     }
     {
         use crate::app::software::Action;

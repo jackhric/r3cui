@@ -4,7 +4,7 @@ import { KeyChars } from "../globals/keys.slint";
 import { Nav } from "../globals/nav.slint";
 import { Icons } from "../marks/icons.slint";
 import { Theme, Motion } from "../theme.slint";
-import { Haptic, HoldKind, PageId } from "../types.slint";
+import { Haptic, HoldKind, KeyAction, PageId } from "../types.slint";
 import { HoldRing } from "../widgets/hold-ring.slint";
 import { NoticeScreen } from "../widgets/notice.slint";
 import { Overlay } from "../widgets/overlay.slint";
@@ -26,11 +26,16 @@ export component HoldOverlay inherits Overlay {
     property <bool> power-completed;
     property <color> power-tint: root.power-turning-off ? Theme.off : Theme.on;
     // Home and the menu key: a tap is the key's own, a hold opens something (Home the input list, the menu key the
-    // menu). One of them at a time.
+    // menu). A key with an action is the same, its hold running the action. One of them at a time.
     property <HoldKind> key-held: HoldKind.home;
     property <bool> key-down;
     property <bool> key-used;
     property <bool> key-rumbling;
+    // The key with an action that is down, as it arrived, and what it runs; kept through the fade-out.
+    property <string> action-key;
+    property <KeyAction> action-look;
+    // What a tap of a key with an action does: the key's own, as if it had no action.
+    callback tap-key(string);
     property <duration> key-hold-start;
     property <duration> power-hold-start;
     // Which hold the overlay shows. Kept through the fade-out so the overlay does not change look
@@ -79,7 +84,9 @@ export component HoldOverlay inherits Overlay {
                 if (root.key-rumbling) {
                     Fx.haptic(Haptic.hold-cancel);
                 }
-                if (kind == HoldKind.menu) {
+                if (kind == HoldKind.action) {
+                    root.tap-key(root.action-key);
+                } else if (kind == HoldKind.menu) {
                     // A tap: the menu key of the input's own device.
                     Control.key(KeyChars.menu);
                 } else if (Nav.page != PageId.home) {
@@ -96,6 +103,16 @@ export component HoldOverlay inherits Overlay {
     }
     public function release-home() {
         root.release-key(HoldKind.home);
+    }
+    public function press-action(text: string, action: KeyAction) {
+        root.action-key = text;
+        root.action-look = action;
+        root.press-key(HoldKind.action);
+    }
+    public function release-action(text: string) {
+        if (text == root.action-key) {
+            root.release-key(HoldKind.action);
+        }
     }
     public function press-menu() {
         root.press-key(HoldKind.menu);
@@ -136,7 +153,9 @@ export component HoldOverlay inherits Overlay {
         triggered => {
             root.key-used = true;
             Fx.haptic(Haptic.home-complete);
-            if (root.key-held == HoldKind.menu) {
+            if (root.key-held == HoldKind.action) {
+                Control.action-held(root.action-key);
+            } else if (root.key-held == HoldKind.menu) {
                 Nav.go(PageId.menu, 0);
             } else {
                 Nav.go(PageId.inputs, Control.input-index);
@@ -162,9 +181,9 @@ export component HoldOverlay inherits Overlay {
         look: root.hold-look;
         progress: root.hold-progress;
         tint: root.ring-tint;
-        icon: Control.input-icon;
+        icon: root.hold-look == HoldKind.action ? root.action-look.mark : Control.input-icon;
         glyph-tint: root.hold-look == HoldKind.power && root.power-completed ? root.power-tint : Theme.text;
-        label: root.hold-look == HoldKind.home ? @tr("Inputs") : root.hold-look == HoldKind.menu ? @tr("Menu")
+        label: root.hold-look == HoldKind.action ? root.action-look.name : root.hold-look == HoldKind.home ? @tr("Inputs") : root.hold-look == HoldKind.menu ? @tr("Menu")
             : root.power-completed ? (root.power-turning-off ? @tr("Off") : @tr("On"))
             : (root.power-turning-off ? @tr("Hold to turn off") : @tr("Hold to turn on"));
         label-tint: root.hold-look == HoldKind.power && root.power-completed ? Theme.text : Theme.t2;

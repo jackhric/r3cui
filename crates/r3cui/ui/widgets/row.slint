@@ -111,7 +111,7 @@ export component Row inherits Rectangle {
         overflow: elide;
         text: root.choice.detail;
         font-size: Type.detail;
-        color: Theme.t2;
+        color: root.choice.warn ? Theme.warn : Theme.t2;
     }
     if root.choice.tag != "": Rectangle {
         x: root.lead + min(label-text.preferred-width, label-text.width) * root.lift + 14px;

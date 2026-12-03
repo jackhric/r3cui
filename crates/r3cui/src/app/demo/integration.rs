@@ -1,7 +1,7 @@
 //! The demo driver: a receiver with four inputs, a film to play and a shelf of titles, all made up, so the real
 //! frontend can be tried with nothing to connect to. The app carries it in its `demo` feature only.
 
-use crate::host::{Binding, Modules, Role, Slot};
+use crate::host::{Binding, HoldAction, Modules, Role, Slot};
 use r3cui_sdk::api::*;
 use r3cui_sdk::{DriverEntry, Integration};
 use super::data;
@@ -18,7 +18,7 @@ pub static SPEC: Spec = Spec {
     // A play mark in a rounded square.
     icon: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm5 5v8l6-4z",
     fields: &[],
-    provides: Provides { global: true, remote: true, ui: true, power: false, voice: true },
+    provides: Provides { global: true, remote: true, ui: true, power: false, voice: true, actions: true },
     address: None,
     pairing: None,
 };
@@ -58,6 +58,9 @@ pub fn modules() -> Modules {
         m.set_slot(input, Slot::Remote, Some(id.clone()));
     }
     m.set_slot(KODI, Slot::Ui, Some(id.clone()));
+    for (button, (target, name), mark) in data::HOLDS {
+        m.set_hold(button, HoldAction { binding: Binding { driver: id.clone(), target: target.into() }, name: name.into(), mark: mark.into() });
+    }
     m
 }
 
@@ -257,14 +260,32 @@ impl Driver for Demo {
         Some(self.voice.clone())
     }
 
+    fn activate(&self, target: &str) -> Option<ActivatePort> {
+        let (tx, mut intents) = mpsc::unbounded_channel();
+        let target = target.to_string();
+        tokio::spawn(async move {
+            while intents.recv().await.is_some() {
+                tracing::info!("demo: activated {target}");
+            }
+        });
+        Some(tx)
+    }
+
     fn targets(&self, kind: TargetKind) -> Targets<'_> {
         Box::pin(async move {
             match kind {
                 TargetKind::Pipeline => vec![Target { id: data::PIPELINE.0.into(), name: data::PIPELINE.1.into() }],
+                TargetKind::Script => named(&data::SCRIPTS),
+                TargetKind::Button => named(&data::BUTTONS),
+                TargetKind::Scene => named(&data::SCENES),
                 _ => vec![Target { id: RECEIVER.into(), name: "Demo receiver".into() }],
             }
         })
     }
+}
+
+fn named(list: &[(&str, &str)]) -> Vec<Target> {
+    list.iter().map(|(id, name)| Target { id: (*id).into(), name: (*name).into() }).collect()
 }
 
 #[cfg(test)]
@@ -284,6 +305,15 @@ mod tests {
             let e = m.input(input).unwrap();
             assert_eq!((e.remote.as_deref(), e.ui.as_deref()), (Some(SPEC.id), (input == KODI).then_some(SPEC.id)), "{input}");
         }
+    }
+
+    #[test]
+    fn the_demo_starts_with_two_holds_whose_marks_exist() {
+        use crate::input::Button;
+        let holds = modules().global.holds;
+        assert_eq!(holds.keys().copied().collect::<Vec<_>>(), [Button::Play, Button::Record]);
+        assert_eq!(holds[&Button::Play].name, "Movie night");
+        assert!(holds.values().all(|h| crate::marks::by_id(&h.mark).is_some()));
     }
 
     #[tokio::test]

@@ -4,7 +4,7 @@ import { Onboard } from "../globals/onboard.slint";
 import { Sample } from "../globals/sample.slint";
 import { Glyph, Icons, Logo } from "../marks/icons.slint";
 import { Layout, Motion, Theme, Type } from "../theme.slint";
-import { HoldKind, MiniView, OnboardKey, VoiceStage } from "../types.slint";
+import { HoldKind, MiniView, PhysicalKey, VoiceStage } from "../types.slint";
 import { OffView } from "../stage/off.slint";
 import { VolumeChip } from "../stage/volume-chip.slint";
 import { ChoiceList } from "choice-list.slint";
@@ -50,7 +50,7 @@ export component MiniNavBar inherits NavBarView {
 // picks are the tour's alone; nothing it does reaches the real input list or the real volume.
 export component MiniScreen inherits Rectangle {
     property <bool> ring-key: Onboard.is-ring-key(Onboard.held);
-    property <float> linear: Onboard.held == OnboardKey.power
+    property <float> linear: Onboard.held == PhysicalKey.power
         ? clamp((animation-tick() - Onboard.held-since) / Motion.hold-power, 0, 1)
         : clamp((animation-tick() - Onboard.held-since - Motion.hold-key-lag) / (Motion.hold-key - Motion.hold-key-lag), 0, 1);
     property <float> eased: root.linear * root.linear * (3 - 2 * root.linear);
@@ -91,9 +91,9 @@ export component MiniScreen inherits Rectangle {
         background: Theme.veil;
         look: Onboard.hold-kind();
         progress: root.eased;
-        tint: Onboard.held == OnboardKey.power ? Theme.off : Theme.accent;
+        tint: Onboard.held == PhysicalKey.power ? Theme.off : Theme.accent;
         icon: root.mark;
-        label: Onboard.held == OnboardKey.home ? @tr("Inputs") : Onboard.held == OnboardKey.menu ? @tr("Menu")
+        label: Onboard.held == PhysicalKey.home ? @tr("Inputs") : Onboard.held == PhysicalKey.menu ? @tr("Menu")
             : Onboard.mini == MiniView.off ? @tr("Hold to turn on") : @tr("Hold to turn off");
     }
     if Onboard.volume-shown: Rectangle {

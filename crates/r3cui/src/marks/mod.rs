@@ -53,7 +53,7 @@ impl Section {
 }
 
 pub(crate) use consoles::{PLAYSTATION, XBOX};
-pub(crate) use general::TV;
+pub(crate) use general::{CONTROLLER, TV};
 pub(crate) use media::KODI;
 
 /// The mark for an input nothing else is known about.
