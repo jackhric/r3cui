@@ -1,0 +1,17 @@
+[package]
+name = "r3cui-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Slint's generated code, in a crate of its own so a change to the app's Rust doesn't recompile it.
+[lib]
+path = "lib.rs"
+
+[dependencies.slint]
+version = "1.19"
+default-features = false
+features = ["compat-1-18", "std"]
+
+[build-dependencies]
+slint-build = "1.19"

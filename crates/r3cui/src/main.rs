@@ -46,7 +46,7 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tracing_subscriber::EnvFilter;
 
-slint::include_modules!();
+pub use r3cui_ui::*;
 
 const BACKLIGHT_POLL: Duration = Duration::from_millis(150);
 /// Pages blur the screen behind them, which needs the window to be showing first.

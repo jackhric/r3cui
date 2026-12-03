@@ -2,15 +2,12 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-/// `<lang>/LC_MESSAGES/r3cui.po` under it, for Slint's `@tr` and for `i18n::tr` alike.
+/// `<lang>/LC_MESSAGES/r3cui-ui.po` under it, for Slint's `@tr` and for `i18n::tr` alike.
 const TRANSLATIONS: &str = "translations";
+/// The files' name: slint-build names them after the crate that compiles the .slint files, r3cui-ui.
+const DOMAIN: &str = "r3cui-ui";
 
 fn main() {
-    // No context: a string is translated once, wherever it is, and Rust's `tr` finds it by the same key.
-    let config = slint_build::CompilerConfiguration::new()
-        .with_bundled_translations(TRANSLATIONS)
-        .with_default_translation_context(slint_build::DefaultTranslationContext::None);
-    slint_build::compile_with_config("ui/app.slint", config).expect("compile slint");
     write_translations();
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     // A commit or a tag changes the answers; these are where git records them.
@@ -47,7 +44,7 @@ fn write_translations() {
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut languages: Vec<(String, Vec<(String, String)>)> = Vec::new();
     for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
-        let po = entry.path().join("LC_MESSAGES/r3cui.po");
+        let po = entry.path().join(format!("LC_MESSAGES/{DOMAIN}.po"));
         let Ok(text) = std::fs::read_to_string(&po) else { continue };
         println!("cargo:rerun-if-changed={}", po.display());
         let mut pairs = parse_po(&text);

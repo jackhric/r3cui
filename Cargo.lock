@@ -3779,6 +3779,7 @@ dependencies = [
  "r3ctl",
  "r3cui-bridge",
  "r3cui-sdk",
+ "r3cui-ui",
  "regex",
  "rustix 1.1.6",
  "semver",
@@ -3786,7 +3787,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "slint",
- "slint-build",
  "tokio",
  "tokio-tungstenite",
  "tracing",
@@ -3827,6 +3827,14 @@ dependencies = [
  "tokio-tungstenite",
  "tracing",
  "webpki-roots 0.26.11",
+]
+
+[[package]]
+name = "r3cui-ui"
+version = "0.6.0"
+dependencies = [
+ "slint",
+ "slint-build",
 ]
 
 [[package]]

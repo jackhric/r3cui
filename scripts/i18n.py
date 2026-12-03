@@ -2,8 +2,8 @@
 """Gathers every string r3cui puts on screen into its translation files.
 
 Slint's are the @tr("...") in crates/r3cui/ui, Rust's the tr("...") and trf("...", ...) in crates/r3cui/src, and the
-languages' English names in src/i18n.rs. They go into crates/r3cui/translations/r3cui.pot, and into each language's
-<code>/LC_MESSAGES/r3cui.po: a translation already there is kept, a new string comes in untranslated (it shows in English),
+languages' English names in src/i18n.rs. They go into crates/r3cui/translations/r3cui-ui.pot, and into each language's
+<code>/LC_MESSAGES/r3cui-ui.po: a translation already there is kept, a new string comes in untranslated (it shows in English),
 and a string no longer used is dropped.
 
     python3 scripts/i18n.py           # update the files
@@ -15,6 +15,8 @@ from pathlib import Path
 
 CRATE = Path(__file__).resolve().parent.parent / "crates" / "r3cui"
 OUT = CRATE / "translations"
+# slint-build names the files after the crate that compiles the .slint files, r3cui-ui.
+DOMAIN = "r3cui-ui"
 STRING = r'"((?:[^"\\]|\\.)*)"'
 SLINT = re.compile(r'@tr\(\s*' + STRING)
 RUST = re.compile(r'(?<![\w:])(?:i18n::)?trf?\(\s*' + STRING)
@@ -120,9 +122,9 @@ def render(found, code, old):
 def main():
     check = "--check" in sys.argv
     found, codes = gather()
-    files = {OUT / "r3cui.pot": render(found, None, {})}
+    files = {OUT / f"{DOMAIN}.pot": render(found, None, {})}
     for code in codes:
-        path = OUT / code / "LC_MESSAGES" / "r3cui.po"
+        path = OUT / code / "LC_MESSAGES" / f"{DOMAIN}.po"
         files[path] = render(found, code, read_po(path))
     stale = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
     if check:
@@ -132,7 +134,7 @@ def main():
     for p in stale:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(files[p])
-    done = {code: sum(1 for e in found if read_po(OUT / code / "LC_MESSAGES" / "r3cui.po").get(e, ("", False))[0]) for code in codes}
+    done = {code: sum(1 for e in found if read_po(OUT / code / "LC_MESSAGES" / f"{DOMAIN}.po").get(e, ("", False))[0]) for code in codes}
     print(f"{len(found)} strings; translated: " + ", ".join(f"{c} {n}" for c, n in done.items()))
 
 

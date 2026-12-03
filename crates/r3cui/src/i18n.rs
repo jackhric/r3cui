@@ -1,5 +1,5 @@
 //! The languages r3cui speaks and the one it speaks now. Slint's `@tr` and Rust's `tr` read the same gettext files,
-//! `translations/<code>/LC_MESSAGES/r3cui.po`, keyed by the English: Slint's are bundled by `slint-build`, Rust's are
+//! `translations/<code>/LC_MESSAGES/r3cui-ui.po`, keyed by the English: Slint's are bundled by `slint-build`, Rust's are
 //! a table `build.rs` writes. `scripts/i18n.py` gathers the strings of both into those files.
 
 use std::fmt::Display;
