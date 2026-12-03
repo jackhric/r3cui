@@ -1,4 +1,4 @@
-//! The Android TV driver, on r3cui's own client (`crates/androidtv`): the box's keys in an input's remote slot, the
+//! The Android TV driver, on r3cui's own client (`crates/integrations/androidtv`): the box's keys in an input's remote slot, the
 //! app in front on its screen slot (and what it plays, when its Cast receiver says), and its power key as global
 //! power.
 

@@ -1,4 +1,4 @@
-//! The Apple TV driver, on r3cui's own client (`crates/appletv`): the box's buttons in an input's remote slot, what
+//! The Apple TV driver, on r3cui's own client (`crates/integrations/appletv`): the box's buttons in an input's remote slot, what
 //! it is playing on its screen slot, and its sleep and wake as global power.
 
 use crate::{connect, AppleTvHandle, Credentials, Endpoint, HidCommand, Link, MediaCommand, TvState, CODE_LEN};

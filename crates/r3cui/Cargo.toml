@@ -16,10 +16,10 @@ libc = "0.2"
 r3cui-sdk = { path = "../sdk" }
 r3cui-ui = { path = "ui" }
 # The integrations this build carries: each is listed once, in src/app/registry.rs.
-homeassistant = { path = "../homeassistant" }
-kodi = { path = "../kodi" }
-androidtv = { path = "../androidtv" }
-appletv = { path = "../appletv" }
+homeassistant = { path = "../integrations/homeassistant" }
+kodi = { path = "../integrations/kodi" }
+androidtv = { path = "../integrations/androidtv" }
+appletv = { path = "../integrations/appletv" }
 r3cui-bridge = { path = "../bridge" }
 serde.workspace = true
 serde_json.workspace = true

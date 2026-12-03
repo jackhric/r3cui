@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks crates/appletv against pyatv, the reference implementation of the Apple TV's Companion protocol, both ways:
+# Checks crates/integrations/appletv against pyatv, the reference implementation of the Apple TV's Companion protocol, both ways:
 # our client with pyatv's fake Apple TV, and pyatv's client with our FakeAppleTv. Not part of CI: it downloads pyatv.
 # Needs git and uv. See docs/appletv-client.md.
 set -euo pipefail
@@ -24,6 +24,6 @@ cargo build --quiet -p appletv --features testing --examples
 examples=${CARGO_TARGET_DIR:-$root/target}/debug/examples
 
 echo "our client, pyatv's fake Apple TV:"
-"$work/venv/bin/python" crates/appletv/interop/our_client.py "$work/pyatv" "$examples/appletv-pair" "$examples/appletv-watch"
+"$work/venv/bin/python" crates/integrations/appletv/interop/our_client.py "$work/pyatv" "$examples/appletv-pair" "$examples/appletv-watch"
 echo "pyatv's client, our fake Apple TV:"
-"$work/venv/bin/python" crates/appletv/interop/their_client.py "$examples/fake-appletv"
+"$work/venv/bin/python" crates/integrations/appletv/interop/their_client.py "$examples/fake-appletv"

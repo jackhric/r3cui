@@ -1,4 +1,4 @@
-//! The Kodi driver, on r3cui's own client (`crates/kodi`): Kodi's keys in an input's remote slot, and Now Playing
+//! The Kodi driver, on r3cui's own client (`crates/integrations/kodi`): Kodi's keys in an input's remote slot, and Now Playing
 //! or the library wall in its UI slot.
 
 mod cursor;
