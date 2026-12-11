@@ -1,6 +1,6 @@
 import { Onboard } from "../../globals/onboard.slint";
 import { Glyph, Icons, Logo } from "../../marks/icons.slint";
-import { UcMark } from "../../marks/brand.slint";
+import { UcMark, Brand } from "../../marks/brand.slint";
 import { Layout, Motion, Theme, Type } from "../../theme.slint";
 import { TourHeading } from "heading.slint";
 
@@ -84,7 +84,7 @@ export component Integrations inherits Rectangle {
         }
     }
     TourHeading {
-        title: @tr("r3cui has its own integrations");
+        title: @tr("{} has its own integrations", Brand.name);
         body: @tr("It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone.");
     }
     // What it carries, and the bridge.

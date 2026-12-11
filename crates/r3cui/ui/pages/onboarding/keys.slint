@@ -1,5 +1,6 @@
 import { Onboard } from "../../globals/onboard.slint";
 import { Sys } from "../../globals/sys.slint";
+import { Brand } from "../../marks/brand.slint";
 import { Icons } from "../../marks/icons.slint";
 import { Layout, Theme, Type } from "../../theme.slint";
 import { PhysicalKey, RowSize } from "../../types.slint";
@@ -61,7 +62,7 @@ export component Keys inherits Rectangle {
             wrap: word-wrap;
             text: Onboard.hint != "" ? Onboard.hint
                 : root.done ? @tr("Done. Next is open.")
-                : Onboard.scene == 0 ? @tr("Half a second opens r3cui's menu.")
+                : Onboard.scene == 0 ? @tr("Half a second opens {}'s menu.", Brand.name)
                 : Onboard.scene == 1 ? @tr("Half a second opens your inputs.")
                 : Onboard.scene == 2 ? (Sys.has-slider ? @tr("Or slide along the touch strip.") : "")
                 : Onboard.scene == 3 ? @tr("Hold until the ring is full.")

@@ -40,8 +40,8 @@ msgid "System"
 msgstr "System"
 
 #: ui/globals/menu.slint
-msgid "r3cui {}"
-msgstr "r3cui {}"
+msgid "{0} {1}"
+msgstr "{0} {1}"
 
 #: ui/globals/menu.slint
 msgid "New"
@@ -76,8 +76,8 @@ msgid "Wake on pick-up"
 msgstr "Beim Hochheben aufwachen"
 
 #: ui/globals/statistics.slint
-msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
-msgstr "Wenn du es einschaltest, sendet deine Fernbedienung einmal am Tag, solange sie an ist, einen Herzschlag mit der Version von r3cui und einer zufälligen ID. Das hilft mir einzuschätzen, wie viele Leute r3cui nutzen."
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with {0}'s version and a random ID. This helps me gauge how many people are using {0}."
+msgstr "Wenn du es einschaltest, sendet deine Fernbedienung einmal am Tag, solange sie an ist, einen Herzschlag mit der Version von {0} und einer zufälligen ID. Das hilft mir einzuschätzen, wie viele Leute {0} nutzen."
 
 #: ui/globals/statistics.slint
 msgid "Nothing sent can identify you, and nothing else is sent from your remote."
@@ -176,8 +176,8 @@ msgid "Global control"
 msgstr "Globale Steuerung"
 
 #: ui/pages/onboarding/global-control.slint
-msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
-msgstr "Wähle das Gerät, das deinen Raum steuert, meist Receiver oder TV. Vier Dinge funktionieren dann auf jedem Bildschirm in r3cui."
+msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in {}."
+msgstr "Wähle das Gerät, das deinen Raum steuert, meist Receiver oder TV. Vier Dinge funktionieren dann auf jedem Bildschirm in {}."
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
 msgid "Volume"
@@ -212,8 +212,8 @@ msgid "Hold the voice key and talk."
 msgstr "Halte die Sprachtaste und sprich."
 
 #: ui/pages/onboarding/integrations.slint
-msgid "r3cui has its own integrations"
-msgstr "r3cui hat eigene Integrationen"
+msgid "{} has its own integrations"
+msgstr "{} hat eigene Integrationen"
 
 #: ui/pages/onboarding/integrations.slint
 msgid "It talks to your devices itself. It no longer uses Unfolded Circle's integrations, apart from its own bridge for the microphone."
@@ -256,8 +256,8 @@ msgid "Done. Next is open."
 msgstr "Geschafft. Weiter ist offen."
 
 #: ui/pages/onboarding/keys.slint
-msgid "Half a second opens r3cui's menu."
-msgstr "Eine halbe Sekunde öffnet das r3cui-Menü."
+msgid "Half a second opens {}'s menu."
+msgstr "Eine halbe Sekunde öffnet das {}-Menü."
 
 #: ui/pages/onboarding/keys.slint
 msgid "Half a second opens your inputs."
@@ -456,16 +456,16 @@ msgid "Not now"
 msgstr "Nicht jetzt"
 
 #: ui/pages/system/r3-installing.slint
-msgid "Restart r3cui"
-msgstr "r3cui neu starten"
+msgid "Restart {}"
+msgstr "{} neu starten"
 
 #: ui/pages/system/r3-installing.slint
 msgid "The screen goes dark for a moment."
 msgstr "Der Bildschirm wird kurz dunkel."
 
 #: ui/pages/system/r3-update.slint
-msgid "Update r3cui"
-msgstr "r3cui aktualisieren"
+msgid "Update {}"
+msgstr "{} aktualisieren"
 
 #: ui/pages/system/r3-update.slint
 msgid "Scan for the release notes"
@@ -476,8 +476,8 @@ msgid "Install update"
 msgstr "Update installieren"
 
 #: ui/pages/system/reset.slint
-msgid "Reset r3cui"
-msgstr "r3cui zurücksetzen"
+msgid "Reset {}"
+msgstr "{} zurücksetzen"
 
 #: ui/pages/system/reset.slint
 msgid "Resetting…"
@@ -488,8 +488,8 @@ msgid "Integrations, inputs, the sound and haptics switches and the configurator
 msgstr "Integrationen, Eingänge, die Schalter für Ton und Haptik und der Konfigurator-Schlüssel werden gelöscht."
 
 #: ui/pages/system/reset.slint
-msgid "r3cui starts over with the first-run tour."
-msgstr "r3cui beginnt neu mit der Einführung."
+msgid "{} starts over with the first-run tour."
+msgstr "{} beginnt neu mit der Einführung."
 
 #: ui/pages/system/reset.slint
 msgid "The remote's own settings, Wi-Fi and activities stay as they are."
@@ -520,8 +520,8 @@ msgid "Uninstall"
 msgstr "Deinstallieren"
 
 #: ui/pages/system/uninstall.slint
-msgid "Uninstall r3cui"
-msgstr "r3cui deinstallieren"
+msgid "Uninstall {}"
+msgstr "{} deinstallieren"
 
 #: ui/pages/system/uninstall.slint
 msgid "Hold OK to uninstall"
@@ -532,8 +532,8 @@ msgid "Uninstalling…"
 msgstr "Wird deinstalliert…"
 
 #: ui/pages/system/uninstall.slint
-msgid "r3cui and its settings are erased, integration tokens included."
-msgstr "r3cui und seine Einstellungen werden gelöscht, samt Integrations-Tokens."
+msgid "{} and its settings are erased, integration tokens included."
+msgstr "{} und seine Einstellungen werden gelöscht, samt Integrations-Tokens."
 
 #: ui/pages/system/uninstall.slint
 msgid "The remote restarts into its stock interface."
@@ -544,8 +544,8 @@ msgid "Your activities, Wi-Fi and core settings stay as they are."
 msgstr "Deine Aktivitäten, WiFi und Kerneinstellungen bleiben erhalten."
 
 #: ui/pages/system/uninstall.slint
-msgid "The warranty flag set when r3cui was installed stays set."
-msgstr "Die bei der Installation von r3cui gesetzte Garantie-Markierung bleibt bestehen."
+msgid "The warranty flag set when {} was installed stays set."
+msgstr "Die bei der Installation von {} gesetzte Garantie-Markierung bleibt bestehen."
 
 #: ui/pages/system/web-config.slint
 msgid "PIN"
