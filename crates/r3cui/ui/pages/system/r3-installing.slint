@@ -1,5 +1,5 @@
 import { Software } from "../../globals/software.slint";
-import { R3Wordmark } from "../../marks/brand.slint";
+import { R3Wordmark, Brand } from "../../marks/brand.slint";
 import { Theme, Layout, Type } from "../../theme.slint";
 import { InstallPhase, PageId } from "../../types.slint";
 import { Caption } from "../../widgets/caption.slint";
@@ -56,7 +56,7 @@ export component R3InstallingPage inherits Layer {
         }
         Gap { size: Layout.gap-xl; }
         StepsLine {
-            names: [@tr("Download"), @tr("Install"), @tr("Restart r3cui")];
+            names: [@tr("Download"), @tr("Install"), @tr("Restart {}", Brand.name)];
             current: Software.r3-phase == InstallPhase.download ? 0 : Software.r3-phase == InstallPhase.install ? 1 : 2;
         }
         Spring { }

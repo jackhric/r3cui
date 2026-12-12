@@ -38,7 +38,7 @@ msgid "System"
 msgstr ""
 
 #: ui/globals/menu.slint
-msgid "r3cui {}"
+msgid "{0} {1}"
 msgstr ""
 
 #: ui/globals/menu.slint
@@ -74,7 +74,7 @@ msgid "Wake on pick-up"
 msgstr ""
 
 #: ui/globals/statistics.slint
-msgid "If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui."
+msgid "If enabled, your remote sends a heartbeat once a day while it's on, with {0}'s version and a random ID. This helps me gauge how many people are using {0}."
 msgstr ""
 
 #: ui/globals/statistics.slint
@@ -174,7 +174,7 @@ msgid "Global control"
 msgstr ""
 
 #: ui/pages/onboarding/global-control.slint
-msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in r3cui."
+msgid "Pick the device that runs your room, usually a receiver or TV. Four things then answer from any screen in {}."
 msgstr ""
 
 #: ui/pages/onboarding/global-control.slint ui/pages/onboarding/keys.slint src/app/integrations.rs
@@ -210,7 +210,7 @@ msgid "Hold the voice key and talk."
 msgstr ""
 
 #: ui/pages/onboarding/integrations.slint
-msgid "r3cui has its own integrations"
+msgid "{} has its own integrations"
 msgstr ""
 
 #: ui/pages/onboarding/integrations.slint
@@ -254,7 +254,7 @@ msgid "Done. Next is open."
 msgstr ""
 
 #: ui/pages/onboarding/keys.slint
-msgid "Half a second opens r3cui's menu."
+msgid "Half a second opens {}'s menu."
 msgstr ""
 
 #: ui/pages/onboarding/keys.slint
@@ -454,7 +454,7 @@ msgid "Not now"
 msgstr ""
 
 #: ui/pages/system/r3-installing.slint
-msgid "Restart r3cui"
+msgid "Restart {}"
 msgstr ""
 
 #: ui/pages/system/r3-installing.slint
@@ -462,7 +462,7 @@ msgid "The screen goes dark for a moment."
 msgstr ""
 
 #: ui/pages/system/r3-update.slint
-msgid "Update r3cui"
+msgid "Update {}"
 msgstr ""
 
 #: ui/pages/system/r3-update.slint
@@ -474,7 +474,7 @@ msgid "Install update"
 msgstr ""
 
 #: ui/pages/system/reset.slint
-msgid "Reset r3cui"
+msgid "Reset {}"
 msgstr ""
 
 #: ui/pages/system/reset.slint
@@ -486,7 +486,7 @@ msgid "Integrations, inputs, the sound and haptics switches and the configurator
 msgstr ""
 
 #: ui/pages/system/reset.slint
-msgid "r3cui starts over with the first-run tour."
+msgid "{} starts over with the first-run tour."
 msgstr ""
 
 #: ui/pages/system/reset.slint
@@ -518,7 +518,7 @@ msgid "Uninstall"
 msgstr ""
 
 #: ui/pages/system/uninstall.slint
-msgid "Uninstall r3cui"
+msgid "Uninstall {}"
 msgstr ""
 
 #: ui/pages/system/uninstall.slint
@@ -530,7 +530,7 @@ msgid "Uninstalling…"
 msgstr ""
 
 #: ui/pages/system/uninstall.slint
-msgid "r3cui and its settings are erased, integration tokens included."
+msgid "{} and its settings are erased, integration tokens included."
 msgstr ""
 
 #: ui/pages/system/uninstall.slint
@@ -542,7 +542,7 @@ msgid "Your activities, Wi-Fi and core settings stay as they are."
 msgstr ""
 
 #: ui/pages/system/uninstall.slint
-msgid "The warranty flag set when r3cui was installed stays set."
+msgid "The warranty flag set when {} was installed stays set."
 msgstr ""
 
 #: ui/pages/system/web-config.slint

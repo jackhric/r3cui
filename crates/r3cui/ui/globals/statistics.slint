@@ -1,10 +1,12 @@
+import { Brand } from "../marks/brand.slint";
+
 // Anonymous usage statistics: off unless chosen, in the tour or on System → Statistics. The words are said once here, for
 // both: they must cover everything `src/statistics/` sends, which is the daily heartbeat alone.
 export global Statistics {
     in-out property <bool> on;
     // The user's choice; Rust keeps it and sets `on`.
     callback choose(bool);
-    out property <string> sent: @tr("If enabled, your remote sends a heartbeat once a day while it's on, with r3cui's version and a random ID. This helps me gauge how many people are using r3cui.");
+    out property <string> sent: @tr("If enabled, your remote sends a heartbeat once a day while it's on, with {0}'s version and a random ID. This helps me gauge how many people are using {0}.", Brand.name);
     out property <string> never: @tr("Nothing sent can identify you, and nothing else is sent from your remote.");
     out property <string> contact: @tr("If you have any questions or concerns, reach out to me personally:");
     out property <string> address: "hi@jackhric.com";

@@ -1,17 +1,18 @@
 import { Software } from "../../globals/software.slint";
+import { Brand } from "../../marks/brand.slint";
 import { PageId, UninstallState } from "../../types.slint";
 import { HoldPage } from "../../widgets/hold-page.slint";
 
 export component UninstallPage inherits HoldPage {
     page: PageId.uninstall;
-    title: @tr("Uninstall r3cui");
+    title: @tr("Uninstall {}", Brand.name);
     hold-prompt: @tr("Hold OK to uninstall");
     working-prompt: @tr("Uninstalling…");
     notes: [
-        @tr("r3cui and its settings are erased, integration tokens included."),
+        @tr("{} and its settings are erased, integration tokens included.", Brand.name),
         @tr("The remote restarts into its stock interface."),
         @tr("Your activities, Wi-Fi and core settings stay as they are."),
-        @tr("The warranty flag set when r3cui was installed stays set."),
+        @tr("The warranty flag set when {} was installed stays set.", Brand.name),
     ];
     error: Software.uninstall-error;
     working: Software.uninstall-state == UninstallState.working;
