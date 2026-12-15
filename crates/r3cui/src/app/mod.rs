@@ -25,7 +25,8 @@ pub(crate) mod voice;
 pub(crate) mod webconfig;
 
 use crate::hardware::backlight;
-use crate::input::{slider, Button};
+use buttons::Button;
+use crate::input::slider;
 use crate::{Picker, PowerAction};
 use crate::remote::wifi;
 
@@ -74,7 +75,7 @@ pub(crate) enum UiAction {
     /// A row of a power-saving picker: its place in that setting's list.
     PowerSaving(crate::PowerSetting, usize),
     /// Hardware → Time.
-    Clock(crate::clock::Action),
+    Clock(clock::Action),
     /// r3cui's data has been wiped: start over from what is left.
     Reset,
     /// A browser's request to the web configurator, answered on `reply`.
@@ -121,11 +122,11 @@ pub(crate) enum Later {
     /// The voice key has been held long enough for the core to record.
     VoiceStartDue(u32),
     /// The remote's language, zone and clock.
-    Localization(crate::coreapi::LocalizationCfg),
+    Localization(coreapi::LocalizationCfg),
     /// The zones the core takes.
     TimeZones(Vec<String>),
     /// A time server's answer: how far behind it the system clock is, in ms.
     TimeSynced { server: String, answer: Result<i64, String> },
     /// The power-saving settings the core took.
-    PowerSaving(crate::coreapi::PowerSavingCfg),
+    PowerSaving(coreapi::PowerSavingCfg),
 }

@@ -34,7 +34,7 @@ Your keyboard stands in for the remote's keys:
 | Path | What it is |
 |---|---|
 | `crates/sdk` | `r3cui-sdk`: what an integration is written against |
-| `crates/kodi`, `crates/homeassistant`, `crates/androidtv` | The integrations, one crate each |
+| `crates/integrations/kodi`, `crates/integrations/homeassistant`, `crates/integrations/androidtv` | The integrations, one crate each |
 | `crates/r3cui` | The app. `src/` is Rust, `ui/` is Slint |
 | `crates/bridge` | The r3cui bridge, for the microphone |
 | `crates/r3ctl` | Remote control of r3cui from a computer |

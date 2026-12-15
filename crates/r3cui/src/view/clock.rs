@@ -1,7 +1,6 @@
 //! Hardware → Time on screen: the Time page's rows, the zone picker and the Set time page's readout.
 
-use crate::clock::{self, zones, State, Sync};
-use crate::i18n;
+use clock::{self, zones, State, Sync};
 use crate::view::ui;
 use crate::{AppWindow, Choice, Clock, ZoneGroup};
 use chrono::{DateTime, FixedOffset, Utc};

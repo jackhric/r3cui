@@ -1,8 +1,7 @@
 //! The remote's power-saving settings on the Display page: the presets each is picked from, and the settings a pick
 //! sends. The core owns them; r3cui shows what the core last said and changes one only through it.
 
-use crate::coreapi::PowerSavingCfg;
-use crate::i18n;
+use coreapi::PowerSavingCfg;
 use crate::view::format::duration_label;
 use crate::view::ui;
 use crate::{AppWindow, Choice, PowerChoices, PowerSaving, PowerSetting};

@@ -3,7 +3,7 @@
 //! a QR code. Whoever has the link can read the paste, so what is taken out errs wide.
 
 use crate::app::software::Access;
-use crate::coreapi::{Core, GetVersion};
+use coreapi::{Core, GetVersion};
 use crate::remote::rest::{Rest, RestError};
 use crate::remote::selfupdate::{current_version, COMMIT};
 use crate::remote::software::{grant, rest, revoke};

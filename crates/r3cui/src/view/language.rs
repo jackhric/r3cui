@@ -1,6 +1,6 @@
 //! The Language page's list and the menu's line for it, and switching what r3cui speaks.
 
-use crate::i18n::{self, LANGUAGES};
+use i18n::{self, LANGUAGES};
 use crate::view::ui;
 use crate::{AppWindow, Choice, Lang};
 use slint::{ComponentHandle, ModelRc, VecModel};

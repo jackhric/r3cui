@@ -5,7 +5,7 @@ use slint::ComponentHandle;
 use crate::Lib;
 use crate::view::stage::{library_stage, reveal_library};
 use crate::view::ui;
-use crate::{AppWindow, LibItem, LibMode, WallStyle};
+use crate::{AppWindow, LibItem, LibMode};
 use r3cui_sdk::api::{Library, LibraryItem, LibraryList};
 use slint::Model as _;
 use std::collections::HashSet;
@@ -99,7 +99,7 @@ fn show_list(weak: &slint::Weak<AppWindow>, list: Arc<LibraryList>) {
     ui(weak, move |app| {
         let rows: Vec<LibItem> = list.items.iter().map(|e| item(e, slint::Image::default())).collect();
         app.global::<Lib>().set_items(std::rc::Rc::new(slint::VecModel::from(rows)).into());
-        app.global::<Lib>().set_wall_style(WallStyle::from_config(crate::app::settings::get().wall_style));
+        app.global::<Lib>().set_wall_style(crate::app::settings::wall_style(crate::app::settings::get().wall_style));
         app.global::<Lib>().set_heading(list.heading.as_str().into());
         app.global::<Lib>().set_count(list.count.as_str().into());
         // A different list while the wall is up comes in the same way.

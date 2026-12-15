@@ -1,5 +1,5 @@
 ---
-// r3cui's languages, in the order of its Language page (crates/r3cui/src/i18n.rs), each named in itself.
+// r3cui's languages, in the order of its Language page (crates/r3cui/i18n/src/lib.rs), each named in itself.
 // Every flag is drawn on the same 3:2 grid so they stand the same size; Spain's and Portugal's arms are left out.
 const R = (x: number, y: number, w: number, h: number, c: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const v = (colours: string[]) => colours.map((c, i) => R(i * 10, 0, 10, 20, c)).join('');

@@ -1,0 +1,21 @@
+[package]
+name = "host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+buttons = { path = "../buttons" }
+marks = { path = "../marks" }
+r3cui-sdk = { path = "../../sdk" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[features]
+# FakeDriver and the fake integrations, for the app's tests as well as this crate's.
+testing = []
+
+[dev-dependencies]
+host = { path = ".", features = ["testing"] }

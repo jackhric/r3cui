@@ -5,7 +5,7 @@
 use crate::app::software::Access;
 use crate::remote::rest::{Rest, RestError};
 use crate::remote::software::{grant, revoke, rest};
-use crate::coreapi::{CallError, Core, GetIntegrationDriver, VoiceAssistantUpdate, VoiceControlUpdate};
+use coreapi::{CallError, Core, GetIntegrationDriver, VoiceAssistantUpdate, VoiceControlUpdate};
 use serde::Deserialize;
 use serde_json::json;
 use std::path::PathBuf;

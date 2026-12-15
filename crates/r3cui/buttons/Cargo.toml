@@ -1,0 +1,17 @@
+[package]
+name = "buttons"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+r3cui-sdk = { path = "../../sdk" }
+serde.workspace = true
+
+[dependencies.slint]
+version = "1.19"
+default-features = false
+features = ["compat-1-18", "std"]
+
+[dev-dependencies]
+serde_json.workspace = true

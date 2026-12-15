@@ -1,6 +1,5 @@
 //! The Wi-Fi pages' lists, as the window wants them: the Connect page's two sections and the details page's actions.
 
-use crate::i18n;
 use crate::remote::wifi::{LinkInfo, Network};
 use crate::{Choice, WifiRow};
 

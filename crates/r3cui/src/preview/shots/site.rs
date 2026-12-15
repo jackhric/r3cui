@@ -1,6 +1,6 @@
 use super::acts::{button, focus_step, kodi_hold, key, power_key, press, swipe, tap_at, tap_strip, ui, Act, Tx};
 use super::shelf::shelf;
-use crate::input::Button;
+use buttons::Button;
 use crate::view::screen::Screen;
 use crate::{AppWindow, Control, Lib, LibMode, Nav, PageId, Prefs, UiAction};
 use crate::app::demo::data::KODI;

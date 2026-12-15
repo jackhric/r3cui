@@ -5,7 +5,7 @@
 use crate::art::vibrant;
 use crate::view::format::{codec_badge, codec_logo, playback_times};
 use crate::view::library::item;
-use crate::marks::{self, Mark};
+use marks::{self, Mark};
 use crate::{AppWindow, Choice, Sample};
 use kodi::methods::library::FileItem;
 use slint::{ComponentHandle, ModelRc, VecModel};
@@ -79,7 +79,7 @@ pub(crate) fn load(app: &AppWindow) {
     sample.set_title(MATRIX_TITLE.into());
     sample.set_sub(MATRIX_YEAR.into());
     sample.set_progress((MATRIX_POSITION / MATRIX_DURATION) as f32);
-    let times = playback_times(MATRIX_POSITION, MATRIX_DURATION, crate::clock::now(), crate::clock::state().h24);
+    let times = playback_times(MATRIX_POSITION, MATRIX_DURATION, clock::now(), clock::state().h24);
     sample.set_elapsed(times.elapsed.into());
     sample.set_time_left(times.left.into());
     sample.set_ends_at(times.ends_at.into());

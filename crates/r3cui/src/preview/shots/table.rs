@@ -186,9 +186,9 @@ pub(super) const STEPS: &[Step] = &[
     ("20b-volume-unreachable", |app, _| app.global::<Control>().set_volume_overlay(true)),
     ("20c-power-unreachable", |app, _| {
         app.global::<Control>().set_volume_overlay(false);
-        tap_key(app, crate::input::keys::POWER);
+        tap_key(app, buttons::keys::POWER);
     }),
-    ("20d-voice-unreachable", |app, _| tap_key(app, crate::input::keys::INPUT)),
+    ("20d-voice-unreachable", |app, _| tap_key(app, buttons::keys::INPUT)),
     ("21-charging", |_, m| {
         m.links_down = false;
         m.charging = true;

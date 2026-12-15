@@ -1,0 +1,15 @@
+[package]
+name = "clock"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "unstable-locales"] }
+# The IANA zones, built in: the sandbox may not reach the remote's own zone files.
+chrono-tz = "0.10"
+i18n = { path = "../i18n" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true

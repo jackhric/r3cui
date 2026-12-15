@@ -5,19 +5,13 @@
 
 mod app;
 mod art;
-mod clock;
 mod command;
-mod coreapi;
 mod hardware;
-mod i18n;
 mod configurator;
-mod host;
 mod input;
-mod marks;
 #[cfg(feature = "preview")]
 mod preview;
 mod remote;
-mod statistics;
 mod remote_control;
 mod webconfig;
 mod view;
@@ -26,7 +20,8 @@ use crate::app::{keypad, UiAction, settings};
 use crate::app::session::{Frontend, RECONNECT_DELAY, run};
 use crate::art::grain;
 use crate::hardware::{backlight, feedback};
-use crate::input::{key_action, keys, wire_keyboard, Button};
+use buttons::{keys, Button};
+use crate::input::{key_action, wire_keyboard};
 use crate::view::{parse_color, set_accent, set_status};
 use crate::view::screen::{Screen, page_by_name};
 use crate::view::idle::{animate_lava, poke, rest_on_charger};
@@ -46,7 +41,7 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tracing_subscriber::EnvFilter;
 
-slint::include_modules!();
+pub use ui::*;
 
 const BACKLIGHT_POLL: Duration = Duration::from_millis(150);
 /// Pages blur the screen behind them, which needs the window to be showing first.
@@ -155,7 +150,7 @@ fn main() -> anyhow::Result<()> {
             }
         });
         clock::load(&data_dir());
-        statistics::start(data_dir(), is_demo);
+        statistics::start(data_dir(), is_demo, cfg!(feature = "device"), env!("R3CUI_VERSION"));
         let shown = app.global::<Statistics>();
         shown.set_on(statistics::enabled());
         shown.set_notice_qr(view::qr::image(&format!("https://{}", shown.get_notice()), statistics::NOTICE_QR).unwrap_or_default());
@@ -269,7 +264,7 @@ fn main() -> anyhow::Result<()> {
         app.global::<Lang>().on_pick(move |i| drop(tx.send(UiAction::Language(i.max(0) as usize))));
     }
     {
-        use crate::clock::Action;
+        use clock::Action;
         let clock = app.global::<Clock>();
         let act = |action: fn() -> Action| {
             let tx = act_tx.clone();

@@ -1,3 +1,4 @@
+import { Brand } from "../marks/brand.slint";
 import { Choice, MenuItem } from "../types.slint";
 import { Lang } from "lang.slint";
 import { Software } from "software.slint";
@@ -18,7 +19,7 @@ export global Menu {
         { label: @tr("Integrations"), chevron: true },
         { label: @tr("Hardware"), chevron: true },
         { label: @tr("Language"), value: Lang.current, chevron: true },
-        { label: @tr("System"), value: @tr("r3cui {}", Software.r3-version), chevron: true, tag: Software.any-update ? @tr("New") : "" },
+        { label: @tr("System"), value: @tr("{0} {1}", Brand.name, Software.r3-version), chevron: true, tag: Software.any-update ? @tr("New") : "" },
         { label: "Feedback lab", chevron: true },
     ];
 }
