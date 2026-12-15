@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/jackhric/r3cui/compare/v0.6.0...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **brand:** r2cui on the Remote Two, and the app split into crates ([ea974d0](https://github.com/jackhric/r3cui/commit/ea974d0574f8a39d818ac51e608ef5063a678fbb))
+* **brand:** show r2cui and its wordmark on a Remote Two ([9c9a690](https://github.com/jackhric/r3cui/commit/9c9a6903518ab3ec7cab267586a4a73becc9bbf2))
+
 ## [0.6.0](https://github.com/jackhric/r3cui/compare/v0.5.0...v0.6.0) (2026-12-03)
 
 
